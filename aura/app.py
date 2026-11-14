@@ -41,6 +41,9 @@ UPLOAD_WAIT = 120                      # chờ tải ảnh lên tối đa ngần
 # nên hẹp hơn TEMP_W thì coi là chưa biết khổ màn hình (xem AuraApp._waiting_width).
 TEMP_W = 300
 WIDTH_WAIT = 1.5
+# Phần đáy bị che cao hơn mức này mới coi là bàn phím (bàn phím điện thoại cao ~250-350px; chừa vạch
+# vuốt / thanh hệ thống nhỏ).
+KEYBOARD_MIN_H = 80
 
 
 @dataclass
@@ -158,6 +161,11 @@ class AuraApp:
         # thật: khi bề rộng đổi thì dựng lại các màn để ảnh/lưới tính theo đúng khổ màn hình.
         self._laid_out_width = self.page_width
         page.on_resize = self._on_resize
+        # Bàn phím ảo: trình duyệt / điện thoại báo phần đáy màn hình bị che (view_insets). Màn chat gắn
+        # hàm vào on_keyboard(mở: bool) để ẩn/hiện thanh điều hướng (ui.hide_nav_while_typing).
+        self.on_keyboard = None
+        self._keyboard_open = False
+        page.on_media_change = self._on_media
         # Bề rộng tạm thì CHƯA dựng màn (máy chủ 0,1 CPU dựng hai lần mất thêm ~1 giây): chờ trình duyệt
         # báo bề rộng thật rồi dựng một lần; quá WIDTH_WAIT giây không thấy báo thì dựng luôn.
         self._waiting_width = self.page_width < TEMP_W
@@ -311,6 +319,15 @@ class AuraApp:
         for i, v in enumerate(list(views)):
             views[i] = self._build(v.route)
         self.page.update()
+
+    def _on_media(self, e) -> None:
+        insets = getattr(e, "view_insets", None) or getattr(self.page.media, "view_insets", None)
+        opened = (getattr(insets, "bottom", 0) or 0) > KEYBOARD_MIN_H
+        if opened == self._keyboard_open:
+            return
+        self._keyboard_open = opened
+        if self.on_keyboard is not None:
+            self.on_keyboard(opened)
 
     def _on_route_change(self, e) -> None:
         route = self.page.route or "/"

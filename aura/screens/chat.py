@@ -13,8 +13,9 @@ from ..data import DEFAULT_ID, PAINTINGS, Painting
 from ..socratic import STAGES, AuraTurn, Choice, Info, Message
 from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MAX_W, MUTED, PRIMARY, SHADOW_INK,
                      SURFACE, TINT, WHITE, WIDE_W, WINE_LIGHT)
-from ..ui import (H, NAV_PAINTING, T, V, body, bottom_sheet, compact, cropped_image, glass, icon, logo,
-                  nav_bar, screen, source_line, surface_field, top_bar, zoom_badge)
+from ..ui import (H, NAV_PAINTING, T, V, body, bottom_sheet, compact, cropped_image, glass,
+                  hide_nav_while_typing, icon, logo, nav_bar, screen, source_line, surface_field, top_bar,
+                  zoom_badge)
 from .viewer import gallery_wall, open_viewer
 
 INFO_BG = "#F3EADB,0.86"     # thẻ tư liệu: be ấm, hơi đậm hơn bong bóng AURA
@@ -536,6 +537,13 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
             await asyncio.sleep(wait)
             await scroll(duration=0)
 
+    async def keyboard_up() -> None:
+        """Bàn phím vừa mở (thanh điều hướng đã ẩn): chờ bàn phím trượt lên xong rồi đưa tin nhắn cuối
+        lên sát ô nhập, như các app nhắn tin. Cuộn thêm lần nữa phòng khi trình duyệt co màn hình chậm."""
+        for wait, duration in ((0.25, 220), (0.5, 0)):
+            await asyncio.sleep(wait)
+            await scroll(duration=duration)
+
     def confirm_restart(e=None) -> None:
         async def do(e2):
             app.page.pop_dialog()
@@ -607,7 +615,9 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
     app.page.run_task(start)
     # Máy tính / màn hình rộng: tranh lớn treo bên trái (phóng to được), cuộc trò chuyện bên phải.
     aside = gallery_wall(app, p) if app.page_width >= WIDE_W else None
+    nav = nav_bar(app, NAV_PAINTING)
+    hide_nav_while_typing(app, field, nav, on_hide=keyboard_up)
     return screen(f"/chat/{p.id}", content,
                   top=top_bar("Trò chuyện về tranh", on_back=app.back_handler, trailing="info",
                               on_trailing=lambda e: bottom_sheet(app.page, "AURA hỏi, bạn nhìn", ABOUT)),
-                  footer=footer, nav=nav_bar(app, NAV_PAINTING), aside=aside)
+                  footer=footer, nav=nav, aside=aside)

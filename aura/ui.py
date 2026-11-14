@@ -324,6 +324,33 @@ def nav_bar(app, active: int) -> ft.Container:
     return bar
 
 
+def hide_nav_while_typing(app, field: ft.TextField, nav: ft.Control, on_hide=None) -> None:
+    """Màn chat trên điện thoại (thanh điều hướng nằm dưới ô nhập): bàn phím mở thì ẩn thanh để ô nhập
+    nằm sát bàn phím và đoạn chat rộng chỗ hơn; bàn phím đóng thì hiện lại. `on_hide` (hàm async) chạy
+    sau khi ẩn, vd cuộn về tin nhắn cuối để đoạn chat "đi lên" cùng bàn phím.
+
+    Hai cách biết bàn phím mở/đóng: ô nhập được chọn / bỏ chọn (on_focus / on_blur), và trình duyệt báo
+    phần màn hình bị bàn phím che (app.on_keyboard, xem AuraApp._on_media). Cách thứ hai cần cho Android:
+    tắt bàn phím bằng nút Back thì ô nhập vẫn đang được chọn, không có on_blur."""
+    if FRAME_W.get():                        # màn rộng: thanh ở góc trên, không vướng bàn phím
+        return
+
+    def set_shown(shown: bool) -> None:
+        if nav.visible == shown:
+            return
+        nav.visible = shown
+        try:
+            nav.update()
+        except Exception:                    # màn đã đóng
+            return
+        if not shown and on_hide is not None:
+            app.page.run_task(on_hide)
+
+    field.on_focus = lambda e: set_shown(False)
+    field.on_blur = lambda e: set_shown(True)
+    app.on_keyboard = lambda opened: set_shown(not opened)
+
+
 def scan_hint(app) -> ft.Container:
     """Bong bóng mây nhỏ chỉ xuống nút Scan, gợi ý người mới. Bấm vào là tắt hẳn (nhớ trong trình duyệt).
     Dựng sẵn nhưng ẩn khi app chưa đọc xong bộ nhớ trình duyệt, đọc xong mới hiện dần (app._reveal_hints)."""
@@ -547,8 +574,10 @@ def screen(route: str, content: ft.Control, *, top: ft.Control | None = None,
     if footer is not None:
         parts.append(footer)
     if nav is not None and not fw and footer is not None:
-        parts.append(ft.Container(ft.Row([nav], alignment=ft.MainAxisAlignment.CENTER),
-                                  padding=ft.Padding.only(bottom=NAV_GAP)))
+        # Khoảng hở dưới thanh là lề của chính thanh: ẩn thanh (bàn phím mở, xem hide_nav_while_typing)
+        # thì hàng này cao 0, ô nhập nằm sát bàn phím.
+        nav.margin = ft.Margin.only(bottom=NAV_GAP)
+        parts.append(ft.Row([nav], alignment=ft.MainAxisAlignment.CENTER))
     if MOCK_DEVICE:
         parts.append(_home_indicator())
     col = ft.Column(parts, spacing=0, expand=True,

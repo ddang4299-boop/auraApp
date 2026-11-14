@@ -17,8 +17,8 @@ import flet as ft
 from ..data import ALL_PAINTINGS, PAINTINGS
 from ..theme import BG, GLASS, GLASS_EDGE, INK, MAX_W, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE, WINE_LIGHT
 from ..topics import ALL as TOPICS
-from ..ui import (H, NAV_ASK, T, V, body, compact, glass, icon, kicker, logo, nav_bar, screen, surface_field,
-                  top_bar)
+from ..ui import (H, NAV_ASK, T, V, body, compact, glass, hide_nav_while_typing, icon, kicker, logo, nav_bar,
+                  screen, surface_field, top_bar)
 from .chat import _appear, _prompt_chip, _user_bubble
 
 STARTERS = [
@@ -262,6 +262,13 @@ def build(app, q) -> ft.View:
             await asyncio.sleep(wait)
             await scroll(duration=0)
 
+    async def keyboard_up() -> None:
+        """Bàn phím vừa mở (thanh điều hướng đã ẩn): chờ bàn phím trượt lên xong rồi đưa tin nhắn cuối
+        lên sát ô nhập, như các app nhắn tin. Cuộn thêm lần nữa phòng khi trình duyệt co màn hình chậm."""
+        for wait, duration in ((0.25, 220), (0.5, 0)):
+            await asyncio.sleep(wait)
+            await scroll(duration=duration)
+
     def confirm_clear(e=None) -> None:
         async def do(e2):
             app.page.pop_dialog()
@@ -342,5 +349,7 @@ def build(app, q) -> ft.View:
     sync(animate=False)
     app.on_reconnect = scroll_end
     app.page.run_task(start)
+    nav = nav_bar(app, NAV_ASK)
+    hide_nav_while_typing(app, field, nav, on_hide=keyboard_up)
     return screen("/ask", content, top=top_bar("Hỏi Aura", on_back=app.back_handler),
-                  footer=footer, nav=nav_bar(app, NAV_ASK))
+                  footer=footer, nav=nav)
