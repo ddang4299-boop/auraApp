@@ -157,6 +157,9 @@ class AuraApp:
         # để xử lý lúc đó (chat: cuộn về tin nhắn cuối).
         self.on_reconnect = None
         page.on_connect = self._on_connect
+        # (route, hàm) do màn đang mở gắn vào: rời màn đó bằng nút Quay lại / Back của trình duyệt thì gọi hàm
+        # trước; hàm trả True = đã xử lý (vd mở bảng tổng kết khi chat còn dang dở), không rời màn. Xem _guarded.
+        self.leave_guard = None
         # Lúc mới mở, trình duyệt/điện thoại có thể báo bề rộng tạm (vd 164px) rồi mới báo bề rộng
         # thật: khi bề rộng đổi thì dựng lại các màn để ảnh/lưới tính theo đúng khổ màn hình.
         self._laid_out_width = self.page_width
@@ -236,7 +239,22 @@ class AuraApp:
         """Đánh dấu dữ liệu dùng chung vừa đổi: các màn cũ trong stack sẽ dựng lại khi quay về."""
         self._epoch += 1
 
-    def back(self) -> None:
+    def _guarded(self) -> bool:
+        """Màn đang mở muốn hỏi trước khi rời (leave_guard, vd chat còn dang dở thì hiện bảng tổng kết)?
+        True = màn đó đã xử lý (đã mở bảng), KHÔNG rời màn lần này."""
+        g = self.leave_guard
+        views = self.page.views
+        if not g or not views or views[-1].route != g[0]:
+            return False
+        try:
+            return bool(g[1]())
+        except Exception as e:
+            print(f"[app] leave_guard lỗi: {e}")
+            return False
+
+    def back(self, force: bool = False) -> None:
+        if not force and self._guarded():
+            return
         views = self.page.views
         if len(views) > 1:
             views.pop()
@@ -335,6 +353,12 @@ class AuraApp:
             del self._echo[:self._echo.index(route) + 1]
             return
         self._url = route              # người dùng bấm Back/Forward của trình duyệt, mở link...
+        views = self.page.views
+        if len(views) > 1 and views[-2].route == route and self._guarded():
+            # nút Back của trình duyệt / điện thoại ở màn còn dang dở: màn đã mở bảng hỏi, giữ nguyên màn
+            # và đưa địa chỉ trình duyệt về lại màn này
+            self._sync_url(views[-1].route)
+            return
         self._show(route)
 
     def _show(self, route: str) -> None:

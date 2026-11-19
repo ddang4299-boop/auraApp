@@ -23,6 +23,17 @@ class Detail:
 
 
 @dataclass
+class ChatFocus:
+    """Ảnh chuyên biệt AURA tự mở trong chat khi tới đúng một câu hỏi của kịch bản (vd thí nghiệm che mắt:
+    chỉ để lại vùng khóe miệng). crop = (x0, y0, x1, y1) theo tỉ lệ 0..1 của ảnh gốc."""
+    key: str
+    badge: str            # huy hiệu trên thẻ (viết hoa khi hiện)
+    title: str            # tên vùng ảnh (nút phóng to, tiêu đề bảng phóng to)
+    crop: tuple[float, float, float, float]
+    caption: str          # lời dẫn quan sát dưới ảnh
+
+
+@dataclass
 class Hotspot:
     n: int
     x: float          # tâm điểm, tỉ lệ 0..1 theo ảnh
@@ -70,6 +81,8 @@ class Painting:
     museum: str = ""
     # Nhánh trong kịch bản chatbot (Chatbot/scripts/*.json) -> key của Detail để đính kèm ảnh
     chat_branches: dict[str, str] = field(default_factory=dict)
+    # Câu hỏi trong kịch bản chatbot -> ảnh chuyên biệt AURA tự mở khi hỏi câu đó (ưu tiên hơn chat_branches)
+    chat_focus: dict[str, ChatFocus] = field(default_factory=dict)
     # Câu hỏi nhanh dưới ô chat (giọng người xem hỏi AURA), giúp người mới có chỗ bắt đầu.
     # Nên chọn câu mà kho tư liệu của tranh trả lời được.
     quick_prompts: list[str] = field(default_factory=list)
@@ -130,6 +143,24 @@ MONA_LISA = Painting(
     museum=LOUVRE,
     chat_branches={"BRANCH_2A": "face", "BRANCH_2B": "hands", "BRANCH_2C": "dress",
                    "BRANCH_2D": "landscape", "BRANCH_3C": "landscape"},
+    # Thí nghiệm thị giác ở nhánh gương mặt: Q2A.4_A che mắt, chỉ để lại khóe miệng (vùng cắt bắt đầu dưới
+    # đuôi mắt, kiểm tra trên ảnh images/mona_lisa.jpg); Q2A.5_A mở lại cả gương mặt để đối chiếu. Trả lời
+    # "Không" ở Q2A.4_A thì đi thẳng tới Q2A.6_A (so hai phần của gương mặt): mở lại gương mặt ở đó
+    # (đã mở ở Q2A.5_A thì adapter không mở lần nữa).
+    chat_focus={
+        "Q2A.4_A": ChatFocus("mouth", "Thí nghiệm thị giác · Tách riêng khóe miệng", "Khóe miệng",
+                             (0.35, 0.27, 0.63, 0.36),
+                             "Phần mắt đã được che đi, chỉ còn đôi môi và hai khóe miệng. Nhìn chậm vào chỗ khóe môi "
+                             "tan vào bóng tối rồi tự hỏi: cảm xúc ban đầu còn ở đó không?"),
+        "Q2A.5_A": ChatFocus("face-again", "Đối chiếu · Mở lại toàn cảnh gương mặt", "Gương mặt",
+                             (0.24, 0.20, 0.70, 0.36),
+                             "Đôi mắt đã hiện ra trở lại. Nhìn mắt và miệng cùng lúc, xem cảm nhận của bạn có "
+                             "đổi khác so với lúc chỉ thấy khóe miệng không."),
+        "Q2A.6_A": ChatFocus("face-again", "Đối chiếu · Mở lại toàn cảnh gương mặt", "Gương mặt",
+                             (0.24, 0.20, 0.70, 0.36),
+                             "Đôi mắt đã hiện ra trở lại. Đặt phần mắt cạnh phần miệng, xem mỗi phần gợi cho bạn "
+                             "cảm giác gì."),
+    },
     # mỗi câu khớp một thẻ trong kho tư liệu của kịch bản (C1, C2, C8, C4, C5, C9, C7)
     aliases=("Mona Lisa", "Monna Lisa", "La Gioconda", "Gioconda", "La Joconde", "Joconde"),
     quick_prompts=["Người phụ nữ trong tranh là ai?",

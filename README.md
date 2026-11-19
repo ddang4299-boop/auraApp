@@ -51,7 +51,8 @@ aura/
     onboarding.py       Hướng dẫn 4 bước cho người mở app lần đầu
     painting.py         Tổng quan tranh
     viewer.py           Xem tranh phóng to
-    chat.py             Trò chuyện về tranh (Socrates quanh một bức, câu hỏi nhanh, bắt đầu lại)
+    chat.py             Trò chuyện về tranh (Socrates quanh một bức, câu hỏi nhanh, bắt đầu lại,
+                        tạm dừng & tổng kết 5 tiêu chí, thẻ ảnh thí nghiệm thị giác)
     ask.py              Hỏi Aura: hỏi đáp mở về Phục Hưng, tả tranh để AURA đoán tên và mở đúng bức
     scan.py             Scan tác phẩm: nhận ảnh, màn chờ, kết quả nhận diện (chỉ hiện tranh tìm được)
     sources.py          Tư liệu: các thẻ tư liệu chatbot dựa vào khi trả lời
@@ -64,6 +65,7 @@ Chatbot/                Chatbot Socrates chạy theo kịch bản JSON
   aura_adapter.py       Cầu nối chatbot với màn chat (AuraChatbotEngine)
   engine.py, hub.py     Bộ máy chạy kịch bản, chọn tranh
   generic.py            Hội thoại Socrates có AI cho tranh chưa có kịch bản JSON (lộ trình dựng từ data.py)
+  journey.py            Tạm dừng / tiếp tục giữa chừng và đánh giá ngầm 5 tiêu chí (dùng chung cho 2 engine)
   general.py            Hỏi Aura: hỏi đáp mở + nhận diện tranh từ mô tả (kiểm lại với Kho tranh)
   qa.py                 Trả lời câu hỏi gõ tay dựa trên tư liệu của tranh (RAG) rồi bắc cầu về câu đang hỏi
   llm.py                Gọi LLM (tuỳ chọn), nhiều key / nhiều nhà cung cấp dự phòng
@@ -136,7 +138,23 @@ Lần đầu mở app có hướng dẫn 4 bước (Tiếp theo / Quay lại / B
   gợi mở mới dẫn về lộ trình. Thông tin ngoài tư liệu được gắn nhãn "Kiến thức chung"; con số không
   có trong tư liệu (kích thước, tuổi...) thì không đoán. Không có AI vẫn chạy bằng lời viết sẵn.
 - Muốn đính kèm ảnh chi tiết khi hội thoại vào một nhánh, khai báo `chat_branches` của tranh
-  trong `aura/data.py` (ví dụ `"BRANCH_2A": "face"`).
+  trong `aura/data.py` (ví dụ `"BRANCH_2A": "face"`). Muốn AURA tự mở một ảnh chuyên biệt đúng lúc hỏi một
+  câu, khai báo `chat_focus` (ví dụ Mona Lisa: `Q2A.4_A` che mắt, chỉ để lại vùng khóe miệng
+  `(0.35, 0.27, 0.63, 0.36)` kèm huy hiệu "Thí nghiệm thị giác" và nút phóng to; `Q2A.5_A` mở lại cả gương mặt).
+- **Lời phản hồi:** lời dặn AI trong `engine.py` (`SYSTEM`) đặt giọng AURA: người bạn đồng hành ấm áp, xưng
+  "mình" gọi "bạn", gọi tên đúng chi tiết/cảm xúc người xem vừa nói rồi nối mềm với bức tranh, không phán
+  đúng/sai, không mở đầu bằng câu đệm rập khuôn (code cũng tự bỏ câu đệm kiểu "Cảm ơn bạn đã chia sẻ").
+- **Tạm dừng giữa chừng** (`Chatbot/journey.py`): người xem nhắn "tạm nghỉ", "để khi khác", "bận rồi",
+  "thôi nhé"... (AI nhận ra cả câu nói vòng) thì AURA không kết thúc mà tạm dừng, giữ nguyên câu đang dở và
+  hiện thẻ tổng kết hỏi có muốn tiếp tục. Nhắn "tiếp tục" (hoặc trả lời luôn câu đang dở) là đi tiếp, lịch sử
+  giữ nguyên. Nút **Tạm dừng & Đánh giá** cạnh "Bắt đầu lại", và nút quay lại / Back của trình duyệt khi chat
+  còn dang dở, mở cùng bảng tổng kết; **Tạm nghỉ & Lưu lại** cất cuộc trò chuyện rồi quay về màn trước.
+- **Đánh giá ngầm 5 tiêu chí** (chỉ hiện khi tạm dừng / kết thúc, không chấm đúng sai): quan sát chi tiết
+  (vùng & chi tiết đã nhìn kỹ), cảm nhận cá nhân (ấn tượng đầu, các câu tự diễn giải có lý do), kỹ thuật &
+  bút pháp (thẻ Sfumato, phối cảnh khí quyển, bố cục; nhánh bố cục - màu sắc), bối cảnh & lịch sử (các thẻ tư
+  liệu còn lại), tư duy đa chiều (thí nghiệm đổi góc nhìn, so sánh hai chi tiết, nhìn lại ấn tượng đầu). Mức
+  tiếp cận tổng = trung bình 5 tiêu chí: Khởi đầu ấn tượng → Đang cảm thụ sâu dần → Khám phá sắc sảo → Thấu
+  cảm trọn vẹn.
 
 ```bash
 python -m Chatbot.cli_demo          # chat thử trong terminal

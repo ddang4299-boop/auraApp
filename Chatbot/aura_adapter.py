@@ -30,21 +30,15 @@ from aura.data import Painting
 
 from .general import GeneralGuide
 from .generic import FOOTNOTE_RE, PaintingSocratic
+from .journey import PAUSE_LEAD, REST_CHIP, RESUME_CHIP, RESUME_QUESTION
 from .library import EXIT_Q
 from aura.socratic import (AuraTurn, Choice, DetailAttachment, Info, Message, ScriptedSocraticEngine,
                            SocraticEngine, Summary)
 
-# Câu đệm DỰ PHÒNG trước câu hỏi kế tiếp, chỉ dùng khi engine không có lời phản hồi riêng
-# (result["feedback"]: lời viết sẵn cho từng lựa chọn trong kịch bản, hoặc lời AI viết).
-ANSWER_ACKS = [
-    "Cảm ơn bạn đã chia sẻ.",
-    "Cảm nhận đó rất đáng để nhìn tiếp.",
-    "Mình ghi nhận cảm nhận đó của bạn.",
-    "Cảm ơn bạn, mình cùng nhìn tiếp nhé.",
-    "Mình hiểu cảm nhận của bạn.",
-    "Cảm ơn bạn đã dành thời gian quan sát.",
-]
-FIRST_ACK = "Cảm ơn bạn. Mình cùng bắt đầu nhé."
+# Lời phản hồi cho mỗi câu trả lời do engine viết (result["feedback"]: lời viết sẵn cho từng lựa chọn trong kịch
+# bản, lời AI viết, hoặc nhắc lại ý người xem khi không có AI). Không còn xoay vòng câu đệm chung chung kiểu
+# "Cảm ơn bạn đã chia sẻ": không có lời phản hồi riêng thì đi thẳng vào câu hỏi kế.
+FIRST_ACK = "Mình cùng bắt đầu từ cái nhìn đầu tiên nhé."
 NAV_ACKS = ["Được, mình cùng đi theo hướng đó nhé.", "Mình cùng chuyển sang hướng đó nhé."]
 CONTEXT_ACK = "Mình chia sẻ thêm một chút thông tin để bạn tham khảo nhé."
 
@@ -61,9 +55,17 @@ class _Session:
     last_branch: Optional[str] = None               # nhánh đã đính kèm ảnh gần nhất
     replies: int = 0                                # số lượt người dùng đã gửi
     ack_i: int = 0                                  # xoay vòng câu đệm để không lặp
+    last_focus: Optional[str] = None                # ảnh chuyên biệt (Painting.chat_focus) đã mở gần nhất
 
 
 GENERIC = "generic"     # script_id của phiên chạy bằng engine chung (tranh chưa có kịch bản JSON)
+
+
+def _final(progress: Optional[dict]) -> Optional[dict]:
+    """Tổng kết lúc kết thúc hành trình: chỉ phần đánh giá, không kèm câu hỏi "có muốn tiếp tục không"."""
+    if not progress:
+        return None
+    return {k: v for k, v in progress.items() if k not in ("question", "actions")}
 
 
 def summary_text(a: dict) -> str:
@@ -150,7 +152,7 @@ class AuraChatbotEngine:
             # tranh chưa có kịch bản riêng: lộ trình chung dựng từ dữ liệu tranh, có AI thì trả lời 3 bước
             desc, state = self.generic.start(painting)
             self._sessions[painting.id] = _Session(GENERIC, state)
-            return self._generic_turn(painting, desc)
+            return self._generic_turn(painting, desc, self.progress(painting))
         r = await self._run(self.hub.start, script_id)
         session = _Session(script_id, r["state"])
         self._sessions[painting.id] = session
@@ -164,7 +166,7 @@ class AuraChatbotEngine:
         if session.script_id == GENERIC:
             desc, session.state = await self._run(self.generic.reply, painting, session.state, user_text)
             session.replies += 1
-            return self._generic_turn(painting, desc)
+            return self._generic_turn(painting, desc, self.progress(painting))
         user_input = self._as_input(session, user_text)
         # Đang ở menu chọn hướng (Q2.F, danh sách chi tiết...) thì câu trả lời là chọn hướng, không phải cảm nhận
         at_menu = (session.state.get("node") or {}).get("id") in (EXIT_Q, "BRANCH_LIST", "BRIDGE")
@@ -183,7 +185,7 @@ class AuraChatbotEngine:
             return None
         sig = self._generic_sig(painting_id) if s.script_id == GENERIC else self._sig(s.script_id)
         return {"script": s.script_id, "sig": sig, "state": s.state, "chips": s.chips,
-                "last_branch": s.last_branch, "replies": s.replies, "ack_i": s.ack_i}
+                "last_branch": s.last_branch, "replies": s.replies, "ack_i": s.ack_i, "last_focus": s.last_focus}
 
     def import_session(self, painting: Painting, data: Optional[dict]) -> bool:
         """Nạp lại phiên đã cất. Từ chối (False) khi kịch bản đã đổi kể từ lúc cất: chỗ đang đứng
@@ -200,8 +202,24 @@ class AuraChatbotEngine:
             return False
         self._sessions[painting.id] = _Session(script_id, data["state"], list(data.get("chips") or []),
                                                data.get("last_branch"), int(data.get("replies") or 0),
-                                               int(data.get("ack_i") or 0))
+                                               int(data.get("ack_i") or 0), data.get("last_focus"))
         return True
+
+    def progress(self, painting: Painting) -> Optional[dict]:
+        """Tổng kết hành trình (đánh giá ngầm 5 tiêu chí) của cuộc trò chuyện đang mở, cho bảng "Tạm dừng & Đánh
+        giá" / thẻ tạm dừng trong chat. Kèm câu hỏi và hai lựa chọn của bảng. None: chưa có cuộc trò chuyện."""
+        s = self._sessions.get(painting.id)
+        if s is None:
+            return None
+        try:
+            if s.script_id == GENERIC:
+                data = self.generic.progress(painting, s.state)
+            else:
+                data = self.hub.engine(s.script_id).criteria(s.state)
+        except Exception as e:                       # state cũ / hỏng: không làm hỏng màn chat
+            print(f"[chatbot] Không tính được tổng kết: {e}")
+            return None
+        return {**data, "question": RESUME_QUESTION, "actions": [RESUME_CHIP, REST_CHIP]}
 
     def reset(self, painting_id: str) -> None:
         """Quên phiên chat của tranh (người dùng bấm "Bắt đầu lại" hoặc đăng xuất)."""
@@ -241,11 +259,14 @@ class AuraChatbotEngine:
         return PaintingSocratic.signature(p) if p else ""
 
     @staticmethod
-    def _generic_turn(painting: Painting, desc: dict) -> AuraTurn:
+    def _generic_turn(painting: Painting, desc: dict, progress: Optional[dict] = None) -> AuraTurn:
         """Đổi mô tả lượt của engine chung sang AuraTurn cho màn chat."""
         p = painting
         paragraphs: list[str] = []
         infos: list[Info] = []
+        if desc.get("pause"):
+            # xin tạm dừng giữa chừng: thẻ tổng kết hành trình + câu hỏi có muốn tiếp tục (màn chat vẽ)
+            return AuraTurn([desc["lead"] or PAUSE_LEAD], stage=desc["stage"], progress=progress, paused=True)
         if desc["end"]:
             if desc["lead"]:
                 paragraphs.append(desc["lead"])
@@ -255,7 +276,8 @@ class AuraChatbotEngine:
                                             f"Bạn đã nhìn chậm “{p.title}” của {p.artist}: tách điều thấy khỏi "
                                             "điều đoán, rồi đối chiếu với tư liệu của bảo tàng.",
                                             action="Làm quiz nhỏ" if p.quiz else "Chia sẻ cảm nhận"),
-                            source=f"Nguồn: {p.museum} · Xem nguồn ↗")
+                            source=f"Nguồn: {p.museum} · Xem nguồn ↗",
+                            progress=_final(progress))
         if desc["lead"]:
             if desc["general"]:          # ngoài tư liệu của tranh: ghi rõ trên thẻ
                 infos.append(Info("Ngoài tư liệu của bức tranh", desc["lead"], general=True))
@@ -337,6 +359,8 @@ class AuraChatbotEngine:
         q = r["question"]
         engine_chips = q["suggestions"] if q else []
         node = r["state"].get("node") or {}
+        if r.get("paused"):
+            return engine_chips                      # "Tiếp tục hoàn thành" / "Tạm nghỉ & Lưu lại"
         if node.get("id") == "CROSS":
             # câu so sánh hai chi tiết: mời người dùng tự gõ; chip câu hỏi chung chung chỉ dẫn tới
             # "chưa có thông tin đáng tin cậy" nên không hiện
@@ -352,23 +376,27 @@ class AuraChatbotEngine:
 
     @staticmethod
     def _ack(session: _Session, r: dict, nav: bool, typed: bool = False) -> str:
-        """Câu đệm cho lượt vừa rồi. Rỗng khi engine đã có lời đệm riêng hoặc hội thoại kết thúc."""
-        if r["ended"] or r["ack"]:
+        """Câu đệm cho lượt vừa rồi. Rỗng khi engine đã có lời đệm riêng, đang tạm dừng hoặc hội thoại kết thúc."""
+        if r["ended"] or r["ack"] or r.get("paused"):
             return ""
         if r["contexts"]:
             # người xem tự gõ câu hỏi: thẻ trả lời thẳng câu đó, không cần câu đệm chung chung
             return "" if typed else CONTEXT_ACK
-        if session.replies == 1:
-            return FIRST_ACK
-        pool = NAV_ACKS if nav else ANSWER_ACKS
-        text = pool[session.ack_i % len(pool)]
-        session.ack_i += 1
-        return text
+        if nav:                                      # chọn hướng đi (menu): xác nhận ngắn
+            text = NAV_ACKS[session.ack_i % len(NAV_ACKS)]
+            session.ack_i += 1
+            return text
+        return FIRST_ACK if session.replies == 1 else ""
 
     def _to_turn(self, painting: Painting, session: _Session, r: dict, ack: str = "") -> AuraTurn:
         session.state = r["state"]
         q = r["question"]
         session.chips = self._chips(session, r)
+        if r.get("paused"):
+            # xin tạm dừng giữa chừng: lời AURA + thẻ tổng kết hành trình (5 tiêu chí) hỏi có muốn tiếp tục không;
+            # hai lựa chọn nằm trong thẻ (màn chat vẽ), không phải nút gợi ý thường
+            return AuraTurn([r["ack"] or PAUSE_LEAD], stage=max(0, min(3, int(r["stage"]))),
+                            progress=self.progress(painting), paused=True)
 
         # Phản hồi đúng câu trả lời vừa rồi (kịch bản viết sẵn hoặc AI viết). Có nó thì bỏ câu đệm chung chung.
         feedback = (r.get("feedback") or "").strip()
@@ -401,9 +429,11 @@ class AuraChatbotEngine:
             paragraphs.append(CLOSING_FALLBACK if r["ended"] else "Bạn muốn nhìn tiếp điều gì?")
 
         summary = None
+        progress = None
         if r["assessment"]:
             summary = Summary("Bạn vừa khám phá", summary_text(r["assessment"]),
                               action="Làm quiz nhỏ" if painting.quiz else "Chia sẻ cảm nhận")
+            progress = r["assessment"].get("criteria")      # kết thúc: thẻ tổng kết 5 tiêu chí (không hỏi tiếp)
 
         source = None
         if r["sources"] and not infos:     # có thẻ tư liệu thì thẻ đã ghi rõ chủ đề
@@ -421,15 +451,26 @@ class AuraChatbotEngine:
             done=bool(r["ended"]),
             infos=infos,
             info_at=info_at,
+            progress=progress,
         )
 
     @staticmethod
     def _attachment(painting: Painting, session: _Session, r: dict) -> Optional[DetailAttachment]:
-        """Đính kèm ảnh chi tiết khi hội thoại vừa chuyển sang một nhánh có ảnh tương ứng."""
+        """Đính kèm ảnh: ảnh chuyên biệt của đúng câu đang hỏi (Painting.chat_focus, vd thí nghiệm che mắt chỉ để
+        lại khóe miệng), không có thì ảnh chi tiết khi hội thoại vừa chuyển sang một nhánh có ảnh tương ứng."""
         branch = (r.get("detail") or {}).get("branch")
-        if not branch or branch == session.last_branch:
+        new_branch = bool(branch) and branch != session.last_branch
+        if new_branch:
+            session.last_branch = branch
+        qid = (r.get("question") or {}).get("id")
+        focus = painting.chat_focus.get(qid) if qid else None
+        if focus is not None and focus.key != session.last_focus:
+            # câu hỏi lại cùng câu (sau khi hỏi ngược, tạm dừng...) thì không mở lại: ảnh vẫn ở ngay phía trên
+            session.last_focus = focus.key
+            return DetailAttachment(focus.key, focus.crop, label=focus.title, badge=focus.badge,
+                                    caption=focus.caption, zoom_label=f"Phóng to {focus.title.lower()}")
+        if not new_branch:
             return None
-        session.last_branch = branch
         key = painting.chat_branches.get(branch)
         d = painting.details.get(key) if key else None
         if not d:

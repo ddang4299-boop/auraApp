@@ -5,7 +5,7 @@ import flet as ft
 
 from ..data import Painting
 from ..theme import BG, INK, MUTED, PRIMARY, TINT
-from ..ui import V, T, glass, icon, zoom_hint
+from ..ui import V, T, cropped_image, glass, icon, zoom_hint
 
 ZOOM_HINT = "Chụm 2 ngón tay hoặc cuộn chuột để phóng to, kéo để di chuyển"
 
@@ -61,6 +61,43 @@ def open_viewer(app, p: Painting, *, show_details: bool = True) -> None:
         items += [V(14), T("NHÌN KỸ MỘT CHI TIẾT", 9, 400, PRIMARY, ls=0.9), V(8),
                   ft.Row(chips, spacing=6, run_spacing=6, wrap=True,
                          alignment=ft.MainAxisAlignment.CENTER)]
+    app.page.show_dialog(ft.BottomSheet(
+        ft.Container(ft.Column(items, spacing=0, tight=True,
+                               horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+                     padding=ft.Padding.only(left=24, right=24, top=18, bottom=24)),
+        bgcolor=BG, scrollable=True, draggable=False, show_drag_handle=False,
+    ))
+
+
+def open_zoom(app, p: Painting, crop: tuple[float, float, float, float], title: str, kicker: str = "") -> None:
+    """Bảng trượt phóng to MỘT vùng của tranh (vd riêng khóe miệng trong thí nghiệm che mắt): chỉ vùng đó hiện ra,
+    chụm/kéo để phóng (tới 3 lần) và di chuyển. Chạy hoàn toàn trên máy người xem nên mượt, không rời màn chat."""
+    x0, y0, x1, y1 = crop
+    region_aspect = (x1 - x0) * p.aspect / (y1 - y0)       # rộng / cao của vùng cắt
+    page_h = app.page.height or 874
+    w = app.content_width - 16                              # chừa viền khung (framed, mat=8 mỗi bên)
+    h = min(w / region_aspect, page_h * 0.5)
+    w = h * region_aspect if h < w / region_aspect else w
+
+    def close(e=None):
+        app.page.pop_dialog()
+
+    head: list[ft.Control] = [T(kicker.upper(), 9, 600, PRIMARY, ls=1.0), V(4)] if kicker else []
+    items: list[ft.Control] = [
+        ft.Row([
+            ft.Column([*head, T(title, 21, 400, INK, serif=True, max_lines=1)],
+                      spacing=0, tight=True, expand=True),
+            ft.Container(icon("x", 22, INK), on_click=close, padding=4),
+        ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.START),
+        V(14),
+        framed(ft.Container(
+            # vùng cắt chỉ vài trăm điểm ảnh của ảnh gốc 800px: phóng quá 3 lần là vỡ hạt
+            ft.InteractiveViewer(cropped_image(p.image, p.aspect, w, h, crop, radius=0),
+                                 min_scale=1, max_scale=3, boundary_margin=0),
+            width=w, height=h, border_radius=4, clip_behavior=ft.ClipBehavior.HARD_EDGE), mat=8),
+        V(10),
+        zoom_hint(ZOOM_HINT),
+    ]
     app.page.show_dialog(ft.BottomSheet(
         ft.Container(ft.Column(items, spacing=0, tight=True,
                                horizontal_alignment=ft.CrossAxisAlignment.CENTER),

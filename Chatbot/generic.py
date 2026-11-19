@@ -10,7 +10,9 @@ Mỗi câu người xem GÕ TỰ DO được xử lý theo 3 bước (khi có AI
        chưa trả lời), không chép lại câu hỏi cũ.
 Bấm nút gợi ý thì không cần AI. Không có AI / AI lỗi thì vẫn đi tiếp bằng lời viết sẵn, không treo.
 
-Trạng thái là một dict nhỏ (JSON được) để app cất vào bộ nhớ trình duyệt: {"step", "ack_i", "shown"}.
+Trạng thái là một dict nhỏ (JSON được) để app cất vào bộ nhớ trình duyệt:
+    {"step", "ack_i", "shown", "paused", "log"}; log = các lượt người xem đã trả lời, dùng cho đánh giá ngầm
+    5 tiêu chí (progress()) và tạm dừng / tiếp tục giữa chừng (journey.py).
 """
 from __future__ import annotations
 
@@ -18,6 +20,8 @@ import json
 import re
 from typing import Callable, Optional
 
+from .journey import (PAUSE_AGAIN, PAUSE_LEAD, REST_CHIP, RESUME_CHIP, RESUME_LEAD, RESUME_QUESTION, depth_of,
+                      join_vi, report, sentence, wants_continue, wants_exit)
 from .qa import _terms, _words, ask_vi
 
 LLMFn = Callable[[str, str, int], str]
@@ -67,6 +71,10 @@ QUESTION_RE = re.compile(r"[?]|\b(gì|sao|nào|ai|đâu|bao giờ|bao nhiêu|có
                          r"|\b(không|ko|chưa|à|hả|nhỉ|hông)\s*$", re.I)
 # Hỏi lại cùng một ý mà không chép nguyên câu cũ
 REASK = ["Nhìn lại bức tranh thêm một chút nhé: ", "Thử quay về với bức tranh: ", "Mình hỏi theo cách khác nhé: "]
+# Đánh giá ngầm: câu gõ nói về cách vẽ (màu, ánh sáng, bố cục...)
+TECH_WORDS = re.compile(r"màu|ánh sáng|sáng tối|bóng|bố cục|đường nét|nét vẽ|kỹ thuật|chất liệu|sơn|phối cảnh|chiều sâu",
+                        re.I)
+LOG_MAX = 40          # chỉ giữ ngần này lượt gần nhất trong state (state được cất vào trình duyệt)
 
 SYSTEM = """Bạn là AURA, người bạn đồng hành nhìn tranh theo phương pháp Socrates.
 Tranh đang xem: “{title}” của {artist} ({year}), {museum}.
@@ -158,13 +166,14 @@ class PaintingSocratic:
 
     # ------------------------------------------------------------------ hội thoại
     def start(self, p) -> tuple[dict, dict]:
-        state = {"step": 0, "ack_i": 0, "shown": []}
+        state = {"step": 0, "ack_i": 0, "shown": [], "paused": False, "log": []}
         return self._turn(p, state, 0, lead=""), state
 
     def reply(self, p, state: dict, text: str) -> tuple[dict, dict]:
         state = dict(state)
         state.setdefault("ack_i", 0)
         state.setdefault("shown", [])
+        state["log"] = list(state.get("log") or [])
         steps = self.steps(p)
         i = max(0, min(int(state.get("step", 0)), len(steps) - 1))
         if steps[i].get("end"):
@@ -172,7 +181,20 @@ class PaintingSocratic:
         text = (text or "").strip()
         cur = steps[i]
         nxt = min(i + 1, len(steps) - 1)
+        # Đang tạm dừng: "tiếp tục" -> hỏi lại đúng câu đang dở; vẫn muốn nghỉ -> giữ chỗ; trả lời luôn -> đi tiếp
+        if state.get("paused"):
+            if wants_continue(text):
+                state["paused"] = False
+                # hỏi lại nguyên chặng đang dở (chặng đầu thì bỏ lời chào, chỉ giữ câu hỏi)
+                return self._turn(p, state, i, lead=RESUME_LEAD, ask=cur["q"] if i else self._core(cur["q"])), state
+            if wants_exit(text):
+                return self._pause(state, cur["stage"], again=True), state
+            state["paused"] = False
         chip = text in cur["choices"]
+        if not chip and wants_exit(text):
+            return self._pause(state, cur["stage"]), state
+        state["log"] = (state["log"] + [{"i": i, "c": chip, "t": text[:160], "d": 0 if chip else depth_of(text),
+                                         "q": not chip and bool(QUESTION_RE.search(text))}])[-LOG_MAX:]
         if text == LOOK_CHOICES[1] and cur.get("detail") and f"hint{i}" not in state["shown"]:
             # "cần nhìn kỹ hơn": chỉ chỗ nhìn và mở lại ảnh chi tiết, chưa đi tiếp (lần bấm sau mới qua)
             state["shown"] = state["shown"] + [f"hint{i}"]
@@ -199,6 +221,71 @@ class PaintingSocratic:
             bridge = ""                              # cầu nối lạc sang ý khác: dùng đúng câu hỏi của chặng mới
         general = res["source"] == "general" and not res["offtopic"]
         return self._turn(p, state, target, lead=res["reply"], ask=bridge, general=general), state
+
+    # ------------------------------------------------------------------ tạm dừng & đánh giá ngầm
+    @staticmethod
+    def _pause(state: dict, stage: int, again: bool = False) -> dict:
+        """Ngắt giữa chừng: giữ chặng đang dở; app hiện thẻ tổng kết (progress) + hỏi có muốn tiếp tục."""
+        state["paused"] = True
+        return {"lead": PAUSE_AGAIN if again else PAUSE_LEAD, "general": False, "question": RESUME_QUESTION,
+                "choices": [RESUME_CHIP, REST_CHIP], "stage": stage, "detail": None,
+                "info": None, "end": False, "pause": True}
+
+    def progress(self, p, state: dict) -> dict:
+        """Đánh giá ngầm 5 tiêu chí (journey.report) từ các lượt đã đi: không chấm đúng/sai."""
+        steps = self.steps(p)
+        log = [e for e in (state or {}).get("log") or [] if isinstance(e, dict)]
+        stage_of = lambda e: steps[max(0, min(int(e.get("i", 0)), len(steps) - 1))]["stage"]   # noqa: E731
+        looks = [k for k, s in enumerate(steps) if s["stage"] == 1]
+        looked = sorted({int(e["i"]) for e in log if int(e.get("i", -1)) in looks})
+        hints = sum(1 for e in log if e.get("t") == LOOK_CHOICES[1])
+        typed = [e for e in log if not e.get("c")]
+        deep = [e for e in typed if int(e.get("d", 0)) >= 2]
+        first = next((e for e in log if int(e.get("i", -1)) == 0), None)
+        context_done = any(stage_of(e) == 2 for e in log)
+        reflect_done = any(stage_of(e) == 3 for e in log)
+        tech = sum(1 for e in typed if TECH_WORDS.search(e.get("t", ""))) + \
+            (1 if first and first.get("t") == FIRST_CHOICES[1] else 0)
+        asked = sum(1 for e in typed if e.get("q"))
+        low = lambda t: t[:1].lower() + t[1:]                                    # noqa: E731
+        pts, full, notes = {}, {}, {}
+
+        pts["visual_observation"] = 2 * len(looked) + 0.5 * hints
+        full["visual_observation"] = 2 * max(1, len(looks))
+        titles = [low(p.look_points[looks.index(k)].title) for k in looked if looks.index(k) < len(p.look_points)]
+        notes["visual_observation"] = sentence([
+            looked and f"bạn đã nhìn kỹ {len(looked)}/{len(looks)} điểm nhìn: {join_vi(titles)}",
+            hints and "có lúc dừng lại nhìn kỹ hơn trước khi đi tiếp",
+        ], "Mình chưa cùng bạn soi kỹ điểm nhìn nào; cứ bắt đầu từ chỗ mắt bạn dừng lại lâu nhất.")
+
+        pts["emotional_perception"] = (2 if first else 0) + len(deep) + (1 if reflect_done else 0)
+        full["emotional_perception"] = 5
+        t = (first or {}).get("t", "")
+        notes["emotional_perception"] = sentence([
+            first and f"điều giữ ánh mắt bạn đầu tiên là “{t if len(t) <= 60 else t[:57].rstrip() + '…'}”",
+            deep and f"{len(deep)} lần bạn tự nói ra cảm nhận kèm lý do của riêng mình",
+        ], "Bạn chưa kể nhiều về cảm xúc của mình; chỉ một chữ thôi cũng đủ để bắt đầu.")
+
+        pts["technique_understanding"], full["technique_understanding"] = 1.5 * tech, 3
+        notes["technique_understanding"] = sentence([
+            tech and f"bạn đã để ý tới màu sắc, ánh sáng hay cách vẽ {tech} lần",
+        ], f"Thử hỏi AURA về màu sắc hay cách {p.artist} dùng ánh sáng nhé.")
+
+        pts["context_history"] = (2 if context_done else 0) + min(2, asked)
+        full["context_history"] = 4
+        notes["context_history"] = sentence([
+            context_done and "bạn đã đọc chuyện phía sau bức tranh",
+            asked and f"tự đặt {asked} câu hỏi cho AURA",
+        ], "Phần chuyện phía sau bức tranh vẫn đang chờ bạn ở chặng kế tiếp.")
+
+        late_deep = sum(1 for e in deep if stage_of(e) >= 2)
+        pts["critical_reflection"] = (2 if context_done else 0) + (1 if reflect_done else 0) + late_deep
+        full["critical_reflection"] = 4
+        notes["critical_reflection"] = sentence([
+            context_done and "bạn đã tự hỏi lại xem cảm nhận có đổi khi biết thêm bối cảnh",
+            reflect_done and "chọn ra điều đáng để người khác chú ý",
+        ], "Đi tiếp, bạn sẽ có dịp đối chiếu cảm nhận ban đầu với câu chuyện phía sau bức tranh.")
+        return report(pts, full, notes)
 
     # ------------------------------------------------------------------ chi tiết
     def _ask(self, p, cur: dict, nxt: dict, text: str) -> Optional[dict]:

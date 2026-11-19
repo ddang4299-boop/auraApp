@@ -16,7 +16,7 @@ from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MAX_W, MUTE
 from ..ui import (H, NAV_PAINTING, T, V, body, bottom_sheet, compact, cropped_image, glass,
                   hide_nav_while_typing, icon, logo, nav_bar, screen, source_line, surface_field, top_bar,
                   zoom_badge)
-from .viewer import gallery_wall, open_viewer
+from .viewer import gallery_wall, open_viewer, open_zoom
 
 INFO_BG = "#F3EADB,0.86"     # thẻ tư liệu: be ấm, hơi đậm hơn bong bóng AURA
 
@@ -128,8 +128,102 @@ def _info_card(info: Info) -> ft.Control:
         border_radius=12, padding=ft.Padding.only(left=14, right=14, top=11, bottom=13))
 
 
+def _focus_card(app, p: Painting, att, w: float) -> ft.Control:
+    """Thẻ ảnh chuyên biệt gắn theo câu hỏi (vd thí nghiệm che mắt): huy hiệu, riêng vùng ảnh cần nhìn,
+    lời dẫn quan sát, nút phóng to ngay tại chỗ (zoom & pan trên máy người xem, không rời màn chat)."""
+    x0, y0, x1, y1 = att.crop
+    region_aspect = (x1 - x0) * p.aspect / (y1 - y0)
+    h = min(200.0, (w - 2) / region_aspect)
+
+    def zoom(e=None):
+        open_zoom(app, p, att.crop, att.label, att.badge or "")
+
+    return glass(ft.Column([
+        ft.Container(ft.Row([icon("focus", 14, PRIMARY), H(7),
+                             T(att.badge.upper(), 9, 600, PRIMARY, ls=0.8, lh=1.3, expand=True)],
+                            spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                     bgcolor=TINT, border_radius=10, padding=ft.Padding.only(left=10, right=10, top=6, bottom=6)),
+        V(8),
+        cropped_image(p.image, p.aspect, w - 2, h, att.crop, radius=6,
+                      overlays=[zoom_badge(28, right=8, top=8)], on_click=zoom),
+        V(9),
+        T(att.caption or "", 12.5, 400, INK, lh=1.45),
+        V(10),
+        ft.Row([ft.Container(ft.Row([icon("zoom-in", 15, PRIMARY), H(8),
+                                     T(att.zoom_label or "Phóng to chi tiết", 11, 600, PRIMARY)],
+                                    spacing=0, tight=True, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                             bgcolor=TINT, height=32, border_radius=16, ink=True,
+                             padding=ft.Padding.only(left=12, right=14), on_click=zoom)], spacing=0),
+    ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+        radius=14, padding=ft.Padding.only(left=8, right=8, top=8, bottom=10))
+
+
+def _criteria_bar(c: dict) -> ft.Control:
+    """Một tiêu chí của bảng tổng kết: icon + tên + %, thanh tiến trình mảnh, lời nhận xét cụ thể."""
+    pct = max(0, min(100, int(c.get("pct") or 0)))
+    return ft.Column([
+        ft.Row([icon(c.get("icon") or "sparkles", 15, PRIMARY), H(8),
+                T(c.get("label") or "", 12, 600, INK, expand=True), T(f"{pct}%", 12, 600, PRIMARY)],
+               spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        V(6),
+        ft.ProgressBar(value=pct / 100, bar_height=5, color=PRIMARY, bgcolor=TINT, border_radius=3),
+        V(5),
+        T(c.get("note") or "", 11, 400, MUTED, lh=1.4),
+    ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+
+
+LEVEL_STEPS = ["Khởi đầu ấn tượng", "Đang cảm thụ sâu dần", "Khám phá sắc sảo", "Thấu cảm trọn vẹn"]
+
+
+def _progress_items(data: dict, kicker: str, *, ask: bool, on_continue=None, on_rest=None) -> list[ft.Control]:
+    """Nội dung bảng tổng kết hành trình (dùng chung cho thẻ trong chat và bảng trượt khi tạm dừng)."""
+    overall = max(0, min(100, int(data.get("overall") or 0)))
+    level = data.get("level") or LEVEL_STEPS[0]
+    k = LEVEL_STEPS.index(level) if level in LEVEL_STEPS else 0
+    # bốn nấc cấp độ cảm thụ: nấc đã tới tô đỏ rượu
+    steps = ft.Row([ft.Container(height=4, border_radius=2, expand=True, bgcolor=PRIMARY if i <= k else TINT)
+                    for i in range(len(LEVEL_STEPS))], spacing=4)
+    items: list[ft.Control] = [
+        T(kicker.upper(), 9, 600, PRIMARY, ls=1.0),
+        V(10),
+        ft.Row([T(f"{overall}%", 30, 400, PRIMARY, serif=True, lh=1.0), H(12),
+                ft.Column([T("MỨC ĐỘ TIẾP CẬN", 9, 600, MUTED, ls=0.9), V(3), T(level, 16, 400, INK, serif=True)],
+                          spacing=0, tight=True, expand=True)],
+               spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        V(10), steps, V(16),
+    ]
+    for i, c in enumerate(data.get("criteria") or []):
+        items += [V(14) if i else V(0), _criteria_bar(c)]
+    if ask:
+        cont, rest = (data.get("actions") or ["Tiếp tục hoàn thành", "Tạm nghỉ & Lưu lại"])[:2]
+        items += [
+            V(18), T(data.get("question") or "", 14, 500, PRIMARY, lh=1.4), V(12),
+            ft.Container(ft.Row([T(cont, 13, 600, WHITE), H(8), icon("arrow-up-right", 16, WHITE)], spacing=0,
+                                tight=True, alignment=ft.MainAxisAlignment.CENTER,
+                                vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                         height=44, border_radius=22, alignment=ft.Alignment.CENTER, ink=True, on_click=on_continue,
+                         gradient=ft.LinearGradient(begin=ft.Alignment.TOP_LEFT, end=ft.Alignment.BOTTOM_RIGHT,
+                                                    colors=[WINE_LIGHT, PRIMARY])),
+            V(8),
+            ft.Container(ft.Row([icon("bookmark", 15, PRIMARY), H(8), T(rest, 13, 600, PRIMARY)], spacing=0,
+                                tight=True, alignment=ft.MainAxisAlignment.CENTER,
+                                vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                         height=44, border_radius=22, bgcolor=SURFACE, border=ft.Border.all(1, BORDER),
+                         alignment=ft.Alignment.CENTER, ink=True, on_click=on_rest),
+        ]
+    return items
+
+
+def _progress_card(data: dict, kicker: str, **kw) -> ft.Control:
+    col = ft.Column(_progress_items(data, kicker, **kw), spacing=0, tight=True,
+                    horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+    return glass(col, radius=14, padding=ft.Padding.only(left=14, right=14, top=13, bottom=14), shadow=True)
+
+
 def _detail_card(app, p: Painting, att) -> ft.Control:
     w = app.content_width - 18
+    if att.badge:                            # ảnh chuyên biệt của câu hỏi (thí nghiệm thị giác...)
+        return _focus_card(app, p, att, w)
     return glass(ft.Column([
         T(att.label.upper(), 9, 600, PRIMARY, ls=0.9),
         V(7),
@@ -252,12 +346,14 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
             new.append(c)
         stage_holder.content = _stage_chips(st.stage)
         restart.visible = len(st.messages) > 1
+        pause_link.visible = in_progress(ignore_paused=True)
+        fit_title()
         return new
 
     def open_prompts() -> list[str]:
         """Câu hỏi nhanh đang mời được: chưa hỏi, không trùng nút gợi ý của lượt này, AURA đang rảnh."""
         last = st.messages[-1].turn if st.messages and st.messages[-1].role == "aura" else None
-        if not st.messages or st.thinking or (last is not None and last.done):
+        if not st.messages or st.thinking or (last is not None and (last.done or last.paused)):
             return []
         shown = {c.text.strip() for c in (last.choices if last else [])}
         return [x for x in p.quick_prompts if x not in st.asked and x not in shown]
@@ -422,6 +518,15 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                                    enabled=interactive and not st.thinking,
                                    on_click=lambda e, c=c, k=k, i=i: app.page.run_task(
                                        send, c.text, i, k)))
+        if t.progress:
+            # tạm dừng giữa chừng: tổng kết + hỏi có muốn tiếp tục (hai nút chỉ bấm được ở tin nhắn cuối);
+            # kết thúc hành trình: chỉ tổng kết
+            ask = t.paused and interactive and not st.thinking
+            cont = (t.progress.get("actions") or ["Tiếp tục hoàn thành"])[0]
+            out += [V(10), _progress_card(
+                t.progress, "Tổng kết hành trình tạm dừng" if t.paused else "Hành trình của bạn", ask=ask,
+                on_continue=lambda e, x=cont: app.page.run_task(send, x),
+                on_rest=lambda e: app.page.run_task(rest))]
         if t.summary:
             out += [V(13.5), _summary_card(app, p, t.summary)]
         if t.source:
@@ -567,6 +672,91 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                            on_click=confirm_restart, visible=len(st.messages) > 1,
                            padding=ft.Padding.symmetric(vertical=4))
 
+    # ---- Tạm dừng & tổng kết hành trình (đánh giá ngầm 5 tiêu chí, Chatbot/journey.py) ----------------------
+    progress_of = getattr(engine, "progress", None)        # engine mẫu (không có tổng kết) thì ẩn tính năng
+    sheet: dict = {"open": None}                            # bảng tổng kết đang mở (BottomSheet) hoặc None
+
+    def in_progress(ignore_paused: bool = False) -> bool:
+        """Cuộc trò chuyện đang dang dở: người xem đã trả lời ít nhất một lần và hành trình chưa kết thúc.
+        Vừa xin tạm dừng (thẻ tổng kết là tin cuối) thì coi như đã xem tổng kết rồi."""
+        if progress_of is None or not any(m.role == "user" for m in st.messages):
+            return False
+        last = st.messages[-1].turn if st.messages[-1].role == "aura" else None
+        if last is not None and (last.done or (last.paused and not ignore_paused)):
+            return False
+        return True
+
+    def close_journey() -> None:
+        if sheet["open"] is not None:
+            sheet["open"] = None
+            try:
+                app.page.pop_dialog()
+            except Exception:
+                pass
+
+    def open_journey(e=None, leaving: bool = False) -> bool:
+        """Bảng trượt "Tổng kết hành trình tạm dừng": mức tiếp cận, 5 tiêu chí, hỏi có muốn tiếp tục không."""
+        data = progress_of(p) if progress_of else None
+        if not data:
+            return False
+
+        def keep_going(e2=None):
+            close_journey()
+
+        sheet["open"] = ft.BottomSheet(
+            ft.Container(ft.Column([
+                ft.Container(ft.Container(width=36, height=4, bgcolor=BORDER, border_radius=2),
+                             alignment=ft.Alignment.CENTER),
+                V(16),
+                T("Tạm dừng một chút nhé" if leaving else "Hành trình của bạn đến lúc này", 23, 400, INK, serif=True),
+                V(6),
+                T(f"Cùng “{p.title}” · mọi điều bạn chia sẻ vẫn được giữ nguyên.", 12, 400, MUTED),
+                V(16),
+                *_progress_items(data, "Tổng kết hành trình tạm dừng", ask=True, on_continue=keep_going,
+                                 on_rest=lambda e2: app.page.run_task(rest)),
+            ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+                padding=ft.Padding.only(left=24, right=24, top=12, bottom=24)),
+            bgcolor=BG, show_drag_handle=False, scrollable=True,
+            on_dismiss=lambda e2: sheet.update(open=None))
+        app.page.show_dialog(sheet["open"])
+        return True
+
+    async def rest() -> None:
+        """Tạm nghỉ & Lưu lại: cất toàn bộ cuộc trò chuyện vào bộ nhớ máy rồi quay về màn trước; lần sau mở
+        lại vẫn tiếp tục đúng câu đang dở (engine giữ chỗ trong state đã cất)."""
+        was_open = sheet["open"] is not None
+        close_journey()
+        app.save_chats()
+        if was_open:
+            await asyncio.sleep(0.35)      # chờ bảng trượt đóng hẳn rồi mới đổi màn (đổi cùng lúc thì bảng bị kẹt)
+        if app.page.views and app.page.views[-1].route == f"/chat/{p.id}":
+            app.back(force=True)
+
+    def leave_guard() -> bool:
+        """Người xem rời màn (nút Quay lại, nút Back của trình duyệt/điện thoại) khi còn dang dở: mở bảng tổng
+        kết thay vì thoát ngay. Bảng đang mở mà bấm Back lần nữa thì cho rời (đã cất sẵn sau mỗi lượt)."""
+        if sheet["open"] is not None:
+            close_journey()
+            app.save_chats()
+            return False
+        if not in_progress():
+            return False
+        return open_journey(leaving=True)
+
+    # Hàng "Tiến trình" chật trên điện thoại: rút gọn chữ theo bề rộng (đo ở 320 / 402 px)
+    roomy = cw >= 380
+    pause_link = ft.Container(ft.Row([icon("pause", 13, MUTED), H(4),
+                                      T("Tạm dừng & Đánh giá" if cw >= 300 else "Đánh giá", 11, 500, MUTED,
+                                        no_wrap=True)],
+                                     spacing=0, tight=True, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                              on_click=open_journey, visible=in_progress(ignore_paused=True),
+                              padding=ft.Padding.symmetric(vertical=4))
+    progress_title = T("TIẾN TRÌNH TRÒ CHUYỆN", 9, 600, PRIMARY, ls=1.0, expand=True)
+
+    def fit_title() -> None:
+        """Màn hẹp: có thêm nút "Tạm dừng & Đánh giá" thì rút tiêu đề cho cả hàng vừa một dòng."""
+        progress_title.value = "TIẾN TRÌNH" if pause_link.visible and not roomy else "TIẾN TRÌNH TRÒ CHUYỆN"
+
     field = ft.TextField(hint_text="Bạn muốn hiểu thêm điều gì?", expand=True,
                          text_style=ft.TextStyle(size=13, color=INK, font_family="Inter",
                                                  letter_spacing=0),
@@ -600,7 +790,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         V(14),
         _context_card(app, p),
         V(18.2),
-        ft.Row([T("TIẾN TRÌNH TRÒ CHUYỆN", 9, 600, PRIMARY, ls=1.0, expand=True), restart],
+        ft.Row([progress_title, pause_link, H(12), restart],
                spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
         V(6),
         stage_holder,
@@ -612,6 +802,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                           padding=ft.Padding.only(left=24, right=24, top=10, bottom=10 if docked else 20.5))
     sync(animate=False)                    # tin nhắn cũ (khi quay lại màn chat) hiện ngay
     app.on_reconnect = scroll_end          # F5 / mạng nối lại khi đang ở màn chat: về tin nhắn cuối
+    app.leave_guard = (f"/chat/{p.id}", leave_guard)    # rời màn khi còn dang dở: hiện bảng tổng kết trước
     app.page.run_task(start)
     # Máy tính / màn hình rộng: tranh lớn treo bên trái (phóng to được), cuộc trò chuyện bên phải.
     aside = gallery_wall(app, p) if app.page_width >= WIDE_W else None

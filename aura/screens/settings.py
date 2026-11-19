@@ -19,6 +19,11 @@ ABOUT = [
     ("Phương pháp Socrates",
      "Khi trò chuyện về một bức tranh, AURA hỏi trước, gợi ý sau. Cuộc trò chuyện đi qua bốn chặng: Ấn tượng "
      "đầu → Tách chi tiết → Đối thoại → Mở rộng. Câu nào bạn tự trả lời được, AURA không nói thay."),
+    ("Tạm dừng & Đánh giá",
+     "Muốn nghỉ giữa chừng, bạn cứ nhắn \"tạm nghỉ\", \"để khi khác\" hay bấm Tạm dừng & Đánh giá (hoặc nút quay "
+     "lại). AURA cho xem chặng đường bạn đã đi theo 5 tiêu chí: quan sát chi tiết, cảm nhận cá nhân, kỹ thuật & "
+     "bút pháp, bối cảnh & lịch sử, tư duy đa chiều. Đây không phải điểm đúng/sai, chỉ cho biết bạn đã đi qua "
+     "những gì. Chọn Tạm nghỉ & Lưu lại thì lần sau mở lại vẫn tiếp tục đúng chỗ cũ."),
     ("Hỏi Aura",
      "Tab Hỏi Aura dành cho câu hỏi mở: kiến thức về thời Phục Hưng, về bất kỳ bức tranh nào trên thế giới, "
      "hoặc tả một bức tranh để AURA đoán tên và dẫn bạn tới đúng bức trong Kho tranh. Câu trả lời do AI soạn "
@@ -45,7 +50,8 @@ PRIVACY = [
      "Bạn có thể dùng AURA ở chế độ khách mà không cần đăng nhập."),
     ("Dữ liệu lưu trên thiết bị",
      "Hồ sơ, tranh đã lưu, các cuộc trò chuyện và câu hỏi ở Hỏi Aura được cất trong bộ nhớ của trình duyệt "
-     "(hoặc của ứng dụng) trên chính thiết bị này, để lần sau bạn mở lại vẫn tiếp tục được."),
+     "(hoặc của ứng dụng) trên chính thiết bị này, để lần sau bạn mở lại vẫn tiếp tục được. Bảng tổng kết 5 "
+     "tiêu chí được tính lại từ chính cuộc trò chuyện đó, không gửi đi đâu khác."),
     ("Câu hỏi gửi tới AI",
      "Khi bạn gõ câu hỏi hay câu trả lời, nội dung đó được gửi qua máy chủ của AURA tới một dịch vụ AI bên "
      "thứ ba (hiện là Groq, Google Gemini, OpenRouter hoặc OpenAI, tuỳ dịch vụ nào đang sẵn sàng) để soạn câu "

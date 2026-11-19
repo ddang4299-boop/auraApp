@@ -34,6 +34,11 @@ class DetailAttachment:
     detail_key: str
     crop: tuple[float, float, float, float]
     label: str = "Chi tiết tác phẩm"
+    # Thẻ ảnh chuyên biệt gắn theo câu hỏi (vd thí nghiệm che mắt, xem aura/data.py ChatFocus):
+    # có huy hiệu riêng, lời dẫn quan sát và nút phóng to ngay tại chỗ thay cho link sang màn chi tiết.
+    badge: str | None = None
+    caption: str | None = None
+    zoom_label: str | None = None
 
 
 @dataclass
@@ -62,6 +67,10 @@ class AuraTurn:
     done: bool = False
     infos: list[Info] = field(default_factory=list)   # thẻ tư liệu, hiện trước đoạn thứ info_at
     info_at: int = 0
+    # Tổng kết hành trình (đánh giá ngầm 5 tiêu chí, Chatbot/journey.py): {"overall", "level", "criteria": [...]}.
+    # paused = người xem vừa xin tạm dừng giữa chừng: thẻ tổng kết kèm câu hỏi có muốn tiếp tục không.
+    progress: dict | None = None
+    paused: bool = False
 
 
 @dataclass
@@ -87,12 +96,15 @@ def message_from_dict(d: dict) -> Message:
             choices=[Choice(c["label"], c.get("message")) for c in t.get("choices") or []],
             stage=int(t.get("stage") or 0),
             attachment=DetailAttachment(att["detail_key"], tuple(att["crop"]),
-                                        att.get("label") or "Chi tiết tác phẩm") if att else None,
+                                        att.get("label") or "Chi tiết tác phẩm", att.get("badge"),
+                                        att.get("caption"), att.get("zoom_label")) if att else None,
             summary=Summary(**t["summary"]) if t.get("summary") else None,
             source=t.get("source"),
             done=bool(t.get("done")),
             infos=[Info(i["topic"], i["text"], bool(i.get("general"))) for i in t.get("infos") or []],
             info_at=int(t.get("info_at") or 0),
+            progress=t.get("progress") if isinstance(t.get("progress"), dict) else None,
+            paused=bool(t.get("paused")),
         )
     return Message(str(d["role"]), str(d.get("text") or ""), turn)
 
