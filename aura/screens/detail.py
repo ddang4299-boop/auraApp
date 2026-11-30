@@ -5,7 +5,7 @@ import flet as ft
 
 from ..data import DEFAULT_ID, PAINTINGS
 from ..theme import GLASS, GLASS_EDGE, GLASS_STRONG, BEIGE, BORDER, INK, MUTED, PRIMARY, RADIUS, SURFACE, WHITE
-from ..ui import (H, T, V, body, NAV_PAINTING, nav_bar, cropped_image, icon, kicker, screen, top_bar)
+from ..ui import (H, T, V, body, NAV_PAINTING, nav_bar, cropped_image, icon, kicker, push, screen, top_bar)
 
 ZOOMS = [1, 2, 3, 4]
 BASE_ZOOM = 2            # vùng crop trong dữ liệu tương ứng mức 2×
@@ -46,8 +46,8 @@ def build(app, q, pid: str = DEFAULT_ID, key: str = "") -> ft.View:
                          height=(y1 - y0) * THUMB_H, border=ft.Border.all(2, WHITE)),
         ], width=THUMB_W, height=THUMB_H)
         zoom_label.value = f"{state['zoom']}×"
-        if update:
-            app.page.update()
+        if update:                         # chỉ ảnh phóng to, ảnh thu nhỏ và nhãn mức zoom
+            push(app, img_holder, thumb_holder, zoom_label)
 
     def change(step: int):
         i = ZOOMS.index(state["zoom"]) + step

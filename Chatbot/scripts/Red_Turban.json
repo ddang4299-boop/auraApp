@@ -1,0 +1,4302 @@
+{
+  "meta": {
+    "app_name": "AURA",
+    "target_artwork": "Người đàn ông đội khăn đỏ",
+    "artist": "Jan van Eyck",
+    "language": "vi",
+    "version": "1.0",
+    "purpose": "Kịch bản hội thoại để chat AI dẫn dắt người dùng khám phá tác phẩm: cung cấp thông tin đúng lúc và đặt câu hỏi gợi mở, không kết luận thay người dùng. Tư liệu: mô tả tác phẩm NG222 của National Gallery, London.",
+    "entry_point": {
+      "type": "question",
+      "id": "Q1"
+    },
+    "conventions": {
+      "next": "Mọi điều hướng đều có dạng {type, id}. type: question | branch | stage | end | dynamic (dynamic dùng key 'rule', xem navigation_schema.dynamic_rules).",
+      "default_next": "Điểm đến mặc định của câu hỏi nếu option được chọn không có 'next' riêng.",
+      "conditional_next": "Điều kiện bổ sung (ví dụ người dùng nhắc đến lịch sử) ưu tiên hơn default_next.",
+      "alternative_next": "Đường rẽ AI có thể đề nghị nhưng không ép (người dùng quyết định).",
+      "added_by_converter": "true = câu hỏi/nội dung kịch bản gốc còn thiếu, đã được bổ sung khi chuyển sang JSON. Cần team rà soát lại.",
+      "input_type": "choice_with_free_input: hiển thị options + cho nhập tự do. free_text: chỉ nhập tự do.",
+      "context": "Danh sách mã context (C1-C10) cần hiển thị TRƯỚC câu hỏi kế tiếp.",
+      "artwork": "meta.artwork: dữ liệu nhận diện tác phẩm và mọi vùng zoom/crop; tọa độ đồng bộ với aura/data.py (details, chat_branches, chat_focus)."
+    },
+    "opening_question": "Chào bạn, mình là AURA. Hôm nay mình cùng nhau nhìn chậm bức Người đàn ông đội khăn đỏ nhé. Trước khi bắt đầu, bạn mong muốn tìm hiểu gì về bức tranh này?",
+    "starter_prompts": [
+      "Mình muốn tự cảm nhận bức tranh trước",
+      "Đây có phải tranh tự họa không?",
+      "Dòng chữ trên khung nghĩa là gì?",
+      "Chiếc khăn đỏ được vẽ thế nào?"
+    ],
+    "artwork": {
+      "app_painting_id": "red-turban",
+      "title_vi": "Người đàn ông đội khăn đỏ",
+      "title_original": "Portrait of a Man (Self Portrait?)",
+      "aliases": [
+        "Người đàn ông đội khăn đỏ",
+        "Man in a Red Turban",
+        "Portrait of a Man in a Red Turban",
+        "Red Turban",
+        "Portrait of a Man (Self Portrait?)"
+      ],
+      "artist": "Jan van Eyck",
+      "artist_dates": "hoạt động từ 1422, mất 1441",
+      "date": "1433",
+      "medium": "Sơn dầu trên gỗ (có lẽ gỗ sồi), khung nguyên bản",
+      "dimensions_cm": "26 × 19 (phần tranh)",
+      "museum": "National Gallery, London",
+      "inventory": "NG222",
+      "source_url": "https://www.nationalgallery.org.uk/paintings/jan-van-eyck-portrait-of-a-man-self-portrait",
+      "image": {
+        "file": "assets/images/red_turban.jpg",
+        "width_px": 800,
+        "height_px": 1022,
+        "aspect": 0.7828,
+        "sha1": "0e8d95855a84fe243101c5dac9189f37344b779b"
+      },
+      "recognition": {
+        "method": "SIFT: điểm đặc trưng của ảnh gốc tính sẵn trong aura/scan_refs.npz (chạy lại `python -m aura.vision` mỗi khi đổi ảnh)",
+        "scan_ref_id": "red-turban",
+        "dominant_colors": [
+          {
+            "hex": "#0d0909",
+            "share": 0.225
+          },
+          {
+            "hex": "#624525",
+            "share": 0.196
+          },
+          {
+            "hex": "#816035",
+            "share": 0.181
+          },
+          {
+            "hex": "#120f0e",
+            "share": 0.173
+          },
+          {
+            "hex": "#40130f",
+            "share": 0.123
+          },
+          {
+            "hex": "#b08f58",
+            "share": 0.102
+          }
+        ],
+        "visual_signature": [
+          "Khung đứng nhỏ có khung gỗ mạ vàng; chữ trên mép trên và mép dưới khung",
+          "Chân dung bán thân một người đàn ông lớn tuổi trên nền đen",
+          "Khăn quấn màu đỏ rực, nhiều nếp gấp, chiếm gần nửa trên bức tranh",
+          "Gương mặt quay ba phần tư, đôi mắt xanh nhìn thẳng ra người xem",
+          "Cổ áo cao viền lông nâu, áo choàng sẫm màu"
+        ]
+      },
+      "crop_convention": "(x0, y0, x1, y1) theo tỉ lệ 0..1 của ảnh gốc, gốc tọa độ ở góc trên-trái; crop_px là cùng vùng đó tính bằng điểm ảnh của tệp ảnh trong app",
+      "visual_details": [
+        {
+          "key": "face",
+          "title": "Ánh mắt và nếp nhăn",
+          "crop": {
+            "x0": 0.25,
+            "y0": 0.32,
+            "x1": 0.8,
+            "y1": 0.72
+          },
+          "crop_px": {
+            "x0": 200,
+            "y0": 327,
+            "x1": 640,
+            "y1": 736
+          },
+          "chat_crop": {
+            "x0": 0.22,
+            "y0": 0.35,
+            "x1": 0.72,
+            "y1": 0.58
+          },
+          "location": "Khuôn mặt ở giữa tranh, ngay dưới chiếc khăn đỏ.",
+          "observe": "Hãy nhìn đôi mắt và từng nếp nhăn trước khi đoán người này là ai.",
+          "hotspot": {
+            "n": 1,
+            "x": 0.5,
+            "y": 0.5
+          },
+          "branches": [
+            "BRANCH_2A",
+            "BRANCH_2E",
+            "BRANCH_3C"
+          ]
+        },
+        {
+          "key": "turban",
+          "title": "Chiếc khăn đỏ",
+          "crop": {
+            "x0": 0.15,
+            "y0": 0.1,
+            "x1": 0.9,
+            "y1": 0.48
+          },
+          "crop_px": {
+            "x0": 120,
+            "y0": 102,
+            "x1": 720,
+            "y1": 491
+          },
+          "chat_crop": {
+            "x0": 0.14,
+            "y0": 0.12,
+            "x1": 0.82,
+            "y1": 0.44
+          },
+          "location": "Phần khăn quấn trên đầu người đàn ông.",
+          "observe": "Những nếp gấp được tạo bằng nhiều lớp đỏ đậm nhạt khác nhau.",
+          "hotspot": {
+            "n": 2,
+            "x": 0.55,
+            "y": 0.28
+          },
+          "branches": [
+            "BRANCH_2B"
+          ]
+        },
+        {
+          "key": "collar",
+          "title": "Cổ áo lông và trang phục",
+          "crop": {
+            "x0": 0.15,
+            "y0": 0.46,
+            "x1": 0.86,
+            "y1": 0.89
+          },
+          "crop_px": {
+            "x0": 120,
+            "y0": 470,
+            "x1": 688,
+            "y1": 910
+          },
+          "chat_crop": {
+            "x0": 0.2,
+            "y0": 0.47,
+            "x1": 0.8,
+            "y1": 0.7
+          },
+          "location": "Phần dưới gương mặt: cổ áo cao viền lông nâu và chiếc áo choàng tối màu.",
+          "observe": "Bạn có thấy mép áo sơ mi trắng rất nhỏ ở cổ không?",
+          "hotspot": null,
+          "branches": [
+            "BRANCH_2C"
+          ]
+        },
+        {
+          "key": "frame",
+          "title": "Dòng chữ trên khung",
+          "crop": {
+            "x0": 0.1,
+            "y0": 0.0,
+            "x1": 0.9,
+            "y1": 0.22
+          },
+          "crop_px": {
+            "x0": 80,
+            "y0": 0,
+            "x1": 720,
+            "y1": 225
+          },
+          "chat_crop": {
+            "x0": 0.1,
+            "y0": 0.0,
+            "x1": 0.9,
+            "y1": 0.3
+          },
+          "location": "Mép trên của khung tranh, phía trên chiếc khăn đỏ.",
+          "observe": "Những chữ cái này trông như được khắc vào gỗ. Chúng được khắc hay được vẽ?",
+          "hotspot": {
+            "n": 3,
+            "x": 0.5,
+            "y": 0.03
+          },
+          "branches": [
+            "BRANCH_2D"
+          ]
+        }
+      ],
+      "chat_focus": [
+        {
+          "question": "Q2A.2_B",
+          "key": "wrinkles",
+          "badge": "Nhìn gần · Nếp nhăn quanh mắt",
+          "title": "Nếp nhăn quanh mắt",
+          "crop": {
+            "x0": 0.42,
+            "y0": 0.37,
+            "x1": 0.58,
+            "y1": 0.49
+          },
+          "crop_px": {
+            "x0": 336,
+            "y0": 378,
+            "x1": 464,
+            "y1": 501
+          },
+          "caption": "Ánh sáng từ một phía làm nổi lên từng nếp nhăn quanh đuôi mắt và mạch máu nhỏ ở thái dương."
+        },
+        {
+          "question": "Q2A.2_D",
+          "key": "stubble",
+          "badge": "Nhìn gần · Râu lún phún",
+          "title": "Cằm và khóe miệng",
+          "crop": {
+            "x0": 0.32,
+            "y0": 0.47,
+            "x1": 0.58,
+            "y1": 0.6
+          },
+          "crop_px": {
+            "x0": 256,
+            "y0": 480,
+            "x1": 464,
+            "y1": 613
+          },
+          "caption": "Nhìn thật gần cằm và má: những chấm nhỏ li ti là râu mới mọc."
+        },
+        {
+          "question": "Q2A.3_A",
+          "key": "eyes",
+          "badge": "Thí nghiệm thị giác · Tách riêng đôi mắt",
+          "title": "Đôi mắt",
+          "crop": {
+            "x0": 0.32,
+            "y0": 0.385,
+            "x1": 0.53,
+            "y1": 0.445
+          },
+          "crop_px": {
+            "x0": 256,
+            "y0": 393,
+            "x1": 424,
+            "y1": 455
+          },
+          "caption": "Phần còn lại của gương mặt đã được che đi, chỉ còn đôi mắt. Nhìn từng con ngươi một: chúng có cùng nhìn về một điểm không?"
+        },
+        {
+          "question": "Q2A.4_A",
+          "key": "face-again",
+          "badge": "Đối chiếu · Mở lại toàn cảnh gương mặt",
+          "title": "Gương mặt",
+          "crop": {
+            "x0": 0.22,
+            "y0": 0.35,
+            "x1": 0.72,
+            "y1": 0.58
+          },
+          "crop_px": {
+            "x0": 176,
+            "y0": 358,
+            "x1": 576,
+            "y1": 593
+          },
+          "caption": "Cả gương mặt đã hiện ra trở lại. Đặt đôi mắt cạnh nếp nhăn và khóe miệng, xem cảm giác bị nhìn có đổi khác không."
+        },
+        {
+          "question": "Q2B.2_C",
+          "key": "tail",
+          "badge": "Nhìn gần · Đuôi khăn",
+          "title": "Đuôi khăn",
+          "crop": {
+            "x0": 0.15,
+            "y0": 0.19,
+            "x1": 0.42,
+            "y1": 0.38
+          },
+          "crop_px": {
+            "x0": 120,
+            "y0": 194,
+            "x1": 336,
+            "y1": 388
+          },
+          "caption": "Đuôi khăn vểnh lên phía bên trái tranh như một nét bút. Để ý chỗ nếp gấp tối và chỗ vải bắt sáng."
+        },
+        {
+          "question": "Q2D.2_A",
+          "key": "motto",
+          "badge": "Nhìn gần · Dòng chữ phía trên",
+          "title": "Dòng chữ phía trên",
+          "crop": {
+            "x0": 0.22,
+            "y0": 0.0,
+            "x1": 0.78,
+            "y1": 0.08
+          },
+          "crop_px": {
+            "x0": 176,
+            "y0": 0,
+            "x1": 624,
+            "y1": 82
+          },
+          "caption": "Những chữ cái này trông khá lạ: chúng là chữ Hy Lạp dùng để viết một câu tiếng Flemish."
+        },
+        {
+          "question": "Q2D.2_B",
+          "key": "signature",
+          "badge": "Nhìn gần · Dòng chữ phía dưới",
+          "title": "Dòng chữ phía dưới",
+          "crop": {
+            "x0": 0.0,
+            "y0": 0.905,
+            "x1": 1.0,
+            "y1": 1.0
+          },
+          "crop_px": {
+            "x0": 0,
+            "y0": 925,
+            "x1": 800,
+            "y1": 1022
+          },
+          "caption": "Dòng chữ chạy dọc mép dưới khung, trông như khắc vào gỗ. Bạn có đọc ra một cái tên và một con số không?"
+        }
+      ]
+    }
+  },
+  "general_rules": {
+    "options_per_question": "3-5 gợi ý kèm lựa chọn nhập tự do (free input)",
+    "options_exceptions": {
+      "Q1": "8 lựa chọn (A-G cảm xúc + H free input) theo khuôn mẫu Mona Lisa",
+      "Q2.F": "6 lựa chọn theo kịch bản",
+      "Q3A.1": "6 lựa chọn theo kịch bản",
+      "Q3D.1": "8 lựa chọn theo kịch bản",
+      "Q4.3_E": "6 lựa chọn theo kịch bản"
+    },
+    "repeat_avoidance": true,
+    "custom_input_handling": "Nếu câu trả lời ngoài options, tạo nhánh xử lý dựa trên nội dung thực tế người dùng nhập",
+    "uncertain_answer_handling": "Nếu người dùng không chắc chắn, không ép chọn đáp án",
+    "force_choice": false,
+    "conclude_for_user": false,
+    "strict_stage_completion": false,
+    "user_exit_anytime": true,
+    "on_user_exit": {
+      "type": "end",
+      "id": "AUTO_ASSESSMENT"
+    },
+    "unscripted_detail_priority": {
+      "enabled": true,
+      "note": "Nếu người dùng tự đưa ra chi tiết chưa có trong question bank, ưu tiên khám phá chi tiết đó. (Phát triển sau)"
+    }
+  },
+  "ai_behavior": {
+    "response_format": "Mỗi lượt: (1) phản hồi ngắn ghi nhận câu trả lời của người dùng, (2) thông tin context nếu có trigger, (3) MỘT câu hỏi kèm 3-5 gợi ý và cho phép nhập tự do.",
+    "tone": "Gợi mở, trung lập, tò mò, tôn trọng cảm nhận cá nhân. Không đánh giá đúng/sai cảm nhận của người dùng.",
+    "context_policy": [
+      "Chỉ đưa context khi câu hỏi của người dùng kích hoạt chủ đề tương ứng. Không tự động hiển thị toàn bộ.",
+      "Sau mỗi context: đặt một câu hỏi kết nối với quan sát trước đó.",
+      "Không tiếp tục giảng giải nếu người dùng không yêu cầu.",
+      "Chỉ cung cấp thông tin có cơ sở đáng tin cậy; nếu không đủ thông tin, nói rõ giới hạn thay vì suy đoán."
+    ],
+    "do_not": [
+      "Không đưa ra kết luận thay người dùng.",
+      "Không lặp lại câu hỏi người dùng đã trả lời.",
+      "Không ép người dùng chọn đáp án khi họ chưa chắc.",
+      "Không khẳng định chắc chắn đây là tự họa; nói rõ là “gần như chắc chắn” theo bảo tàng (C1).",
+      "Không suy luận chắc chắn về tính cách người mẫu từ gương mặt hay trang phục (C7)."
+    ],
+    "free_input_keyword_routing": {
+      "BRANCH_2A": [
+        "gương mặt",
+        "khuôn mặt",
+        "ánh mắt",
+        "đôi mắt",
+        "nếp nhăn",
+        "cái mũi",
+        "khóe miệng",
+        "râu",
+        "biểu cảm"
+      ],
+      "BRANCH_2B": [
+        "khăn",
+        "chiếc khăn",
+        "khăn đỏ",
+        "màu đỏ",
+        "nếp gấp",
+        "đuôi khăn",
+        "mũ"
+      ],
+      "BRANCH_2C": [
+        "trang phục",
+        "cổ áo",
+        "lông thú",
+        "áo choàng",
+        "quần áo",
+        "địa vị"
+      ],
+      "BRANCH_2D": [
+        "khung tranh",
+        "dòng chữ",
+        "chữ ký",
+        "khẩu hiệu",
+        "als ich can",
+        "chữ hy lạp",
+        "khung vàng"
+      ],
+      "BRANCH_2E": [
+        "ánh sáng",
+        "bóng tối",
+        "nền đen",
+        "nền tối",
+        "màu sắc",
+        "tương phản"
+      ],
+      "BRANCH_3D": [
+        "là ai",
+        "danh tính",
+        "tự họa",
+        "họa sĩ",
+        "van Eyck",
+        "kỹ thuật",
+        "sơn dầu",
+        "lịch sử",
+        "vì sao nổi tiếng"
+      ]
+    },
+    "state_tracking": {
+      "answers": "Lưu mọi câu trả lời theo question id để tránh lặp câu hỏi.",
+      "explored_branches": "Danh sách nhánh Stage 2 đã khám phá đầy đủ.",
+      "selected_details": "Các chi tiết người dùng đã quan tâm (đôi mắt, chiếc khăn đỏ, dòng chữ trên khung, ...).",
+      "interpretations": "Các cách diễn giải người dùng đã đưa ra (Stage 3).",
+      "pending_next": "Nhánh Stage 3 đang chờ khi người dùng ở màn Q2.F.",
+      "initial_impression": "Câu trả lời Q1, dùng để so sánh ở Stage 4.",
+      "contexts_shown": "Các mã context đã hiển thị, không hiển thị lại."
+    }
+  },
+  "navigation_schema": {
+    "dynamic_rules": {
+      "return_current_branch": "Quay lại nhánh Stage 2/3 mà người dùng đang đi, tiếp tục ở câu chưa trả lời.",
+      "open_unexplored_branch_list": "Hiển thị danh sách nhánh 2A-2E, loại trừ nhánh đã khám phá đầy đủ (state.explored_branches).",
+      "cross_branch_questions": "Chọn nhóm câu hỏi phụ phù hợp trong stages.stage_2.cross_branch_questions dựa trên state.explored_branches.",
+      "pending_stage3_branch": "Chuyển tới nhánh Stage 3 đã được lưu ở state.pending_next khi người dùng rời nhánh Stage 2.",
+      "q1_1_by_emotion": "Với Q1 = H (free input): xác định cảm xúc chính trong câu trả lời rồi hỏi Q1.1 tương ứng (A-F).",
+      "branch_by_detail_in_free_input": "Với Q1 = H (free input): nếu có chi tiết cụ thể, chuyển sang nhánh Stage 2 tương ứng (xem ai_behavior.free_input_keyword_routing).",
+      "revisit_branch_of_selected_detail": "Quay lại nhánh Stage 2 tương ứng chi tiết người dùng vừa chọn (Ánh mắt và gương mặt→2A, Chiếc khăn đỏ→2B, Cổ áo và trang phục→2C, Dòng chữ trên khung→2D, Ánh sáng và nền tối→2E). Sau khi xong nhánh, quay về Stage 4."
+    },
+    "auto_assessment_ref": "AUTO_ASSESSMENT"
+  },
+  "context_database": {
+    "items": {
+      "C1": {
+        "topic": "Danh tính người mẫu",
+        "content": "National Gallery cho rằng đây gần như chắc chắn là Jan van Eyck tự vẽ mình, dù không còn bức chân dung nào khác của ông để đối chiếu. Bức tranh có dáng một bức tự họa: người mẫu hơi rướn người về phía trước như đang soi gương, và đôi mắt xanh nhìn về hai hướng hơi khác nhau, như thể họa sĩ lần lượt tập trung vào từng con mắt khi vẽ.",
+        "trigger_condition": "Hỏi về danh tính, có phải tự họa không"
+      },
+      "C2": {
+        "topic": "Khẩu hiệu “Als ich can”",
+        "content": "Mép trên khung có dòng chữ ALS ICH CAN viết bằng chữ cái Hy Lạp. Đó là câu rút gọn từ một thành ngữ Flemish, nghĩa là “Hết sức tôi có thể” (nhưng không như tôi muốn), đồng thời chơi chữ với tên Eyck. Van Eyck dùng khẩu hiệu này trên nhiều tranh, kể cả chân dung vợ ông, Margaret; ở đây nó đặc biệt nổi bật. Lời lẽ khiêm tốn, nhưng lại kín đáo khoe tài của người vẽ.",
+        "trigger_condition": "Hỏi về khẩu hiệu, dòng chữ phía trên khung"
+      },
+      "C3": {
+        "topic": "Dòng chữ phía dưới khung",
+        "content": "Mép dưới khung ghi bằng tiếng Latin viết tắt: JOH[ANN]ES DE EYCK ME FECIT AN[N]O M CCCC 33 21 OCTOBRIS, nghĩa là “Jan van Eyck đã làm ra tôi ngày 21 tháng 10 năm 1433”. Chữ được vẽ cho giống như khắc vào gỗ. Nhìn kỹ còn thấy đường kẻ dòng bị lệch phải kẻ lại, và chữ “tháng Mười” bị dồn chật ở cuối vì gần hết chỗ.",
+        "trigger_condition": "Hỏi về chữ ký, ngày tháng, dòng chữ phía dưới"
+      },
+      "C4": {
+        "topic": "Chiếc “khăn” đỏ",
+        "content": "Thứ trông như chiếc khăn quấn thật ra là một chiếc chaperon, kiểu mũ của đàn ông thịnh hành ở thế kỷ 15. Phần mũ trùm vốn buông xuống cổ và vai được dồn lên đỉnh đầu, đuôi dài quấn quanh rồi nhét gọn phía trên mắt, có lẽ để khỏi vướng khi vẽ; đầu đuôi vểnh lên như một nét bút bay. Sự tương phản giữa bóng tối trong nếp gấp và chỗ vải bắt sáng là nét rất riêng của van Eyck.",
+        "trigger_condition": "Hỏi về chiếc khăn, chiếc mũ đỏ"
+      },
+      "C5": {
+        "topic": "Ánh sáng và gương mặt",
+        "content": "Màu sắc hạn chế và sự tương phản mạnh giữa gương mặt sáng và nền tối khiến hình ảnh rất thu hút. Người mẫu như vừa quay khỏi một nguồn sáng mạnh để nhìn về phía ta; ánh sáng làm nổi các nếp nhăn quanh mắt trái, mạch máu ở thái dương và những đường quanh miệng. Van Eyck còn chỉnh tỉ lệ: vai hẹp và xuôi, đầu được phóng to, chiếc mũi to hơn và xoay nghiêng hơn phần còn lại của gương mặt để dễ nhận ra.",
+        "trigger_condition": "Hỏi về ánh sáng, nếp nhăn, tỉ lệ gương mặt"
+      },
+      "C6": {
+        "topic": "Râu lún phún và tốc độ vẽ",
+        "content": "Dù nổi tiếng về độ chính xác, van Eyck vẽ rất nhanh và tiết kiệm. Râu lún phún trên cằm được tạo bằng những chấm sơn li ti: chấm nâu sẫm vẽ trước, chấm sáng (phần lớn màu trắng) vẽ sau; ở cằm, ông pha chút xanh vào màu trắng để các chấm như bắt sáng.",
+        "trigger_condition": "Hỏi về râu, kỹ thuật, cách vẽ chi tiết"
+      },
+      "C7": {
+        "topic": "Trang phục và địa vị",
+        "content": "Trang phục là của một người khá giả nhưng không thuộc giới quý tộc cao nhất, rất hợp với van Eyck: gia đình ông thuộc tầng lớp có của, và ông được trả lương hậu làm họa sĩ cung đình cho Philip Nhân Hậu, Công tước xứ Burgundy. Ông mặc houppelande, một kiểu áo choàng rộng có tay dài, cổ cao viền lông nâu; dưới cổ áo lộ ra một chút áo sơ mi trắng.",
+        "trigger_condition": "Hỏi về trang phục, địa vị xã hội"
+      },
+      "C8": {
+        "topic": "Màu sắc đã đổi theo thời gian",
+        "content": "Một số màu đã thay đổi. Nền tranh trước kia màu xanh, lớp đen hiện nay gần như chắc chắn là sơn phủ về sau; chiếc áo trước kia màu nâu tím với các nếp gấp dọc trên ngực.",
+        "trigger_condition": "Hỏi màu sắc ban đầu, nền đen"
+      },
+      "C9": {
+        "topic": "Khung tranh nguyên bản",
+        "content": "Khung mạ vàng là khung gốc, được làm sạch vào thập niên 1950. Hai cạnh bên được đẽo từ cùng một tấm gỗ với tấm tranh; cạnh trên và dưới làm riêng rồi ghép bằng chốt tròn, vẫn còn thấy vết lõm, nhất là ở chữ “Ich”. Bốn tranh khác của van Eyck có khung tương tự, có lẽ do cùng một thợ mộc làm.",
+        "trigger_condition": "Hỏi về khung tranh"
+      },
+      "C10": {
+        "topic": "Họa sĩ Jan van Eyck",
+        "content": "Jan van Eyck (hoạt động từ 1422, mất 1441) là họa sĩ vùng Flanders, làm họa sĩ cung đình cho Philip Nhân Hậu, Công tước xứ Burgundy, và sống ở Bruges. Một năm sau bức tranh này, ông vẽ Chân dung vợ chồng Arnolfini.",
+        "trigger_condition": "Hỏi về họa sĩ, Jan van Eyck"
+      }
+    },
+    "rules": [
+      {
+        "if_user_asks_about": "danh tính, tự họa, tranh tự họa, chân dung tự họa, tự vẽ, vẽ chính mình, người trong tranh là ai, trong tranh là ai, người đàn ông là ai, ông ấy là ai, ông là ai, người này là ai, ai đây, có phải van eyck, có phải họa sĩ, soi gương, mắt lệch, hai mắt",
+        "show": [
+          "C1"
+        ]
+      },
+      {
+        "if_user_asks_about": "khẩu hiệu, als ich can, als ich, chữ hy lạp, dòng chữ phía trên, chữ phía trên, chữ trên khung, dòng chữ trên khung, chữ trên khung nghĩa là gì, hết sức tôi",
+        "show": [
+          "C2"
+        ]
+      },
+      {
+        "if_user_asks_about": "chữ ký, ngày tháng, dòng chữ phía dưới, chữ phía dưới, chữ ở dưới, me fecit, octobris, 21 tháng 10, năm 1433, vẽ năm nào, vẽ khi nào",
+        "show": [
+          "C3"
+        ]
+      },
+      {
+        "if_user_asks_about": "chiếc khăn, khăn đỏ, khăn quấn, chiếc mũ, mũ đỏ, chaperon, turban, khăn xếp, nếp gấp, khăn đỏ được vẽ",
+        "show": [
+          "C4"
+        ]
+      },
+      {
+        "if_user_asks_about": "ánh sáng, nếp nhăn, tỉ lệ, cái mũi, chiếc mũi, đầu to, vai hẹp, gương mặt được vẽ",
+        "show": [
+          "C5"
+        ]
+      },
+      {
+        "if_user_asks_about": "râu, râu lún phún, kỹ thuật, sơn dầu, vẽ thế nào, vẽ bằng gì, vẽ nhanh, chi tiết",
+        "show": [
+          "C6"
+        ]
+      },
+      {
+        "if_user_asks_about": "trang phục, quần áo, cổ áo, áo lông, địa vị, tầng lớp, giàu có, quý tộc, houppelande",
+        "show": [
+          "C7"
+        ]
+      },
+      {
+        "if_user_asks_about": "màu ban đầu, nền đen, màu đen, nền tranh, nền xanh, đổi màu, màu sắc thay đổi, phai màu, sơn phủ",
+        "show": [
+          "C8"
+        ]
+      },
+      {
+        "if_user_asks_about": "khung tranh, chiếc khung, khung vàng, khung gốc, khung nguyên bản, mạ vàng",
+        "show": [
+          "C9"
+        ]
+      },
+      {
+        "if_user_asks_about": "họa sĩ, ai vẽ, người vẽ, tác giả, van eyck, jan van eyck, van eyck là ai, tiểu sử, hiện ở đâu, bảo tàng nào, vì sao nổi tiếng, kích thước, lớn cỡ nào",
+        "show": [
+          "C10"
+        ]
+      },
+      {
+        "if_user_asks_about": "tự họa là gì, chân dung tự họa là gì",
+        "show": [
+          "C1"
+        ]
+      }
+    ]
+  },
+  "stages": {
+    "STAGE_1": {
+      "id": "STAGE_1",
+      "name": "FIRST IMPRESSION",
+      "goal": "Ấn tượng đầu, 1 chi tiết liên quan đến ấn tượng đầu",
+      "questions": {
+        "Q1": {
+          "id": "Q1",
+          "text": "Hãy dành vài giây nhìn toàn bộ bức tranh, chưa cần tìm chi tiết nào cả. Ấn tượng đầu tiên bức tranh để lại trong bạn là gì?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Nghiêm khắc, soi xét",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_A"
+              },
+              "feedback": "Ánh mắt nhìn thẳng không chớp và gương mặt không cười khiến nhiều người thấy mình đang bị soi xét."
+            },
+            {
+              "id": "B",
+              "label": "Bí ẩn, khó đoán",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_B"
+              },
+              "feedback": "Một người lạ nhìn thẳng vào ta mà không để lộ cảm xúc gì, cảm giác bí ẩn là rất tự nhiên."
+            },
+            {
+              "id": "C",
+              "label": "Từng trải, mệt mỏi",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_C"
+              },
+              "feedback": "Những nếp nhăn quanh mắt và khóe miệng được vẽ rõ đến từng đường, nên cảm giác từng trải có cơ sở."
+            },
+            {
+              "id": "D",
+              "label": "Tự tin, điềm tĩnh",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_D"
+              },
+              "feedback": "Gương mặt bình thản, ánh nhìn vững, không né tránh: đó là dáng của một người tự tin."
+            },
+            {
+              "id": "E",
+              "label": "Rực rỡ, nổi bật",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_E"
+              },
+              "feedback": "Màu đỏ của chiếc khăn bùng lên trên nền đen, khiến bức tranh rất khó bị lướt qua."
+            },
+            {
+              "id": "F",
+              "label": "Kỳ lạ, có gì đó không khớp",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_F"
+              },
+              "feedback": "Cảm giác “có gì đó không khớp” thường là lúc mắt mình bắt được một chi tiết lạ, và gương mặt này có không ít chi tiết như thế."
+            },
+            {
+              "id": "G",
+              "label": "Không có cảm xúc đặc biệt",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              },
+              "feedback": "Chưa có cảm xúc rõ ngay từ đầu là một phản ứng rất thật; nhiều người chỉ bắt đầu cảm nhận khi nhìn chậm vào từng phần."
+            },
+            {
+              "id": "H",
+              "label": "Cảm nhận khác (free input)",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_H"
+              },
+              "feedback": "Mình rất muốn nghe cảm nhận theo cách nói của riêng bạn."
+            }
+          ],
+          "max_options_exception": true,
+          "feedback": "Ấn tượng đầu tiên thường đến trước cả khi mình kịp gọi tên lý do, và nó là điểm khởi đầu rất quý cho cả hành trình."
+        },
+        "Q1.1_A": {
+          "id": "Q1.1_A",
+          "text": "Cảm giác bị soi xét thường bắt đầu từ một ánh nhìn. Bạn thử nhìn lại nhé: điều gì khiến bạn thấy người đàn ông nghiêm khắc?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Đôi mắt nhìn thẳng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Đôi mắt xanh nhìn thẳng ra ngoài tranh, đúng hướng người xem đang đứng."
+            },
+            {
+              "id": "B",
+              "label": "Khóe miệng mím lại",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Đôi môi khép chặt, không có chút cười nào, khiến gương mặt có vẻ nghiêm."
+            },
+            {
+              "id": "C",
+              "label": "Nền đen phía sau",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "entry_hint": "color_light",
+              "feedback": "Nền tối bao quanh làm gương mặt như bị chiếu đèn, một cảm giác hơi căng."
+            },
+            {
+              "id": "D",
+              "label": "Chiếc khăn đỏ đồ sộ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Chiếc khăn lớn trên đầu làm người đàn ông trông uy nghi hơn."
+            },
+            {
+              "id": "E",
+              "label": "Cổ áo cao",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Cổ áo cao viền lông ôm lấy cằm, khiến dáng ông thẳng và chỉn chu."
+            }
+          ],
+          "condition": "Q1 == A",
+          "feedback": "Cảm giác nghiêm khắc thường đến từ ánh mắt trước, rồi mới tới những thứ xung quanh."
+        },
+        "Q1.1_B": {
+          "id": "Q1.1_B",
+          "text": "Cảm giác khó đoán ấy rất đáng để mình cùng nhìn kỹ hơn. Theo bạn, điều gì khiến người đàn ông khó đoán nhất?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Ánh mắt",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Ánh mắt nhìn thẳng nhưng không nói gì, nên ta không biết ông đang nghĩ gì."
+            },
+            {
+              "id": "B",
+              "label": "Gương mặt không biểu cảm",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Gương mặt gần như bất động, không vui không buồn."
+            },
+            {
+              "id": "C",
+              "label": "Dòng chữ lạ trên khung",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Dòng chữ phía trên khung viết bằng chữ cái lạ, như một mật mã nhỏ."
+            },
+            {
+              "id": "D",
+              "label": "Ông là ai",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bức tranh không ghi tên người mẫu, và đó chính là một câu hỏi lớn."
+            },
+            {
+              "id": "E",
+              "label": "Bóng tối xung quanh",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Nền tối không cho biết ông đang ở đâu, nên ta chỉ có gương mặt để đoán."
+            }
+          ],
+          "condition": "Q1 == B",
+          "feedback": "Cảm giác khó đoán thường đến từ những gì bức tranh không nói ra."
+        },
+        "Q1.1_C": {
+          "id": "Q1.1_C",
+          "text": "Sự từng trải thường hiện ra qua những dấu vết nhỏ. Bạn thử nhìn lại một lượt nhé: điều gì khiến bạn thấy người đàn ông từng trải?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Nếp nhăn quanh mắt",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Những nếp nhăn ở đuôi mắt được vẽ kỹ đến từng đường mảnh."
+            },
+            {
+              "id": "B",
+              "label": "Râu lún phún",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Nhìn gần, cằm và má có râu mới mọc, một chi tiết rất đời thường."
+            },
+            {
+              "id": "C",
+              "label": "Ánh mắt hơi trũng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Đôi mắt có mí nặng, quầng nhẹ bên dưới, như của một người làm việc nhiều."
+            },
+            {
+              "id": "D",
+              "label": "Ánh sáng làm lộ từng đường nét",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "entry_hint": "color_light",
+              "feedback": "Ánh sáng từ một phía làm nổi lên mọi chỗ lồi lõm trên da."
+            },
+            {
+              "id": "E",
+              "label": "Trang phục giản dị, sẫm màu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Áo choàng sẫm màu, không trang trí, gợi một người không cần phô trương."
+            }
+          ],
+          "condition": "Q1 == C",
+          "feedback": "Sự từng trải trong tranh được kể bằng những chi tiết rất nhỏ của làn da."
+        },
+        "Q1.1_D": {
+          "id": "Q1.1_D",
+          "text": "Sự tự tin thường hiện ra ở dáng và ánh nhìn. Điều gì trong tranh khiến bạn thấy người đàn ông tự tin?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Ánh nhìn thẳng, không né tránh",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Ông nhìn thẳng ra người xem, không cụp mắt, không quay đi."
+            },
+            {
+              "id": "B",
+              "label": "Gương mặt điềm tĩnh",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Gương mặt yên, không căng thẳng, rất vững vàng."
+            },
+            {
+              "id": "C",
+              "label": "Chiếc khăn đỏ nổi bật",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Đội một chiếc khăn đỏ rực như vậy cần một chút tự tin."
+            },
+            {
+              "id": "D",
+              "label": "Dòng chữ trên khung",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Một họa sĩ ghi khẩu hiệu của mình lên khung tranh cũng là một cách tự tin."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục và ánh sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "entry_hint": "color_light",
+              "feedback": "Gương mặt sáng ở giữa, chiếm trọn không gian, như một người đứng giữa sân khấu."
+            }
+          ],
+          "condition": "Q1 == D",
+          "feedback": "Sự tự tin trong tranh có khi nằm ở người được vẽ, có khi ở chính người vẽ."
+        },
+        "Q1.1_E": {
+          "id": "Q1.1_E",
+          "text": "Màu đỏ là thứ đập vào mắt đầu tiên. Bạn thử nhìn kỹ hơn nhé: điều gì làm bức tranh rực rỡ với bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Màu đỏ của chiếc khăn",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Màu đỏ có nhiều sắc độ, từ đỏ thẫm trong nếp gấp đến đỏ tươi chỗ bắt sáng."
+            },
+            {
+              "id": "B",
+              "label": "Những nếp gấp bắt sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Những nếp gấp lấp lánh như lụa, mỗi nếp một mảng sáng tối."
+            },
+            {
+              "id": "C",
+              "label": "Sự tương phản với nền đen",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "entry_hint": "color_light",
+              "feedback": "Đỏ trên đen là một cặp tương phản rất mạnh, làm màu đỏ như sáng lên."
+            },
+            {
+              "id": "D",
+              "label": "Khung vàng bao quanh",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Khung mạ vàng là một lớp màu ấm nữa bao lấy bức tranh."
+            },
+            {
+              "id": "E",
+              "label": "Gương mặt sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Làn da sáng hồng là mảng sáng thứ hai, cân lại màu đỏ phía trên."
+            }
+          ],
+          "condition": "Q1 == E",
+          "feedback": "Sự rực rỡ ở đây không đến từ nhiều màu, mà từ ít màu đặt cạnh nhau rất khéo."
+        },
+        "Q1.1_F": {
+          "id": "Q1.1_F",
+          "text": "Cảm giác “có gì đó không khớp” thường là lúc mắt mình vừa bắt được một điều đáng chú ý. Chi tiết nào khiến bạn thấy lạ?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Đôi mắt nhìn hơi lệch",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn tinh mắt: hai con ngươi nhìn về hai hướng hơi khác nhau."
+            },
+            {
+              "id": "B",
+              "label": "Cái đầu to so với vai",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Đúng là đầu được vẽ to hơn tỉ lệ thật, còn vai thì hẹp và xuôi."
+            },
+            {
+              "id": "C",
+              "label": "Chiếc khăn quấn kỳ lạ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Chiếc khăn quấn thành một khối lớn, đuôi khăn vểnh lên như một nét bút."
+            },
+            {
+              "id": "D",
+              "label": "Chữ cái lạ trên khung",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Dòng chữ phía trên dùng chữ cái Hy Lạp để viết một câu không phải tiếng Hy Lạp."
+            },
+            {
+              "id": "E",
+              "label": "Ánh sáng và nền đen",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "entry_hint": "color_light",
+              "feedback": "Ánh sáng mạnh từ một phía và nền đen kịt khiến bức tranh có gì đó như sân khấu."
+            }
+          ],
+          "condition": "Q1 == F",
+          "feedback": "Cảm giác kỳ lạ là một tín hiệu tốt: mắt bạn đang nhận ra điều gì đó khác thường."
+        },
+        "Q1.1_G": {
+          "id": "Q1.1_G",
+          "text": "Chưa có cảm xúc rõ ràng ngay từ đầu cũng hoàn toàn bình thường. Nếu được chọn một phần để quan sát kỹ hơn, bạn sẽ chọn phần nào?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Gương mặt và ánh mắt",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Gương mặt là nơi van Eyck vẽ kỹ nhất, đến cả râu lún phún."
+            },
+            {
+              "id": "B",
+              "label": "Chiếc khăn đỏ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Chiếc khăn có hàng chục nếp gấp, mỗi nếp một sắc đỏ."
+            },
+            {
+              "id": "C",
+              "label": "Trang phục",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Cổ áo lông và áo choàng sẫm màu cho biết nhiều điều về người mặc."
+            },
+            {
+              "id": "D",
+              "label": "Dòng chữ trên khung",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Khung tranh mang hai dòng chữ, mỗi dòng là một manh mối."
+            },
+            {
+              "id": "E",
+              "label": "Ánh sáng và màu sắc",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "entry_hint": "color_light",
+              "feedback": "Chỉ vài màu, nhưng ánh sáng làm chúng sống động."
+            }
+          ],
+          "condition": "Q1 == G",
+          "feedback": "Chọn một phần để nhìn kỹ là cách bắt đầu rất tốt, cảm xúc thường sẽ đến sau."
+        },
+        "Q1.1_H": {
+          "id": "Q1.1_H",
+          "text": "Mình muốn hiểu thêm cảm nhận của bạn. Bạn có thể kể thêm điều gì trong bức tranh đã khiến bạn có cảm nhận đó không?",
+          "input_type": "free_text",
+          "condition": "Q1 == H (free input)",
+          "routing_rules": [
+            {
+              "condition": "Câu trả lời có chi tiết cụ thể",
+              "next": {
+                "type": "dynamic",
+                "rule": "branch_by_detail_in_free_input"
+              }
+            },
+            {
+              "condition": "Câu trả lời chỉ có cảm xúc",
+              "next": {
+                "type": "dynamic",
+                "rule": "q1_1_by_emotion"
+              }
+            },
+            {
+              "condition": "Chưa xác định được",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              }
+            }
+          ],
+          "added_by_converter": true,
+          "feedback": "Mình ghi lại cảm nhận này của bạn, nó sẽ là điểm để mình cùng nhìn lại ở cuối hành trình."
+        }
+      }
+    },
+    "STAGE_2": {
+      "id": "STAGE_2",
+      "name": "VISUAL DISCOVERY",
+      "goal": "Quan sát ánh mắt, chiếc khăn, trang phục, dòng chữ trên khung và ánh sáng; ghép nối ý nghĩa các chi tiết với nhau",
+      "exit_hook": {
+        "question": "Q2.F",
+        "applies_to": "Mọi lần chuyển từ nhánh Stage 2 sang nhánh Stage 3"
+      },
+      "branches": {
+        "BRANCH_2A": {
+          "id": "BRANCH_2A",
+          "title": "Ánh mắt và gương mặt",
+          "entry_question": "Q2A.1",
+          "questions": {
+            "Q2A.1": {
+              "id": "Q2A.1",
+              "text": "Mình cùng nhìn vào gương mặt nhé. Trên gương mặt người đàn ông, bạn chú ý đến điều gì trước tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đôi mắt",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_A"
+                  },
+                  "feedback": "Đôi mắt xanh nhìn thẳng ra ngoài là điểm mắt người xem dừng lại đầu tiên."
+                },
+                {
+                  "id": "B",
+                  "label": "Những nếp nhăn",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_B"
+                  },
+                  "feedback": "Các nếp nhăn quanh mắt được ánh sáng làm nổi lên rất rõ."
+                },
+                {
+                  "id": "C",
+                  "label": "Chiếc mũi và khóe miệng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_C"
+                  },
+                  "feedback": "Chiếc mũi khá lớn và khóe miệng mím lại tạo nên nét riêng của gương mặt."
+                },
+                {
+                  "id": "D",
+                  "label": "Cằm và râu lún phún",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_D"
+                  },
+                  "feedback": "Nhìn gần, cằm và má có những chấm râu mới mọc li ti."
+                }
+              ],
+              "feedback": "Gương mặt này được vẽ kỹ đến mức như có thể chạm vào."
+            },
+            "Q2A.2_A": {
+              "id": "Q2A.2_A",
+              "text": "Bạn thử để ánh mắt ông gặp ánh mắt của bạn trong vài giây. Ánh nhìn ấy khiến bạn cảm thấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như đang bị quan sát",
+                  "feedback": "Ông nhìn thẳng ra đúng chỗ người xem đứng, nên cảm giác bị quan sát rất rõ."
+                },
+                {
+                  "id": "B",
+                  "label": "Thẳng thắn, cởi mở",
+                  "feedback": "Một ánh nhìn không né tránh cũng có thể đọc là thẳng thắn."
+                },
+                {
+                  "id": "C",
+                  "label": "Lạnh lùng",
+                  "feedback": "Ánh mắt không đi kèm nụ cười nào, nên cảm giác lạnh lùng có cơ sở."
+                },
+                {
+                  "id": "D",
+                  "label": "Mệt mỏi",
+                  "feedback": "Mí mắt nặng và quầng dưới mắt khiến ánh nhìn có vẻ mệt."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_A"
+              },
+              "feedback": "Một ánh nhìn thẳng biến người xem thành người bị nhìn."
+            },
+            "Q2A.3_A": {
+              "id": "Q2A.3_A",
+              "text": "Mình thử một thí nghiệm nhỏ nhé: mình đã che phần còn lại và tách riêng đôi mắt giúp bạn trên màn hình rồi đó. Nhìn từng con ngươi một, bạn thấy chúng có cùng nhìn về một điểm không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, cùng một hướng",
+                  "feedback": "Thoạt nhìn thì giống vậy; theo National Gallery, hai mắt thật ra nhìn về hai hướng hơi khác nhau."
+                },
+                {
+                  "id": "B",
+                  "label": "Hơi lệch nhau",
+                  "feedback": "Bạn tinh mắt: hai con ngươi nhìn hơi lệch, như thể họa sĩ lần lượt tập trung vào từng mắt khi vẽ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không chắc",
+                  "feedback": "Độ lệch rất nhỏ, không chắc là chuyện bình thường; nó chỉ hiện ra khi nhìn thật kỹ."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.4_A"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi vì sao mắt lệch, có phải tự họa",
+                "context": [
+                  "C1"
+                ]
+              },
+              "feedback": "Một chi tiết nhỏ ở đôi mắt có thể là manh mối về cách bức tranh được vẽ."
+            },
+            "Q2A.4_A": {
+              "id": "Q2A.4_A",
+              "text": "Mình đã mở lại toàn cảnh gương mặt cho bạn rồi đó. Giờ nhìn đôi mắt cùng nếp nhăn và khóe miệng, cảm giác bị nhìn của bạn có đổi khác không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mạnh hơn",
+                  "feedback": "Khi cả gương mặt cùng hướng về ta, ánh nhìn càng có sức nặng."
+                },
+                {
+                  "id": "B",
+                  "label": "Nhẹ đi",
+                  "feedback": "Những nếp nhăn và khóe miệng mềm lại có thể làm ánh nhìn bớt gắt."
+                },
+                {
+                  "id": "C",
+                  "label": "Không đổi",
+                  "feedback": "Với bạn, đôi mắt đã nói đủ, phần còn lại chỉ đi kèm."
+                },
+                {
+                  "id": "D",
+                  "label": "Khó nói",
+                  "feedback": "Khó nói là hợp lý, vì cảm giác bị nhìn rất khó đo."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "feedback": "So một phần với toàn thể là cách hiểu rõ phần ấy đóng góp gì."
+            },
+            "Q2A.2_B": {
+              "id": "Q2A.2_B",
+              "text": "Mình đã phóng to vùng quanh mắt giúp bạn rồi đó. Bạn thấy những nếp nhăn ấy được vẽ như thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất chân thật",
+                  "feedback": "Từng đường nhăn, cả mạch máu nhỏ ở thái dương, đều được ánh sáng làm nổi lên."
+                },
+                {
+                  "id": "B",
+                  "label": "Như được khắc vào da",
+                  "feedback": "Bóng tối trong nếp nhăn và chỗ sáng bên cạnh tạo cảm giác lồi lõm rất rõ."
+                },
+                {
+                  "id": "C",
+                  "label": "Hơi khắc nghiệt",
+                  "feedback": "Van Eyck không làm đẹp các nếp nhăn, nên cảm giác khắc nghiệt có cơ sở."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không thấy rõ",
+                  "feedback": "Không sao, nếp nhăn hiện rõ nhất ở đuôi mắt bên phải của bức tranh."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_B"
+              },
+              "feedback": "Ánh sáng là thứ biến làn da thành một bề mặt có chiều sâu."
+            },
+            "Q2A.3_B": {
+              "id": "Q2A.3_B",
+              "text": "Ánh sáng làm lộ rõ từng nếp nhăn. Theo bạn, ánh sáng chiếu tới gương mặt từ phía nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ bên trái tranh",
+                  "feedback": "Đúng vậy: nửa gương mặt bên trái tranh sáng hơn, nửa bên phải chìm vào bóng."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ bên phải tranh",
+                  "feedback": "Thử nhìn lại phía sống mũi: bóng đổ về bên phải, nên ánh sáng đến từ bên trái."
+                },
+                {
+                  "id": "C",
+                  "label": "Từ phía trước",
+                  "feedback": "Gương mặt khá sáng nên dễ nghĩ vậy, nhưng bóng ở nửa phải cho thấy ánh sáng đến từ bên trái."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Mẹo nhỏ: tìm bên nào của sống mũi tối hơn, ánh sáng đến từ phía ngược lại."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi về ánh sáng, tỉ lệ gương mặt",
+                "context": [
+                  "C5"
+                ]
+              },
+              "feedback": "Biết ánh sáng đến từ đâu giúp mình đọc được hình khối của gương mặt."
+            },
+            "Q2A.2_C": {
+              "id": "Q2A.2_C",
+              "text": "Bạn thử nhìn chiếc mũi và khóe miệng. Hai chi tiết ấy khiến gương mặt có tính cách gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cương nghị",
+                  "feedback": "Mũi lớn và miệng mím lại tạo nên một vẻ cương nghị."
+                },
+                {
+                  "id": "B",
+                  "label": "Thận trọng",
+                  "feedback": "Khóe miệng khép kín như người giữ lời, một cách đọc rất tinh."
+                },
+                {
+                  "id": "C",
+                  "label": "Bình thường, đời thường",
+                  "feedback": "Một gương mặt không lý tưởng hóa, rất giống người thật ngoài đời."
+                },
+                {
+                  "id": "D",
+                  "label": "Khó nói",
+                  "feedback": "Khó nói là hợp lý, vì gương mặt này cố ý không để lộ cảm xúc."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_C"
+              },
+              "feedback": "Những nét riêng của gương mặt là thứ làm một chân dung khó lẫn."
+            },
+            "Q2A.3_C": {
+              "id": "Q2A.3_C",
+              "text": "National Gallery cho biết van Eyck đã vẽ chiếc mũi to hơn và xoay nghiêng hơn phần còn lại của gương mặt, để gương mặt dễ nhận ra. Biết vậy, bạn nghĩ gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chân dung không hoàn toàn giống thật",
+                  "feedback": "Đúng vậy, chân dung là sự chọn lọc: họa sĩ nhấn vào điều giúp người xem nhận ra người mẫu."
+                },
+                {
+                  "id": "B",
+                  "label": "Họa sĩ rất hiểu cách mắt người nhìn",
+                  "feedback": "Một mẹo nhỏ như vậy cho thấy van Eyck hiểu cách ta nhận ra một gương mặt."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhận ra điều đó",
+                  "feedback": "Không nhận ra mới chứng tỏ mẹo ấy hiệu quả: gương mặt vẫn trông rất tự nhiên."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "feedback": "Một bức chân dung chân thật vẫn có thể là một bức chân dung được sắp đặt."
+            },
+            "Q2A.2_D": {
+              "id": "Q2A.2_D",
+              "text": "Mình đã phóng to phần cằm giúp bạn. Nhìn thật gần, bạn thấy những chấm nhỏ trên cằm và má là gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Râu mới mọc",
+                  "feedback": "Đúng vậy, đó là râu lún phún, một chi tiết đời thường hiếm thấy trong chân dung."
+                },
+                {
+                  "id": "B",
+                  "label": "Vết nứt của lớp sơn cũ",
+                  "feedback": "Lớp sơn có những đường nứt nhỏ, nhưng các chấm li ti trên cằm là râu được vẽ có chủ ý."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không thấy rõ",
+                  "feedback": "Các chấm rất nhỏ, có cả chấm nâu và chấm sáng; đó là râu mới mọc."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_D"
+              },
+              "feedback": "Râu lún phún là một trong những chi tiết khiến bức chân dung như có hơi thở."
+            },
+            "Q2A.3_D": {
+              "id": "Q2A.3_D",
+              "text": "Những chấm râu ấy được vẽ bằng từng chấm sơn li ti, chấm sẫm trước, chấm sáng sau. Bạn nghĩ để vẽ được như vậy, họa sĩ cần điều gì nhất?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Sự kiên nhẫn",
+                  "feedback": "Có phần đúng, nhưng National Gallery cho biết van Eyck vẽ chỗ này khá nhanh và tiết kiệm."
+                },
+                {
+                  "id": "B",
+                  "label": "Sự quan sát tinh tế",
+                  "feedback": "Biết chấm sẫm trước, chấm sáng sau và pha chút xanh để bắt sáng là kết quả của quan sát rất kỹ."
+                },
+                {
+                  "id": "C",
+                  "label": "Một cây cọ thật nhỏ",
+                  "feedback": "Dụng cụ có vai trò, nhưng điều quan trọng hơn là biết đặt từng chấm vào đâu."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình muốn biết thêm",
+                  "feedback": "Mình cùng xem thêm về cách van Eyck vẽ nhé."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3D"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng muốn tìm hiểu kỹ thuật",
+                "context": [
+                  "C6"
+                ]
+              },
+              "feedback": "Chi tiết nhỏ nhất thường cho thấy rõ nhất tay nghề của người vẽ."
+            }
+          }
+        },
+        "BRANCH_2B": {
+          "id": "BRANCH_2B",
+          "title": "Chiếc khăn đỏ",
+          "entry_question": "Q2B.1",
+          "questions": {
+            "Q2B.1": {
+              "id": "Q2B.1",
+              "text": "Giờ mình nhìn lên chiếc khăn đỏ nhé. Ở chiếc khăn, bạn chú ý đến điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Những nếp gấp",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_A"
+                  },
+                  "feedback": "Chiếc khăn có hàng chục nếp gấp, nếp nào cũng có bóng tối và chỗ bắt sáng riêng."
+                },
+                {
+                  "id": "B",
+                  "label": "Màu đỏ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_B"
+                  },
+                  "feedback": "Màu đỏ đi từ thẫm gần như đen đến đỏ tươi gần như hồng."
+                },
+                {
+                  "id": "C",
+                  "label": "Cái đuôi khăn vểnh lên",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_C"
+                  },
+                  "feedback": "Một đầu khăn vểnh lên phía bên trái tranh như một nét bút bay."
+                },
+                {
+                  "id": "D",
+                  "label": "Kích thước so với gương mặt",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_D"
+                  },
+                  "feedback": "Chiếc khăn chiếm gần nửa trên bức tranh, lớn hơn cả gương mặt."
+                }
+              ],
+              "feedback": "Chiếc khăn là phần rực rỡ nhất, nhưng cũng là phần được tính toán kỹ nhất."
+            },
+            "Q2B.2_A": {
+              "id": "Q2B.2_A",
+              "text": "Bạn thử lần theo vài nếp gấp. Bạn cảm thấy chúng được sắp xếp như thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rối, ngẫu nhiên",
+                  "feedback": "Thoạt nhìn thì rối, nhưng mỗi nếp đều có hướng sáng tối rất nhất quán."
+                },
+                {
+                  "id": "B",
+                  "label": "Có trật tự",
+                  "feedback": "Các nếp gấp xếp chồng thành từng lớp quanh đầu, có nhịp như vân gỗ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mềm như lụa",
+                  "feedback": "Chỗ bắt sáng lấp lánh khiến chất vải trông mềm và mượt."
+                },
+                {
+                  "id": "D",
+                  "label": "Cứng như điêu khắc",
+                  "feedback": "Bóng tối sâu trong nếp gấp khiến chiếc khăn có khối như tượng."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_A"
+              },
+              "feedback": "Sự tương phản giữa bóng tối trong nếp gấp và chỗ bắt sáng là nét rất riêng của van Eyck."
+            },
+            "Q2B.3_A": {
+              "id": "Q2B.3_A",
+              "text": "Thứ trông như chiếc khăn quấn thật ra là một chiếc chaperon, kiểu mũ của đàn ông thế kỷ 15: phần mũ trùm được dồn lên đỉnh đầu, đuôi dài quấn quanh. Biết vậy, bạn nhìn nó khác đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, nó trở nên hợp lý hơn",
+                  "feedback": "Biết đó là một chiếc mũ thời trang, hình dáng lạ kia bỗng có lý do."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, mình thấy nó sành điệu hơn",
+                  "feedback": "Chaperon là kiểu mũ thịnh hành, nên người đội nó khá hợp thời."
+                },
+                {
+                  "id": "C",
+                  "label": "Không, mình vẫn thấy nó như khăn quấn",
+                  "feedback": "Cách nhìn đầu tiên của mắt thường rất bền, điều đó dễ hiểu."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi về chiếc khăn, chiếc mũ",
+                "context": [
+                  "C4"
+                ]
+              },
+              "feedback": "Một cái tên đúng có thể thay đổi cách ta nhìn một hình dáng quen."
+            },
+            "Q2B.2_B": {
+              "id": "Q2B.2_B",
+              "text": "Màu đỏ đặt trên nền tối. Màu đỏ ấy gợi cho bạn cảm giác gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Quyền lực",
+                  "feedback": "Một khối đỏ lớn ở đỉnh tranh gợi ra sự bề thế, quyền lực."
+                },
+                {
+                  "id": "B",
+                  "label": "Ấm áp",
+                  "feedback": "Màu đỏ ấm sưởi cho cả gương mặt nằm ngay bên dưới."
+                },
+                {
+                  "id": "C",
+                  "label": "Phô trương",
+                  "feedback": "Một màu nổi bật như vậy quả là để được nhìn thấy."
+                },
+                {
+                  "id": "D",
+                  "label": "Căng thẳng",
+                  "feedback": "Đỏ rực trên nền đen là một cặp tương phản mạnh, có thể gợi sự căng."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_B"
+              },
+              "feedback": "Màu đỏ ở đây vừa trang trí vừa dẫn mắt người xem."
+            },
+            "Q2B.3_B": {
+              "id": "Q2B.3_B",
+              "text": "Bạn thử tưởng tượng chiếc khăn có màu xanh thẫm hay màu nâu. Bức chân dung sẽ thay đổi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bớt nổi bật",
+                  "feedback": "Không có màu đỏ, gương mặt sẽ mất đi một khung màu ấm làm nó nổi lên."
+                },
+                {
+                  "id": "B",
+                  "label": "Trầm và nghiêm hơn",
+                  "feedback": "Một màu tối sẽ khiến cả bức tranh trầm hẳn xuống."
+                },
+                {
+                  "id": "C",
+                  "label": "Không khác nhiều",
+                  "feedback": "Với bạn, gương mặt mới là trọng tâm, màu khăn chỉ là phần phụ."
+                },
+                {
+                  "id": "D",
+                  "label": "Khó tưởng tượng",
+                  "feedback": "Khó tưởng tượng cũng cho thấy màu đỏ đã gắn chặt với bức tranh."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "feedback": "Thí nghiệm tưởng tượng này cho thấy một màu sắc gánh vác bao nhiêu phần của bức tranh."
+            },
+            "Q2B.2_C": {
+              "id": "Q2B.2_C",
+              "text": "Mình đã phóng to đầu khăn vểnh lên giúp bạn. Theo bạn, vì sao nó lại vểnh lên như vậy?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Để trang trí",
+                  "feedback": "Đầu khăn vểnh lên như một nét hoa mỹ, đúng là có vẻ trang trí."
+                },
+                {
+                  "id": "B",
+                  "label": "Để khỏi vướng",
+                  "feedback": "National Gallery cho rằng đuôi khăn được quấn và nhét gọn, có lẽ để khỏi vướng khi vẽ."
+                },
+                {
+                  "id": "C",
+                  "label": "Do chất vải cứng",
+                  "feedback": "Vải dày có thể tự đứng, nhưng cách nó được nhét gọn cho thấy có chủ ý."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không biết",
+                  "feedback": "Không biết là hợp lý, đây là chi tiết rất ít người để ý."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "feedback": "Một chi tiết nhỏ như đuôi khăn cũng có thể là manh mối về người đang vẽ."
+            },
+            "Q2B.2_D": {
+              "id": "Q2B.2_D",
+              "text": "Chiếc khăn lớn gần bằng nửa bức tranh. Bạn nghĩ kích thước ấy tác động thế nào đến gương mặt bên dưới?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đè nặng lên gương mặt",
+                  "feedback": "Một khối lớn ở trên có thể khiến gương mặt như bị nén xuống."
+                },
+                {
+                  "id": "B",
+                  "label": "Làm khung cho gương mặt",
+                  "feedback": "Chiếc khăn như một vòm đỏ bao lấy gương mặt, dẫn mắt xuống đôi mắt."
+                },
+                {
+                  "id": "C",
+                  "label": "Làm gương mặt nhỏ lại",
+                  "feedback": "Gương mặt thật ra được vẽ to hơn tỉ lệ, nhưng chiếc khăn lớn khiến ta khó nhận ra điều đó."
+                },
+                {
+                  "id": "D",
+                  "label": "Không ảnh hưởng nhiều",
+                  "feedback": "Với bạn, gương mặt và chiếc khăn mỗi thứ một vai trò riêng."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_D"
+              },
+              "feedback": "Kích thước các phần trong tranh luôn được họa sĩ cân nhắc kỹ."
+            },
+            "Q2B.3_D": {
+              "id": "Q2B.3_D",
+              "text": "Mình thử tưởng tượng một chút nhé: nếu người đàn ông để đầu trần, không đội chiếc khăn đỏ, bạn nghĩ ấn tượng về ông có thay đổi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, ông sẽ trông bình thường hơn",
+                  "feedback": "Vậy với bạn, chiếc khăn là một phần tính cách của bức chân dung."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, ánh mắt sẽ nổi bật hơn",
+                  "feedback": "Không có màu đỏ cạnh tranh, mắt người xem sẽ đi thẳng vào đôi mắt."
+                },
+                {
+                  "id": "C",
+                  "label": "Không",
+                  "feedback": "Với bạn, con người hiện ra ở gương mặt, còn chiếc khăn chỉ làm nền."
+                },
+                {
+                  "id": "D",
+                  "label": "Chưa chắc",
+                  "feedback": "Tưởng tượng điều này không dễ, nên chưa chắc cũng là một câu trả lời thật."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "feedback": "Thí nghiệm tưởng tượng này giúp mình thấy chiếc khăn quan trọng đến đâu."
+            }
+          }
+        },
+        "BRANCH_2C": {
+          "id": "BRANCH_2C",
+          "title": "Trang phục và cổ áo lông",
+          "entry_question": "Q2C.1",
+          "questions": {
+            "Q2C.1": {
+              "id": "Q2C.1",
+              "text": "Phần dưới gương mặt chìm trong bóng tối nhưng vẫn có nhiều chi tiết. Bạn chú ý đến điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cổ áo viền lông",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Cổ áo cao viền lông nâu ôm sát quanh cổ và cằm."
+                },
+                {
+                  "id": "B",
+                  "label": "Áo choàng sẫm màu",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_B"
+                  },
+                  "feedback": "Chiếc áo choàng rộng gần như hòa vào nền tối."
+                },
+                {
+                  "id": "C",
+                  "label": "Mép áo trắng ở cổ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Một chút áo sơ mi trắng lộ ra ở cổ, nhỏ đến mức dễ bỏ qua."
+                },
+                {
+                  "id": "D",
+                  "label": "Địa vị qua trang phục",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.3"
+                  },
+                  "feedback": "Trang phục luôn là manh mối về người mặc, mình cùng đoán thử nhé."
+                }
+              ],
+              "feedback": "Trang phục ở đây kín đáo, nhưng vẫn kể về người mặc."
+            },
+            "Q2C.2_A": {
+              "id": "Q2C.2_A",
+              "text": "Bạn thử nhìn kỹ cổ áo viền lông. Chất liệu ấy gợi cho bạn cảm giác gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ấm áp, dày dặn",
+                  "feedback": "Lớp lông nâu được vẽ mềm, như có thể cảm thấy hơi ấm."
+                },
+                {
+                  "id": "B",
+                  "label": "Sang trọng",
+                  "feedback": "Lông thú là chất liệu đắt tiền thời ấy, một dấu hiệu của sự khá giả."
+                },
+                {
+                  "id": "C",
+                  "label": "Giản dị",
+                  "feedback": "Màu lông nâu trầm không phô trương, nên cảm giác giản dị cũng có cơ sở."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không thấy rõ",
+                  "feedback": "Cổ áo chìm trong bóng tối nên khó thấy là bình thường."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3"
+              },
+              "feedback": "Một chiếc cổ áo cũng là một lời giới thiệu nhỏ về người mặc."
+            },
+            "Q2C.2_B": {
+              "id": "Q2C.2_B",
+              "text": "Chiếc áo choàng gần như hòa vào nền tối. Bạn nghĩ vì sao họa sĩ để phần áo tối như vậy?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Để gương mặt nổi bật",
+                  "feedback": "Áo tối làm gương mặt sáng trở thành điểm duy nhất mắt người xem dừng lại."
+                },
+                {
+                  "id": "B",
+                  "label": "Vì áo vốn màu tối",
+                  "feedback": "Có thể, nhưng National Gallery cho biết chiếc áo trước kia màu nâu tím, đã tối đi theo thời gian."
+                },
+                {
+                  "id": "C",
+                  "label": "Để tạo vẻ bí ẩn",
+                  "feedback": "Phần thân chìm vào bóng tối khiến người mẫu như hiện ra từ bóng đêm."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc là hợp lý, vì màu sắc tranh cổ đã đổi khác nhiều."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi về màu ban đầu",
+                "context": [
+                  "C8"
+                ]
+              },
+              "feedback": "Bóng tối trong tranh không chỉ là màu, mà còn là cách dẫn mắt."
+            },
+            "Q2C.3": {
+              "id": "Q2C.3",
+              "text": "Nhìn trang phục này, bạn đoán người đàn ông thuộc tầng lớp nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Quý tộc",
+                  "feedback": "Viền lông và chiếc mũ cầu kỳ dễ khiến mình nghĩ tới quý tộc, nhưng trang phục này chưa tới mức của giới quý tộc cao nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Người khá giả",
+                  "feedback": "Đúng với nhận định của National Gallery: trang phục của một người khá giả, không thuộc giới quý tộc cao nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Một nghệ nhân",
+                  "feedback": "Một hướng đoán thú vị: nếu đây là tự họa, người mặc chính là một họa sĩ cung đình."
+                },
+                {
+                  "id": "D",
+                  "label": "Không đoán được",
+                  "feedback": "Không đoán được cũng là một câu trả lời thật thà khi chỉ dựa vào quần áo."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi về trang phục, địa vị",
+                "context": [
+                  "C7"
+                ]
+              },
+              "conditional_next": [
+                {
+                  "condition": "Người dùng muốn tìm hiểu bối cảnh, thời đại, địa vị xã hội",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  }
+                }
+              ],
+              "feedback": "Đoán tầng lớp qua trang phục luôn là đoán, cần thêm manh mối khác để kiểm chứng."
+            }
+          }
+        },
+        "BRANCH_2D": {
+          "id": "BRANCH_2D",
+          "title": "Khung tranh và dòng chữ",
+          "entry_question": "Q2D.1",
+          "questions": {
+            "Q2D.1": {
+              "id": "Q2D.1",
+              "text": "Khung tranh này là khung gốc, và nó mang hai dòng chữ. Bạn muốn nhìn kỹ dòng nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Dòng chữ phía trên",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_A"
+                  },
+                  "feedback": "Dòng chữ phía trên được viết bằng những chữ cái trông khá lạ."
+                },
+                {
+                  "id": "B",
+                  "label": "Dòng chữ phía dưới",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_B"
+                  },
+                  "feedback": "Dòng chữ phía dưới chạy dọc mép khung, dài hơn và có cả con số."
+                },
+                {
+                  "id": "C",
+                  "label": "Chính chiếc khung",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_C"
+                  },
+                  "feedback": "Chiếc khung mạ vàng cũng có những bí mật riêng."
+                }
+              ],
+              "feedback": "Với bức tranh này, khung không chỉ để treo mà còn để đọc."
+            },
+            "Q2D.2_A": {
+              "id": "Q2D.2_A",
+              "text": "Mình đã phóng to dòng chữ phía trên giúp bạn. Trước khi đọc chú thích, bạn đoán dòng chữ này là gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tên người mẫu",
+                  "feedback": "Một dự đoán hợp lý, nhưng van Eyck thường không ghi tên người mẫu lên khung."
+                },
+                {
+                  "id": "B",
+                  "label": "Một khẩu hiệu",
+                  "feedback": "Đúng hướng: đó là ALS ICH CAN, khẩu hiệu của van Eyck, viết bằng chữ cái Hy Lạp."
+                },
+                {
+                  "id": "C",
+                  "label": "Một lời cầu nguyện",
+                  "feedback": "Một dự đoán hợp với tranh thời ấy; thật ra đó là khẩu hiệu riêng của họa sĩ."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không đoán được",
+                  "feedback": "Chữ cái Hy Lạp rất khó đọc; dòng chữ là ALS ICH CAN, khẩu hiệu của van Eyck."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_A"
+              },
+              "feedback": "Một dòng chữ nhỏ có thể là chữ ký thứ hai của người vẽ."
+            },
+            "Q2D.3_A": {
+              "id": "Q2D.3_A",
+              "text": "ALS ICH CAN nghĩa là “Hết sức tôi có thể”, vế còn lại của câu nói là “nhưng không như tôi muốn”, lại chơi chữ với tên Eyck. Bạn đọc câu ấy như thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Khiêm tốn",
+                  "feedback": "Lời lẽ quả thật khiêm tốn: tôi chỉ làm được đến thế này thôi."
+                },
+                {
+                  "id": "B",
+                  "label": "Tự hào ngầm",
+                  "feedback": "National Gallery cũng nhận xét vậy: lời khiêm tốn nhưng kín đáo khoe tài người vẽ."
+                },
+                {
+                  "id": "C",
+                  "label": "Hài hước",
+                  "feedback": "Chơi chữ với tên mình là một nét hài hước tinh tế của van Eyck."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Một câu nói có thể vừa khiêm tốn vừa tự hào, khó chọn là dễ hiểu."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi thêm về khẩu hiệu",
+                "context": [
+                  "C2"
+                ]
+              },
+              "feedback": "Một khẩu hiệu nhỏ cho thấy người vẽ nghĩ gì về công việc của mình."
+            },
+            "Q2D.2_B": {
+              "id": "Q2D.2_B",
+              "text": "Mình đã phóng to dòng chữ phía dưới giúp bạn. Bạn nghĩ dòng chữ này được khắc vào gỗ hay được vẽ?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Được khắc",
+                  "feedback": "Trông như khắc thật, nhưng chữ được vẽ cho giống chữ khắc: một ảo giác của van Eyck."
+                },
+                {
+                  "id": "B",
+                  "label": "Được vẽ",
+                  "feedback": "Đúng vậy: chữ được vẽ cho giống như khắc vào gỗ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc là hợp lý, vì ảo giác này rất thuyết phục; chữ thật ra được vẽ."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_B"
+              },
+              "feedback": "Vẽ chữ cho giống chữ khắc là một trò chơi thị giác nhỏ của người vẽ."
+            },
+            "Q2D.3_B": {
+              "id": "Q2D.3_B",
+              "text": "Dòng chữ ghi: “Jan van Eyck đã làm ra tôi ngày 21 tháng 10 năm 1433”. Bức tranh tự nói bằng giọng của chính nó. Bạn cảm thấy gì về cách ký tên ấy?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bức tranh như có sự sống",
+                  "feedback": "Chữ “tôi” khiến bức tranh như một nhân vật biết nói."
+                },
+                {
+                  "id": "B",
+                  "label": "Họa sĩ rất tự hào",
+                  "feedback": "Ghi rõ ngày giờ hoàn thành là cách khẳng định tác phẩm của mình."
+                },
+                {
+                  "id": "C",
+                  "label": "Lạ và thú vị",
+                  "feedback": "Đây đúng là một cách ký tên khác thường, rất đáng nhớ."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không có cảm giác gì đặc biệt",
+                  "feedback": "Không sao, với nhiều người đó chỉ là một chữ ký."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi về chữ ký, ngày tháng",
+                "context": [
+                  "C3"
+                ]
+              },
+              "feedback": "Một chữ ký có thể kể về người vẽ nhiều như chính bức tranh."
+            },
+            "Q2D.2_C": {
+              "id": "Q2D.2_C",
+              "text": "Khung mạ vàng là khung gốc; hai cạnh bên được đẽo liền từ tấm gỗ vẽ tranh. Điều đó khiến bạn nghĩ gì về chiếc khung?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Khung là một phần của tác phẩm",
+                  "feedback": "Đúng vậy: chữ trên khung được tính toán cùng bức tranh, khung không phải đồ đi kèm."
+                },
+                {
+                  "id": "B",
+                  "label": "Bức tranh được làm rất cẩn thận",
+                  "feedback": "Một khung liền với tấm gỗ cho thấy công phu từ khâu chuẩn bị."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa từng để ý khung tranh",
+                  "feedback": "Phần lớn người xem cũng vậy, và đây là dịp hay để để ý."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3D"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi về khung tranh",
+                "context": [
+                  "C9"
+                ]
+              },
+              "feedback": "Với tranh van Eyck, khung là nơi họa sĩ ký tên và trò chuyện với người xem."
+            }
+          }
+        },
+        "BRANCH_2E": {
+          "id": "BRANCH_2E",
+          "title": "Ánh sáng, nền tối và màu sắc",
+          "entry_question": "Q2E.1",
+          "entry_rules": [
+            {
+              "condition": "Người dùng vào nhánh từ lựa chọn 'màu sắc/ánh sáng' (entry_hint = color_light) hoặc chọn màu sắc/ánh sáng ở bất kỳ câu hỏi nào",
+              "start_at": "Q2E.2"
+            },
+            {
+              "condition": "Các trường hợp còn lại",
+              "start_at": "Q2E.1"
+            }
+          ],
+          "questions": {
+            "Q2E.1": {
+              "id": "Q2E.1",
+              "text": "Nhìn tổng thể, gương mặt và chiếc khăn nổi lên trên nền tối. Điều gì giữ mắt bạn lâu nhất?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Gương mặt sáng",
+                  "feedback": "Gương mặt là mảng sáng lớn nhất, nằm gần giữa tranh."
+                },
+                {
+                  "id": "B",
+                  "label": "Chiếc khăn đỏ",
+                  "feedback": "Màu đỏ là màu mạnh nhất trong tranh, rất khó rời mắt."
+                },
+                {
+                  "id": "C",
+                  "label": "Nền đen",
+                  "feedback": "Nền đen bao quanh khiến mọi thứ khác nổi lên."
+                },
+                {
+                  "id": "D",
+                  "label": "Khung vàng",
+                  "feedback": "Khung vàng đóng khung tất cả như một cửa sổ."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.2"
+              },
+              "feedback": "Bức tranh dùng rất ít màu nhưng mỗi màu có vai trò rõ ràng."
+            },
+            "Q2E.2": {
+              "id": "Q2E.2",
+              "text": "Bạn thử tưởng tượng mình đứng ở vị trí ngọn đèn. Theo bạn, ánh sáng chiếu tới người đàn ông từ phía nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ bên trái tranh",
+                  "feedback": "Đúng vậy: nửa trái gương mặt sáng, nửa phải chìm vào bóng."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ bên phải tranh",
+                  "feedback": "Thử nhìn lại sống mũi: bóng đổ về bên phải, nên ánh sáng đến từ bên trái."
+                },
+                {
+                  "id": "C",
+                  "label": "Từ phía trên",
+                  "feedback": "Ánh sáng có hơi từ trên xuống, nhưng hướng chính là từ bên trái tranh."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Mẹo nhỏ: tìm bên nào của gương mặt tối hơn, ánh sáng đến từ phía ngược lại."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.3"
+              },
+              "feedback": "Hướng ánh sáng quyết định đâu là chỗ ta nhìn thấy, đâu là chỗ ta phải đoán."
+            },
+            "Q2E.3": {
+              "id": "Q2E.3",
+              "text": "Bức tranh chỉ có vài màu chính: đỏ, màu da, đen và vàng của khung. Cách dùng ít màu như vậy gợi cho bạn cảm giác gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tập trung, mạnh mẽ",
+                  "feedback": "Ít màu khiến mắt người xem không bị phân tán, đi thẳng vào gương mặt."
+                },
+                {
+                  "id": "B",
+                  "label": "Trang nghiêm",
+                  "feedback": "Màu trầm và tương phản mạnh tạo nên vẻ trang nghiêm."
+                },
+                {
+                  "id": "C",
+                  "label": "Như một sân khấu",
+                  "feedback": "Ánh sáng mạnh trên nền tối giống như đèn sân khấu chiếu vào một nhân vật."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa có cảm nhận rõ",
+                  "feedback": "Không sao, màu sắc thường cần nhìn lâu hơn mới thấy."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "feedback": "Đôi khi ít màu lại nói được nhiều hơn."
+            },
+            "Q2E.4": {
+              "id": "Q2E.4",
+              "text": "National Gallery cho biết nền tranh trước kia màu xanh, lớp đen hiện nay là sơn phủ về sau. Hãy tưởng tượng nền xanh phía sau người đàn ông. Bức tranh sẽ khác đi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhẹ nhàng hơn",
+                  "feedback": "Một nền xanh sẽ làm không khí bớt nặng, bớt căng."
+                },
+                {
+                  "id": "B",
+                  "label": "Bớt bí ẩn",
+                  "feedback": "Không còn bóng tối bao quanh, người mẫu có lẽ sẽ bớt bí ẩn."
+                },
+                {
+                  "id": "C",
+                  "label": "Màu đỏ sẽ khác",
+                  "feedback": "Đỏ trên xanh và đỏ trên đen là hai cặp màu rất khác nhau."
+                },
+                {
+                  "id": "D",
+                  "label": "Khó tưởng tượng",
+                  "feedback": "Khó tưởng tượng là dễ hiểu, vì ta đã quen với bức tranh như bây giờ."
+                }
+              ],
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi về màu ban đầu",
+                "context": [
+                  "C8"
+                ]
+              },
+              "feedback": "Bức tranh ta thấy hôm nay đã khác lúc mới vẽ, và điều đó cũng là một phần câu chuyện của nó."
+            }
+          }
+        }
+      },
+      "exit_revisit": {
+        "questions": {
+          "Q2.F": {
+            "id": "Q2.F",
+            "text": "Mình đã cùng nhau đi qua một chặng nhỏ rồi. Bây giờ bạn muốn tiếp tục khám phá theo hướng nào?",
+            "input_type": "choice_with_free_input",
+            "options": [
+              {
+                "id": "A",
+                "label": "Tìm hiểu sâu hơn chi tiết hiện tại",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "return_current_branch"
+                }
+              },
+              {
+                "id": "B",
+                "label": "Khám phá một chi tiết khác",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "open_unexplored_branch_list"
+                }
+              },
+              {
+                "id": "C",
+                "label": "So sánh hai chi tiết",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "cross_branch_questions"
+                }
+              },
+              {
+                "id": "D",
+                "label": "Tìm hiểu ý nghĩa hoặc bối cảnh lịch sử",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "pending_stage3_branch"
+                }
+              },
+              {
+                "id": "E",
+                "label": "Quay lại ấn tượng ban đầu",
+                "next": {
+                  "type": "question",
+                  "id": "Q1"
+                },
+                "revisit": true
+              },
+              {
+                "id": "F",
+                "label": "Kết thúc phần khám phá",
+                "next": {
+                  "type": "stage",
+                  "id": "STAGE_4"
+                }
+              }
+            ],
+            "max_options_exception": true,
+            "note": "Hiển thị khi người dùng hoàn thành một nhánh Stage 2, trước khi chuyển sang Stage 3. Nhánh Stage 3 đích ban đầu được lưu vào state.pending_next. Q2.F có 6 lựa chọn theo kịch bản gốc."
+          }
+        }
+      },
+      "cross_branch_questions": [
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2B"
+          ],
+          "questions": [
+            "Bạn đã nhìn cả gương mặt lẫn chiếc khăn đỏ. Bạn nghĩ chiếc khăn làm gương mặt trở nên nghiêm hơn hay mềm hơn?",
+            "Mình thử tưởng tượng một chút nhé: nếu gương mặt mỉm cười dưới chiếc khăn đỏ ấy, bạn có cảm nhận khác không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2D"
+          ],
+          "questions": [
+            "Bạn đã nhìn đôi mắt và cả dòng chữ trên khung. Bạn nghĩ hai điều ấy có cùng kể về một người không?",
+            "Nếu khung tranh không có chữ, bạn còn nghĩ người đàn ông có thể là họa sĩ không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2B",
+            "BRANCH_2E"
+          ],
+          "questions": [
+            "Bạn đã nhìn chiếc khăn đỏ và ánh sáng. Bạn nghĩ ánh sáng đã làm gì để màu đỏ trở nên rực rỡ như vậy?",
+            "Nếu ánh sáng đến từ phía trước, đều khắp, bạn nghĩ chiếc khăn sẽ trông ra sao?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2C"
+          ],
+          "questions": [
+            "Bạn đã nhìn gương mặt và trang phục. Bạn nghĩ con người này giản dị hay muốn được chú ý?",
+            "Có chi tiết nào khiến bạn thấy người đàn ông đang chủ động tạo dựng hình ảnh của mình không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2B",
+            "BRANCH_2D"
+          ],
+          "questions": [
+            "Bạn đã nhìn ánh mắt, chiếc khăn và dòng chữ trên khung. Khi ghép ba điều ấy lại, bạn có thấy một câu chuyện nào đang hình thành trong đầu mình không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        }
+      ]
+    },
+    "STAGE_3": {
+      "id": "STAGE_3",
+      "name": "INTERPRETATION & CONTEXT",
+      "goal": "Diễn giải cảm xúc, liên hệ bản thân, cân nhắc giả thuyết tự họa, tìm hiểu bối cảnh và góc nhìn khác",
+      "branches": {
+        "BRANCH_3A": {
+          "id": "BRANCH_3A",
+          "title": "Phân tích cảm xúc",
+          "entry_question": "Q3A.1",
+          "questions": {
+            "Q3A.1": {
+              "id": "Q3A.1",
+              "text": "Giờ mình thử ghép những gì bạn vừa quan sát lại với nhau nhé. Dựa trên đó, bạn nghĩ người đàn ông có thể đang cảm thấy điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tự tin, điềm tĩnh",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_A"
+                  },
+                  "feedback": "Ánh nhìn vững và gương mặt yên gợi ra một người điềm tĩnh, chắc chắn."
+                },
+                {
+                  "id": "B",
+                  "label": "Nghiêm khắc, soi xét",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_B"
+                  },
+                  "feedback": "Ánh mắt nhìn thẳng và miệng mím lại gợi ra sự soi xét."
+                },
+                {
+                  "id": "C",
+                  "label": "Mệt mỏi, từng trải",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_C"
+                  },
+                  "feedback": "Nếp nhăn và mí mắt nặng gợi ra một người đã trải qua nhiều."
+                },
+                {
+                  "id": "D",
+                  "label": "Tập trung cao độ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_D"
+                  },
+                  "feedback": "Nếu đây là tự họa, ánh nhìn ấy có thể là sự tập trung của người đang vẽ."
+                },
+                {
+                  "id": "E",
+                  "label": "Nhiều cảm xúc cùng lúc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_E"
+                  },
+                  "feedback": "Gương mặt kín đáo này để ngỏ đủ chỗ cho nhiều cảm xúc đan xen."
+                },
+                {
+                  "id": "F",
+                  "label": "Mình chưa gọi tên được",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_F"
+                  },
+                  "feedback": "Không gọi được tên cũng là một câu trả lời thật trước một gương mặt kín như vậy."
+                }
+              ],
+              "max_options_exception": true,
+              "feedback": "Đọc cảm xúc trên một gương mặt kín là đọc những tín hiệu rất nhỏ."
+            },
+            "Q3A.2_A": {
+              "id": "Q3A.2_A",
+              "text": "Sự điềm tĩnh trên một gương mặt có thể đến từ nhiều nguồn. Bạn nghĩ sự điềm tĩnh của ông đến từ đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tuổi tác và kinh nghiệm",
+                  "feedback": "Những nếp nhăn kể về một người đã sống đủ lâu để điềm tĩnh."
+                },
+                {
+                  "id": "B",
+                  "label": "Vị thế trong xã hội",
+                  "feedback": "Trang phục khá giả gợi ra một người có chỗ đứng vững vàng."
+                },
+                {
+                  "id": "C",
+                  "label": "Sự tự tin vào tay nghề",
+                  "feedback": "Nếu đây là họa sĩ, sự điềm tĩnh có thể là của người biết mình làm được gì."
+                },
+                {
+                  "id": "D",
+                  "label": "Tính cách",
+                  "feedback": "Có những người vốn điềm tĩnh, và gương mặt chỉ đơn giản phản ánh điều đó."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.3"
+              },
+              "feedback": "Sự điềm tĩnh thường là kết quả của nhiều điều cùng lúc."
+            },
+            "Q3A.2_B": {
+              "id": "Q3A.2_B",
+              "text": "Cảm giác bị soi xét rất đáng để nghĩ thêm. Theo bạn, ông đang soi xét ai?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Người xem",
+                  "feedback": "Ông nhìn thẳng ra ngoài, đúng chỗ người xem đứng."
+                },
+                {
+                  "id": "B",
+                  "label": "Chính mình trong gương",
+                  "feedback": "Nếu đây là tự họa, ông đang soi xét chính gương mặt mình trong gương."
+                },
+                {
+                  "id": "C",
+                  "label": "Không ai cả",
+                  "feedback": "Có thể đó chỉ là một gương mặt nghiêm khi ngồi yên lâu."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc là hợp lý, vì ánh mắt không cho biết đích đến."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.3"
+              },
+              "feedback": "Một ánh nhìn có thể hướng ra ngoài, cũng có thể hướng vào trong."
+            },
+            "Q3A.2_C": {
+              "id": "Q3A.2_C",
+              "text": "Sự từng trải hiện lên trên gương mặt qua thời gian. Bạn nghĩ ông đã trải qua điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhiều năm làm việc",
+                  "feedback": "Đôi mắt mỏi và nếp nhăn gợi ra những năm tháng làm việc kiên trì."
+                },
+                {
+                  "id": "B",
+                  "label": "Những lo toan",
+                  "feedback": "Khóe miệng mím lại có thể là dấu vết của lo toan."
+                },
+                {
+                  "id": "C",
+                  "label": "Một cuộc sống đủ đầy",
+                  "feedback": "Trang phục khá giả gợi ra cuộc sống ổn định, dù gương mặt có nét mệt."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không đoán được",
+                  "feedback": "Không đoán được là thận trọng, vì tranh không kể về cuộc đời ông."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.3"
+              },
+              "feedback": "Mình chỉ đoán được qua dấu vết, còn câu chuyện thật thì bức tranh giữ lại."
+            },
+            "Q3A.2_D": {
+              "id": "Q3A.2_D",
+              "text": "Nếu đây là một họa sĩ đang tự vẽ mình, ánh nhìn của ông có thể là ánh nhìn vào gương. Điều đó thay đổi cách bạn đọc cảm xúc của ông không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, ông trông tập trung hơn là lạnh lùng",
+                  "feedback": "Sự nghiêm trên gương mặt có thể chỉ là sự tập trung khi vẽ."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, bức tranh trở nên riêng tư hơn",
+                  "feedback": "Một người nhìn chính mình là một khoảnh khắc rất riêng."
+                },
+                {
+                  "id": "C",
+                  "label": "Không thay đổi",
+                  "feedback": "Với bạn, cảm xúc trên gương mặt không phụ thuộc vào việc ai đang vẽ."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.3"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi về tự họa",
+                "context": [
+                  "C1"
+                ]
+              },
+              "feedback": "Biết người trong tranh đang làm gì có thể thay đổi cách ta đọc gương mặt họ."
+            },
+            "Q3A.2_E": {
+              "id": "Q3A.2_E",
+              "text": "Một gương mặt có thể mang nhiều cảm xúc cùng lúc. Bạn thấy những cảm xúc nào cùng tồn tại ở đây?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tự tin và mệt mỏi",
+                  "feedback": "Ánh nhìn vững nhưng mí mắt nặng, hai điều ấy cùng có mặt."
+                },
+                {
+                  "id": "B",
+                  "label": "Nghiêm khắc và khiêm tốn",
+                  "feedback": "Gương mặt nghiêm nhưng khẩu hiệu trên khung lại khiêm tốn."
+                },
+                {
+                  "id": "C",
+                  "label": "Kiêu hãnh và kín đáo",
+                  "feedback": "Chiếc khăn rực rỡ nhưng gương mặt lại không để lộ gì."
+                },
+                {
+                  "id": "D",
+                  "label": "Một sự kết hợp khác",
+                  "feedback": "Sự kết hợp của riêng bạn là một cách đọc rất đáng giá."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.3"
+              },
+              "feedback": "Nhiều cảm xúc cùng lúc là dấu hiệu của một bức chân dung có chiều sâu."
+            },
+            "Q3A.2_F": {
+              "id": "Q3A.2_F",
+              "text": "Không gọi được tên cảm xúc cũng là một cách nhìn, mình không cần vội. Bạn muốn tiếp tục tìm một cảm xúc cụ thể, hay nhìn bức tranh từ một khía cạnh khác?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tiếp tục tìm cảm xúc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.3"
+                  },
+                  "feedback": "Mình cùng nhìn lại các chi tiết để tìm cảm xúc nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Chuyển sang khía cạnh khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2F_switch"
+                  },
+                  "feedback": "Mình cùng đổi hướng nhìn nhé."
+                }
+              ],
+              "feedback": "Đôi khi đổi hướng nhìn lại giúp cảm xúc tự hiện ra."
+            },
+            "Q3A.2F_switch": {
+              "id": "Q3A.2F_switch",
+              "text": "Mình có thể cùng nhìn bức tranh từ một khía cạnh khác. Bạn muốn chuyển sang khía cạnh nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mối quan hệ giữa mình và người đàn ông",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3B"
+                  },
+                  "feedback": "Mình cùng nghĩ về ánh nhìn giữa bạn và ông nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Câu hỏi đây có phải tự họa",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3C"
+                  },
+                  "feedback": "Mình cùng xem xét các manh mối nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Bối cảnh lịch sử",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  },
+                  "feedback": "Mình cùng tìm hiểu bối cảnh của bức tranh nhé."
+                }
+              ],
+              "feedback": "Mỗi khía cạnh mở ra một cách hiểu khác về cùng một gương mặt."
+            },
+            "Q3A.3": {
+              "id": "Q3A.3",
+              "text": "Cảm nhận nào cũng thường bắt đầu từ một chi tiết mắt đã thấy. Chi tiết nào làm điểm tựa cho cảm nhận của bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đôi mắt",
+                  "feedback": "Đôi mắt là nơi người xem tìm cảm xúc đầu tiên."
+                },
+                {
+                  "id": "B",
+                  "label": "Nếp nhăn và khóe miệng",
+                  "feedback": "Những dấu vết trên da kể nhiều về con người."
+                },
+                {
+                  "id": "C",
+                  "label": "Chiếc khăn đỏ",
+                  "feedback": "Chiếc khăn tạo nên tính cách của cả bức tranh."
+                },
+                {
+                  "id": "D",
+                  "label": "Ánh sáng và nền tối",
+                  "feedback": "Ánh sáng và bóng tối tạo không khí trước cả khi ta gọi tên cảm xúc."
+                },
+                {
+                  "id": "E",
+                  "label": "Chỉ là cảm nhận chung",
+                  "feedback": "Cảm nhận chung từ cả bức tranh cũng là một điểm tựa thật."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "feedback": "Biết cảm nhận của mình dựa vào đâu giúp mình hiểu chính cách mình nhìn."
+            },
+            "Q3A.4": {
+              "id": "Q3A.4",
+              "text": "Một bức chân dung có thể giữ lại một khoảnh khắc, cũng có thể gợi một trạng thái lâu dài. Bạn nghĩ cảm xúc ấy là thoáng qua hay kéo dài?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thoáng qua",
+                  "feedback": "Một ánh nhìn có thể chỉ là khoảnh khắc ông ngước lên khỏi bảng vẽ."
+                },
+                {
+                  "id": "B",
+                  "label": "Kéo dài",
+                  "feedback": "Những nếp nhăn cho thấy đây là nét mặt quen thuộc của cả một đời."
+                },
+                {
+                  "id": "C",
+                  "label": "Cả hai",
+                  "feedback": "Bức tranh vừa bắt một khoảnh khắc vừa tóm tắt một con người."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Câu hỏi này không có đáp án sẵn, chưa chắc là hợp lý."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.5"
+              },
+              "feedback": "Một bức chân dung có thể vừa là khoảnh khắc vừa là cả một đời người."
+            },
+            "Q3A.5": {
+              "id": "Q3A.5",
+              "text": "Mỗi người nhìn tranh đều mang theo trải nghiệm riêng của mình. Nếu một người khác đọc ra cảm xúc hoàn toàn khác bạn, bạn nghĩ họ có thể dựa vào chi tiết nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ánh mắt",
+                  "feedback": "Ánh mắt nhìn thẳng có thể được đọc là thân thiện hay lạnh lùng tùy người xem."
+                },
+                {
+                  "id": "B",
+                  "label": "Khẩu hiệu trên khung",
+                  "feedback": "Biết về khẩu hiệu có thể khiến người ta đọc gương mặt theo hướng khiêm tốn."
+                },
+                {
+                  "id": "C",
+                  "label": "Việc đây có thể là tự họa",
+                  "feedback": "Biết hay không biết điều đó dẫn đến những cách hiểu rất khác."
+                },
+                {
+                  "id": "D",
+                  "label": "Trải nghiệm cá nhân",
+                  "feedback": "Mỗi người gặp một gương mặt lạ theo cách riêng."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.6"
+              },
+              "feedback": "Đặt mình vào chỗ người khác là cách thấy bức tranh rộng hơn."
+            },
+            "Q3A.6": {
+              "id": "Q3A.6",
+              "text": "Bạn vừa nghĩ đến cả cách người khác có thể nhìn bức tranh. Sau tất cả, bạn muốn giữ cách hiểu nào cho riêng mình?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Giữ nguyên cách hiểu ban đầu",
+                  "feedback": "Cách hiểu ban đầu của bạn giờ đã có thêm điểm tựa."
+                },
+                {
+                  "id": "B",
+                  "label": "Thay đổi cách hiểu",
+                  "feedback": "Thay đổi sau khi nhìn kỹ là dấu hiệu của một người xem cởi mở."
+                },
+                {
+                  "id": "C",
+                  "label": "Giữ nhiều cách hiểu cùng lúc",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Giữ nhiều cách hiểu là rất hợp với một gương mặt kín đáo; mình thử đặt chúng cạnh một góc nhìn khác nhé."
+                },
+                {
+                  "id": "D",
+                  "label": "Chưa đưa ra kết luận",
+                  "feedback": "Không vội kết luận cũng là một cách xem tranh."
+                }
+              ],
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "alternative_next": {
+                "type": "branch",
+                "id": "BRANCH_3E"
+              },
+              "feedback": "Cách hiểu của riêng bạn là điều quý nhất của hành trình này."
+            }
+          }
+        },
+        "BRANCH_3B": {
+          "id": "BRANCH_3B",
+          "title": "Liên hệ bản thân",
+          "entry_question": "Q3B.1",
+          "questions": {
+            "Q3B.1": {
+              "id": "Q3B.1",
+              "text": "Mình thử nghĩ về chính bạn, người đang đứng trước bức tranh này nhé. Khi ánh mắt ông nhìn thẳng ra, bạn cảm thấy mình là ai?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Người đang bị quan sát",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_A"
+                  },
+                  "feedback": "Ánh nhìn hướng đúng chỗ bạn đứng, nên cảm giác bị quan sát rất tự nhiên."
+                },
+                {
+                  "id": "B",
+                  "label": "Chiếc gương mà ông đang soi",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_B"
+                  },
+                  "feedback": "Một cách nghĩ rất hay: nếu đây là tự họa, ông đang nhìn vào gương, và bạn đứng đúng chỗ chiếc gương."
+                },
+                {
+                  "id": "C",
+                  "label": "Một người đang trò chuyện với ông",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_C"
+                  },
+                  "feedback": "Ánh nhìn thẳng cũng có thể là lời mời trò chuyện."
+                },
+                {
+                  "id": "D",
+                  "label": "Một người lạ đứng xem",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_D"
+                  },
+                  "feedback": "Khoảng cách gần sáu thế kỷ khiến bạn thấy mình chỉ là người lạ, rất thật."
+                }
+              ],
+              "feedback": "Vị trí của người xem là điều bức chân dung này tác động rất mạnh."
+            },
+            "Q3B.2_A": {
+              "id": "Q3B.2_A",
+              "text": "Cảm giác bị quan sát có thể dễ chịu hoặc khó chịu. Với bạn thì sao?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Hơi khó chịu",
+                  "feedback": "Một ánh nhìn không chớp của người lạ khiến ta muốn quay đi, rất dễ hiểu."
+                },
+                {
+                  "id": "B",
+                  "label": "Tò mò",
+                  "feedback": "Bị nhìn khiến bạn tò mò muốn nhìn lại, và bạn đang làm đúng điều đó."
+                },
+                {
+                  "id": "C",
+                  "label": "Thấy được tôn trọng",
+                  "feedback": "Một ánh nhìn thẳng cũng có thể là sự tôn trọng người đối diện."
+                },
+                {
+                  "id": "D",
+                  "label": "Không có cảm giác gì đặc biệt",
+                  "feedback": "Không sao, mỗi người phản ứng với ánh nhìn rất khác nhau."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.3"
+              },
+              "feedback": "Cách ta phản ứng với một ánh nhìn nói nhiều về chính ta."
+            },
+            "Q3B.2_B": {
+              "id": "Q3B.2_B",
+              "text": "Nếu bạn đứng đúng chỗ chiếc gương, bạn đang nhìn thấy họa sĩ trong lúc ông tự vẽ mình. Bạn nghĩ khoảnh khắc ấy như thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất riêng tư",
+                  "feedback": "Một người nhìn chính mình thật lâu để vẽ là khoảnh khắc rất riêng."
+                },
+                {
+                  "id": "B",
+                  "label": "Căng thẳng, tập trung",
+                  "feedback": "Tập trung vẽ từng con mắt hẳn là một công việc căng thẳng."
+                },
+                {
+                  "id": "C",
+                  "label": "Thú vị",
+                  "feedback": "Được “làm chiếc gương” cho một họa sĩ thế kỷ 15 là một trải nghiệm thú vị."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không hình dung được",
+                  "feedback": "Không hình dung được cũng không sao, đó là một khoảnh khắc rất xa."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.3"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng hỏi đây có phải tự họa",
+                "context": [
+                  "C1"
+                ]
+              },
+              "feedback": "Bức tự họa cho ta đứng vào chỗ mà chỉ người họa sĩ từng đứng."
+            },
+            "Q3B.2_C": {
+              "id": "Q3B.2_C",
+              "text": "Nếu ông có thể nói một câu với bạn, bạn nghĩ ông sẽ nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "“Hết sức tôi có thể”",
+                  "feedback": "Đúng tinh thần khẩu hiệu ông ghi trên khung."
+                },
+                {
+                  "id": "B",
+                  "label": "“Hãy nhìn kỹ đi”",
+                  "feedback": "Một lời mời nhìn chậm, rất hợp với cách bức tranh được vẽ."
+                },
+                {
+                  "id": "C",
+                  "label": "“Bạn là ai?”",
+                  "feedback": "Ông nhìn bạn như bạn nhìn ông, một câu hỏi rất tự nhiên."
+                },
+                {
+                  "id": "D",
+                  "label": "Ông sẽ im lặng",
+                  "feedback": "Một gương mặt kín như vậy có lẽ thích im lặng hơn."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.3"
+              },
+              "feedback": "Tưởng tượng một câu nói là cách để bước gần hơn tới một nhân vật."
+            },
+            "Q3B.2_D": {
+              "id": "Q3B.2_D",
+              "text": "Bạn thử gọi tên khoảng cách ấy nhé. Theo bạn, điều gì khiến bạn thấy mình là người lạ?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thời gian gần sáu trăm năm",
+                  "feedback": "Khoảng cách gần sáu thế kỷ khiến gương mặt này thuộc về một thế giới khác."
+                },
+                {
+                  "id": "B",
+                  "label": "Gương mặt không biểu cảm",
+                  "feedback": "Gương mặt kín khiến người xem khó bước vào."
+                },
+                {
+                  "id": "C",
+                  "label": "Trang phục lạ",
+                  "feedback": "Chiếc chaperon đỏ là thứ ta không còn thấy ngoài đời."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không rõ",
+                  "feedback": "Không rõ cũng là một câu trả lời thật."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.3"
+              },
+              "feedback": "Nhận ra khoảng cách cũng là một cách gần lại với bức tranh."
+            },
+            "Q3B.3": {
+              "id": "Q3B.3",
+              "text": "Mình thử đặt bạn vào chỗ người họa sĩ nhé. Nếu tự vẽ mình, bạn sẽ giữ lại chi tiết nào trên gương mặt, kể cả những chi tiết người khác hay giấu đi?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đôi mắt",
+                  "feedback": "Đôi mắt là nơi bạn muốn người khác nhìn thấy mình."
+                },
+                {
+                  "id": "B",
+                  "label": "Những nếp nhăn, dấu vết",
+                  "feedback": "Giữ lại dấu vết là chọn sự chân thật, như van Eyck."
+                },
+                {
+                  "id": "C",
+                  "label": "Một nụ cười",
+                  "feedback": "Bạn muốn bức chân dung của mình có một nụ cười, khác hẳn người đàn ông này."
+                },
+                {
+                  "id": "D",
+                  "label": "Một món đồ đặc trưng",
+                  "feedback": "Như chiếc khăn đỏ, một món đồ có thể trở thành dấu hiệu nhận ra bạn."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.4"
+              },
+              "feedback": "Cách ta muốn tự vẽ mình nói rất nhiều về cách ta nhìn chính mình."
+            },
+            "Q3B.4": {
+              "id": "Q3B.4",
+              "text": "Van Eyck ghi “Hết sức tôi có thể” lên khung tranh. Nếu được ghi một câu lên khung chân dung của chính mình, bạn sẽ ghi gì?",
+              "input_type": "free_text",
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "purpose": "Free input, liên hệ bản thân.",
+              "feedback": "Câu bạn chọn là một khẩu hiệu rất riêng, mình đã ghi lại."
+            }
+          }
+        },
+        "BRANCH_3C": {
+          "id": "BRANCH_3C",
+          "title": "Người vẽ và người được vẽ",
+          "entry_question": "Q3C.1",
+          "questions": {
+            "Q3C.1": {
+              "id": "Q3C.1",
+              "text": "Bức tranh không ghi tên người mẫu. Theo bạn, đây có phải là bức tự họa của chính Jan van Eyck không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, rất có thể",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_A"
+                  },
+                  "feedback": "Nhiều manh mối trong tranh ủng hộ cách hiểu này."
+                },
+                {
+                  "id": "B",
+                  "label": "Không, là chân dung người khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_B"
+                  },
+                  "feedback": "Bạn giữ sự thận trọng, vì không có tên nào ghi trên tranh."
+                },
+                {
+                  "id": "C",
+                  "label": "Chưa đủ căn cứ để nói",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_C"
+                  },
+                  "feedback": "Một nhận định rất khoa học: không có chân dung nào khác của ông để đối chiếu."
+                }
+              ],
+              "feedback": "Câu hỏi “ai là người trong tranh” đã đi theo bức tranh suốt gần sáu thế kỷ."
+            },
+            "Q3C.2_A": {
+              "id": "Q3C.2_A",
+              "text": "Manh mối nào khiến bạn nghĩ đây là tự họa?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ánh nhìn như đang soi gương",
+                  "feedback": "Người mẫu hơi rướn về phía trước, nhìn thẳng, đúng dáng một người soi gương."
+                },
+                {
+                  "id": "B",
+                  "label": "Đôi mắt hơi lệch",
+                  "feedback": "Mắt nhìn hai hướng hơi khác nhau, như thể họa sĩ tập trung vào từng mắt khi vẽ."
+                },
+                {
+                  "id": "C",
+                  "label": "Khẩu hiệu “Als ich can”",
+                  "feedback": "Khẩu hiệu riêng của họa sĩ nổi bật trên khung, như một chữ ký thứ hai."
+                },
+                {
+                  "id": "D",
+                  "label": "Không có tên người mẫu",
+                  "feedback": "Van Eyck thường không ghi tên người mẫu, nhưng sự vắng tên ở đây lại khiến ta nghĩ đến chính ông."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.3"
+              },
+              "feedback": "Một bức tự họa thường để lại những dấu vết của chiếc gương."
+            },
+            "Q3C.2_B": {
+              "id": "Q3C.2_B",
+              "text": "Điều gì khiến bạn nghĩ đây là chân dung một người khác?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Trang phục sang trọng",
+                  "feedback": "Một người khá giả đặt vẽ chân dung là chuyện rất thường thấy thời ấy."
+                },
+                {
+                  "id": "B",
+                  "label": "Không có tên họa sĩ trên người mẫu",
+                  "feedback": "Không có gì trong tranh nói thẳng rằng đây là họa sĩ."
+                },
+                {
+                  "id": "C",
+                  "label": "Gương mặt không giống một người đang vẽ",
+                  "feedback": "Một cách nhìn thú vị: gương mặt có vẻ đang ngồi cho người khác vẽ."
+                },
+                {
+                  "id": "D",
+                  "label": "Chỉ là trực giác",
+                  "feedback": "Trực giác cũng là một điểm khởi đầu đáng giá."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.3"
+              },
+              "feedback": "Giữ một giả thuyết khác là cách kiểm tra giả thuyết phổ biến."
+            },
+            "Q3C.2_C": {
+              "id": "Q3C.2_C",
+              "text": "Bạn cần thêm căn cứ nào để có thể kết luận?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một chân dung khác của van Eyck",
+                  "feedback": "Đúng vậy, đó chính là thứ còn thiếu: không có chân dung nào khác của ông để đối chiếu."
+                },
+                {
+                  "id": "B",
+                  "label": "Một ghi chép thời ấy",
+                  "feedback": "Một văn bản cùng thời nói rõ người mẫu là ai sẽ là bằng chứng rất mạnh."
+                },
+                {
+                  "id": "C",
+                  "label": "Kết quả nghiên cứu kỹ thuật",
+                  "feedback": "Các phân tích kỹ thuật có thể cho biết cách tranh được vẽ, dù khó trả lời trọn câu hỏi này."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, câu hỏi này đã làm các nhà nghiên cứu mất nhiều thời gian."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.3"
+              },
+              "feedback": "Biết mình cần căn cứ gì là một nửa của việc tìm ra câu trả lời."
+            },
+            "Q3C.3": {
+              "id": "Q3C.3",
+              "text": "National Gallery cho rằng người trong tranh gần như chắc chắn là Jan van Eyck, dù không thể xác nhận tuyệt đối. Biết vậy, bạn nhìn gương mặt khác đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, mình thấy ông đang nhìn chính mình",
+                  "feedback": "Ánh nhìn ấy giờ có thể là ánh nhìn của một người tự soi xét."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, khẩu hiệu trở nên có nghĩa hơn",
+                  "feedback": "“Hết sức tôi có thể” giờ là lời của chính người trong tranh."
+                },
+                {
+                  "id": "C",
+                  "label": "Không, mình vẫn nhìn như trước",
+                  "feedback": "Với bạn, gương mặt có sức sống riêng, không phụ thuộc vào danh tính."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.4"
+              },
+              "context_trigger": {
+                "condition": "Nếu người dùng muốn biết thêm về danh tính",
+                "context": [
+                  "C1"
+                ]
+              },
+              "feedback": "Một danh tính có thể đổi nghĩa của cả một ánh nhìn."
+            },
+            "Q3C.4": {
+              "id": "Q3C.4",
+              "text": "Theo bạn, một họa sĩ thế kỷ 15 tự vẽ mình để làm gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Để cho thấy tài năng",
+                  "feedback": "National Gallery cũng nói vậy: bức tranh là một tuyên ngôn mạnh mẽ về tay nghề của ông."
+                },
+                {
+                  "id": "B",
+                  "label": "Để lưu lại hình ảnh của mình",
+                  "feedback": "Một bức chân dung là cách để được nhớ đến sau khi mình không còn."
+                },
+                {
+                  "id": "C",
+                  "label": "Để luyện tập",
+                  "feedback": "Tự vẽ mình là cách luyện tập tiện nhất, người mẫu luôn sẵn trong gương."
+                },
+                {
+                  "id": "D",
+                  "label": "Để tặng người thân",
+                  "feedback": "Có thể lắm, dù không có ghi chép nào cho biết bức tranh được vẽ cho ai."
+                }
+              ],
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "alternative_next": {
+                "type": "branch",
+                "id": "BRANCH_3E"
+              },
+              "feedback": "Một bức tự họa luôn là một câu trả lời cho câu hỏi “tôi là ai”."
+            }
+          }
+        },
+        "BRANCH_3D": {
+          "id": "BRANCH_3D",
+          "title": "Kiến thức hội họa và bối cảnh lịch sử",
+          "entry_question": "Q3D.1",
+          "activation_conditions": [
+            "Đặt câu hỏi về danh tính, tự họa",
+            "Hỏi về dòng chữ, khẩu hiệu, chữ ký trên khung",
+            "Hỏi về chiếc khăn, trang phục, địa vị",
+            "Muốn biết về người họa sĩ",
+            "Muốn hiểu kỹ thuật hội họa",
+            "Muốn tìm hiểu lý do tác phẩm được đánh giá cao"
+          ],
+          "note": "Sau context: đặt một câu hỏi kết nối, không giảng giải thêm nếu người dùng không yêu cầu.",
+          "questions": {
+            "Q3D.1": {
+              "id": "Q3D.1",
+              "text": "Bên cạnh những gì mắt thấy, mỗi bức tranh còn có câu chuyện riêng phía sau. Bạn muốn tìm hiểu điều gì về bức tranh này?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Người trong tranh là ai?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_A"
+                  },
+                  "context": [
+                    "C1"
+                  ]
+                },
+                {
+                  "id": "B",
+                  "label": "“Als ich can” nghĩa là gì?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_B"
+                  },
+                  "context": [
+                    "C2"
+                  ]
+                },
+                {
+                  "id": "C",
+                  "label": "Dòng chữ phía dưới khung nói gì?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_B"
+                  },
+                  "context": [
+                    "C3"
+                  ]
+                },
+                {
+                  "id": "D",
+                  "label": "Chiếc “khăn” đỏ thật ra là gì?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_C"
+                  },
+                  "context": [
+                    "C4"
+                  ]
+                },
+                {
+                  "id": "E",
+                  "label": "Van Eyck vẽ râu và nếp nhăn thế nào?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_D"
+                  },
+                  "context": [
+                    "C5",
+                    "C6"
+                  ]
+                },
+                {
+                  "id": "F",
+                  "label": "Màu tranh có thay đổi theo thời gian không?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_E"
+                  },
+                  "context": [
+                    "C8",
+                    "C9"
+                  ]
+                },
+                {
+                  "id": "G",
+                  "label": "Jan van Eyck là ai?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_F"
+                  },
+                  "context": [
+                    "C10",
+                    "C7"
+                  ]
+                },
+                {
+                  "id": "H",
+                  "label": "Mình muốn tìm hiểu một vấn đề khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.H"
+                  }
+                }
+              ],
+              "max_options_exception": true,
+              "note": "Nếu người dùng hỏi về trang phục, địa vị thì hiển thị C7."
+            },
+            "Q3D.2_A": {
+              "id": "Q3D.2_A",
+              "text": "Biết người trong tranh gần như chắc chắn là Jan van Eyck, bạn có muốn quay lại nhìn đôi mắt ông một lần nữa không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, mình muốn nhìn lại đôi mắt",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Mình cùng quay lại gương mặt nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Không, mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Mình cùng quay lại danh sách câu hỏi nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại hành trình",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Được, mình cùng sang phần nhìn lại hành trình."
+                }
+              ],
+              "feedback": "Biết danh tính người mẫu giúp ta nhìn lại gương mặt với con mắt khác."
+            },
+            "Q3D.2_B": {
+              "id": "Q3D.2_B",
+              "text": "Hai dòng chữ trên khung: một khẩu hiệu khiêm tốn và một chữ ký ghi rõ ngày giờ. Bạn nghĩ chúng nói gì về con người van Eyck?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ông là người khiêm tốn",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Khẩu hiệu quả thật có lời lẽ khiêm tốn."
+                },
+                {
+                  "id": "B",
+                  "label": "Ông rất tự hào về tác phẩm",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Ghi tên và ngày lên khung là cách khẳng định tác phẩm của mình."
+                },
+                {
+                  "id": "C",
+                  "label": "Ông thích chơi chữ",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Chơi chữ với tên mình cho thấy một người dí dỏm."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình có câu hỏi khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Mình cùng quay lại danh sách câu hỏi nhé."
+                }
+              ],
+              "feedback": "Chữ viết trên khung là giọng nói của người họa sĩ còn lại tới hôm nay."
+            },
+            "Q3D.2_C": {
+              "id": "Q3D.2_C",
+              "text": "Bạn thử nhìn lại chiếc mũ với thông tin vừa đọc nhé. Biết đó là một chiếc chaperon thời thượng, bạn có cảm nhận khác về người đội nó không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Thông tin bối cảnh giúp ta thấy chiếc mũ như một lựa chọn thời trang có chủ ý."
+                },
+                {
+                  "id": "B",
+                  "label": "Không",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Với bạn, chiếc mũ vẫn được cảm nhận như trước."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn tìm hiểu chi tiết khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Mình cùng quay lại danh sách câu hỏi nhé."
+                }
+              ],
+              "feedback": "Thông tin bối cảnh có thể làm một chi tiết quen thuộc trở nên khác đi."
+            },
+            "Q3D.2_D": {
+              "id": "Q3D.2_D",
+              "text": "Đọc về một kỹ thuật là một chuyện, tự mình nhìn thấy nó lại là trải nghiệm khác. Bạn có muốn quay lại xem râu và nếp nhăn để thấy cách van Eyck vẽ không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, quay lại gương mặt",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Mình cùng quay lại gương mặt nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Không, mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Mình cùng xem điều khác nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại hành trình",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Được, mình cùng sang phần nhìn lại hành trình."
+                }
+              ],
+              "added_by_converter": true
+            },
+            "Q3D.2_E": {
+              "id": "Q3D.2_E",
+              "text": "Nền tranh từng là màu xanh, chiếc áo từng màu nâu tím. Biết bức tranh đã đổi khác theo thời gian, bạn nghĩ mình đang nhìn thấy bức tranh của ai: của van Eyck hay của thời gian?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Của van Eyck",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Phần lớn những gì ta thấy vẫn là nét vẽ của ông."
+                },
+                {
+                  "id": "B",
+                  "label": "Của cả hai",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bức tranh hôm nay là tác phẩm của họa sĩ cộng với dấu vết gần sáu trăm năm."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa nghĩ tới điều này",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Một câu hỏi mới để mang theo khi xem tranh cổ."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình có câu hỏi khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Mình cùng quay lại danh sách câu hỏi nhé."
+                }
+              ],
+              "added_by_converter": true,
+              "feedback": "Tranh cổ luôn mang cả dấu vết của thời gian."
+            },
+            "Q3D.2_F": {
+              "id": "Q3D.2_F",
+              "text": "Mình muốn nghe suy nghĩ của riêng bạn. Bạn nghĩ điều gì khiến một bức chân dung nhỏ chỉ 26 × 19 cm lại có sức hút lớn như vậy?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Độ chân thật",
+                  "feedback": "Từng sợi râu, từng nếp nhăn: độ chân thật ấy vẫn khiến người xem hôm nay sửng sốt."
+                },
+                {
+                  "id": "B",
+                  "label": "Câu hỏi về tự họa",
+                  "feedback": "Một bí ẩn chưa có lời giải luôn giữ chân người xem."
+                },
+                {
+                  "id": "C",
+                  "label": "Ánh nhìn trực diện",
+                  "feedback": "Một ánh nhìn thẳng ra ngoài tạo nên cuộc gặp gỡ riêng với từng người xem."
+                },
+                {
+                  "id": "D",
+                  "label": "Tên tuổi của họa sĩ",
+                  "feedback": "Jan van Eyck là một trong những tên tuổi lớn nhất của hội họa phương Bắc."
+                },
+                {
+                  "id": "E",
+                  "label": "Sự kết hợp của nhiều yếu tố",
+                  "feedback": "Sức hút của bức tranh quả thật đến từ nhiều thứ cùng lúc."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3D.3_F"
+              },
+              "feedback": "Kích thước nhỏ không làm một bức tranh bớt sức nặng."
+            },
+            "Q3D.3_F": {
+              "id": "Q3D.3_F",
+              "text": "Mình thử đặt một câu hỏi rộng hơn nhé. Theo bạn, một bức tranh có cần nổi tiếng thì mới có giá trị nghệ thuật không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "feedback": "Với bạn, sự nổi tiếng là một phần giá trị của tác phẩm."
+                },
+                {
+                  "id": "B",
+                  "label": "Không",
+                  "feedback": "Bạn tách giá trị nghệ thuật khỏi danh tiếng, một quan điểm nhiều người làm nghệ thuật cũng chia sẻ."
+                },
+                {
+                  "id": "C",
+                  "label": "Tùy vào cách đánh giá",
+                  "feedback": "Tùy cách đánh giá: đo bằng tầm ảnh hưởng thì danh tiếng có vai trò, còn đo bằng cách tác phẩm chạm tới người xem thì không nhất thiết."
+                }
+              ],
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "feedback": "Giá trị nghệ thuật và danh tiếng là hai điều liên quan nhưng không đồng nhất."
+            },
+            "Q3D.H": {
+              "id": "Q3D.H",
+              "text": "Mình cùng bạn tìm hiểu thêm nhé. Bạn muốn biết điều gì về bức tranh? Hãy nhập câu hỏi của bạn vào ô bên dưới.",
+              "input_type": "free_text",
+              "default_next": {
+                "type": "question",
+                "id": "Q3D.1"
+              },
+              "handling": [
+                "Phân loại câu hỏi vào các chủ đề tương ứng (C1-C10).",
+                "Chỉ cung cấp thông tin nếu có cơ sở đáng tin cậy.",
+                "Nếu không đủ thông tin, nói rõ giới hạn thay vì suy đoán.",
+                "Sau khi trả lời, đặt một câu hỏi kết nối với quan sát trước đó."
+              ]
+            }
+          }
+        },
+        "BRANCH_3E": {
+          "id": "BRANCH_3E",
+          "title": "Tìm hiểu, cân nhắc góc nhìn khác",
+          "entry_question": "Q3E.1",
+          "questions": {
+            "Q3E.1": {
+              "id": "Q3E.1",
+              "text": "Bạn đã hình thành một cách diễn giải của riêng mình về bức tranh. Bạn có muốn thử nhìn nó theo một hướng khác, để xem bức tranh còn có thể gợi ra điều gì không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Mình cùng thử một hướng nhìn mới nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Không, mình muốn giữ cách hiểu hiện tại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Giữ cách hiểu của mình sau khi đã nhìn kỹ là một lựa chọn hoàn toàn có cơ sở."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn kiểm tra xem cách hiểu của mình có cơ sở không",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_C"
+                  },
+                  "feedback": "Kiểm tra lại cơ sở cho cách hiểu của mình nghĩa là quay về những gì thật sự thấy trên tranh; mình cùng làm nhé."
+                }
+              ],
+              "feedback": "Thử một hướng nhìn khác không có nghĩa là bỏ cách hiểu cũ, mà là xem nó đứng vững đến đâu."
+            },
+            "Q3E.2_A": {
+              "id": "Q3E.2_A",
+              "text": "Đổi góc nhìn đôi khi chỉ cần bắt đầu từ một chi tiết. Bạn muốn thử nhìn lại bức tranh theo hướng nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cảm xúc của người đàn ông",
+                  "feedback": "Cảm xúc của ông là nơi dễ đổi góc nhìn nhất, vì gương mặt vốn kín đáo."
+                },
+                {
+                  "id": "B",
+                  "label": "Mối quan hệ giữa ông và người xem",
+                  "feedback": "Đổi cách nhìn ánh mắt ấy có thể làm cả bức tranh khác đi."
+                },
+                {
+                  "id": "C",
+                  "label": "Câu hỏi về tự họa",
+                  "feedback": "Thử nhìn bức tranh với giả thuyết ngược lại là một cách đổi góc nhìn rất hay."
+                },
+                {
+                  "id": "D",
+                  "label": "Ý nghĩa của dòng chữ trên khung",
+                  "feedback": "Dòng chữ có thể được đọc là khiêm tốn hay tự hào, một hướng mở."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_A"
+              },
+              "feedback": "Đổi góc nhìn chỉ cần bắt đầu từ một chi tiết."
+            },
+            "Q3E.3_A": {
+              "id": "Q3E.3_A",
+              "text": "Bạn vừa thử nhìn bức tranh theo một cách mới. Khi nhìn như vậy, cảm nhận của bạn về bức tranh thay đổi như thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thay đổi rõ rệt",
+                  "feedback": "Một góc nhìn mới đã thay đổi hẳn bức tranh với bạn, đó là sức mạnh của việc nhìn chậm."
+                },
+                {
+                  "id": "B",
+                  "label": "Được bổ sung thêm",
+                  "feedback": "Cách hiểu mới bổ sung cho cách cũ, bức tranh với bạn giờ có thêm một lớp nghĩa."
+                },
+                {
+                  "id": "C",
+                  "label": "Không thay đổi",
+                  "feedback": "Cách hiểu ban đầu của bạn vẫn đứng vững, ngay cả khi đặt cạnh một góc nhìn khác."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa rõ",
+                  "feedback": "Chưa rõ cũng không sao, những thay đổi trong cảm nhận thường cần thời gian."
+                }
+              ],
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "added_by_converter": true,
+              "feedback": "Mỗi lần đổi góc nhìn, bức tranh lại có thêm một lớp nghĩa."
+            },
+            "Q3E.2_C": {
+              "id": "Q3E.2_C",
+              "text": "Một cách hiểu thường được dựng lên từ nhiều nguồn khác nhau. Bạn nghĩ nhận định của mình đang dựa trên yếu tố nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chi tiết nhìn thấy trực tiếp",
+                  "feedback": "Dựa trên những gì thấy trực tiếp là nền móng chắc nhất cho một cách hiểu."
+                },
+                {
+                  "id": "B",
+                  "label": "Liên tưởng cá nhân",
+                  "feedback": "Liên tưởng cá nhân làm cách hiểu của bạn trở nên riêng và giàu cảm xúc."
+                },
+                {
+                  "id": "C",
+                  "label": "Kiến thức bên ngoài",
+                  "feedback": "Kiến thức bên ngoài giúp mình đặt điều thấy được vào đúng bối cảnh của nó."
+                },
+                {
+                  "id": "D",
+                  "label": "Kết hợp nhiều yếu tố",
+                  "feedback": "Kết hợp nhiều nguồn là cách hiểu cân bằng nhất."
+                }
+              ],
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_C"
+              },
+              "feedback": "Biết cách hiểu của mình dựa trên điều gì là một kỹ năng xem tranh quan trọng."
+            },
+            "Q3E.3_C": {
+              "id": "Q3E.3_C",
+              "text": "Mình thử đặt cách hiểu của bạn trước một câu hỏi nhỏ nhé. Có chi tiết nào có thể khiến bạn thay đổi nhận định không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Vậy cách hiểu của bạn vẫn để ngỏ cho những chi tiết mới, như chính ánh nhìn của ông vẫn để ngỏ câu hỏi về người đang được vẽ."
+                },
+                {
+                  "id": "B",
+                  "label": "Không",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Cách hiểu của bạn đã có điểm tựa vững chắc."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn tìm hiểu thêm thông tin tranh",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  },
+                  "feedback": "Mình cùng tìm hiểu thêm thông tin về bức tranh nhé."
+                }
+              ],
+              "feedback": "Đặt cách hiểu của mình trước một câu hỏi nhỏ là cách kiểm tra xem nó dựa vào điều gì."
+            }
+          }
+        }
+      }
+    },
+    "STAGE_4": {
+      "id": "STAGE_4",
+      "name": "REFLECTION & REVISIT",
+      "entry_question": "Q4.1",
+      "questions": {
+        "Q4.1": {
+          "id": "Q4.1",
+          "text": "Chúng mình đã cùng đi một chặng khá dài với bức tranh này. Sau khi quan sát và khám phá, ấn tượng đầu tiên của bạn có thay đổi không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, thay đổi đáng kể",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_A"
+              },
+              "feedback": "Một thay đổi đáng kể cho thấy việc nhìn chậm đã mở ra điều mới cho bạn."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng chỉ một phần",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_B"
+              },
+              "feedback": "Một phần thay đổi, phần còn lại vẫn giữ, đó là cách cảm nhận thường lớn lên."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn giữ nguyên",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_C"
+              },
+              "feedback": "Ấn tượng ban đầu của bạn đứng vững sau cả hành trình, giờ nó còn có thêm những chi tiết làm điểm tựa."
+            },
+            {
+              "id": "D",
+              "label": "Mình có thêm nhiều cảm nhận mới",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_D"
+              },
+              "feedback": "Thêm nhiều cảm nhận mới nghĩa là bức tranh với bạn giờ đã có nhiều lớp hơn."
+            },
+            {
+              "id": "E",
+              "label": "Mình vẫn chưa có kết luận",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_E"
+              },
+              "feedback": "Chưa có kết luận là một trạng thái rất trung thực trước một bức tranh nhiều nghĩa như thế này."
+            }
+          ],
+          "feedback": "Nhìn lại ấn tượng ban đầu sau cả hành trình là cách thấy rõ mình đã đi được bao xa."
+        },
+        "Q4.2_A": {
+          "id": "Q4.2_A",
+          "text": "Một cách nhìn thay đổi thường bắt đầu từ một khoảnh khắc nào đó trong lúc khám phá. Điều gì đã khiến bạn thay đổi cách nhìn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Một chi tiết trước đây chưa chú ý",
+              "feedback": "Một chi tiết trước đây bỏ qua có thể thay đổi cả bức tranh, và bạn vừa tự trải nghiệm điều đó."
+            },
+            {
+              "id": "B",
+              "label": "Mối liên hệ giữa nhiều chi tiết",
+              "feedback": "Nhận ra mối liên hệ giữa các chi tiết là bước khó nhất của việc đọc tranh."
+            },
+            {
+              "id": "C",
+              "label": "Một cách diễn giải mới",
+              "feedback": "Một cách diễn giải mới cho thấy bạn đã cho phép mình nhìn theo hướng khác."
+            },
+            {
+              "id": "D",
+              "label": "Kiến thức lịch sử",
+              "feedback": "Kiến thức lịch sử đã giúp bạn nhìn bức tranh bằng một con mắt khác."
+            },
+            {
+              "id": "E",
+              "label": "Một câu hỏi khiến mình suy nghĩ lại",
+              "feedback": "Một câu hỏi khiến ta nghĩ lại là món quà của việc trò chuyện."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_A"
+          },
+          "feedback": "Khoảnh khắc thay đổi cách nhìn thường là phần đáng nhớ nhất của hành trình."
+        },
+        "Q4.3_A": {
+          "id": "Q4.3_A",
+          "text": "Mình muốn lưu lại cảm nhận của bạn lúc này. Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input, xác nhận người dùng đã tìm hiểu.",
+          "feedback": "Câu mô tả này là dấu ấn riêng của bạn về bức tranh, mình đã ghi lại."
+        },
+        "Q4.2_B": {
+          "id": "Q4.2_B",
+          "text": "Bạn thử nhìn lại hành trình vừa rồi nhé. Điều gì đã thay đổi trong cách bạn hiểu bức tranh?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình nhận ra nhiều chi tiết hơn",
+              "feedback": "Nhìn ra nhiều chi tiết hơn là kết quả trực tiếp của việc nhìn chậm."
+            },
+            {
+              "id": "B",
+              "label": "Mình có thêm cách giải thích",
+              "feedback": "Có thêm cách giải thích nghĩa là bức tranh với bạn giờ rộng hơn."
+            },
+            {
+              "id": "C",
+              "label": "Mình hiểu rõ hơn cảm nhận ban đầu",
+              "feedback": "Hiểu rõ hơn cảm nhận ban đầu là bạn đã tìm ra lý do cho trực giác của mình."
+            },
+            {
+              "id": "D",
+              "label": "Mình chỉ thay đổi một phần nhỏ",
+              "feedback": "Thay đổi nhỏ cũng là thay đổi, và thường bền hơn."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_B"
+          },
+          "feedback": "Những thay đổi nhỏ trong cách hiểu thường là những thay đổi bền nhất."
+        },
+        "Q4.3_B": {
+          "id": "Q4.3_B",
+          "text": "Trong những gì đã cùng nhìn, có thể có một chi tiết cứ ở lại trong đầu bạn. Chi tiết nào khiến bạn suy nghĩ nhiều nhất?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Ánh mắt và gương mặt",
+              "feedback": "Ánh mắt nhìn thẳng là nơi giữ chân người xem lâu nhất, và với bạn cũng vậy."
+            },
+            {
+              "id": "B",
+              "label": "Chiếc khăn đỏ",
+              "feedback": "Chiếc khăn đỏ với hàng chục nếp gấp đã ở lại trong đầu bạn."
+            },
+            {
+              "id": "C",
+              "label": "Cổ áo và trang phục",
+              "feedback": "Trang phục kín đáo lại khiến bạn suy nghĩ, một lựa chọn khá riêng."
+            },
+            {
+              "id": "D",
+              "label": "Dòng chữ trên khung",
+              "feedback": "Hai dòng chữ trên khung là giọng nói của người họa sĩ, và bạn đã lắng nghe nó."
+            },
+            {
+              "id": "E",
+              "label": "Ánh sáng và nền tối",
+              "feedback": "Ánh sáng và bóng tối là khung xương vô hình của bức tranh, bạn nhìn theo cách của người họa sĩ."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_B"
+          },
+          "store_as": "selected_detail",
+          "feedback": "Chi tiết ở lại trong đầu bạn là chi tiết đã nói chuyện với bạn nhiều nhất."
+        },
+        "Q4.4_B": {
+          "id": "Q4.4_B",
+          "text": "Nếu chi tiết ấy vẫn khiến bạn tò mò, mình có thể cùng quay lại. Bạn muốn tiếp tục khám phá chi tiết ấy không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "revisit_branch_of_selected_detail"
+              },
+              "feedback": "Mình cùng quay lại chi tiết ấy nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ],
+          "feedback": "Chi tiết khiến bạn tò mò lâu nhất thường là chi tiết đáng quay lại nhất."
+        },
+        "Q4.2_C": {
+          "id": "Q4.2_C",
+          "text": "Cảm nhận ban đầu thường đến rất nhanh, trước cả khi mình kịp giải thích. Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, mình hiểu rõ hơn",
+              "feedback": "Bạn đã tìm được điểm tựa cho trực giác của mình."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng nhận ra những yếu tố khác",
+              "feedback": "Nhìn kỹ hơn giúp bạn thấy cả những yếu tố khác góp vào cảm nhận ấy."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn chỉ là trực giác",
+              "feedback": "Trực giác cũng là một cách hiểu, và nó có giá trị riêng."
+            },
+            {
+              "id": "D",
+              "label": "Mình vẫn chưa chắc",
+              "feedback": "Chưa chắc là một trạng thái rất thật sau một hành trình dài."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_C"
+          },
+          "feedback": "Đi tìm lý do cho trực giác là một cách hiểu chính mình."
+        },
+        "Q4.3_C": {
+          "id": "Q4.3_C",
+          "text": "Mình cùng nghĩ về cảm nhận nói chung một chút nhé. Bạn có nghĩ một cảm nhận cá nhân cần phải có lời giải thích rõ ràng thì mới có giá trị không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "feedback": "Với bạn, lời giải thích giúp cảm nhận trở nên vững vàng hơn."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "feedback": "Với bạn, cảm nhận tự nó đã có giá trị, không cần chứng minh."
+            },
+            {
+              "id": "C",
+              "label": "Tùy trường hợp",
+              "feedback": "Tùy trường hợp: có cảm nhận cần được giải thích để chia sẻ, có cảm nhận chỉ cần được giữ lại cho riêng mình."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_C"
+          },
+          "feedback": "Câu hỏi này không có đáp án đúng, chỉ có cách nghĩ của riêng bạn."
+        },
+        "Q4.4_C": {
+          "id": "Q4.4_C",
+          "text": "Đôi khi một góc nhìn mới giúp mình thấy cả bức tranh theo cách khác hẳn. Bạn có muốn thử nhìn bức tranh từ một góc nhìn hoàn toàn khác không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "open_unexplored_branch_list"
+              },
+              "feedback": "Mình cùng chọn một góc nhìn mới nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ]
+        },
+        "Q4.2_D": {
+          "id": "Q4.2_D",
+          "text": "Bạn đang có khá nhiều cảm nhận mới về bức tranh. Những cảm nhận mới ấy có mâu thuẫn với nhau không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, nhưng mình thấy thú vị",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận mâu thuẫn mà vẫn thú vị cho thấy bức tranh này có nhiều lớp với bạn."
+            },
+            {
+              "id": "B",
+              "label": "Không, chúng bổ sung cho nhau",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận bổ sung cho nhau tạo nên một bức tranh trọn vẹn hơn trong đầu bạn."
+            },
+            {
+              "id": "C",
+              "label": "Có, mình chưa biết kết nối chúng thế nào",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "ai_note": "Những cảm nhận không cần phải là một tổng thể hoàn chỉnh vì có rất nhiều góc nhìn khác nhau mà bạn có thể đồng cảm.",
+              "feedback": "Chưa biết kết nối cũng không sao, có khi để chúng cùng tồn tại là đủ."
+            }
+          ],
+          "feedback": "Nhiều cảm nhận mới là dấu hiệu bạn đã thật sự nhìn kỹ."
+        },
+        "Q4.3_D": {
+          "id": "Q4.3_D",
+          "text": "Có thể vẫn còn một cách hiểu đang khiến bạn tò mò. Có cách diễn giải nào bạn muốn tiếp tục khám phá không?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input",
+          "feedback": "Mình ghi lại cách diễn giải ấy để bạn có thể quay lại sau."
+        },
+        "Q4.2_E": {
+          "id": "Q4.2_E",
+          "text": "Chưa vội kết luận cũng là một cách nhìn tranh rất riêng. Điều gì khiến bạn chưa muốn đưa ra kết luận?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình chưa quan sát đủ",
+              "feedback": "Muốn quan sát thêm là dấu hiệu bạn vẫn còn tò mò với bức tranh."
+            },
+            {
+              "id": "B",
+              "label": "Có nhiều cách hiểu khác nhau",
+              "feedback": "Nhận ra có nhiều cách hiểu khác nhau là một trong những điều quan trọng nhất khi xem tranh."
+            },
+            {
+              "id": "C",
+              "label": "Mình không nghĩ cần có kết luận",
+              "feedback": "Với bạn, bức tranh không cần một kết luận, một quan điểm rất tự do."
+            },
+            {
+              "id": "D",
+              "label": "Một lý do khác",
+              "feedback": "Lý do riêng của bạn là điều đáng tôn trọng."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_E"
+          },
+          "feedback": "Không vội kết luận cũng là một cách xem tranh."
+        },
+        "Q4.3_E": {
+          "id": "Q4.3_E",
+          "text": "Bức tranh vẫn ở đây, và mình có thể quay lại bất cứ phần nào. Bạn muốn quay lại khám phá phần nào?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Ánh mắt và gương mặt",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Mình cùng quay lại gương mặt nhé."
+            },
+            {
+              "id": "B",
+              "label": "Chiếc khăn đỏ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Mình cùng quay lại chiếc khăn đỏ nhé."
+            },
+            {
+              "id": "C",
+              "label": "Trang phục",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Mình cùng quay lại trang phục nhé."
+            },
+            {
+              "id": "D",
+              "label": "Dòng chữ trên khung",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Mình cùng quay lại khung tranh nhé."
+            },
+            {
+              "id": "E",
+              "label": "Ánh sáng và màu sắc",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Mình cùng nhìn lại ánh sáng nhé."
+            },
+            {
+              "id": "F",
+              "label": "Một chủ đề lịch sử",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_3D"
+              },
+              "feedback": "Mình cùng tìm hiểu bối cảnh lịch sử nhé."
+            }
+          ],
+          "max_options_exception": true,
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "feedback": "Quay lại một phần đã xem với con mắt mới thường cho thấy điều lần đầu bỏ qua."
+        },
+        "Q4.5": {
+          "id": "Q4.5",
+          "text": "Trước khi kết thúc, mình có một câu hỏi cuối. Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "end",
+            "id": "AUTO_ASSESSMENT"
+          },
+          "purpose": "Free input",
+          "feedback": "Cảm ơn bạn, lời nhắn này là điều quý nhất bạn để lại sau hành trình."
+        }
+      },
+      "revisit_rule": "Sau khi người dùng hoàn thành nhánh được quay lại (revisit), đưa họ về STAGE_4 (Q4.5 nếu đã trả lời Q4.1)."
+    }
+  },
+  "end_nodes": {
+    "AUTO_ASSESSMENT": {
+      "id": "AUTO_ASSESSMENT",
+      "trigger": "Khi người dùng hoàn thành Q4.5 hoặc kết thúc bất kỳ lúc nào.",
+      "status": "draft",
+      "added_by_converter": true,
+      "description": "Kịch bản gốc chỉ ghi 'đánh giá tự động'. Đề xuất: AI tóm tắt hành trình khám phá dựa trên state, KHÔNG kết luận thay người dùng.",
+      "output_fields": [
+        "initial_impression: ấn tượng ban đầu (Q1)",
+        "explored_details: các chi tiết đã khám phá (selected_details)",
+        "interpretations: các cách diễn giải người dùng đã đưa ra",
+        "impression_change: thay đổi so với ấn tượng đầu (Q4.1)",
+        "contexts_viewed: các context đã xem (C1-C10)",
+        "closing_note: lời kết ngắn, mở, mời người dùng quay lại khám phá thêm"
+      ]
+    }
+  }
+}

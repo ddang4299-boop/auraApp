@@ -187,11 +187,13 @@ def tag(text: str) -> ft.Container:
 def cropped_image(src: str, img_aspect: float, width: float, height: float,
                   crop: tuple[float, float, float, float] = (0, 0, 1, 1),
                   radius: float = 2, on_click: Handler = None,
-                  overlays: Sequence[ft.Control] = ()) -> ft.Container:
+                  overlays: Sequence[ft.Control] = (), center_y: bool = False) -> ft.Container:
     """Hiển thị một vùng (crop) của ảnh tranh trong khung width×height.
 
     crop = (x0, y0, x1, y1) theo tỉ lệ 0..1 của ảnh gốc; img_aspect = rộng/cao.
-    Vùng crop được phóng sao cho phủ kín khung (giống BoxFit.COVER).
+    Vùng crop được phóng sao cho phủ kín khung (giống BoxFit.COVER). Phần thừa theo chiều ngang luôn
+    cắt đều hai bên; theo chiều dọc mặc định giữ mép trên, center_y=True thì cắt đều trên dưới
+    (thẻ ảnh trong chat: chủ thể nằm giữa vùng crop).
     """
     x0, y0, x1, y1 = crop
     sw = width / (x1 - x0)                  # bề rộng ảnh sau khi phóng
@@ -200,7 +202,7 @@ def cropped_image(src: str, img_aspect: float, width: float, height: float,
         sh = height / (y1 - y0)
         sw = sh * img_aspect
     left = -x0 * sw - max(0.0, (sw * (x1 - x0) - width) / 2)
-    top = -y0 * sh
+    top = -y0 * sh - (max(0.0, (sh * (y1 - y0) - height) / 2) if center_y else 0.0)
     img = ft.Image(src=src, width=sw, height=sh, fit=ft.BoxFit.FILL, left=left, top=top,
                    filter_quality=ft.FilterQuality.MEDIUM)
     return ft.Container(
@@ -276,7 +278,27 @@ NAV_ITEMS = [("compass", "Khám phá", "/home"),
              ("settings", "Cài đặt", "/settings")]
 
 
-def nav_bar(app, active: int) -> ft.Container:
+def push(app, *controls: ft.Control) -> None:
+    """Gửi xuống trình duyệt ĐÚNG những phần vừa đổi thay vì page.update().
+
+    Flet tính bản vá bằng cách đi hết cây con được cập nhật: page.update() đi qua cả trang (mọi tin nhắn cũ
+    và các màn còn nằm phía sau trong ngăn xếp), nên càng trò chuyện lâu càng chậm và ngốn CPU máy chủ;
+    control.update() chỉ đi qua phần đó. Phần nào chưa gắn vào trang (màn vừa dựng, chưa gửi lần nào) thì
+    lùi về page.update() để không mất thay đổi."""
+    whole = False
+    for c in controls:
+        try:
+            c.update()
+        except Exception:
+            whole = True
+    if whole:
+        try:
+            app.page.update()
+        except Exception:                      # màn đã đóng / mất kết nối
+            pass
+
+
+def nav_bar(app, active: int, hint: bool = False) -> ft.Container:
     """Thanh điều hướng nổi dạng viên thuốc (bo tròn hẳn hai đầu): Khám phá · Kho tranh · [Scan] ·
     Hỏi Aura · Cài đặt, icon nét mảnh + nhãn nhỏ.
 
@@ -317,9 +339,10 @@ def nav_bar(app, active: int) -> ft.Container:
         border=ft.Border.all(1, BORDER),
         shadow=[ft.BoxShadow(blur_radius=16, spread_radius=-4, offset=ft.Offset(0, 6),
                              color=f"{SHADOW_INK},0.16")])
-    # Bong bóng "Quét tranh ngay": chỉ trên điện thoại (thanh nổi), không ở màn Scan / Hỏi Aura (có ô chat).
+    # Bong bóng "Quét tranh ngay": chỉ ở hai màn mở đầu (Khám phá, Kho tranh: hint=True) và chỉ trên điện
+    # thoại (thanh nổi). Ở các màn đọc (tranh, chi tiết, trò chuyện, chủ đề…) nó che mất nội dung đang đọc.
     # screen() đặt nó ngay trên nút Scan khi thanh nổi ở cạnh dưới.
-    if app.scan_hint is not False and not FRAME_W.get() and active not in (NAV_SCAN, NAV_ASK):
+    if hint and app.scan_hint is not False and not FRAME_W.get() and active not in (NAV_SCAN, NAV_ASK):
         bar.data = {"hint": scan_hint(app)}
     return bar
 

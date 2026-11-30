@@ -17,7 +17,7 @@ import flet as ft
 from ..data import FEATURED, FILTERS, GRID, PAINTINGS, Painting
 from ..theme import (BORDER, GLASS_EDGE, GLASS_STRONG, INK, MAT_BG, MUTED, PRIMARY, SHADOW_INK, SURFACE,
                      TINT)
-from ..ui import (H, NAV_GALLERY, T, V, body, icon, kicker, nav_bar, primary_button, screen, surface_field,
+from ..ui import (H, NAV_GALLERY, T, V, body, icon, kicker, nav_bar, primary_button, push, screen, surface_field,
                   top_bar)
 
 FRAME_WOOD = "#6B4F3A"          # nẹp khung tranh: nâu gỗ ấm (cùng họ màu nâu của AURA)
@@ -239,8 +239,8 @@ def build(app, q, tab: str | None = None) -> ft.View:
         else:
             featured_box.visible = False
             render_saved()
-        if update:
-            app.page.update()
+        if update:                         # gõ tìm / đổi tab: chỉ gửi phần thân Kho tranh, không diff cả trang
+            push(app, seg_holder, head_kicker, head_title, head_sub, all_head, featured_box, all_list, saved_box)
 
     def switch(t: str):
         state["tab"] = app.state.gallery_tab = t
@@ -301,7 +301,7 @@ def build(app, q, tab: str | None = None) -> ft.View:
     route = "/saved" if tab == "saved" else "/gallery"
     return screen(route, content, top=top_bar("Kho tranh", on_back=app.back_handler, trailing="bookmark",
                                                on_trailing=lambda e: switch("saved")),
-                  nav=nav_bar(app, NAV_GALLERY))
+                  nav=nav_bar(app, NAV_GALLERY, hint=True))
 
 
 def saved(app, q) -> ft.View:

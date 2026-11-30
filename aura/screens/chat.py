@@ -16,6 +16,7 @@ from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MAX_W, MUTE
 from ..ui import (H, NAV_PAINTING, T, V, body, bottom_sheet, compact, cropped_image, glass,
                   hide_nav_while_typing, icon, logo, nav_bar, screen, source_line, surface_field, top_bar,
                   zoom_badge)
+from ..ui import push as ui_push
 from .viewer import gallery_wall, open_viewer, open_zoom
 
 INFO_BG = "#F3EADB,0.86"     # thẻ tư liệu: be ấm, hơi đậm hơn bong bóng AURA
@@ -133,19 +134,22 @@ def _focus_card(app, p: Painting, att, w: float) -> ft.Control:
     lời dẫn quan sát, nút phóng to ngay tại chỗ (zoom & pan trên máy người xem, không rời màn chat)."""
     x0, y0, x1, y1 = att.crop
     region_aspect = (x1 - x0) * p.aspect / (y1 - y0)
-    h = min(200.0, (w - 2) / region_aspect)
+    # hiện TRỌN vùng ảnh: vùng dẹt thì phủ hết bề ngang; vùng đứng (cao hơn 200) thì thu hẹp bề ngang, đặt giữa
+    img_w = min(w - 2, 200.0 * region_aspect)
+    h = img_w / region_aspect
 
     def zoom(e=None):
         open_zoom(app, p, att.crop, att.label, att.badge or "")
 
+    image = cropped_image(p.image, p.aspect, img_w, h, att.crop, radius=6,
+                          overlays=[zoom_badge(28, right=8, top=8)], on_click=zoom)
     return glass(ft.Column([
         ft.Container(ft.Row([icon("focus", 14, PRIMARY), H(7),
                              T(att.badge.upper(), 9, 600, PRIMARY, ls=0.8, lh=1.3, expand=True)],
                             spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
                      bgcolor=TINT, border_radius=10, padding=ft.Padding.only(left=10, right=10, top=6, bottom=6)),
         V(8),
-        cropped_image(p.image, p.aspect, w - 2, h, att.crop, radius=6,
-                      overlays=[zoom_badge(28, right=8, top=8)], on_click=zoom),
+        image if img_w >= w - 3 else ft.Row([image], spacing=0, alignment=ft.MainAxisAlignment.CENTER),
         V(9),
         T(att.caption or "", 12.5, 400, INK, lh=1.45),
         V(10),
@@ -227,7 +231,7 @@ def _detail_card(app, p: Painting, att) -> ft.Control:
     return glass(ft.Column([
         T(att.label.upper(), 9, 600, PRIMARY, ls=0.9),
         V(7),
-        cropped_image(p.image, p.aspect, w - 2, 180, att.crop, radius=6,
+        cropped_image(p.image, p.aspect, w - 2, 180, att.crop, radius=6, center_y=True,
                       overlays=[zoom_badge(28, right=8, top=8)],
                       on_click=lambda e: app.go(f"/detail/{p.id}/{att.detail_key}")),
         V(8),
@@ -375,6 +379,9 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         if i in blocks:
             blocks[i].content = block_controls(i)
 
+    def push(*controls: ft.Control) -> None:
+        ui_push(app, *controls)            # chỉ gửi phần vừa đổi (xem ui.push)
+
     async def reveal(new: list[ft.Container]) -> None:
         if not new:
             return
@@ -382,7 +389,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         for c in new:
             c.opacity = 1
             c.offset = ft.Offset(0, 0)
-        app.page.update()
+        push(*new)
 
     async def scroll(key: str | None = None, duration: int = 380) -> None:
         try:
@@ -485,12 +492,14 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         st.thinking = False
         fade_in.add(i)
         refresh(i)                         # dựng lại khối: nút gợi ý bấm được, phần phụ mờ -> rõ dần
-        app.page.update()
+        if i in blocks:
+            push(blocks[i])
         await asyncio.sleep(0.03)
         fade_in.discard(i)
         if i in blocks:
-            blocks[i].content.controls[-1].opacity = 1
-            app.page.update()
+            extras = blocks[i].content.controls[-1]
+            extras.opacity = 1
+            push(extras)
 
     async def show_info(info_box: ft.Container) -> bool:
         """Thẻ tư liệu hiện ra mờ -> rõ (hiệu ứng chạy trên máy người xem)."""
@@ -560,7 +569,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         refresh(prev_aura)
         refresh_prompts()                  # đang bận: ẩn câu hỏi nhanh
         new = sync(animate=True)
-        app.page.update()
+        push(thread, header, stage_holder, prompts_box)
         await reveal(new)
         await scroll()
         app.page.run_task(pulse)
@@ -585,16 +594,13 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         app.save_chats()                   # cất ngay: lỡ tải lại trang giữa lúc đang gõ vẫn không mất lượt này
         await show_typed(len(st.messages) - 1, scroll_key=f"m{len(st.messages) - 2}")
         refresh_prompts()
-        try:
-            app.page.update()
-        except Exception:
-            pass
+        push(prompts_box)
 
     async def show_typed(i: int, scroll_key: str | None = None) -> None:
         typing[i] = ([], ft.Container(), None)
         try:
             new = sync(animate=True)
-            app.page.update()
+            push(thread, header, stage_holder)
             await reveal(new)
             if scroll_key:
                 await scroll(scroll_key)
@@ -622,11 +628,11 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
             app.save_chats()
             await show_typed(0)
             refresh_prompts()
-            app.page.update()
+            push(prompts_box)
             return
         new = sync(animate=False)
         refresh_prompts()
-        app.page.update()
+        push(thread, header, stage_holder, prompts_box)
         await reveal(new)
         await scroll(duration=0)           # quay lại cuộc trò chuyện cũ: về cuối ngay
         if st.messages:
@@ -752,6 +758,8 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                               on_click=open_journey, visible=in_progress(ignore_paused=True),
                               padding=ft.Padding.symmetric(vertical=4))
     progress_title = T("TIẾN TRÌNH TRÒ CHUYỆN", 9, 600, PRIMARY, ls=1.0, expand=True)
+    header = ft.Row([progress_title, pause_link, H(12), restart],
+                    spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER)
 
     def fit_title() -> None:
         """Màn hẹp: có thêm nút "Tạm dừng & Đánh giá" thì rút tiêu đề cho cả hàng vừa một dòng."""
@@ -790,8 +798,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         V(14),
         _context_card(app, p),
         V(18.2),
-        ft.Row([progress_title, pause_link, H(12), restart],
-               spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        header,
         V(6),
         stage_holder,
         thread,

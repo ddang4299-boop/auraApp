@@ -171,4 +171,4 @@ def build(app, q) -> ft.View:
         V(15.5),
         facts,
     ], bottom=24.5)
-    return screen("/home", content, nav=nav_bar(app, NAV_HOME))
+    return screen("/home", content, nav=nav_bar(app, NAV_HOME, hint=True))

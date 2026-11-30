@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 LOUVRE = "Bảo tàng Louvre, Paris"
 NG = "National Gallery, London"
+PRADO = "Bảo tàng Prado, Madrid"
 
 
 @dataclass
@@ -210,20 +211,81 @@ ARNOLFINI = Painting(
     url="https://www.nationalgallery.org.uk/paintings/jan-van-eyck-the-arnolfini-portrait",
     teaser="Hai bàn tay nắm lấy nhau giữa căn phòng: bạn sẽ nhìn thấy điều gì?",
     hotspots=[Hotspot(1, 0.517, 0.399, "hands"), Hotspot(2, 0.496, 0.298, "mirror"),
-              Hotspot(3, 0.698, 0.521, "dress")],
+              Hotspot(3, 0.698, 0.521, "dress"), Hotspot(4, 0.78, 0.23, "faces")],
     details={
         "hands": Detail("hands", "Nhìn kỹ một chút", "Bàn tay và những nếp vải", DETAIL_HANDS,
                         "Từ đôi tay ở giữa tranh đến bàn tay người phụ nữ đang gom những nếp váy xanh.",
                         "Hãy quan sát cử chỉ và nếp vải trước khi tìm một lời giải thích. Chi tiết "
-                        "này chưa đủ để kết luận người phụ nữ mang thai."),
+                        "này chưa đủ để kết luận người phụ nữ mang thai.",
+                        chat_crop=(0.20, 0.28, 0.76, 0.47)),
+        "faces": Detail("faces", "Nhìn kỹ một chút", "Gương mặt hai vợ chồng", (0.16, 0.10, 0.90, 0.34),
+                        "Phần trên bức tranh: người đàn ông đội mũ rộng vành bên trái, người phụ nữ đội khăn "
+                        "voan trắng bên phải.",
+                        "Hai người đang nhìn về đâu? Ánh mắt họ có gặp nhau không?",
+                        chat_crop=(0.16, 0.11, 0.90, 0.32)),
         "mirror": Detail("mirror", "Nhìn kỹ một chút", "Chiếc gương lồi", (0.30, 0.20, 0.68, 0.40),
                          "Chiếc gương treo trên bức tường phía sau, ngay giữa hai nhân vật.",
                          "Gương phản chiếu cả căn phòng: lưng hai vợ chồng và thêm hai người khác "
-                         "đứng ở phía cửa. Bạn thấy được bao nhiêu chi tiết trước khi đọc chú thích?"),
+                         "đứng ở phía cửa. Bạn thấy được bao nhiêu chi tiết trước khi đọc chú thích?",
+                         chat_crop=(0.31, 0.21, 0.69, 0.38)),
         "dress": Detail("dress", "Nhìn kỹ một chút", "Chiếc váy xanh", (0.45, 0.42, 1.0, 0.97),
                         "Phần váy xanh của người phụ nữ, từ thắt lưng xuống sàn nhà.",
                         "Hãy để ý độ dày của lớp vải và cách nó được gom lên. Đó là điều bạn thấy, "
-                        "hay điều bạn đoán?"),
+                        "hay điều bạn đoán?",
+                        chat_crop=(0.52, 0.33, 1.0, 0.56)),
+        "room": Detail("room", "Nhìn kỹ một chút", "Căn phòng và ánh sáng", (0.0, 0.0, 1.0, 0.60),
+                       "Nửa trên bức tranh: cửa sổ mở bên trái, đèn chùm ở giữa, chiếc giường đỏ bên phải.",
+                       "Ánh sáng từ cửa sổ chạm vào những đâu trong căn phòng?",
+                       chat_crop=(0.0, 0.02, 1.0, 0.48)),
+    },
+    chat_branches={"BRANCH_2A": "hands", "BRANCH_2B": "faces", "BRANCH_2C": "dress",
+                   "BRANCH_2D": "mirror", "BRANCH_2E": "room"},
+    # Ảnh AURA tự mở khi kịch bản Chatbot/scripts/Arnolfini.json hỏi về một vật rất nhỏ (kiểm tra trên
+    # images/arnolfini.jpg: gương lồi x 0.42-0.58, y 0.24-0.35; chuỗi hạt ngay bên trái gương)
+    chat_focus={
+        "Q2A.2_C": ChatFocus("gather", "Nhìn gần · Bàn tay gom váy", "Bàn tay và nếp váy",
+                             (0.58, 0.30, 0.88, 0.52),
+                             "Tay trái người phụ nữ đang giữ một khối vải xanh dày trước bụng. Nhìn nếp vải "
+                             "trước, rồi hãy đoán vì sao chỗ ấy phồng lên."),
+        "Q2A.3_A": ChatFocus("mirror-arm", "Đối chiếu · Bóng người trong gương", "Chiếc gương lồi",
+                             (0.40, 0.225, 0.60, 0.36),
+                             "Ở giữa gương, nơi cánh cửa mở ra, có hai bóng người rất nhỏ. Thử tìm xem có ai "
+                             "đang giơ tay giống người đàn ông không."),
+        "Q2B.2_A": ChatFocus("man-face", "Nhìn gần · Gương mặt người đàn ông", "Gương mặt người đàn ông",
+                             (0.17, 0.11, 0.40, 0.31),
+                             "Mí mắt nặng, ánh nhìn hơi chếch xuống. Nhìn lâu một chút trước khi gọi tên "
+                             "biểu cảm này."),
+        "Q2B.2_B": ChatFocus("woman-face", "Nhìn gần · Gương mặt người phụ nữ", "Gương mặt người phụ nữ",
+                             (0.66, 0.17, 0.90, 0.33),
+                             "Đầu cô hơi cúi, mắt nhìn xuống, mái tóc vấn thành hai búi dưới lớp khăn voan "
+                             "gấp nếp."),
+        "Q2D.2_A": ChatFocus("mirror", "Thí nghiệm thị giác · Đếm người trong gương", "Chiếc gương lồi",
+                             (0.40, 0.225, 0.60, 0.36),
+                             "Mình đã phóng to riêng chiếc gương. Đếm chậm từng bóng người bạn thấy, kể cả "
+                             "những bóng rất nhỏ ở chỗ cánh cửa."),
+        "Q2D.2_C": ChatFocus("signature", "Nhìn gần · Dòng chữ trên tường", "Dòng chữ phía trên gương",
+                             (0.38, 0.17, 0.62, 0.245),
+                             "Dòng chữ uốn lượn ngay phía trên chiếc gương. Đó là chữ viết tay, một câu tiếng "
+                             "Latin kèm một con số."),
+        "Q2D.2_D": ChatFocus("beads", "Nhìn gần · Chuỗi hạt bên gương", "Chuỗi hạt",
+                             (0.33, 0.22, 0.52, 0.37),
+                             "Chuỗi hạt màu hổ phách treo cạnh gương. Để ý chấm sáng nhỏ trên từng hạt và "
+                             "cái bóng của chúng trên tường."),
+        "Q2E.2_A": ChatFocus("chandelier", "Nhìn gần · Chiếc đèn chùm", "Đèn chùm",
+                             (0.36, 0.04, 0.68, 0.20),
+                             "Chiếc đèn chùm bằng đồng ở trên đầu hai người. Bạn đếm được mấy cây nến, và cây "
+                             "nào đang cháy?"),
+        "Q2E.2_B": ChatFocus("dog", "Nhìn gần · Chú chó nhỏ", "Chú chó",
+                             (0.34, 0.82, 0.62, 0.99),
+                             "Chú chó đứng giữa hai người, nhìn thẳng ra phía bạn. Từng sợi lông được vẽ "
+                             "riêng."),
+        "Q2E.2_C": ChatFocus("pattens", "Nhìn gần · Đôi guốc gỗ", "Đôi guốc",
+                             (0.0, 0.84, 0.22, 1.0),
+                             "Đôi guốc gỗ nằm lăn lóc ở góc trái, còn dính bùn. Chúng là của ai, và vì sao lại "
+                             "bị cởi ra?"),
+        "Q2E.2_D": ChatFocus("oranges", "Nhìn gần · Những quả cam", "Quả cam",
+                             (0.0, 0.40, 0.18, 0.58),
+                             "Một quả cam trên bậu cửa sổ, vài quả khác trên chiếc rương ngay bên dưới."),
     },
     quiz=[
         QuizQuestion(
@@ -288,14 +350,58 @@ RED_TURBAN = Painting(
               "nationalgallery.org.uk ↗"),
     url="https://www.nationalgallery.org.uk/paintings/jan-van-eyck-portrait-of-a-man-self-portrait",
     teaser="Một ánh mắt nhìn thẳng về phía bạn: ai đang quan sát ai?",
-    hotspots=[Hotspot(1, 0.50, 0.50, "face"), Hotspot(2, 0.55, 0.28, "turban")],
+    hotspots=[Hotspot(1, 0.50, 0.50, "face"), Hotspot(2, 0.55, 0.28, "turban"),
+              Hotspot(3, 0.50, 0.03, "frame")],
     details={
         "face": Detail("face", "Nhìn kỹ một chút", "Ánh mắt và nếp nhăn", (0.25, 0.32, 0.80, 0.72),
                        "Khuôn mặt ở giữa tranh, ngay dưới chiếc khăn đỏ.",
-                       "Hãy nhìn đôi mắt và từng nếp nhăn trước khi đoán người này là ai."),
+                       "Hãy nhìn đôi mắt và từng nếp nhăn trước khi đoán người này là ai.",
+                       chat_crop=(0.22, 0.35, 0.72, 0.58)),
         "turban": Detail("turban", "Nhìn kỹ một chút", "Chiếc khăn đỏ", (0.15, 0.10, 0.90, 0.48),
                          "Phần khăn quấn trên đầu người đàn ông.",
-                         "Những nếp gấp được tạo bằng nhiều lớp đỏ đậm nhạt khác nhau."),
+                         "Những nếp gấp được tạo bằng nhiều lớp đỏ đậm nhạt khác nhau.",
+                         chat_crop=(0.14, 0.12, 0.82, 0.44)),
+        "collar": Detail("collar", "Nhìn kỹ một chút", "Cổ áo lông và trang phục", (0.15, 0.46, 0.86, 0.89),
+                         "Phần dưới gương mặt: cổ áo cao viền lông nâu và chiếc áo choàng tối màu.",
+                         "Bạn có thấy mép áo sơ mi trắng rất nhỏ ở cổ không?",
+                         chat_crop=(0.20, 0.47, 0.80, 0.70)),
+        "frame": Detail("frame", "Nhìn kỹ một chút", "Dòng chữ trên khung", (0.10, 0.0, 0.90, 0.22),
+                        "Mép trên của khung tranh, phía trên chiếc khăn đỏ.",
+                        "Những chữ cái này trông như được khắc vào gỗ. Chúng được khắc hay được vẽ?",
+                        chat_crop=(0.10, 0.0, 0.90, 0.30)),
+    },
+    chat_branches={"BRANCH_2A": "face", "BRANCH_2B": "turban", "BRANCH_2C": "collar",
+                   "BRANCH_2D": "frame", "BRANCH_2E": "face", "BRANCH_3C": "face"},
+    # Ảnh AURA tự mở khi kịch bản Chatbot/scripts/Red_Turban.json hỏi đúng chỗ (kiểm tra trên images/red_turban.jpg:
+    # hai mắt ở y ~0.41, x 0.36-0.50; phần tranh nằm trong khung x 0.135-0.86, y 0.11-0.89)
+    chat_focus={
+        "Q2A.2_B": ChatFocus("wrinkles", "Nhìn gần · Nếp nhăn quanh mắt", "Nếp nhăn quanh mắt",
+                             (0.42, 0.37, 0.58, 0.49),
+                             "Ánh sáng từ một phía làm nổi lên từng nếp nhăn quanh đuôi mắt và mạch máu nhỏ ở "
+                             "thái dương."),
+        "Q2A.2_D": ChatFocus("stubble", "Nhìn gần · Râu lún phún", "Cằm và khóe miệng",
+                             (0.32, 0.47, 0.58, 0.60),
+                             "Nhìn thật gần cằm và má: những chấm nhỏ li ti là râu mới mọc."),
+        "Q2A.3_A": ChatFocus("eyes", "Thí nghiệm thị giác · Tách riêng đôi mắt", "Đôi mắt",
+                             (0.32, 0.385, 0.53, 0.445),
+                             "Phần còn lại của gương mặt đã được che đi, chỉ còn đôi mắt. Nhìn từng con ngươi "
+                             "một: chúng có cùng nhìn về một điểm không?"),
+        "Q2A.4_A": ChatFocus("face-again", "Đối chiếu · Mở lại toàn cảnh gương mặt", "Gương mặt",
+                             (0.22, 0.35, 0.72, 0.58),
+                             "Cả gương mặt đã hiện ra trở lại. Đặt đôi mắt cạnh nếp nhăn và khóe miệng, xem "
+                             "cảm giác bị nhìn có đổi khác không."),
+        "Q2B.2_C": ChatFocus("tail", "Nhìn gần · Đuôi khăn", "Đuôi khăn",
+                             (0.15, 0.19, 0.42, 0.38),
+                             "Đuôi khăn vểnh lên phía bên trái tranh như một nét bút. Để ý chỗ nếp gấp tối và "
+                             "chỗ vải bắt sáng."),
+        "Q2D.2_A": ChatFocus("motto", "Nhìn gần · Dòng chữ phía trên", "Dòng chữ phía trên",
+                             (0.22, 0.0, 0.78, 0.08),
+                             "Những chữ cái này trông khá lạ: chúng là chữ Hy Lạp dùng để viết một câu tiếng "
+                             "Flemish."),
+        "Q2D.2_B": ChatFocus("signature", "Nhìn gần · Dòng chữ phía dưới", "Dòng chữ phía dưới",
+                             (0.0, 0.905, 1.0, 1.0),
+                             "Dòng chữ chạy dọc mép dưới khung, trông như khắc vào gỗ. Bạn có đọc ra một cái "
+                             "tên và một con số không?"),
     },
     museum=NG,
     aliases=("Người đàn ông đội khăn đỏ", "Man in a Red Turban", "Portrait of a Man in a Red Turban",
@@ -329,11 +435,54 @@ MADONNA = Painting(
     footnote=("[1] National Gallery, “The Madonna of the Pinks”.", "nationalgallery.org.uk ↗"),
     url="https://www.nationalgallery.org.uk/paintings/raphael-the-madonna-of-the-pinks-la-madonna-dei-garofani",
     teaser="Một bông hoa nhỏ giữa hai bàn tay: bạn sẽ nhìn thấy điều gì?",
-    hotspots=[Hotspot(1, 0.50, 0.45, "flowers")],
+    hotspots=[Hotspot(1, 0.50, 0.45, "flowers"), Hotspot(2, 0.46, 0.17, "faces"),
+              Hotspot(3, 0.90, 0.20, "window")],
     details={
         "flowers": Detail("flowers", "Nhìn kỹ một chút", "Bông hoa giữa hai bàn tay",
                           (0.30, 0.28, 0.80, 0.62), "Ở giữa tranh, nơi tay mẹ và tay bé gặp nhau.",
-                          "Hãy nhìn cử chỉ trước khi tìm ý nghĩa của bông hoa."),
+                          "Hãy nhìn cử chỉ trước khi tìm ý nghĩa của bông hoa.",
+                          chat_crop=(0.36, 0.38, 0.80, 0.60)),
+        "faces": Detail("faces", "Nhìn kỹ một chút", "Ánh mắt hai mẹ con", (0.28, 0.02, 0.88, 0.52),
+                        "Nửa trên bức tranh: gương mặt người mẹ cúi xuống, gương mặt đứa bé ngước lên.",
+                        "Mẹ nhìn vào đâu, bé nhìn vào đâu? Hai ánh mắt gặp nhau ở điểm nào?",
+                        chat_crop=(0.10, 0.06, 0.98, 0.50)),
+        "child": Detail("child", "Nhìn kỹ một chút", "Đứa bé trên chiếc gối", (0.36, 0.32, 0.98, 0.97),
+                        "Nửa phải bức tranh: đứa bé ngồi trên chiếc gối trắng đặt trên đùi mẹ.",
+                        "Tư thế của bé đang yên hay đang chuyển động?",
+                        chat_crop=(0.30, 0.50, 0.98, 0.84)),
+        "window": Detail("window", "Nhìn kỹ một chút", "Ô cửa sổ và tòa lâu đài", (0.76, 0.0, 1.0, 0.38),
+                         "Góc trên bên phải: ô cửa sổ hình vòm nhìn ra bầu trời và một ngọn đồi có lâu đài.",
+                         "Khung cảnh ngoài cửa sổ sáng hay tối hơn căn phòng?",
+                         chat_crop=(0.44, 0.02, 1.0, 0.36)),
+        "colors": Detail("colors", "Nhìn kỹ một chút", "Màu áo của người mẹ", (0.0, 0.30, 0.66, 1.0),
+                         "Nửa trái và phần dưới: áo lụa xám, tay áo vàng, tấm lụa xanh phủ trên đùi.",
+                         "Những màu này đặt cạnh nhau gợi cho bạn cảm giác gì?",
+                         chat_crop=(0.0, 0.52, 0.72, 0.92)),
+    },
+    chat_branches={"BRANCH_2A": "faces", "BRANCH_2B": "flowers", "BRANCH_2C": "child",
+                   "BRANCH_2D": "window", "BRANCH_2E": "colors", "BRANCH_3C": "flowers"},
+    # Ảnh AURA tự mở khi kịch bản Chatbot/scripts/Madonna_Pinks.json hỏi đúng chỗ (kiểm tra trên
+    # images/madonna_pinks.jpg: hoa cẩm chướng x 0.54-0.60, y 0.38-0.43, các bàn tay ngay bên dưới)
+    chat_focus={
+        "Q2A.2_A": ChatFocus("mother-face", "Nhìn gần · Gương mặt người mẹ", "Gương mặt người mẹ",
+                             (0.32, 0.05, 0.62, 0.30),
+                             "Đầu người mẹ nghiêng xuống, mí mắt cụp. Nhìn khóe miệng của cô trước khi trả lời."),
+        "Q2A.2_B": ChatFocus("child-face", "Nhìn gần · Gương mặt đứa bé", "Gương mặt đứa bé",
+                             (0.58, 0.32, 0.86, 0.52),
+                             "Bé ngước mắt lên. Lần theo hướng nhìn của bé xem nó dừng lại ở đâu."),
+        "Q2B.2_A": ChatFocus("pinks", "Thí nghiệm thị giác · Những bàn tay quanh bông hoa", "Hoa và bàn tay",
+                             (0.40, 0.36, 0.68, 0.60),
+                             "Mấy bông hoa cẩm chướng nhỏ màu hồng và những bàn tay đang gặp nhau quanh chúng. "
+                             "Đếm thử: có mấy bàn tay?"),
+        "Q2B.2_C": ChatFocus("hidden-hand", "Nhìn gần · Bàn tay phía sau", "Bàn tay phía sau",
+                             (0.80, 0.44, 1.0, 0.60),
+                             "Ở mép phải, phía sau lưng bé, có một bàn tay khác cũng đang cầm hoa."),
+        "Q2D.2_B": ChatFocus("castle", "Nhìn gần · Tòa lâu đài", "Tòa lâu đài",
+                             (0.83, 0.14, 1.0, 0.31),
+                             "Trên ngọn đồi là một tòa tháp có lỗ châu mai, bên cạnh là phần tường đã đổ nát."),
+        "Q2D.2_C": ChatFocus("sill", "Thí nghiệm thị giác · Bậu cửa sổ", "Bậu cửa sổ",
+                             (0.82, 0.28, 1.0, 0.38),
+                             "Bậu cửa bằng đá xám ở đáy ô cửa sổ. Tìm thử một vết sứt rất nhỏ ở sát mép tranh."),
     },
     museum=NG,
     aliases=("Đức Mẹ hoa cẩm chướng", "The Madonna of the Pinks", "Madonna of the Pinks",
@@ -382,8 +531,93 @@ LEAL = Painting(
                    "Jan van Eyck là ai?"],
 )
 
+# Hội thoại của tranh này do kịch bản Chatbot/scripts/Landscape_with_St_Jerome.json điều khiển (nhóm viết).
+# Ảnh: bản của Museo del Prado (P001614) trên Wikimedia Commons, phạm vi công cộng, thu về 1200 px ngang.
+ST_JEROME = Painting(
+    id="st-jerome",
+    title="Phong cảnh với Thánh Jerome",
+    artist="Joachim Patinir", year="khoảng 1515",
+    image="images/st_jerome.jpg", aspect=1000 / 817,
+    tag="Viên ngọc ẩn", filters=("Viên ngọc ẩn", "Phục Hưng phương Bắc"), read_time="3 phút",
+    seeing=("Một phong cảnh rộng mênh mông nhìn từ trên cao: bên trái là những vách đá xám dựng đứng, ở giữa là "
+            "đồng cỏ, làng mạc và một con sông chảy ra biển xa. Ở góc dưới bên trái, một ông lão ngồi dưới mái "
+            "lều đơn sơ, đang cúi xuống bàn chân của một con sư tử."),
+    look_points=[
+        LookPoint("Tìm nhân vật chính", "Người đàn ông và con sư tử nằm ở đâu? Họ chiếm bao nhiêu phần của "
+                  "bức tranh so với phong cảnh?"),
+        LookPoint("Đi từ gần ra xa", "Màu sắc thay đổi thế nào khi mắt bạn đi từ tiền cảnh xanh sẫm ra tới "
+                  "những dãy núi phía chân trời?"),
+        LookPoint("Đọc câu chuyện phía xa", "Bên phải có một con sư tử đang chạy và một đoàn người cùng những con "
+                  "vật thồ hàng. Họ đang làm gì? Hãy tách điều bạn thấy và điều bạn đoán."),
+    ],
+    story=("Joachim Patinir vẽ bức tranh bằng sơn dầu trên gỗ vào khoảng năm 1515, khi ông làm việc ở Antwerp. "
+           "Nhân vật là Thánh Jerome, vị học giả dịch Kinh Thánh sang tiếng Latin, đang lấy chiếc gai khỏi chân "
+           "một con sư tử. Nhưng thứ chiếm gần trọn mặt tranh lại là phong cảnh, vì vậy Patinir thường được xem là "
+           "một trong những người mở đường cho tranh phong cảnh châu Âu. Tranh thuộc Bảo tàng Prado, Madrid."),
+    word=("Một từ mới: phối cảnh khí quyển", "Là cách vẽ vật ở xa nhạt hơn, xanh hơn và ít chi tiết hơn vật ở "
+          "gần, như khi nhìn qua một lớp không khí dày. Ở tranh này, núi xa chuyển dần sang màu xanh lam. [1]"),
+    footnote=("[1] Museo del Prado, “Paisaje con san Jerónimo” (P001614); ảnh: Wikimedia Commons.",
+              "commons.wikimedia.org ↗"),
+    url="https://commons.wikimedia.org/wiki/File:Paisaje_con_san_Jer%C3%B3nimo,_Joachim_Patinir,_Museo_del_Prado.jpg",
+    teaser="Một vị thánh nhỏ bé giữa thế giới mênh mông: bạn sẽ nhìn thấy điều gì?",
+    hotspots=[Hotspot(1, 0.33, 0.81, "jerome"), Hotspot(2, 0.11, 0.18, "rocks"),
+              Hotspot(3, 0.86, 0.72, "stories"), Hotspot(4, 0.70, 0.17, "distance")],
+    details={
+        "jerome": Detail("jerome", "Nhìn kỹ một chút", "Thánh Jerome và con sư tử", (0.17, 0.62, 0.48, 0.92),
+                         "Góc dưới bên trái: mái lều tựa vào vách đá, ông lão ngồi cạnh con sư tử.",
+                         "Bàn tay ông đang làm gì với chân con sư tử? Con vật trông dữ tợn hay đang chờ đợi?",
+                         chat_crop=(0.16, 0.66, 0.50, 0.91)),
+        "rocks": Detail("rocks", "Nhìn kỹ một chút", "Vách đá và hang động", (0.0, 0.0, 0.50, 0.70),
+                        "Nửa bên trái: những khối đá xám dựng đứng và hốc đá tối phía trên mái lều.",
+                        "Hình dáng các vách đá có giống núi thật bạn từng thấy không? Ánh sáng chạm vào chúng ra sao?",
+                        chat_crop=(0.0, 0.02, 0.50, 0.42)),
+        "stories": Detail("stories", "Nhìn kỹ một chút", "Câu chuyện ở phía xa", (0.66, 0.56, 1.0, 0.90),
+                          "Bên phải: con sư tử đang chạy, đoàn người với những con vật thồ hàng, vài người đi bộ.",
+                          "Những hình người rất nhỏ này đang làm gì? Họ có liên quan tới ông lão ở góc trái không?",
+                          chat_crop=(0.66, 0.60, 1.0, 0.88)),
+        "village": Detail("village", "Nhìn kỹ một chút", "Làng mạc và tu viện", (0.12, 0.28, 0.74, 0.58),
+                          "Giữa tranh: một tu viện trên mỏm đá bên trái và một ngôi làng bên đồng cỏ.",
+                          "Nơi con người sống nằm ở đâu so với vách đá và mái lều của ông lão?",
+                          chat_crop=(0.14, 0.30, 0.74, 0.56)),
+        "distance": Detail("distance", "Nhìn kỹ một chút", "Dãy núi xanh phía xa", (0.40, 0.06, 1.0, 0.36),
+                           "Nửa trên bên phải: sông, biển, thành phố nhỏ và những dãy núi chìm trong màu xanh.",
+                           "Càng ra xa, màu sắc và độ rõ nét thay đổi thế nào?",
+                           chat_crop=(0.44, 0.10, 1.0, 0.34)),
+    },
+    museum=PRADO,
+    chat_branches={"BRANCH_2A": "rocks", "BRANCH_2B": "jerome", "BRANCH_2C": "stories",
+                   "BRANCH_2D": "village", "BRANCH_2E": "distance", "BRANCH_3C": "distance"},
+    # Ảnh AURA tự mở đúng lúc kịch bản hỏi về một chi tiết rất nhỏ (kiểm tra trên images/st_jerome.jpg)
+    chat_focus={
+        "Q2A.3_B": ChatFocus("far", "So sánh · Gần và xa", "Dãy núi phía xa", (0.46, 0.10, 1.0, 0.30),
+                             "Đây là phần xa nhất của bức tranh. Đặt nó cạnh màu xanh sẫm ở tiền cảnh trong đầu, "
+                             "rồi xem màu và độ rõ nét của núi đã đổi khác ra sao."),
+        "Q2B.3_B": ChatFocus("lion", "Nhìn gần · Con sư tử và bàn chân", "Con sư tử", (0.24, 0.74, 0.40, 0.91),
+                             "Mình đã phóng to chỗ ông lão và con sư tử gặp nhau. Hãy nhìn chân trước của con vật "
+                             "và đôi bàn tay của ông trước khi trả lời."),
+        "Q2C.2_B": ChatFocus("far-animals", "Nhìn gần · Những con vật ở xa", "Con vật phía xa",
+                             (0.80, 0.60, 1.0, 0.76),
+                             "Ở rìa phải có một con sư tử đang lao tới và một đoàn người với những con vật thồ "
+                             "hàng. Nhìn chậm từng hình nhỏ một nhé."),
+        "Q2C.3_F": ChatFocus("far-stories", "Phóng to · Hậu cảnh bên phải", "Hậu cảnh bên phải",
+                             (0.66, 0.58, 1.0, 0.88),
+                             "Đây là hậu cảnh bên phải đã được phóng to. Có hình người hay con vật nào trước đó "
+                             "bạn chưa thấy không?"),
+    },
+    aliases=("Landscape with St Jerome", "Landscape with Saint Jerome", "Paisaje con san Jerónimo",
+             "Thánh Jerome", "St Jerome", "Saint Jerome", "Patinir"),
+    # mỗi câu khớp một thẻ trong kho tư liệu của kịch bản (C1, C3, C4, C6, C9, C11, C12)
+    quick_prompts=["Người đàn ông trong tranh là ai?",
+                   "Vì sao ông ở cùng một con sư tử?",
+                   "Những người ở phía xa đang làm gì?",
+                   "Vì sao phong cảnh lớn hơn nhân vật?",
+                   "Vì sao núi phía xa có màu xanh?",
+                   "Joachim Patinir là ai?",
+                   "Bức tranh được vẽ khi nào?"],
+)
+
 # Thêm tranh: khai báo một Painting như MONA_LISA rồi đưa vào các danh sách dưới đây.
-ALL_PAINTINGS = (MONA_LISA, ARNOLFINI, MADONNA, RED_TURBAN, LEAL)
+ALL_PAINTINGS = (MONA_LISA, ARNOLFINI, MADONNA, RED_TURBAN, LEAL, ST_JEROME)
 PAINTINGS: dict[str, Painting] = {p.id: p for p in ALL_PAINTINGS}
 DEFAULT_ID = MONA_LISA.id               # chỉ dùng khi đường dẫn có id tranh không hợp lệ
 FEATURED = list(ALL_PAINTINGS)

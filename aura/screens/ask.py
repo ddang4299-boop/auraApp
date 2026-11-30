@@ -18,7 +18,7 @@ from ..data import ALL_PAINTINGS, PAINTINGS
 from ..theme import BG, GLASS, GLASS_EDGE, INK, MAX_W, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE, WINE_LIGHT
 from ..topics import ALL as TOPICS
 from ..ui import (H, NAV_ASK, T, V, body, compact, glass, hide_nav_while_typing, icon, kicker, logo, nav_bar,
-                  screen, surface_field, top_bar)
+                  push, screen, surface_field, top_bar)
 from .chat import _appear, _prompt_chip, _user_bubble
 
 STARTERS = [
@@ -182,7 +182,7 @@ def build(app, q) -> ft.View:
         for c in new:
             c.opacity = 1
             c.offset = ft.Offset(0, 0)
-        app.page.update()
+        push(app, *new)
 
     async def scroll(key: str | None = None, duration: int = 380) -> None:
         try:
@@ -215,7 +215,7 @@ def build(app, q) -> ft.View:
         st.messages.append({"role": "user", "text": text})
         st.thinking = think_box.visible = True
         new = sync(animate=True)
-        app.page.update()
+        push(app, thread, intro, head, prompts_box)
         await reveal(new)
         await scroll()
         app.page.run_task(pulse)
@@ -237,20 +237,14 @@ def build(app, q) -> ft.View:
         st.thinking = think_box.visible = False
         app.save_ask()
         new = sync(animate=True)
-        try:
-            app.page.update()
-        except Exception:
-            return
+        push(app, thread, prompts_box)
         await reveal(new)
         await scroll(f"a{len(st.messages) - 2}")   # thấy cả câu hỏi lẫn đầu câu trả lời
 
     async def start() -> None:
         await app.wait_chats()                 # đọc xong cuộc hỏi đáp cất từ lần trước (nếu có)
         new = sync(animate=False)
-        try:
-            app.page.update()
-        except Exception:
-            return
+        push(app, thread, intro, head, prompts_box)
         await reveal(new)
         if st.messages:
             await scroll_end()

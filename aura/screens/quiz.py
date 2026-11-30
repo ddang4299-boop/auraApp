@@ -10,7 +10,7 @@ from ..data import DEFAULT_ID, FEELINGS, PAINTINGS, Painting, QuizQuestion
 from ..theme import (BEIGE, BORDER, GOLD, GREEN, GREEN_BG, GREEN_INK, INK, MUTED, PRIMARY, RADIUS,
                      RED, SURFACE, TINT, WHITE, WHY_BG, WHY_BORDER, WHY_INK)
 from ..ui import (H, T, V, body, NAV_PAINTING, nav_bar, cropped_image, divider, icon, kicker,
-                  painting_strip, primary_button, screen, surface_field, text_link, top_bar)
+                  painting_strip, primary_button, push, screen, surface_field, text_link, top_bar)
 
 # (x, y, rộng, cao, góc, màu) — mảnh giấy hoa trang trí khi làm đúng hết
 CONFETTI = [
@@ -276,7 +276,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                       text_link("Chỉ xem kết quả, bỏ qua cảm nhận", lambda e: finish(False))]
         holder.controls = items
         if update:
-            app.page.update()
+            push(app, holder)
 
     render(update=False)
     content = body([

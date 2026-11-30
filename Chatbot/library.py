@@ -19,7 +19,7 @@ from typing import Optional, Union
 DYNAMIC_RULES = {
     "return_current_branch", "open_unexplored_branch_list", "cross_branch_questions",
     "pending_stage3_branch", "q1_1_by_emotion", "branch_by_detail_in_free_input",
-    "revisit_branch_of_selected_detail",
+    "revisit_branch_of_selected_detail", "explore_new_detail_or_3c",
 }
 REQUIRED_TOP = ("meta", "ai_behavior", "context_database", "stages")
 EXIT_Q = "Q2.F"  # câu hỏi chuyển Stage 2 -> 3, mọi kịch bản phải có

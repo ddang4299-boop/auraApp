@@ -57,6 +57,12 @@ OTHER_VIEW_RE = re.compile(r"góc nhìn khác", re.I)
 EXPERIMENT_RE = re.compile(r"thí nghiệm|tưởng tượng", re.I)
 TECH_ANSWER_RE = re.compile(r"khóe miệng|sfumato|bóng|ánh sáng|bố cục|màu|chiều sâu|tách lớp", re.I)
 UNSURE_KW = ["không biết", "không chắc", "chưa chắc", "không rõ", "khó nói", "chịu"]
+# Q1: lựa chọn nhập tự do và lựa chọn "chưa có cảm xúc rõ" (không phải một cảm xúc cụ thể)
+Q1_FREE_RE = re.compile(r"free input|nhập tự do", re.I)
+Q1_PLAIN_RE = re.compile(r"không có cảm xúc|khó xác định|chưa (rõ|xác định)", re.I)
+# Từ chung trong nhãn cảm xúc, không tự nói lên cảm xúc nào ("Có cảm giác như đang kể một câu chuyện"):
+# "mình muốn tự cảm nhận trước" không được coi là chọn lựa chọn đó
+EMO_STOP = {"cảm", "giác", "nhận", "thấy", "như", "đang", "một", "không", "khó", "với", "có", "phần", "nhưng"}
 # Câu hỏi / lời đề nghị cung cấp thông tin (vd "mình muốn biết về bối cảnh...")
 QUESTION_RE = re.compile(r"\?|là gì|là ai|vì sao|khi nào|tại sao|sao lại|muốn biết|muốn tìm hiểu|"
                          r"muốn khám phá về|kể cho|cho mình biết|cho tôi biết|giải thích|bao nhiêu|ở đâu|"
@@ -198,6 +204,13 @@ class Engine:
         self.routing = self.d["ai_behavior"].get("free_input_keyword_routing", {})
         self.contexts = self.d["context_database"]["items"]
         self.cross = self.d["stages"]["STAGE_2"]["cross_branch_questions"]
+        # Q1 của mỗi kịch bản tự đặt chữ cái: Mona Lisa G = "không có cảm xúc", H = nhập tự do; tranh khác có
+        # thể có 9 lựa chọn (G, H không phải cảm xúc, I nhập tự do). Nhận ra theo nội dung nhãn, không theo chữ.
+        q1 = self.q["Q1"][0].get("options", []) if "Q1" in self.q else []
+        self.q1_free = next((o["id"] for o in q1 if Q1_FREE_RE.search(o["label"])), None)
+        self.q1_plain = [o["id"] for o in q1 if o["id"] != self.q1_free and Q1_PLAIN_RE.search(o["label"])]
+        self.q1_skip = set(self.q1_plain) | ({self.q1_free} if self.q1_free else set())
+        self.q11_free = f"Q1.1_{self.q1_free}" if self.q1_free else None
         self.ctx_kw = self._derive_ctx_keywords()
         self.hints = self._load_hints()
         self.qa = ScriptQA(self.d, self.title, self.artist)   # hỏi đáp có căn cứ trên toàn kịch bản
@@ -476,8 +489,8 @@ class Engine:
         #    Stage 3. Câu trả lời ở lời chào ("mình muốn nhìn gương mặt") là mong muốn, chưa phải cảm xúc.
         clip = lambda t: t if len(t) <= 60 else t[:57].rstrip() + "…"         # noqa: E731
         q1 = a.get("Q1") or {}
-        imp = (q1.get("label") if q1.get("option_id") not in (None, "H") else "") or \
-            ((a.get("Q1.1_H") or {}).get("text") or "")
+        imp = (q1.get("label") if q1.get("option_id") not in (None, self.q1_free) else "") or \
+            ((a.get(self.q11_free or "") or {}).get("text") or "")
         opening = "" if imp else (s.get("initial_impression") or "").strip()
         deep = sum(1 for d in s["depth_log"] if d.get("depth", 0) >= 2)
         interp = len(s["interpretations"])
@@ -710,8 +723,9 @@ class Engine:
             extra["wants_alternative"] = "người dùng muốn thử/cân nhắc góc nhìn khác"
         if qn.get("context_trigger"):
             extra["context_trigger_hit"] = qn["context_trigger"]["condition"]
-        if node["id"] in ("Q1", "Q1.1_H", "OPENING") and "Q1" in self.q:
-            extra["emotion_letter"] = {o["id"]: o["label"] for o in self.q["Q1"][0]["options"] if o["id"] not in ("G", "H")}
+        if node["id"] in ("Q1", self.q11_free, "OPENING") and "Q1" in self.q:
+            extra["emotion_letter"] = {o["id"]: o["label"] for o in self.q["Q1"][0]["options"]
+                                       if o["id"] not in self.q1_skip}
         payload = {
             "current_question": {"id": node["id"], "text": qn["text"],
                                  "options": [{"id": o["id"], "label": o["label"]} for o in qn.get("options", [])],
@@ -751,7 +765,8 @@ class Engine:
         sig["detail_branch"] = db if db in self.routing and db in self.branches else None
         sig["detail_tags"] = [str(x) for x in (data.get("detail_tags") or [])][:3]
         el = data.get("emotion_letter")
-        sig["emotion_letter"] = el if isinstance(el, str) and len(el) == 1 and el.isalpha() else None
+        sig["emotion_letter"] = el if isinstance(el, str) and len(el) == 1 and el.isalpha() \
+            and el not in self.q1_skip else None
         sig["asks_context"] = [c for c in (data.get("asks_context") or []) if c in self.contexts]
         try:
             sig["depth"] = max(0, min(3, int(data.get("depth", 0))))
@@ -784,9 +799,9 @@ class Engine:
         words = set(re.findall(r"\w+", t))
         best, score = None, 0
         for o in self.q["Q1"][0]["options"]:
-            if o["id"] in ("G", "H"):        # "không có cảm xúc rõ"/"khác" không phải cảm xúc cụ thể
+            if o["id"] in self.q1_skip:      # "không có cảm xúc rõ"/"khác" không phải cảm xúc cụ thể
                 continue
-            sc = len({w for w in re.findall(r"\w+", o["label"].lower()) if len(w) >= 3} & words)
+            sc = len({w for w in re.findall(r"\w+", o["label"].lower()) if len(w) >= 3} & words - EMO_STOP)
             if sc > score:
                 best, score = o["id"], sc
         return best
@@ -952,9 +967,9 @@ class Engine:
                              "text": text, "uncertain": sig["uncertain"], "depth": sig["depth"]}
         s["depth_log"].append({"turn": s["turn"], "qid": qid, "depth": sig["depth"]})
         s["unsure_streak"] = s["unsure_streak"] + 1 if sig["uncertain"] else 0
-        if qid == "Q1" and opt and opt["id"] != "H":
+        if qid == "Q1" and opt and opt["id"] != self.q1_free:
             s["initial_impression"] = opt["label"]
-        if qid == "Q1.1_H":
+        if qid == self.q11_free:
             s["initial_impression"] = text
         if branch:
             s["last_branch"] = branch
@@ -1046,7 +1061,7 @@ class Engine:
         if sig["detail_branch"] in self.s2:
             s["initial_impression"] = text
             return {"type": "dynamic", "rule": "branch_by_detail_in_free_input"}, False
-        letters = [o["id"] for o in self.q["Q1"][0]["options"] if o["id"] not in ("G", "H")] if "Q1" in self.q else []
+        letters = [o["id"] for o in self.q["Q1"][0]["options"] if o["id"] not in self.q1_skip] if "Q1" in self.q else []
         if sig["emotion_letter"] in letters:
             s["initial_impression"] = text
             return {"type": "dynamic", "rule": "q1_1_by_emotion"}, False
@@ -1168,10 +1183,16 @@ class Engine:
                         return self._virtual("CROSS", text, after=g["next_after_answer"], input_type="free_text")
             return self._dynamic(s, "open_unexplored_branch_list", src, sig, depth + 1)
         if rule == "q1_1_by_emotion":
-            qid = f"Q1.1_{sig['emotion_letter'] or 'G'}"
+            qid = f"Q1.1_{sig['emotion_letter']}" if sig["emotion_letter"] else ""
             return self._qnode(qid if qid in self.q else self._fallback_q11())
         if rule == "branch_by_detail_in_free_input":
             return r({"type": "branch", "id": sig["detail_branch"] or self.s2[0]}, hook=False)
+        if rule == "explore_new_detail_or_3c":
+            # nhìn kỹ rồi nêu được chi tiết mới (thuộc nhánh khác) -> khám phá nhánh đó; không thì sang BRANCH_3C
+            cur = self._src(src)[1]
+            if sig["detail_branch"] in self.s2 and sig["detail_branch"] != cur:
+                return r({"type": "branch", "id": sig["detail_branch"]}, hook=False)
+            return r({"type": "branch", "id": "BRANCH_3C" if "BRANCH_3C" in self.branches else self.s3[0]})
         if rule == "revisit_branch_of_selected_detail":
             b = None
             for d in reversed(s["selected_details"]):
@@ -1186,7 +1207,9 @@ class Engine:
         return self._qnode(EXIT_Q)
 
     def _fallback_q11(self) -> str:
-        return next((q for q in ("Q1.1_G", "Q1.1_H") if q in self.q), EXIT_Q)
+        # câu "chọn một phần để nhìn kỹ" của lựa chọn không-cảm-xúc cuối (Mona Lisa: Q1.1_G), không có thì câu nhập tự do
+        plain = [f"Q1.1_{x}" for x in reversed(self.q1_plain)] + ([self.q11_free] if self.q11_free else [])
+        return next((q for q in plain if q in self.q), EXIT_Q)
 
     # ======================================================================
     # END
