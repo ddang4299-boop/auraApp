@@ -2,8 +2,8 @@
 
 - Tab lọc tối giản (chữ + gạch chân) theo trường phái / chủ đề.
 - "Tranh nổi bật": dải tranh treo tường trượt ngang.
-- "Phòng trưng bày": mỗi tranh một khung lớn, đúng tỉ lệ, xếp so le trái – phải, có biển tên
-  (chữ có chân cho tên tranh, chữ không chân cho thông tin và nút) và khoảng trống rộng.
+- "Phòng trưng bày": lưới hai cột kiểu tường tranh (masonry), mỗi tranh giữ tỉ lệ thật, biển tên gọn,
+  dấu trang nổi trên ảnh. Có thể đổi sang Danh sách (hàng gọn: ảnh nhỏ + tên + câu dẫn) để lướt nhanh.
 - Chạm vào tranh: khung phóng nhẹ lên rồi mới mở trang tác phẩm (hiệu ứng chạy trên máy người xem).
 Không dùng làm mờ nền hay hiệu ứng chạy liên tục: chỉ khung, viền và một lớp bóng tĩnh.
 """
@@ -17,13 +17,16 @@ import flet as ft
 from ..data import FEATURED, FILTERS, GRID, PAINTINGS, Painting
 from ..theme import (BORDER, GLASS_EDGE, GLASS_STRONG, INK, MAT_BG, MUTED, PRIMARY, SHADOW_INK, SURFACE,
                      TINT)
-from ..ui import (H, NAV_GALLERY, T, V, body, icon, kicker, nav_bar, primary_button, push, screen, surface_field,
-                  top_bar)
+from ..ui import (H, NAV_GALLERY, T, V, body, cropped_image, icon, kicker, nav_bar, primary_button, push, screen,
+                  surface_field, top_bar)
 
 FRAME_WOOD = "#6B4F3A"          # nẹp khung tranh: nâu gỗ ấm (cùng họ màu nâu của AURA)
 WALL_SHADOW = [ft.BoxShadow(blur_radius=18, spread_radius=-6, offset=ft.Offset(0, 10),
                             color=f"{SHADOW_INK},0.24")]
-FEATURED_W = 248
+FEATURED_W = 196
+FEATURED_H = 236
+TILE_SHADOW = [ft.BoxShadow(blur_radius=14, spread_radius=-6, offset=ft.Offset(0, 6),
+                            color=f"{SHADOW_INK},0.16")]
 
 
 def _norm(s: str) -> str:
@@ -63,77 +66,162 @@ def framed(p: Painting, max_w: float, max_h: float, mat: float = 10) -> ft.Conta
         border=ft.Border.all(3, FRAME_WOOD), shadow=WALL_SHADOW, bgcolor=MAT_BG)
 
 
+OPEN_MS = 120                    # khung tranh phóng nhẹ khi chạm (Flutter tự vẽ)
+GRID_GAP = 14                    # khe giữa hai cột / hai thẻ
+TILE_MIN_ASPECT = 0.62           # tranh quá cao (vd Léal Souvenir) được cắt bớt cho lưới không lệch
+LIST_THUMB = (64, 84)            # ảnh nhỏ ở chế độ Danh sách
+
+
 async def _open(app, holder: ft.Container, route: str) -> None:
-    """Phóng nhẹ khung tranh (Flutter tự chạy hiệu ứng) rồi mở trang tác phẩm."""
-    holder.scale = 1.04
+    """Phóng nhẹ thẻ tranh rồi mở trang tác phẩm. Chờ rất ngắn để người dùng thấy phản hồi nhưng không trễ."""
+    holder.scale = 1.03
     try:
         holder.update()
     except Exception:
         pass
-    await asyncio.sleep(0.17)
+    await asyncio.sleep(OPEN_MS / 1000 * 0.75)
     holder.scale = 1                       # trở về cỡ cũ khi quay lại Kho tranh
     app.go(route)
 
 
-def _zoomable(app, content: ft.Control, p: Painting) -> ft.Container:
-    holder = ft.Container(content, scale=1, animate_scale=ft.Animation(170, ft.AnimationCurve.EASE_OUT))
+def _hover(holder: ft.Container, lift: float = 1.02):
+    """Rê chuột trên máy tính: thẻ nhích lên một chút (hiệu ứng chạy hoàn toàn phía trình duyệt)."""
+    def on_hover(e):
+        on = e.data in (True, "true")
+        holder.scale = lift if on else 1
+        try:
+            holder.update()
+        except Exception:
+            pass
+    return on_hover
+
+
+def _zoomable(app, content: ft.Control, p: Painting, *, hover: bool = False) -> ft.Container:
+    holder = ft.Container(content, scale=1, animate_scale=ft.Animation(OPEN_MS, ft.AnimationCurve.EASE_OUT))
     holder.on_click = lambda e: app.page.run_task(_open, app, holder, f"/painting/{p.id}")
+    if hover:
+        holder.on_hover = _hover(holder)
     return holder
 
 
 def featured_card(app, p: Painting) -> ft.Control:
     """Tranh nổi bật: treo trên "bức tường" kem, biển tên ngắn bên dưới."""
-    frame = _zoomable(app, ft.Container(framed(p, FEATURED_W, 300), alignment=ft.Alignment.BOTTOM_CENTER,
-                                        height=300), p)
+    frame = _zoomable(app, ft.Container(framed(p, FEATURED_W, FEATURED_H), alignment=ft.Alignment.BOTTOM_CENTER,
+                                        height=FEATURED_H), p, hover=True)
     return ft.Container(ft.Column([
         frame,
-        V(16),
-        T(p.title, 19, serif=True, ls=0, max_lines=2, align=ft.TextAlign.CENTER),
-        V(5),
+        V(12),
+        T(p.title, 16, serif=True, ls=0, max_lines=2, align=ft.TextAlign.CENTER),
+        V(4),
         T(f"{p.artist} · {p.year}", 11, 400, MUTED, max_lines=1, align=ft.TextAlign.CENTER),
     ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER), width=FEATURED_W)
 
 
-def exhibit(app, p: Painting, width: float, k: int, on_change=None) -> ft.Control:
-    """Một tác phẩm trong phòng trưng bày: khung lớn + biển tên kiểu bảo tàng, so le trái/phải."""
-    card_w = width * 0.9
-    frame = _zoomable(app, framed(p, card_w, 380), p)
-    groups = " · ".join(f.upper() for f in p.filters)
+def _tile_bookmark(app, p: Painting, on_change=None) -> ft.Control:
+    """Dấu trang nổi ở góc ảnh: nền kính tròn để luôn đọc được trên mọi màu tranh."""
+    ic = ft.Container(bookmark_icon(p.id in app.state.saved, 16, INK), width=30, height=30, border_radius=15,
+                      bgcolor=GLASS_STRONG, border=ft.Border.all(1, GLASS_EDGE), alignment=ft.Alignment.CENTER,
+                      right=7, top=7, tooltip="Lưu / bỏ lưu tác phẩm")
+
+    def toggle(e):
+        on = app.toggle_saved(p.id)
+        ic.content = bookmark_icon(on, 16, INK)
+        if on_change is not None:
+            on_change()
+        else:
+            ic.update()
+    ic.on_click = toggle
+    return ic
+
+
+def _tile_h(p: Painting, w: float) -> float:
+    return w / max(p.aspect, TILE_MIN_ASPECT)
+
+
+def tile(app, p: Painting, w: float, on_change=None) -> ft.Control:
+    """Một thẻ trong lưới phòng trưng bày: ảnh đúng tỉ lệ (tranh quá cao cắt nhẹ phần dưới), dấu trang nổi,
+    biển tên gọn bên dưới. Cả thẻ bấm được."""
+    img_h = _tile_h(p, w)
+    image = cropped_image(p.image, p.aspect, w, img_h, radius=0, center_y=True,
+                          overlays=[_tile_bookmark(app, p, on_change)])
+    group = p.filters[0].upper() if p.filters else ""
     label = ft.Container(ft.Column([
-        kicker(groups, 9, 1.0),
-        V(6),
-        T(p.title, 22, serif=True),
+        kicker(group, 8.5, 0.9) if group else V(0),
+        V(4) if group else V(0),
+        T(p.title, 15, serif=True, max_lines=2, lh=1.25),
         V(4),
-        T(f"{p.artist} · {p.year}", 12, 400, MUTED),
-        V(2),
-        T(p.museum, 11, 400, MUTED),
-        V(10),
-        T(p.teaser, 13, 400, INK, italic=True),
-        V(12),
-        ft.Row([
-            ft.Container(ft.Row([T("Xem tác phẩm", 12, 600, PRIMARY), H(8), icon("arrow-up-right", 15, PRIMARY)],
-                                spacing=0, tight=True),
-                         height=34, padding=ft.Padding.symmetric(horizontal=14), border_radius=17,
-                         bgcolor=TINT, alignment=ft.Alignment.CENTER,
-                         on_click=lambda e: app.page.run_task(_open, app, frame, f"/painting/{p.id}")),
-            ft.Container(expand=True),
-            _bookmark(app, p, on_change),
-        ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-    ], spacing=0, tight=True), bgcolor=SURFACE, border=ft.Border.all(1, BORDER), border_radius=6,
-        padding=ft.Padding.only(left=16, right=10, top=14, bottom=12), width=card_w)
-    left = k % 2 == 0
-    col = ft.Column([frame, V(14), label], spacing=0, tight=True,
-                    horizontal_alignment=ft.CrossAxisAlignment.START if left else ft.CrossAxisAlignment.END)
-    return ft.Row([col], alignment=ft.MainAxisAlignment.START if left else ft.MainAxisAlignment.END)
+        T(f"{p.artist} · {p.year}", 10.5, 400, MUTED, max_lines=1),
+    ], spacing=0, tight=True), padding=ft.Padding.only(left=11, right=10, top=10, bottom=12))
+    card = ft.Container(ft.Column([image, label], spacing=0, tight=True), width=w,
+                        bgcolor=SURFACE, border=ft.Border.all(1, BORDER), border_radius=10,
+                        clip_behavior=ft.ClipBehavior.ANTI_ALIAS, shadow=TILE_SHADOW)
+    return _zoomable(app, card, p, hover=True)
 
 
-def exhibit_list(app, items: list[Painting], width: float, on_change=None) -> ft.Control:
+def tile_grid(app, items: list[Painting], width: float, on_change=None) -> ft.Control:
+    """Lưới hai cột kiểu "tường tranh" (masonry): mỗi tranh giữ tỉ lệ thật, thẻ mới luôn vào cột đang thấp
+    hơn nên hai cột cao gần bằng nhau. Xem được 4–6 tranh trên một màn thay vì 1."""
+    cols_n = 2 if width < 640 else 3
+    w = (width - GRID_GAP * (cols_n - 1)) / cols_n
+    cols: list[list[ft.Control]] = [[] for _ in range(cols_n)]
+    heights = [0.0] * cols_n
+    for p in items:
+        k = heights.index(min(heights))
+        if cols[k]:
+            cols[k].append(V(GRID_GAP))
+        cols[k].append(tile(app, p, w, on_change))
+        heights[k] += _tile_h(p, w) + 78 + GRID_GAP
+    return ft.Row([ft.Column(c, spacing=0, tight=True, width=w) for c in cols], spacing=GRID_GAP,
+                  vertical_alignment=ft.CrossAxisAlignment.START)
+
+
+def list_row(app, p: Painting, on_change=None) -> ft.Control:
+    """Chế độ Danh sách: một hàng gọn (ảnh nhỏ + tên + họa sĩ + câu dẫn) để lướt nhanh."""
+    tw, th = LIST_THUMB
+    thumb = cropped_image(p.image, p.aspect, tw, th, radius=4, center_y=True)
+    row = ft.Container(ft.Row([
+        thumb, H(13),
+        ft.Column([
+            T(p.title, 15, serif=True, max_lines=1),
+            V(3),
+            T(f"{p.artist} · {p.year}", 11, 400, MUTED, max_lines=1),
+            V(5),
+            T(p.teaser, 11.5, 400, INK, italic=True, max_lines=2, lh=1.4),
+        ], spacing=0, tight=True, expand=True),
+        _bookmark(app, p, on_change),
+    ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        padding=ft.Padding.only(left=8, right=4, top=8, bottom=8), border_radius=10,
+        bgcolor=SURFACE, border=ft.Border.all(1, BORDER))
+    return _zoomable(app, row, p, hover=False)
+
+
+def painting_list(app, items: list[Painting], width: float, mode: str = "grid", on_change=None) -> ft.Control:
+    if mode == "grid":
+        return tile_grid(app, items, width, on_change)
     rows: list[ft.Control] = []
     for k, p in enumerate(items):
         if k:
-            rows.append(V(40))             # khoảng thở giữa hai tác phẩm, như trên tường bảo tàng
-        rows.append(exhibit(app, p, width, k, on_change))
+            rows.append(V(10))
+        rows.append(list_row(app, p, on_change))
     return ft.Column(rows, spacing=0, tight=True)
+
+
+def exhibit_list(app, items: list[Painting], width: float, on_change=None) -> ft.Control:
+    """Giữ tên cũ cho chỗ khác còn gọi: nay là lưới thẻ."""
+    return tile_grid(app, items, width, on_change)
+
+
+def _view_toggle(mode: str, on_select) -> ft.Control:
+    """Hai nút nhỏ Lưới | Danh sách cạnh số tác phẩm."""
+    def part(key: str, ic: str, tip: str) -> ft.Control:
+        on = key == mode
+        return ft.Container(icon(ic, 15, PRIMARY if on else MUTED), width=32, height=28, border_radius=14,
+                            bgcolor=SURFACE if on else None, alignment=ft.Alignment.CENTER, tooltip=tip,
+                            border=ft.Border.all(1, BORDER) if on else None,
+                            on_click=lambda e: on_select(key))
+    return ft.Container(ft.Row([part("grid", "layout-grid", "Xem dạng lưới"),
+                                part("list", "list", "Xem dạng danh sách")], spacing=2, tight=True),
+                        padding=2, border_radius=16, bgcolor=TINT)
 
 
 def _segment(tab: str, n_saved: int, on_select) -> ft.Control:
@@ -182,21 +270,27 @@ def build(app, q, tab: str | None = None) -> ft.View:
     trang). Đổi phần ngay trên màn, không mở màn mới; /saved mở thẳng phần Đã lưu."""
     tab = tab or ("saved" if q.get("tab") == "saved" else app.state.gallery_tab)
     app.state.gallery_tab = tab
-    state = {"filter": q.get("filter", "Tất cả"), "query": "", "tab": tab}
+    state = {"filter": q.get("filter", "Tất cả"), "query": "", "tab": tab,
+             "mode": app.state.gallery_mode}
     cw = app.content_width
     tabs_holder = ft.Container()
     featured_row = ft.Row(spacing=0, scroll=ft.ScrollMode.AUTO,
                           vertical_alignment=ft.CrossAxisAlignment.START)
     featured_row.data = "bleed"
     featured_box = ft.Column(spacing=0, tight=True)
-    list_holder = ft.Container()
+    # Đổi tab lọc / gõ tìm: danh sách cũ mờ đi, danh sách mới hiện lên (Flutter tự chạy, không tốn máy chủ)
+    list_holder = ft.AnimatedSwitcher(ft.Container(), duration=220, reverse_duration=120,
+                                      switch_in_curve=ft.AnimationCurve.EASE_OUT,
+                                      switch_out_curve=ft.AnimationCurve.EASE_IN,
+                                      transition=ft.AnimatedSwitcherTransition.FADE)
+    toggle_holder = ft.Container()
     count = T("", 11, 400, MUTED)
     empty = T("", 13, 400, MUTED)
     seg_holder = ft.Container()
     saved_box = ft.Container()
     head_kicker = kicker("", ls=1.2)
-    head_title = T("", 29, serif=True)
-    head_sub = T("", 14, 400, MUTED)
+    head_title = T("", 26, serif=True)
+    head_sub = T("", 13, 400, MUTED)
 
     def visible() -> list[Painting]:
         f, qq = state["filter"], _norm(state["query"])
@@ -211,7 +305,7 @@ def build(app, q, tab: str | None = None) -> ft.View:
 
     def render_saved() -> None:
         items = [PAINTINGS[i] for i in PAINTINGS if i in app.state.saved]
-        saved_box.content = (exhibit_list(app, items, cw, on_change=lambda: refresh()) if items
+        saved_box.content = (painting_list(app, items, cw, state["mode"], on_change=lambda: refresh()) if items
                              else _saved_empty(app, lambda: switch("all")))
 
     def refresh(update: bool = True):
@@ -230,10 +324,11 @@ def build(app, q, tab: str | None = None) -> ft.View:
             feats = [p for p in FEATURED if p in items]
             cards: list[ft.Control] = [H(24)]
             for p in feats:
-                cards += [featured_card(app, p), H(28)]
+                cards += [featured_card(app, p), H(18)]
             featured_row.controls = cards
             featured_box.visible = bool(feats) and state["filter"] == "Tất cả" and not state["query"]
-            list_holder.content = exhibit_list(app, items, cw)
+            list_holder.content = painting_list(app, items, cw, state["mode"])
+            toggle_holder.content = _view_toggle(state["mode"], set_mode)
             count.value = f"{len(items)} tác phẩm"
             empty.value = "" if items else "Không tìm thấy tranh phù hợp. Thử từ khoá hoặc tab khác nhé."
         else:
@@ -244,6 +339,12 @@ def build(app, q, tab: str | None = None) -> ft.View:
 
     def switch(t: str):
         state["tab"] = app.state.gallery_tab = t
+        refresh()
+
+    def set_mode(m: str):
+        if m == state["mode"]:
+            return
+        state["mode"] = app.state.gallery_mode = m     # nhớ lựa chọn khi quay lại Kho tranh
         refresh()
 
     def select(f: str):
@@ -265,18 +366,18 @@ def build(app, q, tab: str | None = None) -> ft.View:
         padding=ft.Padding.only(left=19, right=16))
 
     featured_box.controls = [
-        ft.Container(T("Tranh nổi bật", 23, serif=True), padding=ft.Padding.symmetric(horizontal=24)),
-        V(18),
+        ft.Container(T("Tranh nổi bật", 21, serif=True), padding=ft.Padding.symmetric(horizontal=24)),
+        V(14),
         ft.Container(featured_row, data="bleed"),
-        V(36),
+        V(28),
     ]
     featured_box.data = "bleed"            # hàng tranh trượt ngang tràn hết chiều ngang màn hình
-    all_head = ft.Column([search, V(16), tabs_holder, V(26)], spacing=0, tight=True,
+    all_head = ft.Column([search, V(14), tabs_holder, V(22)], spacing=0, tight=True,
                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
     all_list = ft.Column([
-        ft.Row([T("Phòng trưng bày", 23, serif=True, expand=True), count],
-               vertical_alignment=ft.CrossAxisAlignment.CENTER),
-        V(22),
+        ft.Row([ft.Column([T("Phòng trưng bày", 21, serif=True), V(2), count], spacing=0, tight=True, expand=True),
+                toggle_holder], vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        V(16),
         list_holder,
         empty,
         V(24),
@@ -284,15 +385,15 @@ def build(app, q, tab: str | None = None) -> ft.View:
     ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
     refresh(update=False)
     content = body([
-        V(22),
+        V(16),
         head_kicker,
-        V(8),
+        V(6),
         head_title,
-        V(10),
+        V(6),
         head_sub,
-        V(18),
+        V(16),
         seg_holder,
-        V(20),
+        V(16),
         all_head,
         featured_box,
         all_list,

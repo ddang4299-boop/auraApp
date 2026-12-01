@@ -13,6 +13,7 @@ from ..data import DEFAULT_ID, PAINTINGS, Painting
 from ..socratic import STAGES, AuraTurn, Choice, Info, Message
 from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MAX_W, MUTED, PRIMARY, SHADOW_INK,
                      SURFACE, TINT, WHITE, WIDE_W, WINE_LIGHT)
+from ..highlight import plain, rich, set_rich
 from ..ui import (H, NAV_PAINTING, T, V, body, bottom_sheet, compact, cropped_image, glass,
                   hide_nav_while_typing, icon, logo, nav_bar, screen, source_line, surface_field, top_bar,
                   zoom_badge)
@@ -124,7 +125,7 @@ def _info_card(info: Info) -> ft.Control:
         V(6),
         T(info.topic, 16, 400, INK, serif=True),
         V(5),
-        T(info.text, 13, 400, INK),
+        rich(info.text, 13),
     ], spacing=0, tight=True), bgcolor=INFO_BG, border=ft.Border.all(1, GLASS_EDGE),
         border_radius=12, padding=ft.Padding.only(left=14, right=14, top=11, bottom=13))
 
@@ -263,6 +264,11 @@ DOT = 6
 # Hiệu ứng "đang gõ": mỗi lần hiện thêm chữ là một lần gửi cập nhật từ Python sang màn hình.
 # Khi app chạy trên máy chủ (Render), gửi quá dày sẽ nghẽn mạng/CPU -> giới hạn ~14 lần mỗi đoạn.
 # Máy chủ miễn phí chỉ có 0,1 CPU nên giữ khoảng 6 lần gửi mỗi đoạn (trước đây ~10).
+# Hiện chữ của AURA: mặc định từng đoạn mờ -> rõ (mượt cả khi mạng chậm, ít lượt gửi);
+# TYPEWRITER = True để quay lại kiểu gõ từng cụm từ.
+TYPEWRITER = False
+PARA_FADE_MS = 260       # thời gian một đoạn hiện ra
+PARA_GAP = 0.2           # nghỉ giữa hai đoạn (giây)
 TYPE_TICK = 0.12         # giây giữa hai lần hiện thêm chữ (mỗi lần là một lượt gửi xuống trình duyệt)
 TYPE_PARA_MAX = 0.72     # một đoạn dài cỡ nào cũng gõ xong trong khoảng chừng này giây
 WORD_RE = re.compile(r"\S+\s*")
@@ -446,8 +452,11 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                 inner.append(V(9))
             # Câu hỏi gợi mở (đoạn cuối, khi cuộc trò chuyện chưa kết thúc) nổi bật màu đỏ rượu.
             question = k == last and not t.done and para.rstrip().endswith("?")
-            texts.append(T("" if typed else para, 14, 500 if question else 400,
-                           PRIMARY if question else INK))
+            if question:
+                texts.append(T("" if typed else para, 14, 500, PRIMARY))
+                texts[-1].data = "q"
+            else:
+                texts.append(T("") if typed else rich(para, 14))
             inner.append(texts[-1])
         if t.infos and t.info_at >= len(t.paragraphs):
             inner += [V(10) if inner else V(0), info_box]
@@ -475,7 +484,11 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
             if info_box is not None and k == turn.info_at:
                 if not await show_info(info_box):
                     return
-            words = WORD_RE.findall(para)
+            if not TYPEWRITER:
+                if not await fade_para(txt, para):
+                    return
+                continue
+            words = WORD_RE.findall(plain(para))
             per_tick = max(1, math.ceil(len(words) * TYPE_TICK / TYPE_PARA_MAX))
             for n in range(per_tick, len(words) + per_tick, per_tick):
                 txt.value = "".join(words[:n])
@@ -484,7 +497,14 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                 except Exception:          # màn chat đã bị đóng giữa chừng
                     return
                 await asyncio.sleep(TYPE_TICK)
-            txt.value = para
+            if txt.data == "q":
+                txt.value = para
+            else:                          # gõ xong đoạn: tô nổi tên riêng, năm… (một lần gửi)
+                set_rich(txt, para, 14)
+                try:
+                    txt.update()
+                except Exception:
+                    return
         if info_box is not None and turn.info_at >= len(turn.paragraphs):
             if not await show_info(info_box):
                 return
@@ -501,6 +521,27 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
             extras.opacity = 1
             push(extras)
 
+    async def fade_para(txt: ft.Text, para: str) -> bool:
+        """Hiện một đoạn bằng hiệu ứng mờ -> rõ, trượt nhẹ lên. Cả đoạn chỉ tốn hai lần gửi xuống trình duyệt;
+        chuyển động do Flutter vẽ trên máy người xem (60 khung hình/giây), không phụ thuộc độ trễ mạng như
+        kiểu gõ từng chữ."""
+        if txt.data == "q":
+            txt.value = para
+        else:
+            set_rich(txt, para, 14)
+        txt.opacity, txt.offset = 0, ft.Offset(0, 0.12)
+        txt.animate_opacity = ft.Animation(PARA_FADE_MS, ft.AnimationCurve.EASE_OUT)
+        txt.animate_offset = ft.Animation(PARA_FADE_MS + 60, ft.AnimationCurve.EASE_OUT_CUBIC)
+        try:
+            txt.update()
+            await asyncio.sleep(0.03)
+            txt.opacity, txt.offset = 1, ft.Offset(0, 0)
+            txt.update()
+        except Exception:                  # màn chat đã bị đóng giữa chừng
+            return False
+        await asyncio.sleep(PARA_GAP)
+        return True
+
     async def show_info(info_box: ft.Container) -> bool:
         """Thẻ tư liệu hiện ra mờ -> rõ (hiệu ứng chạy trên máy người xem)."""
         info_box.visible = True
@@ -511,7 +552,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
             info_box.update()
         except Exception:
             return False
-        await asyncio.sleep(0.35)
+        await asyncio.sleep(0.22)
         return True
 
     def _aura_extras(i: int, t: AuraTurn, interactive: bool) -> list[ft.Control]:

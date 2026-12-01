@@ -1,9 +1,11 @@
 """
-Thư viện tranh: quét folder scripts/, mỗi tranh = 1 file .json. Không hard-code tên tranh.
+Thư viện kịch bản: không hard-code tên tranh.
 
-Tìm folder theo thứ tự: tham số truyền vào -> biến môi trường CHATBOT_SCRIPTS_DIR ->
-Chatbot/scripts | Chatbot/Scripts -> ./scripts | ./Scripts -> ./Chatbot/scripts.
-Thêm tranh mới = bỏ thêm 1 file json vào folder, không cần sửa code.
+Nguồn kịch bản (theo thứ tự ưu tiên):
+  1. content/paintings/<id>/script.json   (mỗi tranh một thư mục; id kịch bản = tên thư mục = id tranh)
+     Bỏ qua kịch bản có meta.status = "draft" (đặt AURA_SHOW_DRAFTS=1 để chạy thử bản nháp).
+  2. folder scripts/ kiểu cũ (Chatbot/scripts/*.json), chỉ dùng cho tranh chưa có script.json ở trên.
+Thêm tranh mới = thêm thư mục content/paintings/<id>/ có script.json, không cần sửa code.
 Tranh nào lỗi cấu trúc sẽ bị báo lý do chứ không làm sập app.
 """
 from __future__ import annotations
@@ -22,6 +24,10 @@ DYNAMIC_RULES = {
     "revisit_branch_of_selected_detail", "explore_new_detail_or_3c",
 }
 REQUIRED_TOP = ("meta", "ai_behavior", "context_database", "stages")
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT_DIR = Path(os.getenv("AURA_CONTENT_DIR") or ROOT / "content" / "paintings")
+SHOW_DRAFTS = os.getenv("AURA_SHOW_DRAFTS") == "1"
+NOT_SCRIPTS = {"painting.json", "brief.json", "brief.llm.json", "sources.json", "qa_report.json", "crawl_log.json"}
 EXIT_Q = "Q2.F"  # câu hỏi chuyển Stage 2 -> 3, mọi kịch bản phải có
 
 
@@ -41,6 +47,7 @@ class PaintingInfo:
     ok: bool = False
     errors: list = field(default_factory=list)    # lỗi nặng: không chạy được
     warnings: list = field(default_factory=list)  # nghi ngờ: nên rà lại
+    status: str = "approved"                      # meta.status của kịch bản (draft = chưa duyệt)
 
     def brief(self) -> dict:
         return {"id": self.id, "title": self.title, "artist": self.artist}
@@ -122,43 +129,66 @@ def validate_script(data: dict) -> tuple[list, list]:
 class PaintingLibrary:
     ENV = "CHATBOT_SCRIPTS_DIR"
 
-    def __init__(self, scripts_dir: Union[str, Path, None] = None):
+    def __init__(self, scripts_dir: Union[str, Path, None] = None, content_dir: Union[str, Path, None] = None):
+        """scripts_dir: chỉ định MỘT folder (vd khi kiểm thử một file) -> chỉ quét folder đó, kể cả bản nháp."""
+        self.explicit = Path(scripts_dir) if scripts_dir else None
+        self.content = Path(content_dir) if content_dir else CONTENT_DIR
         self.dir = self.find_dir(scripts_dir)
 
     @classmethod
-    def find_dir(cls, explicit=None) -> Path:
+    def find_dir(cls, explicit=None) -> Optional[Path]:
+        """Folder scripts/ kiểu cũ (nếu còn). Không có cũng không sao: kịch bản nằm trong content/paintings/."""
         here = Path(__file__).parent
         cwd = Path.cwd()
         cands = [explicit, os.getenv(cls.ENV)]
         for base in (here, cwd, cwd / "Chatbot", here.parent):
             cands += [Path(base) / "scripts", Path(base) / "Scripts"]
-        tried = []
         for c in cands:
-            if not c:
-                continue
-            p = Path(c)
-            tried.append(str(p))
-            if p.is_dir() and any(p.glob("*.json")):
-                return p
-        raise FileNotFoundError("Không thấy folder scripts có file .json. Đã thử:\n  " + "\n  ".join(tried))
+            if c and Path(c).is_dir() and any(Path(c).glob("*.json")):
+                return Path(c)
+        return None
+
+    @staticmethod
+    def _info(p: Path, pid: str) -> PaintingInfo:
+        info = PaintingInfo(id=pid, path=p, title=pid)
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            meta = data.get("meta", {}) if isinstance(data, dict) else {}
+            info.title = meta.get("target_artwork") or pid
+            info.artist = meta.get("artist", "")
+            info.status = meta.get("status", "approved")
+            info.errors, info.warnings = validate_script(data)
+        except (OSError, json.JSONDecodeError) as e:
+            info.errors = [f"Không đọc được file: {e}"]
+        info.ok = not info.errors
+        return info
+
+    @staticmethod
+    def _id_of(p: Path) -> str:
+        return p.parent.name if p.name == "script.json" else p.stem
 
     def scan(self) -> list[PaintingInfo]:
-        """Quét lại mỗi lần gọi (rẻ) nên thêm file json lúc app đang chạy vẫn nhận ra."""
-        out = []
-        for p in sorted(self.dir.glob("*.json")):
-            if p.name.lower().endswith(".hints.json"):
-                continue
-            info = PaintingInfo(id=p.stem, path=p, title=p.stem)
-            try:
-                data = json.loads(p.read_text(encoding="utf-8"))
-                meta = data.get("meta", {}) if isinstance(data, dict) else {}
-                info.title = meta.get("target_artwork") or p.stem
-                info.artist = meta.get("artist", "")
-                info.errors, info.warnings = validate_script(data)
-            except (OSError, json.JSONDecodeError) as e:
-                info.errors = [f"Không đọc được file: {e}"]
-            info.ok = not info.errors
-            out.append(info)
+        """Quét lại mỗi lần gọi (rẻ) nên thêm thư mục tranh lúc app đang chạy vẫn nhận ra."""
+        if self.explicit:                                  # quét đúng một folder (kiểm thử)
+            files = [p for p in sorted(self.explicit.glob("*.json"))
+                     if not p.name.lower().endswith(".hints.json") and p.name not in NOT_SCRIPTS]
+            return [self._info(p, self._id_of(p)) for p in files]
+        out, seen = [], set()
+        if self.content.is_dir():
+            for p in sorted(self.content.glob("*/script.json")):
+                info = self._info(p, p.parent.name)
+                if info.status == "draft" and not SHOW_DRAFTS:
+                    continue
+                out.append(info)
+                seen |= {norm(info.id), norm(info.title)}
+        if self.dir:
+            for p in sorted(self.dir.glob("*.json")):
+                if p.name.lower().endswith(".hints.json"):
+                    continue
+                info = self._info(p, p.stem)
+                if norm(info.id) in seen or norm(info.title) in seen:
+                    continue                               # tranh đã có script.json trong content/: bản mới thắng
+                out.append(info)
         return out
 
     def resolve(self, key: Union[str, Path]) -> PaintingInfo:

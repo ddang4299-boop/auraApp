@@ -17,6 +17,7 @@ import flet as ft
 from ..data import ALL_PAINTINGS, PAINTINGS
 from ..theme import BG, GLASS, GLASS_EDGE, INK, MAX_W, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE, WINE_LIGHT
 from ..topics import ALL as TOPICS
+from ..highlight import rich
 from ..ui import (H, NAV_ASK, T, V, body, compact, glass, hide_nav_while_typing, icon, kicker, logo, nav_bar,
                   push, screen, surface_field, top_bar)
 from .chat import _appear, _prompt_chip, _user_bubble
@@ -104,7 +105,7 @@ def _aura_block(app, m: dict, first: bool) -> list[ft.Control]:
     if label:
         inner += [ft.Row([icon(label[0], 12, PRIMARY), H(6), T(label[1], 9, 600, PRIMARY, ls=1.0)],
                          spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER), V(7)]
-    inner.append(T(m.get("text", ""), 14, 400, INK))
+    inner.append(rich(m.get("text", ""), 14) if m.get("source") else T(m.get("text", ""), 14, 400, INK))
     bubble = glass(ft.Column(inner, spacing=0, tight=True), radius=18,
                    padding=ft.Padding.only(left=15, right=15, top=12, bottom=14), margin=ft.Margin.only(right=18))
     bubble.border_radius = ft.BorderRadius.only(top_left=4, top_right=18, bottom_left=18, bottom_right=18)

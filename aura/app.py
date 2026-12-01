@@ -96,6 +96,7 @@ class AppState:
     ask: AskState = field(default_factory=AskState)
     scan: ScanState = field(default_factory=ScanState)
     gallery_tab: str = "all"           # Kho tranh đang mở phần nào: "all" | "saved"
+    gallery_mode: str = "grid"         # Phòng trưng bày xem dạng "grid" (lưới) | "list" (danh sách)
 
     def quiz(self, pid: str) -> QuizState:
         return self.quizzes.setdefault(pid, QuizState())

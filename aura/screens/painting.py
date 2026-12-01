@@ -7,6 +7,7 @@ from ..data import DEFAULT_ID, PAINTINGS
 from ..theme import GLASS_EDGE, GLASS_STRONG, INK, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE
 from ..ui import (H, T, V, body, NAV_PAINTING, nav_bar, cropped_image, divider, glass, icon,
                   primary_button, screen, source_line, top_bar)
+from ..highlight import rich
 from .viewer import framed, open_viewer
 
 MAT = 10          # viền giấy quanh tranh
@@ -31,7 +32,7 @@ def _look_point(n: int, title: str, text: str) -> ft.Control:
                                       border_radius=12, bgcolor=TINT,
                                       alignment=ft.Alignment.CENTER)], spacing=0, tight=True),
         H(12),
-        ft.Column([T(title, 13, 600, INK), V(3), T(text, 13, 400, MUTED)],
+        ft.Column([T(title, 13, 600, INK), V(3), rich(text, 13, color=MUTED)],
                   spacing=0, tight=True, expand=True),
     ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.START)
 
@@ -88,7 +89,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         V(19.5),
         T("Bạn đang thấy gì?", 23, serif=True),
         V(11.5),
-        T(p.seeing, 14, 400, INK),
+        rich(p.seeing, 14),
         V(24),
         T("Thử nhìn theo ba gợi ý".upper(), 10, 600, PRIMARY),
         V(16),
@@ -100,10 +101,10 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         V(19.5),
         T("Một chút chuyện phía sau", 23, serif=True),
         V(11.5),
-        T(p.story, 14, 400, INK),
+        rich(p.story, 14),
         V(25.5),
         glass(ft.Column([
-            T(p.word[0], 12, 600, INK), V(5), T(p.word[1], 12, 400, MUTED),
+            T(p.word[0], 12, 600, INK), V(5), rich(p.word[1], 12, color=MUTED),
         ], spacing=0, tight=True), radius=12,
             padding=ft.Padding.only(left=16, right=16, top=14, bottom=17)),
         V(24),

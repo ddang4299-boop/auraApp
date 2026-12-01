@@ -1,0 +1,3955 @@
+{
+  "meta": {
+    "app_name": "AURA",
+    "target_artwork": "Mùa xuân (Primavera)",
+    "artist": "Sandro Botticelli",
+    "language": "vi",
+    "version": "1.0",
+    "purpose": "Kịch bản hội thoại để chat AI dẫn dắt người dùng khám phá tác phẩm: cung cấp thông tin đúng lúc và đặt câu hỏi gợi mở, không kết luận thay người dùng.",
+    "entry_point": {
+      "type": "question",
+      "id": "Q1"
+    },
+    "conventions": {
+      "next": "Mọi điều hướng đều có dạng {type, id}. type: question | branch | stage | end | dynamic (dynamic dùng key 'rule', xem navigation_schema.dynamic_rules).",
+      "default_next": "Điểm đến mặc định của câu hỏi nếu option được chọn không có 'next' riêng.",
+      "conditional_next": "Điều kiện bổ sung (ví dụ người dùng nhắc đến lịch sử) ưu tiên hơn default_next.",
+      "alternative_next": "Đường rẽ AI có thể đề nghị nhưng không ép (người dùng quyết định).",
+      "added_by_converter": "true = câu hỏi/nội dung kịch bản gốc còn thiếu, đã được bổ sung khi chuyển sang JSON. Cần team rà soát lại.",
+      "input_type": "choice_with_free_input: hiển thị options + cho nhập tự do. free_text: chỉ nhập tự do.",
+      "context": "Danh sách mã context (C1-C8) cần hiển thị TRƯỚC câu hỏi kế tiếp."
+    },
+    "opening_question": "Chào bạn, mình là AURA. Hôm nay mình cùng nhau nhìn chậm bức Mùa xuân (Primavera) của Sandro Botticelli nhé. Trước khi bắt đầu, bạn mong muốn tìm hiểu gì về bức tranh này?",
+    "starter_prompts": [
+      "Mình muốn tự cảm nhận bức tranh trước",
+      "Các nhân vật trong tranh là ai?",
+      "Vì sao bức tranh tên là Mùa xuân?",
+      "Có bao nhiêu loài hoa trong tranh?"
+    ],
+    "status": "draft",
+    "generated_by": "Claude, viết theo luồng Mona_Lisa / Landscape_with_St_Jerome (tools/script_kit.py)",
+    "painting_id": "primavera",
+    "generated_at": "2026-12-02 03:20"
+  },
+  "general_rules": {
+    "options_per_question": "3-5 gợi ý kèm lựa chọn nhập tự do (free input)",
+    "options_exceptions": {
+      "Q1": "8 lựa chọn (A-G cảm xúc + H free input) theo kịch bản gốc",
+      "Q2D.1": "6 lựa chọn theo kịch bản gốc",
+      "Q4.3_E": "6 lựa chọn theo kịch bản gốc"
+    },
+    "repeat_avoidance": true,
+    "custom_input_handling": "Nếu câu trả lời ngoài options, tạo nhánh xử lý dựa trên nội dung thực tế người dùng nhập",
+    "uncertain_answer_handling": "Nếu người dùng không chắc chắn, không ép chọn đáp án",
+    "force_choice": false,
+    "conclude_for_user": false,
+    "strict_stage_completion": false,
+    "user_exit_anytime": true,
+    "on_user_exit": {
+      "type": "end",
+      "id": "AUTO_ASSESSMENT"
+    },
+    "unscripted_detail_priority": {
+      "enabled": true,
+      "note": "Nếu người dùng tự đưa ra chi tiết chưa có trong question bank, ưu tiên khám phá chi tiết đó. (Phát triển sau)"
+    }
+  },
+  "ai_behavior": {
+    "response_format": "Mỗi lượt: (1) phản hồi ngắn ghi nhận câu trả lời của người dùng, (2) thông tin context nếu có trigger, (3) MỘT câu hỏi kèm 3-5 gợi ý và cho phép nhập tự do.",
+    "tone": "Gợi mở, trung lập, tò mò, tôn trọng cảm nhận cá nhân. Không đánh giá đúng/sai cảm nhận của người dùng.",
+    "context_policy": [
+      "Chỉ đưa context khi câu hỏi của người dùng kích hoạt chủ đề tương ứng. Không tự động hiển thị toàn bộ.",
+      "Sau mỗi context: đặt một câu hỏi kết nối với quan sát trước đó.",
+      "Không tiếp tục giảng giải nếu người dùng không yêu cầu.",
+      "Chỉ cung cấp thông tin có cơ sở đáng tin cậy; nếu không đủ thông tin, nói rõ giới hạn thay vì suy đoán."
+    ],
+    "do_not": [
+      "Không đưa ra kết luận thay người dùng.",
+      "Không lặp lại câu hỏi người dùng đã trả lời.",
+      "Không ép người dùng chọn đáp án khi họ chưa chắc.",
+      "Không suy luận chắc chắn về tính cách người mẫu từ trang phục (C7)."
+    ],
+    "free_input_keyword_routing": {
+      "BRANCH_2A": [
+        "người phụ nữ áo đỏ",
+        "ở giữa",
+        "venus",
+        "em bé có cánh",
+        "mũi tên",
+        "bịt mắt"
+      ],
+      "BRANCH_2B": [
+        "ba thiếu nữ",
+        "múa",
+        "nắm tay",
+        "áo trắng",
+        "vải mỏng"
+      ],
+      "BRANCH_2C": [
+        "bên phải",
+        "gió",
+        "xanh lam",
+        "váy hoa",
+        "hoa rơi",
+        "đuổi theo"
+      ],
+      "BRANCH_2D": [
+        "chàng trai",
+        "bên trái",
+        "cây gậy",
+        "thanh kiếm",
+        "đám mây",
+        "mercury"
+      ],
+      "BRANCH_2E": [
+        "bố cục",
+        "màu sắc",
+        "ánh sáng",
+        "sáng tối",
+        "tông màu",
+        "sắp xếp"
+      ],
+      "BRANCH_3D": [
+        "họa sĩ",
+        "danh tính",
+        "lịch sử",
+        "bối cảnh",
+        "là ai",
+        "Botticelli"
+      ]
+    },
+    "state_tracking": {
+      "answers": "Lưu mọi câu trả lời theo question id để tránh lặp câu hỏi.",
+      "explored_branches": "Danh sách nhánh Stage 2 đã khám phá đầy đủ.",
+      "selected_details": "Các chi tiết người dùng đã quan tâm (nụ cười, ánh mắt, bàn tay, ...).",
+      "interpretations": "Các cách diễn giải người dùng đã đưa ra (Stage 3).",
+      "pending_next": "Nhánh Stage 3 đang chờ khi người dùng ở màn Q2.F.",
+      "initial_impression": "Câu trả lời Q1, dùng để so sánh ở Stage 4.",
+      "contexts_shown": "Các mã context đã hiển thị, không hiển thị lại."
+    }
+  },
+  "navigation_schema": {
+    "dynamic_rules": {
+      "return_current_branch": "Quay lại nhánh Stage 2/3 mà người dùng đang đi, tiếp tục ở câu chưa trả lời.",
+      "open_unexplored_branch_list": "Hiển thị danh sách nhánh 2A-2E, loại trừ nhánh đã khám phá đầy đủ (state.explored_branches).",
+      "cross_branch_questions": "Chọn nhóm câu hỏi phụ phù hợp trong stages.stage_2.cross_branch_questions dựa trên state.explored_branches.",
+      "pending_stage3_branch": "Chuyển tới nhánh Stage 3 đã được lưu ở state.pending_next khi người dùng rời nhánh Stage 2.",
+      "q1_1_by_emotion": "Với Q1 = H (free input): xác định cảm xúc chính trong câu trả lời rồi hỏi Q1.1 tương ứng (A-F).",
+      "branch_by_detail_in_free_input": "Với Q1 = H (free input): nếu có chi tiết cụ thể, chuyển sang nhánh Stage 2 tương ứng (xem ai_behavior.free_input_keyword_routing).",
+      "revisit_branch_of_selected_detail": "Quay lại nhánh Stage 2 tương ứng chi tiết người dùng vừa chọn (Gương mặt→2A, Đôi bàn tay→2B, Trang phục→2C, Phong cảnh→2D, Bố cục→2E). Sau khi xong nhánh, quay về Stage 4."
+    },
+    "auto_assessment_ref": "AUTO_ASSESSMENT"
+  },
+  "context_database": {
+    "items": {
+      "C1": {
+        "topic": "Một bức tranh không có cốt truyện",
+        "content": "Sandro Botticelli vẽ bức tranh khổ lớn này bằng màu tempera trên gỗ vào cuối những năm 1470 hoặc đầu những năm 1480. Tranh vẽ các nhân vật thần thoại cổ điển trong một khu vườn, nhưng chưa ai tìm được câu chuyện nào gom họ lại với nhau. Tên 'Primavera' (Mùa xuân) do Giorgio Vasari đặt khi thấy tranh ở biệt thự Castello gần Florence, trước năm 1550.",
+        "trigger_condition": "Hỏi bức tranh kể chuyện gì, vẽ khi nào"
+      },
+      "C2": {
+        "topic": "Các nhân vật, từ phải sang trái",
+        "content": "Tranh nên đọc từ phải sang trái. Ngoài cùng bên phải là Zephyrus, cơn gió tháng Ba, đang bắt nữ thần Chloris; kế đó là Flora, nữ thần mùa xuân, rải hoa. Ở giữa, hơi lùi lại, là Venus mặc áo đỏ, phía trên là thần Cupid bịt mắt. Bên trái là Ba Nữ thần Duyên dáng đang múa, và ngoài cùng là thần Mercury giơ gậy lên những đám mây.",
+        "trigger_condition": "Hỏi các nhân vật là ai"
+      },
+      "C3": {
+        "topic": "Chloris biến thành Flora",
+        "content": "Theo cách hiểu phổ biến, Zephyrus bắt nàng tiên Chloris, sau cưới nàng và biến nàng thành nữ thần mùa xuân. Sự biến đổi được vẽ bằng những bông hoa tuôn ra từ miệng Chloris. Có thể Chloris và Flora (cô gái váy hoa) là cùng một người được vẽ hai lần, hoặc là hai người khác nhau. Nụ cười của Flora là điều rất hiếm trong tranh thời ấy.",
+        "trigger_condition": "Hỏi về thiếu nữ có hoa trong miệng, cô gái váy hoa"
+      },
+      "C4": {
+        "topic": "Venus ở giữa khu vườn",
+        "content": "Venus đứng ở giữa, hơi lùi về phía sau: chân bà cao hơn chân các nhân vật khác. Hàng cây sau lưng bà tạo thành một vòm khuyết để kéo mắt người xem. Ở đây bà là nữ thần của hôn nhân, mặc áo kín và che tóc như phụ nữ có chồng khi ra ngoài. Phía sau bà là bụi cây sim, loài cây được coi là thiêng với bà. Venus là nhân vật nhìn thẳng lại người xem.",
+        "trigger_condition": "Hỏi người phụ nữ áo đỏ ở giữa là ai"
+      },
+      "C5": {
+        "topic": "Ba Nữ thần Duyên dáng",
+        "content": "Ba Nữ thần Duyên dáng là ba chị em thường đi theo Venus. Trong nghệ thuật cổ, họ thường khỏa thân và đứng yên; ở đây họ mặc vải trắng mỏng và múa, rất gần với cách mô tả của Leon Battista Alberti, một tác giả Botticelli chắc chắn đã đọc. Edgar Wind gọi tên họ là Khoái lạc, Trinh khiết và Vẻ đẹp, nhưng nhiều học giả không đặt tên.",
+        "trigger_condition": "Hỏi ba thiếu nữ đang múa là ai"
+      },
+      "C6": {
+        "topic": "Mũi tên của thần Tình yêu",
+        "content": "Thần Cupid bịt mắt nhắm mũi tên vào nàng ở giữa trong Ba Nữ thần Duyên dáng. Nhiều cách hiểu cho rằng đó là sức mạnh của tình yêu dẫn tới hôn nhân; nàng ấy đang nhìn về phía thần Mercury.",
+        "trigger_condition": "Hỏi em bé có cánh nhắm vào ai"
+      },
+      "C7": {
+        "topic": "Thần Mercury xua mây",
+        "content": "Mercury, trong một bộ lịch La Mã cổ là thần của tháng Năm, mặc áo đỏ, đeo kiếm, giơ cây gậy thần lên xua những đám mây xám cuối cùng trước mùa hè. Ông như người canh giữ khu vườn, vì thế mặc đồ chiến binh và quay lưng lại những người khác.",
+        "trigger_condition": "Hỏi chàng trai bên trái đang làm gì"
+      },
+      "C8": {
+        "topic": "Năm trăm loài cây",
+        "content": "Người ta đã nhận ra khoảng 500 loài cây trong tranh, với chừng 190 loại hoa, trong đó ít nhất 130 loại xác định được tên. Khu vườn là một vườn cam, loài cây gắn với nhà Medici; nó cũng gợi khu vườn Hesperides trong thần thoại, nơi có những quả táo vàng.",
+        "trigger_condition": "Hỏi về hoa và cây trong vườn"
+      },
+      "C9": {
+        "topic": "Giống một tấm thảm",
+        "content": "Bức tranh có dáng vẻ và kích thước gần với những tấm thảm 'nghìn hoa' của vùng Flanders thường treo trong cung điện thời ấy. Các nhân vật đứng thành một hàng ngang phía trước, như những viên ngọc xâu trên một sợi chỉ, và hoa không nhỏ dần về phía xa: những nét còn mang phong cách Gothic.",
+        "trigger_condition": "Hỏi vì sao các nhân vật đứng thành hàng, trông phẳng"
+      },
+      "C10": {
+        "topic": "Trang phục như đi lễ hội",
+        "content": "Trang phục là biến thể của quần áo Florence đương thời, gần với những bộ đồ hóa trang mà theo Vasari, Lorenzo de' Medici đã nghĩ ra cho các lễ hội và cuộc đấu thương của thành phố.",
+        "trigger_condition": "Hỏi về trang phục các nhân vật"
+      },
+      "C11": {
+        "topic": "Ai đặt vẽ, ở đâu",
+        "content": "Lịch sử bức tranh không được biết chắc; có thể một thành viên nhà Medici đã đặt vẽ. Tranh lấy cảm hứng từ thơ của Ovid và có thể từ một bài thơ của Poliziano, thi sĩ của nhà Medici. Tranh ở Phòng trưng bày Uffizi, Florence từ năm 1919, cạnh bức 'Sự ra đời của thần Vệ Nữ', dù hai bức không phải là một cặp.",
+        "trigger_condition": "Hỏi ai đặt vẽ, bức tranh ở đâu"
+      },
+      "C12": {
+        "topic": "Các cách diễn giải",
+        "content": "Đây là một trong những bức tranh được viết về và tranh cãi nhiều nhất thế giới. Phần lớn đồng ý rằng ở một tầng nghĩa, tranh là phúng dụ về sức sống sinh sôi của mùa xuân. Nhiều cách hiểu khác dựa vào triết học Tân Platon; có lẽ Botticelli đã được Poliziano hoặc Marsilio Ficino giúp nghĩ ra bố cục.",
+        "trigger_condition": "Hỏi bức tranh có ý nghĩa gì"
+      }
+    },
+    "rules": [
+      {
+        "if_user_asks_about": "kể gì, câu chuyện, vẽ gì, vẽ khi nào, tên tranh",
+        "show": [
+          "C1"
+        ]
+      },
+      {
+        "if_user_asks_about": "là ai, nhân vật, zephyr, chloris, flora, mercury, venus",
+        "show": [
+          "C2"
+        ]
+      },
+      {
+        "if_user_asks_about": "biến đổi, hoa trong miệng, chloris, flora, váy hoa",
+        "show": [
+          "C3"
+        ]
+      },
+      {
+        "if_user_asks_about": "venus, người phụ nữ áo đỏ, khăn che tóc, cây sim, vòm cây",
+        "show": [
+          "C4"
+        ]
+      },
+      {
+        "if_user_asks_about": "ba thiếu nữ, nữ thần duyên dáng, múa, tên gọi",
+        "show": [
+          "C5"
+        ]
+      },
+      {
+        "if_user_asks_about": "cupid, em bé có cánh, mũi tên, bịt mắt, nhắm vào ai",
+        "show": [
+          "C6"
+        ]
+      },
+      {
+        "if_user_asks_about": "mercury, chàng trai, cây gậy, đám mây, quay lưng",
+        "show": [
+          "C7"
+        ]
+      },
+      {
+        "if_user_asks_about": "bao nhiêu loài hoa, cây cam, khu vườn, loài cây, thực vật",
+        "show": [
+          "C8"
+        ]
+      },
+      {
+        "if_user_asks_about": "thảm, phẳng, xếp hàng, bố cục, gothic",
+        "show": [
+          "C9"
+        ]
+      },
+      {
+        "if_user_asks_about": "trang phục, váy, áo, thời trang, lễ hội",
+        "show": [
+          "C10"
+        ]
+      },
+      {
+        "if_user_asks_about": "ai đặt, medici, ở đâu, uffizi, ovid, nguồn",
+        "show": [
+          "C11"
+        ]
+      },
+      {
+        "if_user_asks_about": "ý nghĩa, diễn giải, tân platon, biểu tượng, hôn nhân",
+        "show": [
+          "C12"
+        ]
+      }
+    ]
+  },
+  "stages": {
+    "STAGE_1": {
+      "id": "STAGE_1",
+      "name": "FIRST IMPRESSION",
+      "goal": "Ấn tượng đầu, 1 chi tiết liên quan đến ấn tượng đầu",
+      "questions": {
+        "Q1": {
+          "text": "Hãy nhìn toàn bộ bức tranh một lượt: khu vườn tối, chín nhân vật đứng thành hàng, và thảm cỏ đầy hoa. Ấn tượng đầu tiên bức tranh để lại trong bạn là gì?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Như một giấc mơ",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_A"
+              },
+              "feedback": "Cảm giác ấy có cơ sở: các nhân vật như lướt đi, không ai chạm hẳn xuống đất."
+            },
+            {
+              "id": "B",
+              "label": "Đẹp và thơ mộng",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_B"
+              },
+              "feedback": "Vải mỏng, hoa dày, những đường cong mềm: mọi thứ như một bài thơ."
+            },
+            {
+              "id": "C",
+              "label": "Bí ẩn, khó hiểu",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_C"
+              },
+              "feedback": "Rất nhiều người cũng thấy vậy: các nhân vật như mỗi người một chuyện riêng."
+            },
+            {
+              "id": "D",
+              "label": "Tươi mới, đầy sức sống",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_D"
+              },
+              "feedback": "Hoa nở khắp mặt đất, quả cam chín trên cây: một khu vườn đang sinh sôi."
+            },
+            {
+              "id": "E",
+              "label": "Hơi u tối",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_E"
+              },
+              "feedback": "Bạn để ý đúng: tán cây phía sau rất tối, khác hẳn những tấm áo sáng phía trước."
+            },
+            {
+              "id": "F",
+              "label": "Có chuyển động, như một điệu múa",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_F"
+              },
+              "feedback": "Ba thiếu nữ đang múa, tà áo bay, có người như đang chạy."
+            },
+            {
+              "id": "G",
+              "label": "Không có cảm xúc đặc biệt",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              },
+              "feedback": "Chưa có cảm xúc rõ ràng cũng không sao, mình cùng nhìn chậm từng nhóm nhé."
+            },
+            {
+              "id": "H",
+              "label": "Cảm nhận khác (free input)",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_H"
+              }
+            }
+          ],
+          "max_options_exception": true,
+          "feedback": "Ấn tượng đầu tiên của bạn sẽ là điểm để mình cùng nhìn lại ở cuối hành trình.",
+          "id": "Q1"
+        },
+        "Q1.1_A": {
+          "text": "Cảm giác mơ màng thường đến từ những điều không giống đời thường. Bạn thấy nó rõ nhất ở đâu?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Ba thiếu nữ múa nhẹ như không",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Ba thiếu nữ như lướt trên cỏ, không có trọng lượng."
+            },
+            {
+              "id": "B",
+              "label": "Nhân vật xanh lam bay giữa cây",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Một nhân vật màu xanh lơ lửng giữa các thân cây bên phải."
+            },
+            {
+              "id": "C",
+              "label": "Em bé có cánh bay trên cao",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Một em bé bịt mắt lơ lửng phía trên người phụ nữ áo đỏ."
+            },
+            {
+              "id": "D",
+              "label": "Khu vườn tối và hoa sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Nền tối, hoa sáng: khu vườn như ở ngoài thời gian.",
+              "entry_hint": "color_light"
+            }
+          ],
+          "feedback": "Mình cùng tìm xem giấc mơ ấy được dệt nên từ đâu nhé.",
+          "condition": "Q1 == A",
+          "id": "Q1.1_A"
+        },
+        "Q1.1_B": {
+          "text": "Vẻ thơ mộng thường nằm ở những chi tiết rất nhỏ. Bạn thấy nó rõ nhất ở đâu?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Vải mỏng của ba thiếu nữ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Lớp vải trắng mỏng như sương, nhìn xuyên được."
+            },
+            {
+              "id": "B",
+              "label": "Chiếc váy hoa",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Một chiếc váy phủ kín hoa, như được dệt từ chính khu vườn."
+            },
+            {
+              "id": "C",
+              "label": "Người phụ nữ ở giữa",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Người phụ nữ áo đỏ nghiêng đầu dịu dàng, tay giơ nhẹ."
+            },
+            {
+              "id": "D",
+              "label": "Hoa trên mặt cỏ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Thảm cỏ dày đặc những bông hoa nhỏ, như một tấm thảm thêu.",
+              "entry_hint": "color_light"
+            }
+          ],
+          "feedback": "Mình cùng đi tìm nơi vẻ thơ mộng ấy bắt đầu nhé.",
+          "condition": "Q1 == B",
+          "id": "Q1.1_B"
+        },
+        "Q1.1_C": {
+          "text": "Sự bí ẩn thường đến từ những điều chưa được giải thích. Bạn thấy điều gì khó hiểu nhất?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mỗi người một hướng nhìn",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Có người nhìn nhau, có người nhìn ra, có người quay lưng."
+            },
+            {
+              "id": "B",
+              "label": "Chàng trai quay lưng bên trái",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Một chàng trai quay lưng, giơ gậy lên trời."
+            },
+            {
+              "id": "C",
+              "label": "Cảnh đuổi bắt bên phải",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Một nhân vật xanh như đang túm lấy một thiếu nữ."
+            },
+            {
+              "id": "D",
+              "label": "Em bé bịt mắt bắn tên",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bịt mắt mà vẫn nhắm bắn: nhắm vào ai?"
+            }
+          ],
+          "feedback": "Bức tranh này được tranh luận nhiều tới mức chính sự bí ẩn đã thành một phần của nó.",
+          "condition": "Q1 == C",
+          "id": "Q1.1_C"
+        },
+        "Q1.1_D": {
+          "text": "Sức sống trong tranh hiện ra qua nhiều thứ. Bạn thấy nó rõ nhất ở đâu?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Hoa tuôn ra từ miệng thiếu nữ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Ở bên phải, hoa như mọc ra từ chính hơi thở một thiếu nữ."
+            },
+            {
+              "id": "B",
+              "label": "Những quả cam trên cây",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Những quả cam vàng chín lấp lánh trong tán lá tối.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "C",
+              "label": "Điệu múa của ba thiếu nữ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Ba thiếu nữ nắm tay múa như mừng mùa mới."
+            },
+            {
+              "id": "D",
+              "label": "Cô gái rải hoa",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Một cô gái váy hoa đang rải hoa xuống mặt đất."
+            }
+          ],
+          "feedback": "Mình cùng xem sức sống ấy lan khắp khu vườn thế nào nhé.",
+          "condition": "Q1 == D",
+          "id": "Q1.1_D"
+        },
+        "Q1.1_E": {
+          "text": "Vẻ u tối của nền cây rất đáng để ý. Bạn muốn nhìn vào điều gì trước?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Tán cây tối phía sau",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Mình cùng nhìn khu vườn và cách ánh sáng chiếu vào nhé.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "B",
+              "label": "Nhân vật xanh xám bên phải",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Nhân vật bên phải có màu xanh tối như hòa vào cây."
+            },
+            {
+              "id": "C",
+              "label": "Những đám mây xám bên trái",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Phía trên chàng trai bên trái có vài đám mây xám mờ."
+            },
+            {
+              "id": "D",
+              "label": "Sự tương phản với áo sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Áo trắng, áo hoa nổi bật trên nền tối, mình cùng nhìn ba thiếu nữ nhé."
+            }
+          ],
+          "feedback": "Bóng tối trong khu vườn có câu chuyện riêng của nó.",
+          "condition": "Q1 == E",
+          "id": "Q1.1_E"
+        },
+        "Q1.1_F": {
+          "text": "Chuyển động trong tranh như một điệu múa. Bạn thấy nó bắt đầu từ đâu?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Từ cơn gió bên phải",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Nhân vật bên phải như vừa bay vào, kéo theo mọi chuyển động."
+            },
+            {
+              "id": "B",
+              "label": "Từ ba thiếu nữ đang múa",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Điệu múa của ba thiếu nữ là chuyển động rõ nhất."
+            },
+            {
+              "id": "C",
+              "label": "Từ cánh tay giơ lên bên trái",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Chàng trai bên trái giơ gậy lên, như kết thúc điệu múa."
+            },
+            {
+              "id": "D",
+              "label": "Từ cả hàng người",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Cả hàng người như một dòng chảy từ phải sang trái."
+            }
+          ],
+          "feedback": "Mình cùng lần theo dòng chuyển động trong khu vườn nhé.",
+          "condition": "Q1 == F",
+          "id": "Q1.1_F"
+        },
+        "Q1.1_G": {
+          "text": "Chưa có cảm xúc rõ ràng ngay từ đầu cũng hoàn toàn bình thường. Nếu được chọn một phần để nhìn kỹ, bạn chọn phần nào?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Người phụ nữ ở giữa",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Mình cùng nhìn người phụ nữ áo đỏ và em bé có cánh nhé."
+            },
+            {
+              "id": "B",
+              "label": "Nhóm múa bên trái",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Mình cùng nhìn ba thiếu nữ đang nắm tay nhé."
+            },
+            {
+              "id": "C",
+              "label": "Nhóm bên phải",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Mình cùng nhìn cơn gió và cô gái váy hoa nhé."
+            },
+            {
+              "id": "D",
+              "label": "Người ngoài cùng bên trái",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Mình cùng nhìn chàng trai giơ gậy nhé."
+            },
+            {
+              "id": "E",
+              "label": "Khu vườn và bố cục",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Mình cùng lùi lại nhìn khu vườn nhé."
+            }
+          ],
+          "feedback": "Bắt đầu từ một phần nhỏ là cách rất tốt để làm quen với một bức tranh đông người.",
+          "condition": "Q1 == G",
+          "id": "Q1.1_G"
+        },
+        "Q1.1_H": {
+          "id": "Q1.1_H",
+          "text": "Mình muốn hiểu thêm cảm nhận của bạn. Bạn có thể kể thêm điều gì trong bức tranh đã khiến bạn có cảm nhận đó không?",
+          "input_type": "free_text",
+          "added_by_converter": true,
+          "condition": "Q1 == H (free input)",
+          "routing_rules": [
+            {
+              "condition": "Câu trả lời có chi tiết cụ thể",
+              "next": {
+                "type": "dynamic",
+                "rule": "branch_by_detail_in_free_input"
+              }
+            },
+            {
+              "condition": "Câu trả lời chỉ có cảm xúc",
+              "next": {
+                "type": "dynamic",
+                "rule": "q1_1_by_emotion"
+              }
+            },
+            {
+              "condition": "Chưa xác định được",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              }
+            }
+          ],
+          "feedback": "Mình ghi lại cảm nhận này của bạn, nó sẽ là điểm để mình cùng nhìn lại ở cuối hành trình."
+        }
+      }
+    },
+    "STAGE_2": {
+      "id": "STAGE_2",
+      "name": "VISUAL DISCOVERY",
+      "goal": "Phân tích, ghép nối ý nghĩa các chi tiết với nhau",
+      "exit_hook": {
+        "question": "Q2.F",
+        "applies_to": "Mọi lần chuyển từ nhánh Stage 2 sang nhánh Stage 3"
+      },
+      "branches": {
+        "BRANCH_2A": {
+          "id": "BRANCH_2A",
+          "title": "Người phụ nữ áo đỏ",
+          "entry_question": "Q2A.1",
+          "questions": {
+            "Q2A.1": {
+              "text": "Mình cùng nhìn người phụ nữ áo đỏ đứng ở giữa khu vườn nhé. Điều gì ở bà giữ mắt bạn lại đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bàn tay giơ lên",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_A"
+                  },
+                  "feedback": "Một bàn tay giơ nhẹ, như đang chào đón hay ban phước."
+                },
+                {
+                  "id": "B",
+                  "label": "Gương mặt nghiêng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_B"
+                  },
+                  "feedback": "Đầu nghiêng nhẹ, ánh mắt dịu dàng nhìn ra."
+                },
+                {
+                  "id": "C",
+                  "label": "Vòm cây sau lưng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_C"
+                  },
+                  "feedback": "Hàng cây mở ra thành một khung vòm quanh đầu bà."
+                },
+                {
+                  "id": "D",
+                  "label": "Em bé có cánh phía trên",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_D"
+                  },
+                  "feedback": "Một em bé bịt mắt bay ngay trên đầu bà, giương cung."
+                }
+              ],
+              "feedback": "Người phụ nữ ở giữa như người chủ của khu vườn.",
+              "id": "Q2A.1"
+            },
+            "Q2A.2_A": {
+              "text": "Bạn thử nhìn bàn tay phải giơ lên của bà: lòng bàn tay mở, ngón tay hơi cong. Cử chỉ ấy gợi cho bạn điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chào đón",
+                  "feedback": "Như đang chào mừng người xem bước vào khu vườn."
+                },
+                {
+                  "id": "B",
+                  "label": "Ban phước",
+                  "feedback": "Cử chỉ giống một lời chúc phúc."
+                },
+                {
+                  "id": "C",
+                  "label": "Ra hiệu dừng lại",
+                  "feedback": "Như đang bảo mọi người hãy chậm lại."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng hợp lý, cử chỉ này được đọc theo nhiều cách."
+                }
+              ],
+              "feedback": "Bàn tay giơ lên là một trong những cử chỉ trung tâm của bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_A"
+              },
+              "id": "Q2A.2_A"
+            },
+            "Q2A.3_A": {
+              "text": "Bà mặc áo kín, tóc có khăn che, khác hẳn những thiếu nữ mặc vải mỏng xung quanh. Bạn nghĩ điều đó nói gì về bà?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bà là người lớn, đứng đắn",
+                  "feedback": "Trang phục kín đáo gợi một người phụ nữ trưởng thành."
+                },
+                {
+                  "id": "B",
+                  "label": "Bà quan trọng hơn",
+                  "feedback": "Trang phục khác biệt làm bà nổi bật như người đứng đầu."
+                },
+                {
+                  "id": "C",
+                  "label": "Bà đã có gia đình",
+                  "feedback": "Khăn che tóc thời ấy là dấu hiệu của phụ nữ đã kết hôn."
+                }
+              ],
+              "feedback": "Trang phục trong tranh luôn mang thông điệp về người mặc.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.4_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi người phụ nữ áo đỏ là ai",
+                "context": [
+                  "C4"
+                ]
+              },
+              "id": "Q2A.3_A"
+            },
+            "Q2A.4_A": {
+              "text": "Nếu phải đặt cho người phụ nữ áo đỏ một từ, bạn chọn từ nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Dịu dàng",
+                  "feedback": "Đầu nghiêng và cử chỉ mềm mại toát lên sự dịu dàng."
+                },
+                {
+                  "id": "B",
+                  "label": "Trang nghiêm",
+                  "feedback": "Bà đứng yên giữa mọi chuyển động như một người chủ trì."
+                },
+                {
+                  "id": "C",
+                  "label": "Ân cần",
+                  "feedback": "Như người mẹ đón những người con vào vườn."
+                },
+                {
+                  "id": "D",
+                  "label": "Bình thản",
+                  "feedback": "Không vội vã, không lo âu."
+                }
+              ],
+              "feedback": "Đặt tên cho một nhân vật là cách giữ lại cảm nhận của chính mình.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "id": "Q2A.4_A"
+            },
+            "Q2A.2_B": {
+              "text": "Bạn thử nhìn gương mặt bà: đầu nghiêng, ánh mắt nhìn ra phía người xem. Bạn cảm thấy thế nào khi gặp ánh mắt ấy?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như được mời vào",
+                  "feedback": "Ánh mắt ấy như nói: hãy bước vào khu vườn này."
+                },
+                {
+                  "id": "B",
+                  "label": "Như được quan sát",
+                  "feedback": "Bà nhìn mình như đang đánh giá người mới đến."
+                },
+                {
+                  "id": "C",
+                  "label": "Bình yên",
+                  "feedback": "Ánh mắt nhẹ nhàng làm mình thấy yên lòng."
+                }
+              ],
+              "feedback": "Ánh mắt nhìn ra là sợi dây nối người xem với khu vườn trong tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_B"
+              },
+              "id": "Q2A.2_B"
+            },
+            "Q2A.3_B": {
+              "text": "Hầu hết nhân vật khác đều không nhìn ra. Vì sao bạn nghĩ họa sĩ cho người phụ nữ ở giữa nhìn người xem?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Để bà là người chủ nhà",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3B"
+                  },
+                  "feedback": "Người chủ nhà là người nhìn và chào khách."
+                },
+                {
+                  "id": "B",
+                  "label": "Để nối người xem với khu vườn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3B"
+                  },
+                  "feedback": "Ánh mắt là cánh cửa dẫn người xem vào tranh."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn biết ai khác cũng nhìn ra",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3B"
+                  },
+                  "feedback": "Mình cùng nghĩ về những ánh mắt nhìn ra nhé."
+                }
+              ],
+              "feedback": "Trong một bức tranh đông người, người nhìn ra luôn đặc biệt.",
+              "id": "Q2A.3_B"
+            },
+            "Q2A.2_C": {
+              "text": "Sau lưng bà, những thân cây tách ra tạo thành một vòm khuyết sáng hơn. Vòm cây ấy làm gì cho bà?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như một vầng hào quang",
+                  "feedback": "Khoảng sáng sau đầu như một vầng sáng thiêng liêng."
+                },
+                {
+                  "id": "B",
+                  "label": "Như một khung cửa",
+                  "feedback": "Bà như đứng ở cửa một căn phòng trong khu vườn."
+                },
+                {
+                  "id": "C",
+                  "label": "Kéo mắt về phía bà",
+                  "feedback": "Dù bà đứng lùi lại, mắt người xem vẫn tìm về đó."
+                }
+              ],
+              "feedback": "Thiên nhiên trong tranh cũng có thể làm việc của kiến trúc.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_C"
+              },
+              "id": "Q2A.2_C"
+            },
+            "Q2A.3_C": {
+              "text": "Bà đứng hơi lùi về sau so với các nhân vật khác nhưng vẫn to ngang họ. Bạn có để ý điều ấy không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, bà đứng cao hơn",
+                  "feedback": "Chân bà cao hơn chân những người khác, nghĩa là đứng sâu hơn trong vườn."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Thử so vị trí bàn chân bà với chân ba thiếu nữ nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Bà to hơn mình nghĩ",
+                  "feedback": "Đứng xa hơn mà vẫn to bằng, nghĩa là bà được nhấn mạnh."
+                }
+              ],
+              "feedback": "Phá luật xa nhỏ gần to là cách nhấn mạnh tầm quan trọng của nhân vật.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2A.3_C"
+            },
+            "Q2A.2_D": {
+              "text": "Phía trên bà, một em bé có cánh bịt mắt, giương cung nhắm về bên trái. Bạn nghĩ em bé đang nhắm vào ai?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một trong ba thiếu nữ",
+                  "feedback": "Mũi tên hướng về nhóm ba thiếu nữ đang múa."
+                },
+                {
+                  "id": "B",
+                  "label": "Chàng trai bên trái",
+                  "feedback": "Cũng có thể nhắm về chàng trai ở ngoài cùng."
+                },
+                {
+                  "id": "C",
+                  "label": "Bắn bừa vì bịt mắt",
+                  "feedback": "Bịt mắt nên trúng ai cũng là ngẫu nhiên."
+                }
+              ],
+              "feedback": "Mũi tên của em bé có cánh là một câu hỏi được tranh cãi nhiều.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_D"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi em bé nhắm vào ai",
+                "context": [
+                  "C6"
+                ]
+              },
+              "id": "Q2A.2_D"
+            },
+            "Q2A.3_D": {
+              "text": "Thần tình yêu bị bịt mắt. Theo bạn, điều đó nói gì về tình yêu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tình yêu là mù quáng",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3A"
+                  },
+                  "feedback": "Một câu nói quen thuộc được vẽ thành hình."
+                },
+                {
+                  "id": "B",
+                  "label": "Tình yêu không chọn trước",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3A"
+                  },
+                  "feedback": "Tình yêu đến bất ngờ, không biết sẽ trúng ai."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn biết câu chuyện phía sau",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  },
+                  "feedback": "Mình cùng tìm hiểu câu chuyện phía sau nhé."
+                }
+              ],
+              "feedback": "Một chiếc khăn bịt mắt có thể là cả một quan niệm về tình yêu.",
+              "id": "Q2A.3_D"
+            }
+          }
+        },
+        "BRANCH_2B": {
+          "id": "BRANCH_2B",
+          "title": "Ba thiếu nữ múa",
+          "entry_question": "Q2B.1",
+          "questions": {
+            "Q2B.1": {
+              "text": "Giờ mình nhìn ba thiếu nữ đang nắm tay múa ở bên trái nhé. Điều gì ở họ thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Những bàn tay đan cao",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_A"
+                  },
+                  "feedback": "Những bàn tay đan vào nhau ở trên cao, như một vòng tròn."
+                },
+                {
+                  "id": "B",
+                  "label": "Áo trắng như sương",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_B"
+                  },
+                  "feedback": "Áo trắng mỏng đến mức nhìn xuyên thấy dáng người."
+                },
+                {
+                  "id": "C",
+                  "label": "Những gương mặt",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_C"
+                  },
+                  "feedback": "Ba gương mặt dịu dàng, mỗi người một vẻ."
+                },
+                {
+                  "id": "D",
+                  "label": "Đôi chân lướt trên cỏ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_A"
+                  },
+                  "feedback": "Bàn chân như không chạm hẳn xuống đất."
+                }
+              ],
+              "feedback": "Ba thiếu nữ múa là một trong những hình ảnh nổi tiếng nhất bức tranh.",
+              "id": "Q2B.1"
+            },
+            "Q2B.2_A": {
+              "text": "Bạn thử nhìn những bàn tay đan vào nhau và đôi chân lướt nhẹ. Điệu múa ấy chậm hay nhanh, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất chậm, như trôi",
+                  "feedback": "Mọi thứ như chuyển động chậm, êm đềm."
+                },
+                {
+                  "id": "B",
+                  "label": "Nhẹ nhàng, vừa phải",
+                  "feedback": "Một điệu múa thong thả, không vội."
+                },
+                {
+                  "id": "C",
+                  "label": "Nhanh, tà áo đang bay",
+                  "feedback": "Tà áo tung bay cho thấy điệu múa có nhịp nhanh."
+                }
+              ],
+              "feedback": "Đoán nhịp điệu múa qua dáng người là một cách nghe bằng mắt.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_A"
+              },
+              "id": "Q2B.2_A"
+            },
+            "Q2B.3_A": {
+              "text": "Ba thiếu nữ nắm tay nhau thành một vòng. Bạn nghĩ hình ảnh ấy gợi điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Sự gắn bó",
+                  "feedback": "Ba người như không thể tách rời."
+                },
+                {
+                  "id": "B",
+                  "label": "Sự hài hòa",
+                  "feedback": "Ba người khác nhau mà vẫn cùng một nhịp."
+                },
+                {
+                  "id": "C",
+                  "label": "Niềm vui",
+                  "feedback": "Một điệu múa mừng mùa xuân."
+                }
+              ],
+              "feedback": "Một vòng tay nắm lại là biểu tượng quen thuộc của sự hòa hợp.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.4_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi ba thiếu nữ là ai",
+                "context": [
+                  "C5"
+                ]
+              },
+              "id": "Q2B.3_A"
+            },
+            "Q2B.4_A": {
+              "text": "Nếu phải đặt cho điệu múa một tên, bạn chọn tên gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Điệu múa mùa xuân",
+                  "feedback": "Một điệu múa mừng cây cối đâm chồi."
+                },
+                {
+                  "id": "B",
+                  "label": "Điệu múa của tình bạn",
+                  "feedback": "Ba người bạn nắm tay nhau."
+                },
+                {
+                  "id": "C",
+                  "label": "Điệu múa trong mơ",
+                  "feedback": "Một điệu múa không thuộc về đời thật."
+                },
+                {
+                  "id": "D",
+                  "label": "Điệu múa của duyên dáng",
+                  "feedback": "Mỗi đường nét đều duyên dáng."
+                }
+              ],
+              "feedback": "Đặt tên cho một khoảnh khắc là cách giữ lại cảm nhận của chính mình.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "id": "Q2B.4_A"
+            },
+            "Q2B.2_B": {
+              "text": "Lớp vải trắng mỏng đến mức thấy được dáng người bên trong. Bạn thấy họa sĩ vẽ độ mỏng ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tinh tế như thật",
+                  "feedback": "Như có thể chạm vào lớp vải mềm."
+                },
+                {
+                  "id": "B",
+                  "label": "Như sương",
+                  "feedback": "Lớp vải như làn sương bao quanh cơ thể."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Thử phóng to phần tay áo, bạn sẽ thấy lớp vải trong suốt."
+                }
+              ],
+              "feedback": "Vẽ được vải trong suốt là một thử thách kỹ thuật lớn.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_B"
+              },
+              "id": "Q2B.2_B"
+            },
+            "Q2B.3_B": {
+              "text": "Ba thiếu nữ mặc vải mỏng nhẹ, còn người phụ nữ ở giữa mặc áo kín, dày. Bạn thấy sự khác biệt ấy kể gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tuổi trẻ và sự trưởng thành",
+                  "feedback": "Những thiếu nữ trẻ và người phụ nữ đã trưởng thành."
+                },
+                {
+                  "id": "B",
+                  "label": "Tự do và trang nghiêm",
+                  "feedback": "Nhẹ nhàng bay bổng và đứng yên nghiêm trang."
+                },
+                {
+                  "id": "C",
+                  "label": "Chỉ để làm nổi bật",
+                  "feedback": "Màu trắng nhẹ làm màu đỏ ở giữa nổi bật hơn."
+                }
+              ],
+              "feedback": "So sánh trang phục giữa các nhân vật giúp thấy vai trò của từng người.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2B.3_B"
+            },
+            "Q2B.2_C": {
+              "text": "Bạn thử nhìn kỹ ánh mắt của ba thiếu nữ. Họ đang nhìn đi đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhìn nhau",
+                  "feedback": "Hai người như đang nhìn nhau trong điệu múa."
+                },
+                {
+                  "id": "B",
+                  "label": "Một người nhìn sang chàng trai",
+                  "feedback": "Người ở giữa nhìn về phía chàng trai bên trái."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không chắc",
+                  "feedback": "Ánh mắt khá nhẹ, thử phóng to từng gương mặt nhé."
+                }
+              ],
+              "feedback": "Hướng nhìn giữa các nhân vật kể những câu chuyện thầm lặng.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_C"
+              },
+              "id": "Q2B.2_C"
+            },
+            "Q2B.3_C": {
+              "text": "Người thiếu nữ ở giữa nhóm nhìn về phía chàng trai đang quay lưng. Bạn nghĩ ánh nhìn ấy nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một tình cảm chớm nở",
+                  "feedback": "Ánh nhìn về một người không nhìn lại mình."
+                },
+                {
+                  "id": "B",
+                  "label": "Sự tò mò",
+                  "feedback": "Chàng trai làm gì mà quay lưng lại mọi người?"
+                },
+                {
+                  "id": "C",
+                  "label": "Chỉ là tình cờ",
+                  "feedback": "Với bạn, đó chỉ là hướng nhìn trong điệu múa."
+                }
+              ],
+              "feedback": "Một ánh nhìn không được đáp lại thường mang theo một câu chuyện.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "conditional_next": [
+                {
+                  "condition": "Người dùng muốn biết về mũi tên tình yêu",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  }
+                }
+              ],
+              "id": "Q2B.3_C"
+            }
+          }
+        },
+        "BRANCH_2C": {
+          "id": "BRANCH_2C",
+          "title": "Gió, thiếu nữ và váy hoa",
+          "entry_question": "Q2C.1",
+          "questions": {
+            "Q2C.1": {
+              "text": "Mình cùng nhìn nhóm ba nhân vật ở bên phải nhé. Điều gì ở đây thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhân vật xanh lam lơ lửng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Một nhân vật màu xanh lam, má phồng, lơ lửng giữa các thân cây."
+                },
+                {
+                  "id": "B",
+                  "label": "Thiếu nữ có hoa trong miệng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_B"
+                  },
+                  "feedback": "Một thiếu nữ đang ngoái lại, có hoa tuôn ra từ miệng."
+                },
+                {
+                  "id": "C",
+                  "label": "Cô gái váy hoa",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_C"
+                  },
+                  "feedback": "Một cô gái mặc váy phủ kín hoa, đang rải hoa."
+                },
+                {
+                  "id": "D",
+                  "label": "Cảnh như đang đuổi bắt",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Nhân vật xanh như vừa túm lấy thiếu nữ."
+                }
+              ],
+              "feedback": "Nhóm bên phải là nơi câu chuyện mùa xuân bắt đầu.",
+              "id": "Q2C.1"
+            },
+            "Q2C.2_A": {
+              "text": "Nhân vật xanh lam có màu da khác hẳn những người khác, má phồng, cánh tay vươn ra. Bạn nghĩ đó là ai, hay là gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một cơn gió",
+                  "feedback": "Má phồng như đang thổi, màu xanh như không khí lạnh."
+                },
+                {
+                  "id": "B",
+                  "label": "Một vị thần",
+                  "feedback": "Bay lơ lửng nên hẳn không phải người thường."
+                },
+                {
+                  "id": "C",
+                  "label": "Một bóng ma",
+                  "feedback": "Màu xanh xám và hình dáng mờ ảo gợi một bóng ma."
+                }
+              ],
+              "feedback": "Một nhân vật khác màu là dấu hiệu họ không thuộc thế giới bình thường.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi nhân vật xanh là ai",
+                "context": [
+                  "C2"
+                ]
+              },
+              "id": "Q2C.2_A"
+            },
+            "Q2C.3_A": {
+              "text": "Nhân vật xanh đang túm lấy thiếu nữ, cô ngoái lại như muốn chạy. Cảnh ấy cho bạn cảm giác gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Căng thẳng, sợ hãi",
+                  "feedback": "Thiếu nữ như đang chạy trốn một điều gì."
+                },
+                {
+                  "id": "B",
+                  "label": "Như một trò chơi đuổi bắt",
+                  "feedback": "Có thể chỉ là một cuộc đuổi bắt nhẹ nhàng."
+                },
+                {
+                  "id": "C",
+                  "label": "Một khoảnh khắc chuyển giao",
+                  "feedback": "Như một điều gì sắp thay đổi."
+                }
+              ],
+              "feedback": "Cảnh đuổi bắt là phần duy nhất có chút kịch tính trong khu vườn yên bình.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.4_A"
+              },
+              "id": "Q2C.3_A"
+            },
+            "Q2C.4_A": {
+              "text": "Từ nhân vật xanh tối, qua thiếu nữ, tới cô gái váy hoa: màu sắc sáng dần. Bạn thấy điều đó gợi gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một sự biến đổi",
+                  "feedback": "Như cuối đông chuyển sang xuân, từ lạnh sang ấm."
+                },
+                {
+                  "id": "B",
+                  "label": "Một câu chuyện ba bước",
+                  "feedback": "Ba nhân vật như ba khoảnh khắc nối nhau."
+                },
+                {
+                  "id": "C",
+                  "label": "Chỉ là phối màu",
+                  "feedback": "Với bạn, đó là cách phối màu cho đẹp."
+                }
+              ],
+              "feedback": "Màu sắc thay đổi trong một nhóm nhân vật có thể kể một quá trình.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2C.4_A"
+            },
+            "Q2C.2_B": {
+              "text": "Bạn thử phóng to miệng thiếu nữ đang ngoái lại: có những bông hoa tuôn ra. Chi tiết ấy gợi cho bạn điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cô đang biến thành hoa",
+                  "feedback": "Như hoa mọc ra từ chính cô, cô đang thay đổi."
+                },
+                {
+                  "id": "B",
+                  "label": "Mỗi lời cô nói là hoa",
+                  "feedback": "Một hình ảnh thơ: lời nói nở thành hoa."
+                },
+                {
+                  "id": "C",
+                  "label": "Rất lạ",
+                  "feedback": "Một chi tiết kỳ lạ mà nhiều người không để ý ngay."
+                }
+              ],
+              "feedback": "Hoa tuôn ra từ miệng là một trong những chi tiết bí ẩn nhất của bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_B"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về hoa trong miệng",
+                "context": [
+                  "C3"
+                ]
+              },
+              "id": "Q2C.2_B"
+            },
+            "Q2C.3_B": {
+              "text": "Ngay cạnh thiếu nữ có hoa trong miệng là cô gái mặc váy hoa. Bạn nghĩ hai người có liên quan gì không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Là cùng một người",
+                  "feedback": "Có thể là một người trước và sau khi thay đổi."
+                },
+                {
+                  "id": "B",
+                  "label": "Là hai chị em",
+                  "feedback": "Hai người gần gũi như chị em."
+                },
+                {
+                  "id": "C",
+                  "label": "Không liên quan",
+                  "feedback": "Với bạn, mỗi người một vai riêng."
+                }
+              ],
+              "feedback": "Câu hỏi này cũng là câu hỏi mà các nhà nghiên cứu vẫn bàn luận.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "conditional_next": [
+                {
+                  "condition": "Người dùng muốn biết hai cô gái có phải cùng một người",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  }
+                }
+              ],
+              "id": "Q2C.3_B"
+            },
+            "Q2C.2_C": {
+              "text": "Bạn thử nhìn kỹ cô gái váy hoa: váy phủ kín hoa, vòng hoa trên cổ và đầu, tay rải hoa. Cô ấy cho bạn cảm giác gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tươi vui",
+                  "feedback": "Cô như đang mang mùa xuân tới khắp nơi."
+                },
+                {
+                  "id": "B",
+                  "label": "Tự tin",
+                  "feedback": "Bước đi vững vàng, nhìn thẳng ra phía trước."
+                },
+                {
+                  "id": "C",
+                  "label": "Hào phóng",
+                  "feedback": "Rải hoa như rải niềm vui cho mọi người."
+                }
+              ],
+              "feedback": "Cô gái váy hoa là hiện thân của mùa xuân đang nở rộ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_C"
+              },
+              "id": "Q2C.2_C"
+            },
+            "Q2C.3_C": {
+              "text": "Cô gái váy hoa đang mỉm cười, điều khá hiếm trong tranh thời ấy. Bạn thấy nụ cười ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất tự nhiên",
+                  "feedback": "Một nụ cười làm cô gần gũi như người thật."
+                },
+                {
+                  "id": "B",
+                  "label": "Hơi bí ẩn",
+                  "feedback": "Một nụ cười nhẹ, như biết một điều gì đó."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý cô cười",
+                  "feedback": "Thử phóng to gương mặt cô nhé."
+                }
+              ],
+              "feedback": "Một nụ cười trong tranh xưa luôn là điều đáng để ý.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2C.3_C"
+            }
+          }
+        },
+        "BRANCH_2D": {
+          "id": "BRANCH_2D",
+          "title": "Chàng trai bên trái",
+          "entry_question": "Q2D.1",
+          "questions": {
+            "Q2D.1": {
+              "text": "Mình cùng nhìn chàng trai ở ngoài cùng bên trái nhé. Điều gì ở chàng thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cánh tay giơ cao",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_A"
+                  },
+                  "feedback": "Chàng giơ một cây gậy lên phía trên tán cây."
+                },
+                {
+                  "id": "B",
+                  "label": "Không nhìn ai trong vườn",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_B"
+                  },
+                  "feedback": "Chàng quay mặt đi, không nhìn ai trong khu vườn."
+                },
+                {
+                  "id": "C",
+                  "label": "Thanh kiếm bên hông",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_C"
+                  },
+                  "feedback": "Một thanh kiếm đeo bên hông, như một người lính."
+                },
+                {
+                  "id": "D",
+                  "label": "Áo đỏ nổi bật",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_B"
+                  },
+                  "feedback": "Tấm áo đỏ cân với áo đỏ của người phụ nữ ở giữa."
+                }
+              ],
+              "feedback": "Chàng trai bên trái là người khép lại khu vườn.",
+              "id": "Q2D.1"
+            },
+            "Q2D.2_A": {
+              "text": "Bạn thử nhìn kỹ phía trên cây gậy chàng giơ lên: có vài đám mây xám mờ. Bạn nghĩ chàng đang làm gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Xua mây đi",
+                  "feedback": "Như đang gạt những đám mây ra khỏi khu vườn."
+                },
+                {
+                  "id": "B",
+                  "label": "Hái quả",
+                  "feedback": "Có thể chàng đang với lấy một quả cam trên cây."
+                },
+                {
+                  "id": "C",
+                  "label": "Chỉ lên trời",
+                  "feedback": "Như đang chỉ cho ai đó thấy điều gì phía trên."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không thấy mây",
+                  "feedback": "Những đám mây rất mờ, thử phóng to phía trên cây gậy nhé."
+                }
+              ],
+              "feedback": "Cử chỉ của chàng trai là một trong những bí ẩn nhỏ của bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi chàng trai đang làm gì",
+                "context": [
+                  "C7"
+                ]
+              },
+              "id": "Q2D.2_A"
+            },
+            "Q2D.3_A": {
+              "text": "Nếu chàng đang xua đi những đám mây cuối cùng, bạn nghĩ điều đó có ý nghĩa gì với khu vườn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mùa xuân sắp thành mùa hè",
+                  "feedback": "Mây cuối cùng tan đi, những ngày nắng tới."
+                },
+                {
+                  "id": "B",
+                  "label": "Giữ cho khu vườn trong sáng",
+                  "feedback": "Chàng như người bảo vệ khu vườn khỏi u ám."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Câu hỏi này còn mở, mình cứ giữ nó lại nhé."
+                }
+              ],
+              "feedback": "Một cử chỉ nhỏ ở rìa tranh có thể khép lại cả câu chuyện.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2D.3_A"
+            },
+            "Q2D.2_B": {
+              "text": "Chàng trai quay lưng lại mọi người, mắt nhìn lên. Bạn thấy chàng có thuộc về khu vườn này không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, chàng là người canh giữ",
+                  "feedback": "Quay ra ngoài như một người canh cổng."
+                },
+                {
+                  "id": "B",
+                  "label": "Không hẳn, chàng như sắp rời đi",
+                  "feedback": "Quay lưng như người chuẩn bị bước ra."
+                },
+                {
+                  "id": "C",
+                  "label": "Chàng ở thế giới riêng",
+                  "feedback": "Không để ý ai, chỉ chú tâm vào việc của mình."
+                }
+              ],
+              "feedback": "Một nhân vật quay lưng luôn gợi những câu hỏi về vị trí của họ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_B"
+              },
+              "id": "Q2D.2_B"
+            },
+            "Q2D.3_B": {
+              "text": "Ở đầu bên phải là cơn gió bay vào, ở đầu bên trái là chàng trai quay ra. Bạn thấy hai đầu tranh nói với nhau điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mở đầu và kết thúc",
+                  "feedback": "Một người mở ra, một người khép lại khu vườn."
+                },
+                {
+                  "id": "B",
+                  "label": "Đến và đi",
+                  "feedback": "Có người bước vào, có người bước ra."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa thấy liên hệ",
+                  "feedback": "Thử nhìn hai đầu tranh cùng lúc nhé."
+                }
+              ],
+              "feedback": "Hai đầu của một bức tranh thường nói với nhau theo cách thầm lặng.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2D.3_B"
+            },
+            "Q2D.2_C": {
+              "text": "Chàng trai đeo kiếm, đội mũ, mặc áo đỏ như một chiến binh. Trong một khu vườn yên bình, điều đó gợi gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chàng bảo vệ khu vườn",
+                  "feedback": "Một người lính canh giữ sự bình yên."
+                },
+                {
+                  "id": "B",
+                  "label": "Một sự đối lập",
+                  "feedback": "Vũ khí giữa hoa lá, một sự tương phản thú vị."
+                },
+                {
+                  "id": "C",
+                  "label": "Chỉ là trang phục đẹp",
+                  "feedback": "Với bạn, đó chỉ là trang phục sang trọng."
+                }
+              ],
+              "feedback": "Đồ vật nhân vật mang theo luôn là lời giới thiệu về vai trò của họ.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi vì sao chàng trai đeo kiếm",
+                "context": [
+                  "C7"
+                ]
+              },
+              "id": "Q2D.2_C"
+            }
+          }
+        },
+        "BRANCH_2E": {
+          "id": "BRANCH_2E",
+          "title": "Bố cục, màu sắc và ánh sáng",
+          "entry_question": "Q2E.1",
+          "questions": {
+            "Q2E.1": {
+              "text": "Mình thử lùi lại và nhìn cách các nhân vật được sắp xếp nhé. Bạn thấy họ đứng thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thành một hàng ngang",
+                  "feedback": "Họ đứng gần như cùng một đường ngang phía trước."
+                },
+                {
+                  "id": "B",
+                  "label": "Như một dải băng",
+                  "feedback": "Như những hình trên một tấm thảm hoặc dải trang trí."
+                },
+                {
+                  "id": "C",
+                  "label": "Có nhóm, có người đứng riêng",
+                  "feedback": "Ba nhóm và hai người đứng lẻ, xen kẽ nhau."
+                },
+                {
+                  "id": "D",
+                  "label": "Lộn xộn",
+                  "feedback": "Thoạt nhìn có vẻ không theo trật tự nào."
+                }
+              ],
+              "feedback": "Cách xếp nhân vật thành hàng làm bức tranh giống một tấm thảm treo tường.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.2"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về bố cục, giống tấm thảm",
+                "context": [
+                  "C9"
+                ]
+              },
+              "id": "Q2E.1"
+            },
+            "Q2E.2": {
+              "text": "Bạn thử nhìn xuống thảm cỏ: những bông hoa nhỏ phủ kín mặt đất. Bạn thấy chúng được vẽ thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất nhiều và tỉ mỉ",
+                  "feedback": "Hàng trăm bông hoa nhỏ, mỗi bông một kiểu."
+                },
+                {
+                  "id": "B",
+                  "label": "Như hoa văn trên thảm",
+                  "feedback": "Hoa trải đều như họa tiết thêu."
+                },
+                {
+                  "id": "C",
+                  "label": "Có những bông mình nhận ra",
+                  "feedback": "Bạn tinh mắt đấy: nhiều loài hoa được vẽ đủ rõ để gọi tên."
+                }
+              ],
+              "feedback": "Thảm hoa là một kho tàng thực vật được vẽ rất công phu.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi có bao nhiêu loài hoa",
+                "context": [
+                  "C8"
+                ]
+              },
+              "id": "Q2E.2"
+            },
+            "Q2E.3": {
+              "text": "Bạn thử tìm nơi sáng nhất trong tranh, nơi mắt mình dừng lại đầu tiên. Ánh sáng tập trung ở đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Áo trắng của ba thiếu nữ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_A"
+                  },
+                  "feedback": "Lớp vải trắng là mảng sáng nhất bên trái."
+                },
+                {
+                  "id": "B",
+                  "label": "Váy hoa",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_A"
+                  },
+                  "feedback": "Chiếc váy sáng với hoa nhiều màu bên phải."
+                },
+                {
+                  "id": "C",
+                  "label": "Vòm sáng sau người ở giữa",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_B"
+                  },
+                  "feedback": "Khoảng trời sáng sau lưng người phụ nữ áo đỏ."
+                },
+                {
+                  "id": "D",
+                  "label": "Không chắc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_C"
+                  },
+                  "feedback": "Không chắc cũng không sao, mình thử nhìn tán cây nhé."
+                }
+              ],
+              "feedback": "Chỗ sáng nhất trong tranh thường là chỗ họa sĩ muốn mình nhìn trước.",
+              "id": "Q2E.3"
+            },
+            "Q2E.3_A": {
+              "text": "Những tấm áo sáng nổi trên nền cây tối. Bạn thấy sự tương phản ấy làm gì cho các nhân vật?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Làm họ nổi bật như ánh đèn sân khấu",
+                  "feedback": "Như các diễn viên dưới ánh đèn trước phông màn tối."
+                },
+                {
+                  "id": "B",
+                  "label": "Làm họ như phát sáng",
+                  "feedback": "Như những ngọn đèn nhỏ giữa khu vườn."
+                },
+                {
+                  "id": "C",
+                  "label": "Làm bức tranh có chiều sâu",
+                  "feedback": "Tối phía sau, sáng phía trước tạo cảm giác không gian."
+                }
+              ],
+              "feedback": "Tương phản sáng tối là cách tách nhân vật khỏi nền.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_A"
+            },
+            "Q2E.3_B": {
+              "text": "Sau lưng người phụ nữ ở giữa, những thân cây tách ra để lộ một khoảng sáng. Bạn thấy nó có tác dụng gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như hào quang",
+                  "feedback": "Khoảng sáng như một vầng sáng sau đầu bà."
+                },
+                {
+                  "id": "B",
+                  "label": "Như trung tâm của khu vườn",
+                  "feedback": "Mắt người xem được kéo về giữa."
+                },
+                {
+                  "id": "C",
+                  "label": "Như một lối mở",
+                  "feedback": "Như có một lối đi sâu vào khu vườn."
+                }
+              ],
+              "feedback": "Một khoảng sáng nhỏ có thể trở thành trung tâm của cả bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_B"
+            },
+            "Q2E.3_C": {
+              "text": "Bạn thử nhìn kỹ tán cây phía trên: lá sẫm màu và những quả tròn màu vàng cam. Bạn thấy khu vườn này là vườn gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Vườn cam",
+                  "feedback": "Những quả vàng cam tròn rất giống cam."
+                },
+                {
+                  "id": "B",
+                  "label": "Một khu rừng thần thoại",
+                  "feedback": "Một khu vườn không giống ở đâu ngoài đời."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn rõ quả",
+                  "feedback": "Thử phóng to phần tán cây phía trên nhé."
+                }
+              ],
+              "feedback": "Loại cây trong vườn có thể là một manh mối về người đặt vẽ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về cây cam",
+                "context": [
+                  "C8"
+                ]
+              },
+              "id": "Q2E.3_C"
+            },
+            "Q2E.4": {
+              "text": "Hoa không nhỏ dần ở phía xa, các nhân vật như đứng trên một mặt phẳng nghiêng. Bạn thấy khu vườn trông thật hay như một tấm thảm?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như tấm thảm",
+                  "feedback": "Mọi thứ trải phẳng như hoa văn thêu trên vải."
+                },
+                {
+                  "id": "B",
+                  "label": "Như thật",
+                  "feedback": "Với bạn, khu vườn vẫn có chiều sâu thật."
+                },
+                {
+                  "id": "C",
+                  "label": "Ở giữa thật và mơ",
+                  "feedback": "Một khu vườn vừa có không gian, vừa như được trang trí."
+                }
+              ],
+              "feedback": "Sự lưng chừng giữa thật và trang trí là nét riêng của bức tranh này.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2E.4"
+            }
+          },
+          "entry_rules": [
+            {
+              "condition": "Người dùng vào nhánh từ lựa chọn 'màu sắc/ánh sáng' (entry_hint = color_light) hoặc chọn màu sắc/ánh sáng ở bất kỳ câu hỏi nào",
+              "start_at": "Q2E.3"
+            },
+            {
+              "condition": "Các trường hợp còn lại",
+              "start_at": "Q2E.1"
+            }
+          ]
+        }
+      },
+      "exit_revisit": {
+        "questions": {
+          "Q2.F": {
+            "id": "Q2.F",
+            "text": "Mình đã cùng nhau đi qua một chặng nhỏ rồi. Bây giờ bạn muốn tiếp tục khám phá theo hướng nào?",
+            "input_type": "choice_with_free_input",
+            "options": [
+              {
+                "id": "A",
+                "label": "Tìm hiểu sâu hơn chi tiết hiện tại",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "return_current_branch"
+                }
+              },
+              {
+                "id": "B",
+                "label": "Khám phá một chi tiết khác",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "open_unexplored_branch_list"
+                }
+              },
+              {
+                "id": "C",
+                "label": "So sánh hai chi tiết",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "cross_branch_questions"
+                }
+              },
+              {
+                "id": "D",
+                "label": "Tìm hiểu ý nghĩa hoặc bối cảnh lịch sử",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "pending_stage3_branch"
+                }
+              },
+              {
+                "id": "E",
+                "label": "Quay lại ấn tượng ban đầu",
+                "next": {
+                  "type": "question",
+                  "id": "Q1"
+                },
+                "revisit": true
+              },
+              {
+                "id": "F",
+                "label": "Kết thúc phần khám phá",
+                "next": {
+                  "type": "stage",
+                  "id": "STAGE_4"
+                }
+              }
+            ],
+            "max_options_exception": true,
+            "note": "Hiển thị khi người dùng hoàn thành một nhánh Stage 2, trước khi chuyển sang Stage 3. Nhánh Stage 3 đích ban đầu được lưu vào state.pending_next. Q2.F có 6 lựa chọn theo kịch bản gốc."
+          }
+        }
+      },
+      "cross_branch_questions": [
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2B"
+          ],
+          "questions": [
+            "Người phụ nữ áo đỏ đứng yên, ba thiếu nữ thì múa. Bạn thấy sự tĩnh và động ấy bổ sung cho nhau thế nào?",
+            "Nếu người phụ nữ ở giữa cũng tham gia điệu múa, bạn nghĩ bà có còn là trung tâm không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2C",
+            "BRANCH_2D"
+          ],
+          "questions": [
+            "Bên phải có gió bay vào, bên trái có chàng trai quay ra. Bạn thấy khu vườn như một hành trình từ đâu tới đâu?",
+            "Nếu đổi chỗ chàng trai và cơn gió, bạn nghĩ câu chuyện có còn hợp lý không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2C"
+          ],
+          "questions": [
+            "Cô gái váy hoa và người phụ nữ áo đỏ đều nhìn ra phía người xem. Bạn thấy hai ánh nhìn ấy khác nhau thế nào?",
+            "Nếu cô gái váy hoa đứng ở giữa thay cho người phụ nữ áo đỏ, bạn nghĩ khu vườn sẽ mang không khí gì?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2B",
+            "BRANCH_2D"
+          ],
+          "questions": [
+            "Một thiếu nữ nhìn về phía chàng trai, còn chàng thì quay lưng. Bạn thấy đó là câu chuyện gì?",
+            "Nếu chàng trai quay lại nhìn thiếu nữ, bạn nghĩ bức tranh sẽ thay đổi cảm xúc ra sao?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2C",
+            "BRANCH_2E"
+          ],
+          "questions": [
+            "Hoa tuôn ra từ miệng thiếu nữ, hoa trên váy, hoa trên cỏ. Bạn thấy hoa nối các phần của tranh thế nào?",
+            "Nếu khu vườn không có hoa, chỉ có cỏ xanh, bạn nghĩ bức tranh có còn là mùa xuân không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2E"
+          ],
+          "questions": [
+            "Vòm cây mở ra sau người phụ nữ áo đỏ như một khung tranh. Bạn thấy thiên nhiên đang tôn vinh bà thế nào?",
+            "Nếu người phụ nữ áo đỏ đứng trước tán lá tối, không có khoảng sáng, bạn nghĩ bà có còn nổi bật không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        }
+      ]
+    },
+    "STAGE_3": {
+      "id": "STAGE_3",
+      "name": "INTERPRETATION & CONTEXT",
+      "goal": "Diễn giải cảm xúc, liên hệ bản thân, tìm hiểu bối cảnh và cân nhắc góc nhìn khác",
+      "branches": {
+        "BRANCH_3A": {
+          "id": "BRANCH_3A",
+          "title": "Phân tích cảm xúc",
+          "entry_question": "Q3A.1",
+          "questions": {
+            "Q3A.1": {
+              "text": "Giờ mình thử ghép những gì bạn vừa quan sát lại nhé. Theo bạn, cảm xúc chung của khu vườn này là gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Vui tươi",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_A"
+                  },
+                  "feedback": "Hoa nở, múa hát, rải hoa: một không khí vui tươi."
+                },
+                {
+                  "id": "B",
+                  "label": "Mơ màng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_B"
+                  },
+                  "feedback": "Mọi thứ như lơ lửng giữa thật và mộng."
+                },
+                {
+                  "id": "C",
+                  "label": "Dịu dàng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_C"
+                  },
+                  "feedback": "Những cử chỉ nhẹ nhàng, những gương mặt hiền."
+                },
+                {
+                  "id": "D",
+                  "label": "Có chút căng thẳng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_D"
+                  },
+                  "feedback": "Cảnh đuổi bắt bên phải và mũi tên đang nhắm."
+                },
+                {
+                  "id": "E",
+                  "label": "Nhiều cảm xúc cùng lúc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_E"
+                  },
+                  "feedback": "Mỗi nhóm một cảm xúc khác nhau."
+                },
+                {
+                  "id": "F",
+                  "label": "Không thể xác định",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_F"
+                  },
+                  "feedback": "Không gọi tên được cũng là một cách nhìn rất thật."
+                }
+              ],
+              "max_options_exception": true,
+              "feedback": "Ghép các quan sát lại là lúc bức tranh bắt đầu có nghĩa với riêng mình.",
+              "id": "Q3A.1"
+            },
+            "Q3A.2_A": {
+              "text": "Niềm vui hiện rõ nhất ở ai, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cô gái váy hoa",
+                  "feedback": "Nụ cười và cử chỉ rải hoa của cô tràn đầy niềm vui."
+                },
+                {
+                  "id": "B",
+                  "label": "Ba thiếu nữ múa",
+                  "feedback": "Điệu múa là biểu hiện tự nhiên của niềm vui."
+                },
+                {
+                  "id": "C",
+                  "label": "Cả khu vườn",
+                  "feedback": "Hoa lá cây cỏ cũng như đang vui."
+                }
+              ],
+              "feedback": "Niềm vui trong tranh có thể nằm ở nhân vật hay ở cả thiên nhiên.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_A"
+            },
+            "Q3A.2_B": {
+              "text": "Sự mơ màng đến từ đâu, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhân vật như không có trọng lượng",
+                  "feedback": "Họ như lướt đi, không chạm đất."
+                },
+                {
+                  "id": "B",
+                  "label": "Khu vườn không giống thật",
+                  "feedback": "Hoa trải phẳng, cây tối như phông nền."
+                },
+                {
+                  "id": "C",
+                  "label": "Không có câu chuyện rõ ràng",
+                  "feedback": "Không biết họ đang làm gì cùng nhau."
+                }
+              ],
+              "feedback": "Sự mơ màng là một trong những nét quyến rũ nhất của bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.3_B"
+              },
+              "id": "Q3A.2_B"
+            },
+            "Q3A.3_B": {
+              "text": "Bạn thử tìm lại trong tranh một chi tiết làm cảm giác mơ màng rõ hơn. Đó là chi tiết nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đôi chân lướt trên cỏ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.4"
+                  },
+                  "feedback": "Những bàn chân như không chạm đất."
+                },
+                {
+                  "id": "B",
+                  "label": "Lớp vải mỏng như sương",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.4"
+                  },
+                  "feedback": "Vải trong suốt như làn sương."
+                },
+                {
+                  "id": "C",
+                  "label": "Khu vườn tối không có chân trời",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3C"
+                  },
+                  "feedback": "Khu vườn khép kín như ở một thế giới khác, mình cùng nghĩ thêm nhé."
+                }
+              ],
+              "feedback": "Một cảm xúc thường bám vào một chi tiết cụ thể trên tranh.",
+              "id": "Q3A.3_B"
+            },
+            "Q3A.2_C": {
+              "text": "Sự dịu dàng hiện rõ nhất ở đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ở người phụ nữ áo đỏ",
+                  "feedback": "Đầu nghiêng và bàn tay giơ nhẹ."
+                },
+                {
+                  "id": "B",
+                  "label": "Ở những bàn tay nắm nhau",
+                  "feedback": "Những ngón tay đan vào nhau mềm mại."
+                },
+                {
+                  "id": "C",
+                  "label": "Ở những gương mặt",
+                  "feedback": "Những gương mặt hiền hòa, không ai giận dữ."
+                }
+              ],
+              "feedback": "Sự dịu dàng làm khu vườn trở thành một nơi an toàn.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_C"
+            },
+            "Q3A.2_D": {
+              "text": "Sự căng thẳng nhỏ trong một khu vườn yên bình làm bạn cảm thấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Làm bức tranh thú vị hơn",
+                  "feedback": "Một chút kịch tính giữa sự êm đềm."
+                },
+                {
+                  "id": "B",
+                  "label": "Hơi khó chịu",
+                  "feedback": "Cảnh đuổi bắt không hợp với không khí chung."
+                },
+                {
+                  "id": "C",
+                  "label": "Như một lời nhắc",
+                  "feedback": "Mùa xuân cũng có lúc đến từ những biến động."
+                }
+              ],
+              "feedback": "Một chút căng thẳng có thể làm sự bình yên xung quanh rõ hơn.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_D"
+            },
+            "Q3A.2_E": {
+              "text": "Nếu đi từ phải sang trái, bạn thấy cảm xúc thay đổi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ căng thẳng đến vui tươi đến yên bình",
+                  "feedback": "Một hành trình cảm xúc dọc khu vườn."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ động sang tĩnh rồi lại động",
+                  "feedback": "Nhịp điệu lên xuống như một bản nhạc."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa thấy quy luật",
+                  "feedback": "Thử đi chậm từ phải sang trái một lần nữa nhé."
+                }
+              ],
+              "feedback": "Đọc cảm xúc theo chiều ngang là đọc bức tranh như một câu chuyện.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_E"
+            },
+            "Q3A.2_F": {
+              "text": "Không gọi được tên cảm xúc cũng là một cách nhìn, mình không cần vội. Bạn muốn đi tiếp thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhìn lại người phụ nữ áo đỏ",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Mình cùng quay lại người phụ nữ ở giữa nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Giữ nhiều khả năng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.6"
+                  },
+                  "feedback": "Giữ nhiều khả năng cũng là một cách hiểu bức tranh."
+                },
+                {
+                  "id": "C",
+                  "label": "Chuyển sang khía cạnh khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2F_switch"
+                  },
+                  "feedback": "Mình cùng nhìn bức tranh từ một hướng khác nhé."
+                }
+              ],
+              "feedback": "Có những bức tranh cần nhiều lần nhìn mới lên tiếng.",
+              "id": "Q3A.2_F"
+            },
+            "Q3A.2F_switch": {
+              "text": "Mình có thể cùng nhìn bức tranh từ một hướng khác. Bạn muốn chuyển sang hướng nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Những ánh mắt nhìn ra",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3B"
+                  },
+                  "feedback": "Mình cùng nghĩ về vị trí của người xem nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Dòng chảy của mùa xuân",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3C"
+                  },
+                  "feedback": "Mình cùng đọc tranh từ phải sang trái nhé."
+                }
+              ],
+              "feedback": "Đổi hướng nhìn đôi khi làm cảm xúc tự hiện ra.",
+              "id": "Q3A.2F_switch"
+            },
+            "Q3A.4": {
+              "text": "Một bức tranh có thể giữ lại một khoảnh khắc, cũng có thể giữ lại một mùa. Theo bạn, bức tranh này đang giữ lại điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cả một mùa xuân",
+                  "feedback": "Từ cơn gió đầu mùa tới những đám mây cuối cùng."
+                },
+                {
+                  "id": "B",
+                  "label": "Một giấc mơ",
+                  "feedback": "Một khu vườn không có ở đâu ngoài đời."
+                },
+                {
+                  "id": "C",
+                  "label": "Tình yêu và hôn nhân",
+                  "feedback": "Từ cuộc đuổi bắt tới người phụ nữ đã kết hôn."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, chính các học giả cũng chưa đồng ý."
+                }
+              ],
+              "feedback": "Điều một bức tranh giữ lại thường là điều người vẽ muốn không bị quên.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.6"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bức tranh có ý nghĩa gì",
+                "context": [
+                  "C12"
+                ]
+              },
+              "id": "Q3A.4"
+            },
+            "Q3A.6": {
+              "text": "Mỗi người nhìn tranh đều mang theo trải nghiệm riêng. Nếu một người khác nhìn bức tranh này, bạn nghĩ họ có thấy giống bạn không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có lẽ giống",
+                  "feedback": "Không khí mùa xuân đủ rõ để nhiều người cùng cảm nhận."
+                },
+                {
+                  "id": "B",
+                  "label": "Có lẽ khác",
+                  "feedback": "Một bức tranh không có cốt truyện sẽ được mỗi người đọc một kiểu."
+                },
+                {
+                  "id": "C",
+                  "label": "Mỗi người sẽ thích một nhóm khác nhau",
+                  "feedback": "Có người thích điệu múa, có người thích cô gái váy hoa."
+                }
+              ],
+              "feedback": "Nghĩ đến cách người khác nhìn giúp mình thấy rõ hơn cách nhìn của chính mình.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.7"
+              },
+              "id": "Q3A.6"
+            },
+            "Q3A.7": {
+              "text": "Sau tất cả, bạn muốn giữ cách hiểu của mình hay thử nhìn bức tranh theo một hướng khác?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Giữ cách hiểu của mình",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Cách hiểu của bạn đã có những chi tiết trên tranh làm điểm tựa."
+                },
+                {
+                  "id": "B",
+                  "label": "Thử nhìn theo hướng khác",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Mình cùng thử một góc nhìn khác nhé."
+                }
+              ],
+              "feedback": "Giữ hay đổi cách hiểu đều là một lựa chọn có ý thức.",
+              "id": "Q3A.7"
+            }
+          }
+        },
+        "BRANCH_3B": {
+          "id": "BRANCH_3B",
+          "title": "Ánh mắt nhìn ra",
+          "entry_question": "Q3B.1",
+          "questions": {
+            "Q3B.1": {
+              "text": "Trong khu vườn, có người nhìn nhau, có người quay đi, nhưng người phụ nữ áo đỏ và cô gái váy hoa nhìn ra phía bạn. Bạn cảm thấy mình đang ở vị trí nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một vị khách được mời",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_A"
+                  },
+                  "feedback": "Hai ánh mắt như mời mình bước vào khu vườn."
+                },
+                {
+                  "id": "B",
+                  "label": "Một người đứng ngoài nhìn vào",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_B"
+                  },
+                  "feedback": "Như nhìn qua hàng rào vào một khu vườn bí mật."
+                },
+                {
+                  "id": "C",
+                  "label": "Một người bị quan sát",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_C"
+                  },
+                  "feedback": "Như mình mới là người đang được nhìn."
+                },
+                {
+                  "id": "D",
+                  "label": "Không cảm thấy gì đặc biệt",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_D"
+                  },
+                  "feedback": "Không cảm thấy gì đặc biệt cũng là một cách đứng trước tranh."
+                }
+              ],
+              "feedback": "Mỗi bức tranh đặt người xem vào một vị trí riêng.",
+              "id": "Q3B.1"
+            },
+            "Q3B.2_A": {
+              "text": "Nếu bước vào khu vườn, bạn sẽ đến gần ai đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Người phụ nữ áo đỏ",
+                  "feedback": "Người chủ khu vườn, người đã nhìn và chào mình."
+                },
+                {
+                  "id": "B",
+                  "label": "Ba thiếu nữ múa",
+                  "feedback": "Có lẽ bạn muốn được nắm tay cùng múa."
+                },
+                {
+                  "id": "C",
+                  "label": "Cô gái váy hoa",
+                  "feedback": "Cô đang rải hoa, có lẽ sẽ rải cả cho bạn."
+                }
+              ],
+              "feedback": "Chọn người mình muốn đến gần cũng là chọn cảm xúc mình tìm kiếm.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_A"
+            },
+            "Q3B.2_B": {
+              "text": "Đứng ngoài nhìn vào, bạn thấy khu vườn ấy gần hay xa thế giới của mình?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất xa, như thần thoại",
+                  "feedback": "Một thế giới không thuộc về đời thường."
+                },
+                {
+                  "id": "B",
+                  "label": "Gần, vì cảm xúc quen thuộc",
+                  "feedback": "Niềm vui mùa xuân thì ai cũng từng có."
+                },
+                {
+                  "id": "C",
+                  "label": "Vừa gần vừa xa",
+                  "feedback": "Gần về cảm xúc, xa về thế giới."
+                }
+              ],
+              "feedback": "Khoảng cách giữa người xem và tranh cũng là một phần ý nghĩa.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_B"
+            },
+            "Q3B.2_C": {
+              "text": "Cảm giác bị quan sát bởi người trong tranh dễ chịu hay khó chịu với bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Dễ chịu",
+                  "feedback": "Như được chào đón và để ý tới."
+                },
+                {
+                  "id": "B",
+                  "label": "Hơi lạ",
+                  "feedback": "Thường mình nhìn tranh, giờ tranh nhìn mình."
+                },
+                {
+                  "id": "C",
+                  "label": "Khó chịu",
+                  "feedback": "Như bị đánh giá khi bước vào một nơi lạ."
+                }
+              ],
+              "feedback": "Cảm giác của người xem cũng là một phần của bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_C"
+            },
+            "Q3B.2_D": {
+              "text": "Mình thử tưởng tượng người phụ nữ áo đỏ có thể nói một câu với bạn. Bạn nghĩ đó sẽ là câu gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chào mừng tới khu vườn",
+                  "feedback": "Một lời chào hợp với bàn tay giơ lên."
+                },
+                {
+                  "id": "B",
+                  "label": "Hãy nhìn chậm lại",
+                  "feedback": "Một lời nhắc rằng khu vườn có nhiều điều để thấy."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không đoán được",
+                  "feedback": "Một gương mặt dịu dàng như vậy đúng là khó đoán lời."
+                }
+              ],
+              "feedback": "Cho nhân vật một câu nói là cách mình bước vào câu chuyện của họ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_D"
+            },
+            "Q3B.5": {
+              "text": "Hãy tưởng tượng mọi nhân vật trong khu vườn đều quay ra nhìn bạn. Bức tranh khi ấy sẽ thay đổi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mất đi sự sống động",
+                  "feedback": "Những tương tác giữa các nhân vật mới làm khu vườn sống."
+                },
+                {
+                  "id": "B",
+                  "label": "Như một bức ảnh tập thể",
+                  "feedback": "Mọi người tạo dáng nhìn ra, không còn là khoảnh khắc tự nhiên."
+                },
+                {
+                  "id": "C",
+                  "label": "Đáng sợ hơn",
+                  "feedback": "Chín ánh mắt cùng nhìn sẽ là một cảm giác rất lạ."
+                }
+              ],
+              "feedback": "Tưởng tượng một ánh nhìn khác giúp thấy ánh nhìn hiện tại được chọn kỹ thế nào.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3E"
+              },
+              "id": "Q3B.5"
+            }
+          }
+        },
+        "BRANCH_3C": {
+          "id": "BRANCH_3C",
+          "title": "Dòng chảy của mùa xuân",
+          "entry_question": "Q3C.1",
+          "questions": {
+            "Q3C.1": {
+              "text": "Nếu đọc bức tranh từ phải sang trái: gió bay vào, hoa nở, người ở giữa chào đón, điệu múa, rồi chàng trai xua mây. Bạn thấy đó là câu chuyện gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một mùa xuân đang trôi qua",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_A"
+                  },
+                  "feedback": "Từ đầu xuân lạnh tới cuối xuân sắp sang hè."
+                },
+                {
+                  "id": "B",
+                  "label": "Một câu chuyện tình yêu",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_B"
+                  },
+                  "feedback": "Từ cuộc đuổi bắt tới mũi tên tình yêu."
+                },
+                {
+                  "id": "C",
+                  "label": "Một nghi lễ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_C"
+                  },
+                  "feedback": "Như các bước trong một lễ hội mừng xuân."
+                }
+              ],
+              "feedback": "Đọc tranh theo một hướng có thể biến một khung cảnh tĩnh thành một câu chuyện.",
+              "context_trigger": {
+                "condition": "Người dùng hỏi về thứ tự đọc tranh",
+                "context": [
+                  "C2"
+                ]
+              },
+              "id": "Q3C.1"
+            },
+            "Q3C.2_A": {
+              "text": "Nhớ lại một mùa xuân đáng nhớ của bạn, cảm giác ấy có giống khu vườn trong tranh không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, rất giống",
+                  "feedback": "Cảm giác cây cối đâm chồi, lòng người nhẹ nhõm."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, nhưng không mơ màng như vậy",
+                  "feedback": "Mùa xuân ngoài đời thường thực tế hơn."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa nghĩ tới",
+                  "feedback": "Có lẽ giờ nghĩ lại, bạn sẽ thấy bức tranh gần mình hơn."
+                }
+              ],
+              "feedback": "Liên hệ bản thân làm một bức tranh hơn năm trăm năm trở nên gần gũi.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "id": "Q3C.2_A"
+            },
+            "Q3C.2_B": {
+              "text": "Nếu đây là câu chuyện tình yêu, bạn nghĩ nó kết thúc thế nào ở đầu bên trái?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Hạnh phúc",
+                  "feedback": "Khu vườn yên bình cho thấy một kết thúc êm đẹp."
+                },
+                {
+                  "id": "B",
+                  "label": "Chưa kết thúc",
+                  "feedback": "Chàng trai quay lưng, câu chuyện còn bỏ ngỏ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không đoán được",
+                  "feedback": "Một bức tranh không có cốt truyện thì kết thúc cũng mở."
+                }
+              ],
+              "feedback": "Đặt kết thúc cho một câu chuyện không có lời là cách mình viết tiếp bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.3"
+              },
+              "id": "Q3C.2_B"
+            },
+            "Q3C.2_C": {
+              "text": "Nếu đây là một nghi lễ mừng xuân, bạn nghĩ ai là người chủ trì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Người phụ nữ áo đỏ",
+                  "feedback": "Bà đứng ở giữa, như người dẫn dắt nghi lễ."
+                },
+                {
+                  "id": "B",
+                  "label": "Cô gái váy hoa",
+                  "feedback": "Cô mang hoa tới cho mọi người."
+                },
+                {
+                  "id": "C",
+                  "label": "Không ai cả",
+                  "feedback": "Mỗi người tự góp một phần vào lễ hội."
+                }
+              ],
+              "feedback": "Đọc tranh như một nghi lễ giúp thấy vai trò của từng nhân vật.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về trang phục như lễ hội",
+                "context": [
+                  "C10"
+                ]
+              },
+              "id": "Q3C.2_C"
+            },
+            "Q3C.3": {
+              "text": "Bạn thử nhìn lại bức tranh với câu chuyện ấy trong đầu. Chi tiết nào khiến bạn nghĩ nhiều nhất?",
+              "input_type": "free_text",
+              "feedback": "Mình ghi lại suy nghĩ của bạn, nó là cách đọc bức tranh của riêng bạn.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "id": "Q3C.3"
+            },
+            "Q3C.6": {
+              "text": "Bạn đã đọc bức tranh như một dòng chảy. Khi nghĩ về điều ấy, cảm nhận của bạn về bức tranh có thay đổi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bức tranh trở nên rõ nghĩa hơn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Khi các nhân vật nối với nhau, bức tranh có thêm một lớp nghĩa."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình thấy nó sống động hơn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Một khu vườn tĩnh giờ đã có thời gian trôi."
+                },
+                {
+                  "id": "C",
+                  "label": "Cảm nhận vẫn như cũ",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Cảm nhận ban đầu của bạn đứng vững sau khi nhìn kỹ."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình muốn nhìn lại nhóm bên phải",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2C"
+                  },
+                  "feedback": "Mình cùng quay lại cơn gió và cô gái váy hoa nhé."
+                }
+              ],
+              "feedback": "Đọc tranh như một dòng chảy thường làm nó trọn vẹn hơn.",
+              "id": "Q3C.6"
+            }
+          }
+        },
+        "BRANCH_3D": {
+          "id": "BRANCH_3D",
+          "title": "Kiến thức hội họa và bối cảnh lịch sử",
+          "entry_question": "Q3D.1",
+          "questions": {
+            "Q3D.1": {
+              "text": "Bên cạnh những gì mắt thấy, bức tranh nào cũng có câu chuyện riêng phía sau. Bạn muốn tìm hiểu điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bức tranh kể chuyện gì?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_A"
+                  },
+                  "context": [
+                    "C1",
+                    "C12"
+                  ]
+                },
+                {
+                  "id": "B",
+                  "label": "Các nhân vật là ai?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_B"
+                  },
+                  "context": [
+                    "C2",
+                    "C3"
+                  ]
+                },
+                {
+                  "id": "C",
+                  "label": "Người phụ nữ áo đỏ và em bé có cánh?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_C"
+                  },
+                  "context": [
+                    "C4",
+                    "C6"
+                  ]
+                },
+                {
+                  "id": "D",
+                  "label": "Ba thiếu nữ và chàng trai là ai?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_D"
+                  },
+                  "context": [
+                    "C5",
+                    "C7"
+                  ]
+                },
+                {
+                  "id": "E",
+                  "label": "Khu vườn có những loài cây nào?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_E"
+                  },
+                  "context": [
+                    "C8",
+                    "C9"
+                  ]
+                },
+                {
+                  "id": "F",
+                  "label": "Trang phục các nhân vật nói gì?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_F"
+                  },
+                  "context": [
+                    "C10"
+                  ]
+                },
+                {
+                  "id": "G",
+                  "label": "Ai đặt vẽ, bức tranh ở đâu?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_G"
+                  },
+                  "context": [
+                    "C11"
+                  ]
+                },
+                {
+                  "id": "H",
+                  "label": "Mình muốn tìm hiểu một vấn đề khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.F"
+                  },
+                  "feedback": "Bạn cứ hỏi điều bạn tò mò nhé."
+                }
+              ],
+              "max_options_exception": true,
+              "feedback": "Mình kể thêm từng phần nhé, bạn chọn điều bạn tò mò nhất.",
+              "id": "Q3D.1"
+            },
+            "Q3D.2_A": {
+              "text": "Một bức tranh không có cốt truyện chung lại là một trong những bức được tranh luận nhiều nhất. Bạn thấy điều đó thú vị không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất thú vị",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Không có đáp án nên ai cũng có thể góp một cách hiểu."
+                },
+                {
+                  "id": "B",
+                  "label": "Hơi khó chịu",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Muốn biết chắc mà không thể biết là cảm giác rất thật."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình thích cảm nhận hơn giải thích",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Với bạn, cái đẹp đã đủ."
+                }
+              ],
+              "feedback": "Có những bức tranh sống lâu chính nhờ những câu hỏi chưa có lời đáp.",
+              "id": "Q3D.2_A"
+            },
+            "Q3D.2_B": {
+              "text": "Biết thứ tự các nhân vật từ phải sang trái, bạn có muốn nhìn lại câu chuyện biến đổi ở bên phải không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2C"
+                  },
+                  "feedback": "Mình cùng quay lại cơn gió và cô gái váy hoa nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Mình cùng xem thêm nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Mình cùng nhìn lại cả hành trình nhé."
+                }
+              ],
+              "feedback": "Biết tên gọi giúp mình nhìn lại tranh với con mắt mới.",
+              "id": "Q3D.2_B"
+            },
+            "Q3D.2_C": {
+              "text": "Một nữ thần tình yêu mặc áo kín như phụ nữ đã kết hôn. Bạn thấy điều đó có bất ngờ không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, mình tưởng bà sẽ khác",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Nữ thần tình yêu thường được vẽ rất khác, như trong 'Sự ra đời của thần Vệ Nữ'."
+                },
+                {
+                  "id": "B",
+                  "label": "Không, rất hợp với khu vườn",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Một nữ thần chủ trì hôn nhân hợp với không khí trang nghiêm."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn nhìn lại bà",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Mình cùng quay lại người phụ nữ áo đỏ nhé."
+                }
+              ],
+              "feedback": "Cùng một nhân vật có thể mang những vai rất khác trong những bức tranh khác.",
+              "id": "Q3D.2_C"
+            },
+            "Q3D.2_D": {
+              "text": "Ba thiếu nữ có thể là Khoái lạc, Trinh khiết và Vẻ đẹp, và chàng trai là thần của tháng Năm. Bạn thấy những tên gọi ấy có hợp với những gì bạn thấy không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất hợp",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Những tên gọi làm rõ thêm điều mắt đã thấy."
+                },
+                {
+                  "id": "B",
+                  "label": "Chưa chắc",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Những tên gọi ấy vẫn còn bị tranh cãi."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình có câu hỏi khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Mình cùng xem thêm nhé."
+                }
+              ],
+              "feedback": "Tên gọi là một cách đọc, không phải cách duy nhất.",
+              "id": "Q3D.2_D"
+            },
+            "Q3D.2_E": {
+              "text": "Khoảng năm trăm loài cây được nhận ra trong tranh. Bạn thấy điều đó nói gì về họa sĩ?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất tỉ mỉ",
+                  "feedback": "Một sự quan sát thiên nhiên đáng kinh ngạc."
+                },
+                {
+                  "id": "B",
+                  "label": "Yêu thiên nhiên",
+                  "feedback": "Chỉ người yêu cây cỏ mới vẽ kỹ như vậy."
+                },
+                {
+                  "id": "C",
+                  "label": "Muốn khoe tài",
+                  "feedback": "Một khu vườn như vậy cũng là màn trình diễn kỹ năng."
+                }
+              ],
+              "feedback": "Sự tỉ mỉ trong chi tiết nhỏ thường cho thấy tình yêu của người vẽ.",
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "id": "Q3D.2_E"
+            },
+            "Q3D.2_F": {
+              "text": "Trang phục giống đồ hóa trang lễ hội của Florence thời ấy. Bạn có muốn nhìn lại các bộ trang phục không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2B"
+                  },
+                  "feedback": "Mình cùng quay lại ba thiếu nữ múa nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Mình cùng xem thêm nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Mình cùng nhìn lại cả hành trình nhé."
+                }
+              ],
+              "feedback": "Trang phục là cầu nối giữa thần thoại và đời sống thật của người thời ấy.",
+              "id": "Q3D.2_F"
+            },
+            "Q3D.2_G": {
+              "text": "Bức tranh ở Florence, cạnh 'Sự ra đời của thần Vệ Nữ'. Bạn có muốn so sánh hai bức tranh không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, rất muốn",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Hai bức tranh của cùng một họa sĩ luôn đáng để đặt cạnh nhau."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tập trung vào bức này",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Nhìn kỹ một bức tranh là cách tốt nhất để hiểu nó."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình có câu hỏi khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Mình cùng xem thêm nhé."
+                }
+              ],
+              "feedback": "Đặt hai bức tranh cạnh nhau giúp thấy rõ hơn phong cách của họa sĩ.",
+              "id": "Q3D.2_G"
+            },
+            "Q3D.F": {
+              "text": "Mình cùng bạn tìm hiểu thêm nhé. Bạn muốn biết điều gì về bức tranh? Hãy nhập câu hỏi của bạn.",
+              "input_type": "free_text",
+              "feedback": "Mình sẽ trả lời dựa trên những gì đã biết về bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3D.1"
+              },
+              "id": "Q3D.F"
+            }
+          }
+        },
+        "BRANCH_3E": {
+          "id": "BRANCH_3E",
+          "title": "Tìm hiểu, cân nhắc góc nhìn khác",
+          "entry_question": "Q3E.1",
+          "questions": {
+            "Q3E.1": {
+              "text": "Bạn đã có một cách hiểu của riêng mình về bức tranh. Bạn có muốn thử nhìn nó theo một hướng khác không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Mình cùng thử một hướng nhìn mới nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn giữ cách hiểu hiện tại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Cách hiểu của bạn đã có những chi tiết trên tranh làm điểm tựa."
+                },
+                {
+                  "id": "C",
+                  "label": "Kiểm tra xem cách hiểu của mình có cơ sở không",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_C"
+                  },
+                  "feedback": "Mình cùng xem cách hiểu ấy dựa vào đâu nhé."
+                }
+              ],
+              "feedback": "Thử một góc nhìn khác không có nghĩa là bỏ cách nhìn của mình.",
+              "id": "Q3E.1"
+            },
+            "Q3E.2_A": {
+              "text": "Đổi góc nhìn đôi khi chỉ cần bắt đầu từ một nhân vật khác. Bạn muốn thử nhìn lại khu vườn qua mắt ai?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Qua mắt cơn gió",
+                  "feedback": "Nhìn từ đó, khu vườn là nơi mình vừa thổi sự sống vào."
+                },
+                {
+                  "id": "B",
+                  "label": "Qua mắt em bé có cánh",
+                  "feedback": "Nhìn từ đó, mọi người đều là đích ngắm của tình yêu."
+                },
+                {
+                  "id": "C",
+                  "label": "Qua mắt chàng trai",
+                  "feedback": "Nhìn từ đó, khu vườn là thứ mình phải bảo vệ."
+                },
+                {
+                  "id": "D",
+                  "label": "Qua mắt một bông hoa",
+                  "feedback": "Nhìn từ đó, mọi người đều là những vị khách đi ngang qua."
+                }
+              ],
+              "feedback": "Đổi người kể thường đổi cả câu chuyện.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_A"
+              },
+              "id": "Q3E.2_A"
+            },
+            "Q3E.3_A": {
+              "text": "Bạn vừa thử nhìn khu vườn qua mắt một người khác. Khi nhìn như vậy, cảm nhận của bạn có thay đổi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, khác hẳn",
+                  "feedback": "Một người kể khác đã cho bạn một khu vườn khác."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, một chút",
+                  "feedback": "Một chút thay đổi cũng là dấu hiệu bạn đã thật sự nhìn lại."
+                },
+                {
+                  "id": "C",
+                  "label": "Không thay đổi",
+                  "feedback": "Cách hiểu của bạn đứng vững dù nhìn từ hướng khác."
+                }
+              ],
+              "feedback": "Thử một góc nhìn mới luôn để lại một điều gì đó.",
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "id": "Q3E.3_A"
+            },
+            "Q3E.2_C": {
+              "text": "Một cách hiểu thường được dựng lên từ nhiều nguồn. Bạn nghĩ nhận định của mình dựa nhiều nhất vào đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Những gì mình thấy trong tranh",
+                  "feedback": "Dựa vào những gì nhìn thấy là cách hiểu có điểm tựa rõ nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Cảm xúc của riêng mình",
+                  "feedback": "Cảm xúc riêng cũng là một nguồn hiểu tranh rất thật."
+                },
+                {
+                  "id": "C",
+                  "label": "Thông tin mình đã đọc",
+                  "feedback": "Thông tin giúp mình nhìn rõ hơn những gì có trên tranh."
+                },
+                {
+                  "id": "D",
+                  "label": "Kết hợp tất cả",
+                  "feedback": "Kết hợp nhiều nguồn thường cho một cách hiểu vững nhất."
+                }
+              ],
+              "feedback": "Biết mình hiểu dựa vào đâu giúp mình tự tin hơn với cách hiểu ấy.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_C"
+              },
+              "id": "Q3E.2_C"
+            },
+            "Q3E.3_C": {
+              "text": "Mình thử đặt cách hiểu của bạn trước một câu hỏi nhỏ nhé. Có chi tiết nào trong tranh có thể khiến bạn nghĩ khác đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Mình cùng thử nhìn từ chi tiết ấy nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Không",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Cách hiểu của bạn đã đi qua được câu hỏi này."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn tìm hiểu thêm thông tin về bức tranh",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  },
+                  "feedback": "Mình cùng xem câu chuyện phía sau bức tranh nhé."
+                }
+              ],
+              "feedback": "Tự đặt câu hỏi cho cách hiểu của mình là một cách nhìn tranh rất tỉnh táo.",
+              "id": "Q3E.3_C"
+            }
+          }
+        }
+      }
+    },
+    "STAGE_4": {
+      "id": "STAGE_4",
+      "name": "REFLECTION & REVISIT",
+      "entry_question": "Q4.1",
+      "questions": {
+        "Q4.1": {
+          "id": "Q4.1",
+          "text": "Chúng mình đã cùng đi một chặng khá dài với bức tranh này. Sau khi quan sát và khám phá, ấn tượng đầu tiên của bạn có thay đổi không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, thay đổi đáng kể",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_A"
+              },
+              "feedback": "Một thay đổi đáng kể cho thấy việc nhìn chậm đã mở ra điều mới cho bạn."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng chỉ một phần",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_B"
+              },
+              "feedback": "Một phần thay đổi, phần còn lại vẫn giữ, đó là cách cảm nhận thường lớn lên."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn giữ nguyên",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_C"
+              },
+              "feedback": "Ấn tượng ban đầu của bạn đứng vững sau cả hành trình, giờ nó còn có thêm những chi tiết làm điểm tựa."
+            },
+            {
+              "id": "D",
+              "label": "Mình có thêm nhiều cảm nhận mới",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_D"
+              },
+              "feedback": "Thêm nhiều cảm nhận mới nghĩa là bức tranh với bạn giờ đã có nhiều lớp hơn."
+            },
+            {
+              "id": "E",
+              "label": "Mình vẫn chưa có kết luận",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_E"
+              },
+              "feedback": "Chưa có kết luận là một trạng thái rất trung thực trước một bức tranh nhiều nghĩa như thế này."
+            }
+          ],
+          "feedback": "Nhìn lại ấn tượng ban đầu sau cả hành trình là cách thấy rõ mình đã đi được bao xa."
+        },
+        "Q4.2_A": {
+          "id": "Q4.2_A",
+          "text": "Một cách nhìn thay đổi thường bắt đầu từ một khoảnh khắc nào đó trong lúc khám phá. Điều gì đã khiến bạn thay đổi cách nhìn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Một chi tiết trước đây chưa chú ý",
+              "feedback": "Một chi tiết trước đây bỏ qua có thể thay đổi cả bức tranh, và bạn vừa tự trải nghiệm điều đó."
+            },
+            {
+              "id": "B",
+              "label": "Mối liên hệ giữa nhiều chi tiết",
+              "feedback": "Nhận ra mối liên hệ giữa các chi tiết là bước khó nhất của việc đọc tranh."
+            },
+            {
+              "id": "C",
+              "label": "Một cách diễn giải mới",
+              "feedback": "Một cách diễn giải mới cho thấy bạn đã cho phép mình nhìn theo hướng khác."
+            },
+            {
+              "id": "D",
+              "label": "Kiến thức lịch sử",
+              "feedback": "Kiến thức lịch sử đã giúp bạn nhìn bức tranh bằng một con mắt khác."
+            },
+            {
+              "id": "E",
+              "label": "Một câu hỏi khiến mình suy nghĩ lại",
+              "feedback": "Một câu hỏi khiến ta nghĩ lại là món quà của việc trò chuyện."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_A"
+          },
+          "feedback": "Khoảnh khắc thay đổi cách nhìn thường là phần đáng nhớ nhất của hành trình."
+        },
+        "Q4.3_A": {
+          "id": "Q4.3_A",
+          "text": "Mình muốn lưu lại cảm nhận của bạn lúc này. Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input, xác nhận người dùng đã tìm hiểu.",
+          "feedback": "Câu mô tả này là dấu ấn riêng của bạn về bức tranh, mình đã ghi lại."
+        },
+        "Q4.2_B": {
+          "id": "Q4.2_B",
+          "text": "Bạn thử nhìn lại hành trình vừa rồi nhé. Điều gì đã thay đổi trong cách bạn hiểu bức tranh?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình nhận ra nhiều chi tiết hơn",
+              "feedback": "Nhìn ra nhiều chi tiết hơn là kết quả trực tiếp của việc nhìn chậm."
+            },
+            {
+              "id": "B",
+              "label": "Mình có thêm cách giải thích",
+              "feedback": "Có thêm cách giải thích nghĩa là bức tranh với bạn giờ rộng hơn."
+            },
+            {
+              "id": "C",
+              "label": "Mình hiểu rõ hơn cảm nhận ban đầu",
+              "feedback": "Hiểu rõ hơn cảm nhận ban đầu là bạn đã tìm ra lý do cho trực giác của mình."
+            },
+            {
+              "id": "D",
+              "label": "Mình chỉ thay đổi một phần nhỏ",
+              "feedback": "Thay đổi nhỏ cũng là thay đổi, và thường bền hơn."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_B"
+          },
+          "feedback": "Những thay đổi nhỏ trong cách hiểu thường là những thay đổi bền nhất."
+        },
+        "Q4.3_B": {
+          "id": "Q4.3_B",
+          "text": "Trong những gì đã cùng nhìn, có thể có một chi tiết cứ ở lại trong đầu bạn. Chi tiết nào khiến bạn suy nghĩ nhiều nhất?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Người phụ nữ áo đỏ",
+              "feedback": "Người phụ nữ áo đỏ là người chủ khu vườn, và bạn đã dừng lại đúng chỗ ấy."
+            },
+            {
+              "id": "B",
+              "label": "Ba thiếu nữ múa",
+              "feedback": "Điệu múa của ba thiếu nữ là hình ảnh nổi tiếng nhất, bạn đã nhìn nó thật chậm."
+            },
+            {
+              "id": "C",
+              "label": "Gió và váy hoa",
+              "feedback": "Cơn gió và cô gái váy hoa giấu câu chuyện biến đổi, bạn có con mắt tinh tường."
+            },
+            {
+              "id": "D",
+              "label": "Chàng trai bên trái",
+              "feedback": "Chàng trai quay lưng ở rìa tranh là người nhiều người lướt qua."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục, màu sắc và ánh sáng",
+              "feedback": "Bạn nhớ cách khu vườn được dựng lên, như cách nhìn của người họa sĩ."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_B"
+          },
+          "store_as": "selected_detail",
+          "feedback": "Chi tiết ở lại trong đầu bạn là chi tiết đã nói chuyện với bạn nhiều nhất."
+        },
+        "Q4.4_B": {
+          "id": "Q4.4_B",
+          "text": "Nếu chi tiết ấy vẫn khiến bạn tò mò, mình có thể cùng quay lại. Bạn muốn tiếp tục khám phá chi tiết ấy không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "revisit_branch_of_selected_detail"
+              },
+              "feedback": "Mình cùng quay lại chi tiết ấy nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ],
+          "feedback": "Chi tiết khiến bạn tò mò lâu nhất thường là chi tiết đáng quay lại nhất."
+        },
+        "Q4.2_C": {
+          "id": "Q4.2_C",
+          "text": "Cảm nhận ban đầu thường đến rất nhanh, trước cả khi mình kịp giải thích. Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, mình hiểu rõ hơn",
+              "feedback": "Bạn đã tìm được điểm tựa cho trực giác của mình."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng nhận ra những yếu tố khác",
+              "feedback": "Nhìn kỹ hơn giúp bạn thấy cả những yếu tố khác góp vào cảm nhận ấy."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn chỉ là trực giác",
+              "feedback": "Trực giác cũng là một cách hiểu, và nó có giá trị riêng."
+            },
+            {
+              "id": "D",
+              "label": "Mình vẫn chưa chắc",
+              "feedback": "Chưa chắc là một trạng thái rất thật sau một hành trình dài."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_C"
+          },
+          "feedback": "Đi tìm lý do cho trực giác là một cách hiểu chính mình."
+        },
+        "Q4.3_C": {
+          "id": "Q4.3_C",
+          "text": "Mình cùng nghĩ về cảm nhận nói chung một chút nhé. Bạn có nghĩ một cảm nhận cá nhân cần phải có lời giải thích rõ ràng thì mới có giá trị không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "feedback": "Với bạn, lời giải thích giúp cảm nhận trở nên vững vàng hơn."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "feedback": "Với bạn, cảm nhận tự nó đã có giá trị, không cần chứng minh."
+            },
+            {
+              "id": "C",
+              "label": "Tùy trường hợp",
+              "feedback": "Tùy trường hợp: có cảm nhận cần được giải thích để chia sẻ, có cảm nhận chỉ cần được giữ lại cho riêng mình."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_C"
+          },
+          "feedback": "Câu hỏi này không có đáp án đúng, chỉ có cách nghĩ của riêng bạn."
+        },
+        "Q4.4_C": {
+          "id": "Q4.4_C",
+          "text": "Đôi khi một góc nhìn mới giúp mình thấy cả bức tranh theo cách khác hẳn. Bạn có muốn thử nhìn bức tranh từ một góc nhìn hoàn toàn khác không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "open_unexplored_branch_list"
+              },
+              "feedback": "Mình cùng chọn một góc nhìn mới nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ]
+        },
+        "Q4.2_D": {
+          "id": "Q4.2_D",
+          "text": "Bạn đang có khá nhiều cảm nhận mới về bức tranh. Những cảm nhận mới ấy có mâu thuẫn với nhau không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, nhưng mình thấy thú vị",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận mâu thuẫn mà vẫn thú vị cho thấy bức tranh này có nhiều lớp với bạn."
+            },
+            {
+              "id": "B",
+              "label": "Không, chúng bổ sung cho nhau",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận bổ sung cho nhau tạo nên một bức tranh trọn vẹn hơn trong đầu bạn."
+            },
+            {
+              "id": "C",
+              "label": "Có, mình chưa biết kết nối chúng thế nào",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "ai_note": "Những cảm nhận không cần phải là một tổng thể hoàn chỉnh vì có rất nhiều góc nhìn khác nhau mà bạn có thể đồng cảm.",
+              "feedback": "Chưa biết kết nối cũng không sao, có khi để chúng cùng tồn tại là đủ."
+            }
+          ],
+          "feedback": "Nhiều cảm nhận mới là dấu hiệu bạn đã thật sự nhìn kỹ."
+        },
+        "Q4.3_D": {
+          "id": "Q4.3_D",
+          "text": "Có thể vẫn còn một cách hiểu đang khiến bạn tò mò. Có cách diễn giải nào bạn muốn tiếp tục khám phá không?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input",
+          "feedback": "Mình ghi lại cách diễn giải ấy để bạn có thể quay lại sau."
+        },
+        "Q4.2_E": {
+          "id": "Q4.2_E",
+          "text": "Chưa vội kết luận cũng là một cách nhìn tranh rất riêng. Điều gì khiến bạn chưa muốn đưa ra kết luận?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình chưa quan sát đủ",
+              "feedback": "Muốn quan sát thêm là dấu hiệu bạn vẫn còn tò mò với bức tranh."
+            },
+            {
+              "id": "B",
+              "label": "Có nhiều cách hiểu khác nhau",
+              "feedback": "Nhận ra có nhiều cách hiểu khác nhau là một trong những điều quan trọng nhất khi xem tranh."
+            },
+            {
+              "id": "C",
+              "label": "Mình không nghĩ cần có kết luận",
+              "feedback": "Với bạn, bức tranh không cần một kết luận, một quan điểm rất tự do."
+            },
+            {
+              "id": "D",
+              "label": "Một lý do khác",
+              "feedback": "Lý do riêng của bạn là điều đáng tôn trọng."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_E"
+          },
+          "feedback": "Không vội kết luận cũng là một cách xem tranh."
+        },
+        "Q4.3_E": {
+          "id": "Q4.3_E",
+          "text": "Bức tranh vẫn ở đây, và mình có thể quay lại bất cứ phần nào. Bạn muốn quay lại khám phá phần nào?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Người phụ nữ áo đỏ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Mình cùng quay lại người phụ nữ áo đỏ nhé."
+            },
+            {
+              "id": "B",
+              "label": "Ba thiếu nữ múa",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Mình cùng quay lại ba thiếu nữ múa nhé."
+            },
+            {
+              "id": "C",
+              "label": "Gió và váy hoa",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Mình cùng quay lại gió và váy hoa nhé."
+            },
+            {
+              "id": "D",
+              "label": "Chàng trai bên trái",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Mình cùng quay lại chàng trai bên trái nhé."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục, màu sắc và ánh sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Mình cùng quay lại bố cục, màu sắc và ánh sáng nhé."
+            },
+            {
+              "id": "F",
+              "label": "Một chủ đề lịch sử",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_3D"
+              },
+              "feedback": "Mình cùng tìm hiểu câu chuyện phía sau bức tranh nhé."
+            }
+          ],
+          "max_options_exception": true,
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "feedback": "Quay lại một phần đã xem với con mắt mới thường cho thấy điều lần đầu bỏ qua."
+        },
+        "Q4.5": {
+          "id": "Q4.5",
+          "text": "Trước khi kết thúc, mình có một câu hỏi cuối. Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "end",
+            "id": "AUTO_ASSESSMENT"
+          },
+          "purpose": "Free input",
+          "feedback": "Cảm ơn bạn, lời nhắn này là điều quý nhất bạn để lại sau hành trình."
+        }
+      },
+      "revisit_rule": "Sau khi người dùng hoàn thành nhánh được quay lại (revisit), đưa họ về STAGE_4 (Q4.5 nếu đã trả lời Q4.1)."
+    }
+  },
+  "end_nodes": {
+    "AUTO_ASSESSMENT": {
+      "id": "AUTO_ASSESSMENT",
+      "trigger": "Khi người dùng hoàn thành Q4.5 hoặc kết thúc bất kỳ lúc nào.",
+      "status": "draft",
+      "added_by_converter": true,
+      "description": "Kịch bản gốc chỉ ghi 'đánh giá tự động'. Đề xuất: AI tóm tắt hành trình khám phá dựa trên state, KHÔNG kết luận thay người dùng.",
+      "output_fields": [
+        "initial_impression: ấn tượng ban đầu (Q1)",
+        "explored_details: các chi tiết đã khám phá (selected_details)",
+        "interpretations: các cách diễn giải người dùng đã đưa ra",
+        "impression_change: thay đổi so với ấn tượng đầu (Q4.1)",
+        "contexts_viewed: các context đã xem (C1-C8)",
+        "closing_note: lời kết ngắn, mở, mời người dùng quay lại khám phá thêm"
+      ]
+    }
+  }
+}

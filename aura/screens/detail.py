@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import flet as ft
 
+from ..highlight import rich
+
 from ..data import DEFAULT_ID, PAINTINGS
 from ..theme import GLASS, GLASS_EDGE, GLASS_STRONG, BEIGE, BORDER, INK, MUTED, PRIMARY, RADIUS, SURFACE, WHITE
 from ..ui import (H, T, V, body, NAV_PAINTING, nav_bar, cropped_image, icon, kicker, push, screen, top_bar)
@@ -81,7 +83,7 @@ def build(app, q, pid: str = DEFAULT_ID, key: str = "") -> ft.View:
         ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
             bgcolor=GLASS, border=ft.Border.all(1, GLASS_EDGE), border_radius=12, padding=ft.Padding.only(left=12, right=12, top=13, bottom=11.5)),
         V(23),
-        T(d.note, 14, 400, MUTED),
+        rich(d.note, 14, color=MUTED),
         V(12.5),
         T(f"{p.title} · {p.artist} · {p.year}", 11, 500, INK),
         V(12),
