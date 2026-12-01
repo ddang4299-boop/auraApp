@@ -42,7 +42,7 @@
     '#aura-cam video,#aura-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
     '#aura-cam .mirror{transform:scaleX(-1)}',
     '#aura-cam canvas{display:none}#aura-cam.frozen canvas{display:block}',
-    /* khung ngắm: vùng ngoài khung tối đi, 4 góc vàng thở nhẹ, một vệt sáng quét lên xuống */
+    /* khung ngắm: vùng ngoài khung tối đi, 4 góc vàng thở nhẹ (không có vệt quét: người dùng tự bấm chụp) */
     '#aura-cam .frame{position:absolute;left:50%;top:44%;width:var(--fw);height:calc(var(--fw)*1.25);',
     ' transform:translate(-50%,-50%);border-radius:22px;box-shadow:0 0 0 200vmax rgba(14,10,9,.52);transition:opacity .25s}',
     '#aura-cam .c{position:absolute;width:40px;height:40px;border:0 solid #E8A84B;animation:aura-breathe 2.6s ease-in-out infinite}',
@@ -51,11 +51,6 @@
     '#aura-cam .bl{left:-3px;bottom:-3px;border-left-width:4px;border-bottom-width:4px;border-bottom-left-radius:24px;--dx:-3px;--dy:3px}',
     '#aura-cam .br{right:-3px;bottom:-3px;border-right-width:4px;border-bottom-width:4px;border-bottom-right-radius:24px;--dx:3px;--dy:3px}',
     '@keyframes aura-breathe{0%,100%{transform:translate(0,0)}50%{transform:translate(var(--dx),var(--dy))}}',
-    '#aura-cam .sweep{position:absolute;inset:0;animation:aura-sweep 2.8s ease-in-out infinite alternate;pointer-events:none}',
-    '#aura-cam .sweep b{position:absolute;left:9%;right:9%;top:50%;height:2px;border-radius:2px;',
-    ' background:linear-gradient(90deg,rgba(232,168,75,0),#F3C77A 50%,rgba(232,168,75,0));box-shadow:0 0 14px 3px rgba(232,168,75,.45)}',
-    '@keyframes aura-sweep{from{transform:translateY(-42%)}to{transform:translateY(42%)}}',
-    '#aura-cam:not(.live) .sweep{display:none}',
     /* thanh trên */
     '#aura-cam .top{position:absolute;left:0;right:0;top:0;padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between}',
     '#aura-cam .rbtn{width:44px;height:44px;border-radius:22px;border:0;padding:0;margin:0;background:rgba(20,15,13,.5);color:#fff;',
@@ -104,14 +99,13 @@
     '#aura-cam .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}',
     '#aura-cam .flash.go{animation:aura-flash .34s ease-out}',
     '@keyframes aura-flash{0%{opacity:.8}100%{opacity:0}}',
-    '@media (prefers-reduced-motion:reduce){#aura-cam .c,#aura-cam .sweep{animation:none}#aura-cam .sweep b{top:50%}}'
+    '@media (prefers-reduced-motion:reduce){#aura-cam .c{animation:none}}'
   ].join('\n');
 
   var HTML = [
     '<video playsinline muted autoplay></video>',
     '<canvas></canvas>',
-    '<div class="frame" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>',
-    '<div class="sweep"><b></b></div></div>',
+    '<div class="frame" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i></div>',
     '<div class="top"><button type="button" class="rbtn x" aria-label="Đóng khung quét">' + ICON_X + '</button>',
     '<div class="title">Quét tranh</div><div class="rsp"></div></div>',
     '<div class="hint" aria-live="polite"></div>',
