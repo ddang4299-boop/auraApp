@@ -94,6 +94,21 @@ def stage4(brief: dict, q43b_feedback: list[str]) -> dict:
     return st
 
 
+def keep_review(out: Path, script: dict) -> bool:
+    """Dựng lại kịch bản thì giữ những gì không do file nội dung sinh ra: trạng thái duyệt (meta.status /
+    meta.reviewed) và khối meta.artwork (dữ kiện viết tay + tọa độ, do `python -m Chatbot.sync_artwork` quản lý).
+    Trả về True nếu kịch bản đang ở trạng thái đã duyệt."""
+    if out.exists():
+        old = (json.loads(out.read_text(encoding="utf-8")).get("meta") or {})
+        for k in ("status", "reviewed"):
+            if k in old:
+                script["meta"][k] = old[k]
+        if old.get("artwork"):
+            from Chatbot.sync_artwork import _with_artwork
+            script["meta"] = _with_artwork(script["meta"], old["artwork"])
+    return script["meta"].get("status") == "approved"
+
+
 def finish(builder_file: str, brief: dict, s1: dict, branches: dict, cross: list, st4: dict, sims: int = 500):
     ms = _mod("make_script")
     qa = _mod("qa_script")
@@ -133,8 +148,9 @@ def finish(builder_file: str, brief: dict, s1: dict, branches: dict, cross: list
     script = ms.assemble(pid, painting, brief, blocks, ref)
     script["meta"]["generated_by"] = "Claude, viết theo khuôn chung content/templates/script_template.json (tools/script_kit.py)"
     out = folder / "script.json"
+    approved = keep_review(out, script)
     out.write_text(json.dumps(script, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (folder / "brief.json").write_text(json.dumps({**brief, "approved": False}, ensure_ascii=False, indent=2) + "\n",
+    (folder / "brief.json").write_text(json.dumps({**brief, "approved": approved}, ensure_ascii=False, indent=2) + "\n",
                                        encoding="utf-8")
     rep = qa.run_one(out, sims, 0, None)
     qa.print_report(rep, True)

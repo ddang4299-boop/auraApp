@@ -1,43 +1,44 @@
 # Báo cáo đợt 1: 20 tranh Phục Hưng, giao diện mới
 
-Mọi nội dung mới đều ở trạng thái **nháp** (`status: "draft"`). App bình thường không hiện nội dung nháp; nhóm duyệt xong mới bật lên.
+Cập nhật 2026-12-03: **19 tranh đã duyệt và hiện trong app**, mỗi tranh có kịch bản chatbot riêng. Chỉ còn tranh 20 chưa tải được.
 
 ## 1. Tiến độ từng tranh
 
 | # | Tranh (thư mục) | Thông tin tranh | Kịch bản chatbot | Ghi chú |
 |---|---|---|---|---|
-| 1–5 | mona-lisa, arnolfini, madonna-pinks, red-turban, st-jerome | đã duyệt | đã duyệt | giữ nguyên, Mona Lisa không đổi một byte |
-| 6 | leal-souvenir | đã duyệt | nháp, 118 câu | QA 0 lỗi |
-| 7 | birth-of-venus | nháp | nháp, 111 câu / 390 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 8 | last-supper | nháp | nháp, 107 câu / 366 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 9 | the-ambassadors | nháp | nháp, 101 câu / 335 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 10 | creation-of-adam | nháp | nháp, 98 câu / 329 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 11 | school-of-athens | nháp | nháp, 100 câu / 329 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 12 | lady-with-an-ermine | nháp | nháp, 99 câu / 326 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 13 | primavera | nháp | nháp, 101 câu / 332 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 14 | netherlandish-proverbs | nháp | nháp, 98 câu / 321 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 15 | sistine-madonna | nháp | nháp, 97 câu / 321 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 16 | madonna-rolin | nháp | nháp, 96 câu / 320 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 17 | virgin-of-the-rocks | nháp | nháp, 96 câu / 320 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 18 | holy-trinity | nháp | nháp, 95 câu / 320 lựa chọn | QA 0 lỗi 0 cảnh báo |
-| 19 | flagellation-of-christ | nháp | nháp, 97 câu / 321 lựa chọn | QA 0 lỗi 0 cảnh báo |
+| 1–5 | mona-lisa, arnolfini, madonna-pinks, red-turban, st-jerome | đã duyệt | đã duyệt | giữ nguyên |
+| 6 | leal-souvenir | đã duyệt | đã duyệt, 119 câu | QA 0 lỗi 0 cảnh báo |
+| 7 | birth-of-venus | đã duyệt | đã duyệt, 114 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 8 | last-supper | đã duyệt | đã duyệt, 110 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 9 | the-ambassadors | đã duyệt | đã duyệt, 104 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 10 | creation-of-adam | đã duyệt | đã duyệt, 101 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 11 | school-of-athens | đã duyệt | đã duyệt, 103 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 12 | lady-with-an-ermine | đã duyệt | đã duyệt, 102 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 13 | primavera | đã duyệt | đã duyệt, 104 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 14 | netherlandish-proverbs | đã duyệt | đã duyệt, 101 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 15 | sistine-madonna | đã duyệt | đã duyệt, 100 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 16 | madonna-rolin | đã duyệt | đã duyệt, 100 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 17 | virgin-of-the-rocks | đã duyệt | đã duyệt, 99 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 18 | holy-trinity | đã duyệt | đã duyệt, 99 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
+| 19 | flagellation-of-christ | đã duyệt | đã duyệt, 101 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
 | 20 | hunters-in-the-snow | chưa có | chưa có | chưa tải được, xem mục 3 |
 
-**Tổng:** 19/20 tranh đã có đủ thông tin và kịch bản. Chạy `python tools/qa_script.py` cho cả 19 kịch bản: tất cả ĐẠT, 0 lỗi. 13 kịch bản mới không còn cảnh báo nào; các cảnh báo còn lại thuộc 4 kịch bản cũ viết tay (arnolfini, madonna-pinks, red-turban, st-jerome), nội dung các kịch bản ấy không bị đụng tới.
+**Tổng:** 19/20 tranh đã duyệt (`python tools/check_content.py`: 19 ✓, mọi kịch bản QA đạt).
 
 Mỗi kịch bản mới:
-- Đi theo đúng luồng của Mona Lisa và Thánh Jerome: 4 chặng, các nhánh 2A–2E và 3A–3E, câu hỏi nối giữa các nhánh, thẻ tư liệu.
-- Có 11–12 thẻ tư liệu. Mỗi thẻ ghi nguồn; những ý còn tranh cãi được đánh dấu `contested`.
-- Đã chạy 500 lượt mô phỏng: 100% lượt đi tới kết thúc, không có lượt nào bị kẹt.
+- Lấy Mona Lisa và Thánh Jerome làm mẫu về **cách hỏi** (4 chặng, nhánh 2A–2E và 3A–3E, câu hỏi nối giữa các nhánh, thẻ tư liệu), nội dung viết riêng cho từng tranh.
+- Có 11–12 thẻ tư liệu, mỗi thẻ ghi nguồn; ý còn tranh cãi được đánh dấu `contested`.
+- 500 lượt mô phỏng: 100% đi tới kết thúc, không lượt nào kẹt. Phản hồi trung bình 75–90 ký tự, ngang Mona Lisa.
+- `meta.artwork` có đủ dữ kiện viết tay: tên gốc, năm sinh–mất họa sĩ, chất liệu, kích thước, số kiểm kê, đặc điểm nhận diện. Tranh Flagellation chưa xác minh được số kiểm kê của bảo tàng Urbino. Bích họa không có số kiểm kê riêng.
+- Nhận diện bằng camera: thử với ảnh giả lập chụp nghiêng, mờ, nén JPEG thì nhận đúng cả 19/19.
 
-Thư mục mỗi tranh có `build_script.py`. Đó là file nguồn để sửa: sửa câu chữ trong file, rồi chạy `python content/paintings/<id>/build_script.py` để dựng lại `script.json` và chạy QA.
+Thư mục mỗi tranh có `build_script.py` (riêng Léal là `build_leal.py`). Đây là file nguồn để sửa: sửa câu chữ trong file, rồi chạy `python content/paintings/<id>/build_script.py` để dựng lại `script.json` và chạy QA. Dựng lại vẫn **giữ trạng thái đã duyệt và khối `meta.artwork`**. Sau đó chạy `python -m Chatbot.sync_artwork` nếu có sửa toạ độ trong `painting.json`.
 
-## 2. Việc cần nhóm kiểm tra
+## 2. Việc nhóm nên xem lại
 
-1. **Đọc lại kịch bản**, nhất là các thẻ tư liệu (`brief.json`): đối chiếu với `sources.json`.
-2. **virgin-of-the-rocks** là bản ở **Louvre**: thiên thần chỉ tay, không có vầng hào quang. Bản ở London khác bản này.
-3. **Toạ độ chi tiết và điểm chạm** của 13 tranh mới là tôi tự ước lượng khi xem ảnh. Mở app với chế độ hiện nháp rồi bấm thử từng số.
-4. Phần phản hồi trong kịch bản mới đang ngắn hơn Mona Lisa (trung bình khoảng 60 ký tự so với 90). Đợt sau sẽ làm dày lên.
+1. **virgin-of-the-rocks** là bản ở **Louvre**: thiên thần chỉ tay, không có vầng hào quang. Bản ở London khác bản này.
+2. **Toạ độ chi tiết và điểm chạm** đã được soát trên ảnh. Nên bấm thử thêm trên điện thoại thật.
+3. Mỗi tranh mới có 2 câu quiz (`quiz` trong `painting.json`). Léal và 5 tranh cũ chưa có quiz.
 
 ## 3. Lệnh cần chạy
 
@@ -47,15 +48,12 @@ python tools/crawl_paintings.py fetch --qids Q500985 --id hunters-in-the-snow
 
 # Kiểm tra toàn bộ nội dung + thu nhỏ ảnh vào assets/
 python tools/check_content.py
-
-# Xem app có cả tranh nháp
-$env:AURA_SHOW_DRAFTS = "1"; flet run main.py
 ```
 
-**Duyệt một tranh:**
-1. Trong `painting.json`, đổi `"status": "draft"` thành `"approved"`.
-2. Với kịch bản: mở `script.json` và đặt `meta.reviewed = true`.
-3. Chạy `python tools/make_script.py install <id>`. Lệnh này chỉ chạy được khi QA không có lỗi.
+**Duyệt một tranh mới:**
+1. Với kịch bản: mở `script.json` và đặt `meta.reviewed = true`.
+2. Chạy `python tools/make_script.py install <id>`. Lệnh này chỉ chạy được khi QA không có lỗi, và tự đổi `painting.json` sang `approved`.
+3. Chạy `python -m Chatbot.sync_artwork` và `python -m aura.vision` (dữ liệu nhận diện camera).
 
 ## 4. Giao diện (đã ghi vào máy)
 
@@ -78,7 +76,6 @@ $env:AURA_SHOW_DRAFTS = "1"; flet run main.py
 
 ## 5. Còn tồn đọng
 
-- Xoá thư mục cũ `Chatbot/scripts/` sau khi thử app xong, vì nội dung đã chuyển sang `content/paintings/`.
-- Mã kịch bản đã đổi tên theo thư mục, nên cuộc trò chuyện đang dở trên trình duyệt sẽ bắt đầu lại một lần.
+- Tranh 20 (hunters-in-the-snow) chưa tải được.
 - `aura/topics.py` (chủ đề Hỏi Aura) vẫn viết cứng trong code, chưa chuyển sang `content/`.
-- `chat_branches` trong `painting.json` của tranh mới chưa có; sẽ thêm khi kịch bản được duyệt.
+- Kịch bản đã dựng lại nên mã kịch bản đổi: cuộc trò chuyện đang dở về các tranh này trên trình duyệt sẽ bắt đầu lại một lần.

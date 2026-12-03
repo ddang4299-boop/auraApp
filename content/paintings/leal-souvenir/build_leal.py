@@ -774,5 +774,12 @@ blocks = {
 script = ms.assemble("leal-souvenir", painting, brief, blocks, REF)
 script["meta"]["generated_by"] = "Claude, viết tay theo luồng Mona_Lisa / Landscape_with_St_Jerome"
 out = ROOT / "content/paintings/leal-souvenir/script.json"
+if out.exists():                                   # dựng lại thì giữ trạng thái duyệt và khối meta.artwork
+    _old = json.loads(out.read_text(encoding="utf-8")).get("meta") or {}
+    script["meta"].update({k: _old[k] for k in ("status", "reviewed") if k in _old})
+    if _old.get("artwork"):
+        sys.path.insert(0, str(ROOT))
+        from Chatbot.sync_artwork import _with_artwork
+        script["meta"] = _with_artwork(script["meta"], _old["artwork"])
 out.write_text(json.dumps(script, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print("đã ghi", out)
