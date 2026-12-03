@@ -145,7 +145,7 @@ def _question_block(app, p: Painting, st: QuizState, i: int, qq: QuizQuestion, n
             kind = "none"
         out.append(_option(opt, kind, on_click=None if graded else (lambda e, k=k: pick(i, k))))
     if retry:
-        hint = "Chưa đúng lần này. Cùng nhìn kỹ chiếc gương nhé." if qq.why_crop else \
+        hint = "Chưa đúng lần này. Cùng nhìn kỹ chi tiết trong ảnh nhé." if qq.why_crop else \
             "Chưa đúng lần này. Cùng đọc lại gợi ý nhé."
         out += [V(13.5), T(hint, 12, 400, PRIMARY)]
         out += [V(13.5), _why(app, p, qq)]

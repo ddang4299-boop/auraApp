@@ -6,8 +6,8 @@ Cập nhật 2026-12-03: **19 tranh đã duyệt và hiện trong app**, mỗi t
 
 | # | Tranh (thư mục) | Thông tin tranh | Kịch bản chatbot | Ghi chú |
 |---|---|---|---|---|
-| 1–5 | mona-lisa, arnolfini, madonna-pinks, red-turban, st-jerome | đã duyệt | đã duyệt | giữ nguyên |
-| 6 | leal-souvenir | đã duyệt | đã duyệt, 119 câu | QA 0 lỗi 0 cảnh báo |
+| 1–5 | mona-lisa, arnolfini, madonna-pinks, red-turban, st-jerome | đã duyệt | đã duyệt | giữ nguyên kịch bản, 2 câu quiz |
+| 6 | leal-souvenir | đã duyệt | đã duyệt, 119 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
 | 7 | birth-of-venus | đã duyệt | đã duyệt, 114 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
 | 8 | last-supper | đã duyệt | đã duyệt, 110 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
 | 9 | the-ambassadors | đã duyệt | đã duyệt, 104 câu | QA 0 lỗi 0 cảnh báo, 2 câu quiz |
@@ -38,7 +38,7 @@ Thư mục mỗi tranh có `build_script.py` (riêng Léal là `build_leal.py`).
 
 1. **virgin-of-the-rocks** là bản ở **Louvre**: thiên thần chỉ tay, không có vầng hào quang. Bản ở London khác bản này.
 2. **Toạ độ chi tiết và điểm chạm** đã được soát trên ảnh. Nên bấm thử thêm trên điện thoại thật.
-3. Mỗi tranh mới có 2 câu quiz (`quiz` trong `painting.json`). Léal và 5 tranh cũ chưa có quiz.
+3. Cả 19 tranh đều có 2 câu quiz (`quiz` trong `painting.json`); câu nào có `why_crop` thì phần "Vì sao?" hiện vùng ảnh minh hoạ (khung khoảng 1,9 : 1, giữ mép trên).
 
 ## 3. Lệnh cần chạy
 
