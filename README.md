@@ -34,11 +34,15 @@ Chạy app trên máy chủ Render (miễn phí), key AI giữ trên máy chủ:
 
 ```
 main.py                 Điểm khởi chạy
+content/                TOÀN BỘ nội dung (thêm tranh, sửa bài viết không cần sửa code; xem docs/CONTENT.md)
+  paintings/<id>/       Mỗi bức tranh một thư mục: painting.json, image.jpg, script.json (kịch bản chatbot)...
+  explore/              Trang Khám phá: page.json, periods/timeline/concepts/facts.json, images/
 aura/
   theme.py              Màu, font, kích thước (lấy từ bản thiết kế)
   ui.py                 Component dùng chung: chữ, nút, chip, thẻ, top bar, thanh điều hướng nổi
-  data.py               Nội dung 5 bức tranh: thông tin, chi tiết, quiz, câu hỏi nhanh dưới ô chat
-  topics.py             Nội dung trang Khám phá: thời kỳ, mốc thời gian, khái niệm
+  content.py            Phần dùng chung khi đọc content/: đường dẫn, JSON, đưa ảnh sang assets/
+  data.py               Đọc content/paintings/: thông tin tranh, chi tiết, quiz, câu hỏi nhanh dưới ô chat
+  topics.py             Đọc content/explore/: thời kỳ, mốc thời gian, khái niệm, "Bạn có biết?"
   socratic.py           Interface hội thoại (AuraTurn...) + kịch bản mẫu dự phòng + lưu/đọc lịch sử chat
   auth.py               Đăng nhập Google (OAuth 2.0 + PKCE)
   vision.py             Scan: nhận diện tranh trong ảnh chụp bằng điểm đặc trưng (OpenCV SIFT + RANSAC)
@@ -64,7 +68,7 @@ aura/
 Chatbot/                Chatbot Socrates chạy theo kịch bản JSON
   aura_adapter.py       Cầu nối chatbot với màn chat (AuraChatbotEngine)
   engine.py, hub.py     Bộ máy chạy kịch bản, chọn tranh
-  generic.py            Hội thoại Socrates có AI cho tranh chưa có kịch bản JSON (lộ trình dựng từ data.py)
+  generic.py            Hội thoại Socrates có AI cho tranh chưa có kịch bản JSON (lộ trình dựng từ painting.json)
   journey.py            Tạm dừng / tiếp tục giữa chừng và đánh giá ngầm 5 tiêu chí (dùng chung cho 2 engine)
   general.py            Hỏi Aura: hỏi đáp mở + nhận diện tranh từ mô tả (kiểm lại với Kho tranh)
   qa.py                 Trả lời câu hỏi gõ tay dựa trên tư liệu của tranh (RAG) rồi bắc cầu về câu đang hỏi
@@ -73,15 +77,20 @@ Chatbot/                Chatbot Socrates chạy theo kịch bản JSON
   cli_demo.py           Chat thử chatbot ngay trong terminal
   doctor.py             Kiểm tra key và model dùng được
   build_hints.py        Sinh sẵn gợi ý cho từng câu hỏi trong kịch bản
-  scripts/              Kịch bản: mỗi tranh một file <Tên_tranh>.json
-assets/                 Font, icon (Lucide), ảnh tranh, trang khung bản web (index.html)
+  sync_artwork.py       Chép tọa độ, tên, ảnh từ painting.json vào meta.artwork của kịch bản
+assets/                 Font, icon (Lucide), logo, trang khung bản web (index.html)
   aura-scan.js          Khung quét tranh trực tiếp của bản web (camera + khung ngắm + Thư viện ảnh)
   fonts/web/            Font rút gọn (Latin + tiếng Việt) app thực sự dùng; font gốc ở fonts/
-  images/home/thumb/    Ảnh minh hoạ thu nhỏ cho các thẻ nhỏ; ảnh gốc ở images/home/
+  paintings/, explore/  Bản ảnh thu nhỏ do tools/check_content.py tạo từ ảnh trong content/ (không sửa tay)
 tools/
-  optimize_assets.py    Tạo lại ảnh thu nhỏ, logo màn chờ, font rút gọn (chạy khi thay ảnh/font)
+  check_content.py      Kiểm tra cả content/ trước khi đưa lên + tạo ảnh thu nhỏ (chạy sau mỗi lần sửa nội dung)
+  crawl_paintings.py    Lấy dữ liệu + ảnh tranh mới (Wikidata, Wikipedia, bảo tàng)
+  make_script.py, qa_script.py   Dựng và kiểm thử kịch bản chatbot cho tranh mới
+  optimize_assets.py    Tạo lại logo màn chờ, font rút gọn (chạy khi thay logo/font)
 tests/                  Kiểm thử luồng đăng nhập OAuth
 docs/
+  CONTENT.md            Cách lưu nội dung, thêm tranh, sửa trang Khám phá
+  SCRIPT_SPEC.md        Cấu trúc kịch bản chatbot (script.json)
   DEPLOY.md             Hướng dẫn đưa app lên Render
   BAO_CAO.md            Báo cáo quá trình xây dựng giao diện
 render.yaml             Cấu hình máy chủ Render
@@ -115,7 +124,7 @@ Thanh điều hướng nổi (dạng viên thuốc): **Khám phá** · **Kho tra
   "Có phải bức này không?", không nhận ra thì gợi ý quét lại. Người mới thấy bong bóng nhỏ "Quét tranh ngay"
   phía trên nút; bấm vào là tắt hẳn. Cách nhận diện: `aura/vision.py` "nhớ" sẵn khoảng 1.500 điểm đặc trưng
   của mỗi bức (SIFT, ở 3 mức nét), ghép với điểm trong ảnh chụp rồi kiểm tra hình học bằng RANSAC. Không cần
-  huấn luyện model, thêm tranh vào `data.py` là Scan nhận được. Ảnh gửi lên máy chủ, nhận diện xong xoá ngay.
+  huấn luyện model, thêm tranh vào `content/paintings/` là Scan nhận được (chạy `python -m aura.vision` để tính sẵn). Ảnh gửi lên máy chủ, nhận diện xong xoá ngay.
 - Hỏi Aura: hỏi về thời Phục Hưng hay bất kỳ bức tranh nào; tả một bức tranh thì AURA đoán tên, bức nào có
   trong Kho tranh thì hiện thẻ có nút mở thẳng bức đó.
 - Trang của mỗi bức tranh có nút trò chuyện về bức đó và liên kết tới phần Tư liệu.
@@ -129,16 +138,14 @@ Lần đầu mở app có hướng dẫn 4 bước (Tiếp theo / Quay lại / B
 
 `main.py` dùng `AuraChatbotEngine` (`Chatbot/aura_adapter.py`):
 
-- Tranh có kịch bản trong `Chatbot/scripts/` chạy bằng chatbot của nhóm. Tên file khớp với `id`
-  của tranh trong `aura/data.py`, không phân biệt hoa thường và dấu `-`/`_`
-  (ví dụ `mona-lisa` ↔ `Mona_Lisa.json`).
-- Tranh chưa có kịch bản (hiện là 4 tranh của National Gallery) dùng `Chatbot/generic.py`: lộ trình
+- Tranh có kịch bản `content/paintings/<id>/script.json` (đã duyệt) chạy bằng chatbot của nhóm.
+- Tranh chưa có kịch bản (hoặc kịch bản còn là bản nháp) dùng `Chatbot/generic.py`: lộ trình
   ấn tượng đầu → từng điểm nhìn → chuyện phía sau → suy ngẫm, dựng từ dữ liệu tranh. Câu gõ tự do được
   trả lời theo 3 bước: bàn thẳng vào ý người xem, thêm một thông tin thật từ tư liệu, rồi một câu hỏi
   gợi mở mới dẫn về lộ trình. Thông tin ngoài tư liệu được gắn nhãn "Kiến thức chung"; con số không
   có trong tư liệu (kích thước, tuổi...) thì không đoán. Không có AI vẫn chạy bằng lời viết sẵn.
-- Muốn đính kèm ảnh chi tiết khi hội thoại vào một nhánh, khai báo `chat_branches` của tranh
-  trong `aura/data.py` (ví dụ `"BRANCH_2A": "face"`). Muốn AURA tự mở một ảnh chuyên biệt đúng lúc hỏi một
+- Muốn đính kèm ảnh chi tiết khi hội thoại vào một nhánh, khai báo `chat_branches` trong
+  `painting.json` của tranh (ví dụ `"BRANCH_2A": "face"`). Muốn AURA tự mở một ảnh chuyên biệt đúng lúc hỏi một
   câu, khai báo `chat_focus` (ví dụ Mona Lisa: `Q2A.4_A` che mắt, chỉ để lại vùng khóe miệng
   `(0.35, 0.27, 0.63, 0.36)` kèm huy hiệu "Thí nghiệm thị giác" và nút phóng to; `Q2A.5_A` mở lại cả gương mặt).
 - **Lời phản hồi:** lời dặn AI trong `engine.py` (`SYSTEM`) đặt giọng AURA: người bạn đồng hành ấm áp, xưng
@@ -180,8 +187,7 @@ AuraApp(page, engine=MyEngine())
 
 `AuraTurn` gồm: các đoạn văn, gợi ý trả lời (`Choice`), chặng hiện tại (0–3:
 Ấn tượng đầu → Tách chi tiết → Đối thoại → Mở rộng), ảnh chi tiết đính kèm, thẻ tổng kết, dòng nguồn.
-`ScriptedSocraticEngine` là kịch bản **dự phòng** dựng từ dữ liệu tranh, dùng cho tranh chưa có
-file JSON trong `Chatbot/scripts/`.
+`ScriptedSocraticEngine` là kịch bản **dự phòng** dựng từ dữ liệu tranh, dùng khi không nạp được chatbot.
 
 **Khi có JSON hội thoại + engine đọc JSON:** viết một lớp adapter nhỏ gọi engine đó trong
 `start()`/`reply()` rồi chuyển kết quả sang `AuraTurn` (đoạn văn → `paragraphs`, lựa chọn → `choices`,
@@ -207,8 +213,8 @@ Nếu chưa có khoá, app hiện hộp thoại hướng dẫn kèm nút **Dùng
 ## Bản web nhẹ và nhanh
 
 - Ảnh minh hoạ ở thẻ nhỏ, logo màn chờ và font đều dùng bản rút gọn (trang chủ tải ảnh ít hơn ~43%,
-  font ít hơn ~59%). Thay ảnh trong `assets/images/` hoặc font trong `assets/fonts/` thì chạy
-  `python tools/optimize_assets.py` để tạo lại.
+  font ít hơn ~59%). Thay ảnh trong `content/` thì chạy `python tools/check_content.py`; thay logo trong
+  `assets/images/` hoặc font trong `assets/fonts/` thì chạy `python tools/optimize_assets.py`.
 - Lúc mới mở, bản web đôi khi báo bề rộng tạm (~164px): app chờ bề rộng thật (tối đa 1,5 giây) rồi mới
   dựng màn, nên mỗi lần mở chỉ dựng một lần (máy chủ miễn phí 0,1 CPU, dựng hai lần mất thêm ~1 giây).
 - Máy chủ Render nén sẵn các file lớn của Flutter (Brotli), không cần nén thêm trong app.

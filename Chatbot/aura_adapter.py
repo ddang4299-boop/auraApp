@@ -7,7 +7,7 @@ App chỉ làm việc với interface `SocraticEngine` trong aura/socratic.py:
     async reply(painting, history, user_text)    -> AuraTurn
 
 Lớp `AuraChatbotEngine` dưới đây cài đặt đúng hai hàm đó:
-  - Tranh có kịch bản trong Chatbot/scripts/ (khớp theo id, vd "mona-lisa" <-> Mona_Lisa.json)
+  - Tranh có kịch bản content/paintings/<id>/script.json (id kịch bản = id tranh)
     thì chạy bằng Engine của nhóm.
   - Tranh chưa có kịch bản thì dùng engine dự phòng (kịch bản mẫu ScriptedSocraticEngine),
     nên các tranh khác vẫn chat được như cũ.

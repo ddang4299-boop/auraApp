@@ -21,7 +21,7 @@ def main(page: ft.Page):
         # đặt kích thước cửa sổ khi chạy
         page.window.width = 402 + 16
         page.window.height = 874
-    # Tranh có kịch bản trong Chatbot/scripts/ chạy bằng chatbot của nhóm,
+    # Tranh có kịch bản (content/paintings/<id>/script.json) chạy bằng chatbot của nhóm,
     # tranh khác dùng kịch bản mẫu trong aura/socratic.py.
     AuraApp(page, engine=AuraChatbotEngine())
 

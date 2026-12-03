@@ -9,15 +9,11 @@ import datetime
 
 from ..data import ALL_PAINTINGS, Painting
 from ..theme import INK, MUTED, PRIMARY, WHITE
-from ..topics import (ALL, CONCEPTS, CONCEPTS_ON_HOME, FACTS, INTRO, PERIODS, TIMELINE,
-                      TIMELINE_HIGHLIGHTS, Topic)
+from ..topics import (ALL, CONCEPTS, CONCEPTS_HOME, FACTS, HEADLINE, INTRO, PERIODS, SECTIONS, SUBTITLE,
+                      TIMELINE, TIMELINE_HIGHLIGHTS, Topic)
 from ..ui import (H, T, V, avatar, body, NAV_HOME, nav_bar, bottom_sheet, card, cropped_image, divider, logo,
                   icon, kicker, primary_button, screen)
 from .topics import concept_grid, more_button, thumb
-
-# Vùng ảnh cho mục "Câu hỏi hôm nay" (tranh nào không có ở đây thì dùng chi tiết đầu tiên của tranh)
-QUESTION_CROPS = {"mona-lisa": (0.0, 0.12, 1.0, 0.54)}      # gương mặt Mona Lisa
-
 
 def painting_of_the_day(today: datetime.date | None = None) -> Painting:
     """Mỗi ngày một bức trong kho (xoay vòng), không gán cứng một tranh."""
@@ -26,10 +22,8 @@ def painting_of_the_day(today: datetime.date | None = None) -> Painting:
 
 
 def _question_crop(p: Painting) -> tuple:
-    if p.id in QUESTION_CROPS:
-        return QUESTION_CROPS[p.id]
-    d = next(iter(p.details.values()), None)
-    return d.crop if d else (0.0, 0.1, 1.0, 0.6)
+    """Vùng ảnh cho mục "Câu hỏi hôm nay": "crops.teaser" trong painting.json, không có thì chi tiết đầu tiên."""
+    return p.crop_for("teaser", (0.0, 0.1, 1.0, 0.6))
 ON_WINE = "#F3E6E8"                          # chữ phụ trên nền đỏ rượu
 
 
@@ -69,14 +63,21 @@ def _periods(app) -> ft.Control:
                 padding=ft.Padding.only(left=12, right=12, top=2, bottom=2))
 
 
+def _year(label: str) -> str:
+    """Năm trong nhãn ("Khoảng 1455" -> "1455"); nhãn không có năm thì giữ nguyên."""
+    m = re.search(r"\d{4}", label)
+    return m.group(0) if m else label
+
+
 def _timeline_banner(app) -> ft.Control:
     """Khối nổi bật "1300 – 1600": vài mốc tiêu biểu + nút xem toàn bộ dòng thời gian."""
     rows: list[ft.Control] = []
+    sec = SECTIONS["event"]
     picks: list[Topic] = [ALL[k] for k in TIMELINE_HIGHLIGHTS]
     for i, t in enumerate(picks):
         last = i == len(picks) - 1
         rows.append(ft.Container(ft.Row([
-            ft.Container(T(re.search(r"\d{4}", t.label).group(0), 12, 600, PRIMARY, lh=1.0),
+            ft.Container(T(_year(t.label), 12, 600, PRIMARY, lh=1.0),
                          width=56, height=28, bgcolor=WHITE,
                          border_radius=14, alignment=ft.Alignment.CENTER),
             H(12),
@@ -89,12 +90,11 @@ def _timeline_banner(app) -> ft.Control:
             border=None if last else ft.Border.only(bottom=ft.BorderSide(1, "#8E4A57")),
             on_click=lambda e, t=t: app.go(f"/topic/{t.id}")))
     return ft.Container(ft.Column([
-        T("DÒNG THỜI GIAN", 10, 400, ON_WINE, ls=1.4),
+        T(sec.title.upper(), 10, 400, ON_WINE, ls=1.4),
         V(6),
-        T("1300 – 1600", 40, 400, WHITE, serif=True, lh=1.1),
+        T(sec.range, 40, 400, WHITE, serif=True, lh=1.1),
         V(6),
-        T("Ba thế kỷ con người học cách nhìn lại thế giới: từ Petrarch đến Caravaggio.",
-          13, 400, ON_WINE),
+        T(sec.summary, 13, 400, ON_WINE),
         V(10),
         *rows,
         V(14),
@@ -118,13 +118,8 @@ def _fact(app, title: str, short: str, more: str) -> ft.Control:
 
 def build(app, q) -> ft.View:
     cw = app.content_width
-    facts = ft.Row([H(24)] + [x for f in FACTS for x in (_fact(app, *f), H(12))] + [H(12)],
-                   spacing=0, scroll=ft.ScrollMode.HIDDEN,
-                   vertical_alignment=ft.CrossAxisAlignment.START)
-    facts.data = "bleed"
-    rest = len(CONCEPTS) - CONCEPTS_ON_HOME
     day = painting_of_the_day()
-    content = body([
+    top: list[ft.Control] = [
         V(7.5),
         ft.Row([
             logo(36),
@@ -132,9 +127,9 @@ def build(app, q) -> ft.View:
             avatar(app.profile, 38, on_click=lambda e: app.go("/settings")),
         ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
         V(31),
-        T("Phục Hưng:\nkhi con người học\ncách nhìn lại thế giới.", 35, serif=True),
+        T(HEADLINE, 35, serif=True),
         V(15),
-        T("Khám phá thời kỳ nghệ thuật trở lại với con người, không gian và ánh sáng.", 14, 400, MUTED),
+        T(SUBTITLE, 14, 400, MUTED),
         V(13.5),
         primary_button("Vào kho tranh", lambda e: app.go("/gallery"), leading="book-open"),
         V(21.5),
@@ -148,27 +143,31 @@ def build(app, q) -> ft.View:
         T(f"{day.artist} · Chi tiết từ {day.title}", 11, 400, MUTED),
         V(25.5),
         divider(),
-        V(21.5),
-        T(INTRO[0], 21, serif=True),
-        V(15.5),
-        _intro(app),
-        V(26),
-        _timeline_banner(app),
-        V(26),
-        T("Ba chặng của Phục Hưng", 21, serif=True),
-        V(15.5),
-        _periods(app),
-        V(26),
-        ft.Row([T("Khái niệm chính", 21, serif=True, expand=True),
-                ft.Container(T("Xem tất cả", 12, 600, PRIMARY), on_click=lambda e: app.go("/concepts"))],
-               spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-        V(15.5),
-        concept_grid(app, CONCEPTS[:CONCEPTS_ON_HOME], cw),
-        V(14),
-        more_button(f"Xem thêm {rest} khái niệm", lambda e: app.go("/concepts")),
-        V(26),
-        T("Bạn có biết?", 21, serif=True),
-        V(15.5),
-        facts,
-    ], bottom=24.5)
+    ]
+    # Các khối nội dung lấy từ content/explore/: khối nào trống (file lỗi / chưa có mục) thì bỏ qua
+    blocks: list[list[ft.Control]] = []
+    if INTRO[0] or INTRO[1]:
+        blocks.append([T(INTRO[0], 21, serif=True), V(15.5), _intro(app)])
+    if TIMELINE:
+        blocks.append([_timeline_banner(app)])
+    if PERIODS:
+        blocks.append([T(SECTIONS["period"].title, 21, serif=True), V(15.5), _periods(app)])
+    if CONCEPTS:
+        rest = len(CONCEPTS) - len(CONCEPTS_HOME)
+        blocks.append([
+            ft.Row([T(SECTIONS["concept"].title, 21, serif=True, expand=True),
+                    ft.Container(T("Xem tất cả", 12, 600, PRIMARY), on_click=lambda e: app.go("/concepts"))],
+                   spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            V(15.5),
+            concept_grid(app, CONCEPTS_HOME, cw),
+            *([V(14), more_button(f"Xem thêm {rest} khái niệm", lambda e: app.go("/concepts"))] if rest > 0 else []),
+        ])
+    if FACTS:
+        facts = ft.Row([H(24)] + [x for f in FACTS for x in (_fact(app, *f), H(12))] + [H(12)],
+                       spacing=0, scroll=ft.ScrollMode.HIDDEN,
+                       vertical_alignment=ft.CrossAxisAlignment.START)
+        facts.data = "bleed"
+        blocks.append([T(SECTIONS["fact"].title, 21, serif=True), V(15.5), facts])
+    content = body(top + [x for i, b in enumerate(blocks) for x in [V(21.5 if i == 0 else 26), *b]],
+                   bottom=24.5)
     return screen("/home", content, nav=nav_bar(app, NAV_HOME, hint=True))

@@ -4,7 +4,7 @@ Thư viện kịch bản: không hard-code tên tranh.
 Nguồn kịch bản (theo thứ tự ưu tiên):
   1. content/paintings/<id>/script.json   (mỗi tranh một thư mục; id kịch bản = tên thư mục = id tranh)
      Bỏ qua kịch bản có meta.status = "draft" (đặt AURA_SHOW_DRAFTS=1 để chạy thử bản nháp).
-  2. folder scripts/ kiểu cũ (Chatbot/scripts/*.json), chỉ dùng cho tranh chưa có script.json ở trên.
+  2. folder scripts/ kiểu cũ (vd Chatbot/scripts/*.json, đã bỏ), nếu còn: chỉ dùng cho tranh chưa có script.json.
 Thêm tranh mới = thêm thư mục content/paintings/<id>/ có script.json, không cần sửa code.
 Tranh nào lỗi cấu trúc sẽ bị báo lý do chứ không làm sập app.
 """
@@ -29,6 +29,22 @@ CONTENT_DIR = Path(os.getenv("AURA_CONTENT_DIR") or ROOT / "content" / "painting
 SHOW_DRAFTS = os.getenv("AURA_SHOW_DRAFTS") == "1"
 NOT_SCRIPTS = {"painting.json", "brief.json", "brief.llm.json", "sources.json", "qa_report.json", "crawl_log.json"}
 EXIT_Q = "Q2.F"  # câu hỏi chuyển Stage 2 -> 3, mọi kịch bản phải có
+
+
+def painting_settings(script_path: Union[str, Path]) -> dict:
+    """Cấu hình chatbot RIÊNG của một bức: mục "chatbot" trong painting.json nằm cạnh script.json.
+    Không có file / không có mục -> {} (engine tự suy ra từ chủ đề các mục tư liệu). Xem docs/CONTENT.md.
+    Để ở painting.json chứ không ở script.json: sửa cấu hình không đổi kịch bản, nên không làm mất các cuộc
+    trò chuyện người dùng đã lưu."""
+    pj = Path(script_path).parent / "painting.json"
+    try:
+        d = json.loads(pj.read_text(encoding="utf-8")).get("chatbot") or {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+    if not isinstance(d, dict):
+        return {}
+    # chỉ nhận danh sách chữ (viết nhầm "sfumato" thay vì ["sfumato"] thì bỏ qua, tools/check_content.py sẽ báo)
+    return {k: [x for x in v if isinstance(x, str) and x.strip()] for k, v in d.items() if isinstance(v, list)}
 
 
 def norm(s: str) -> str:

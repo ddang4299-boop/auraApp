@@ -3,15 +3,12 @@ from __future__ import annotations
 
 import flet as ft
 
-from ..data import MONA_LISA
+from ..data import DEFAULT_PAINTING
 from ..theme import MUTED
 from ..ui import T, V, body, cropped_image, logo, primary_button, screen, text_link
 
-WELCOME_CROP = (0.0, 0.08, 1.0, 0.59)       # gương mặt và vai của Mona Lisa
-
-
 def welcome(app, q) -> ft.View:
-    p = MONA_LISA
+    p = DEFAULT_PAINTING                       # vùng ảnh: "crops.welcome" trong painting.json
     cw = app.content_width
     content = body([
         V(25),
@@ -19,7 +16,7 @@ def welcome(app, q) -> ft.View:
         V(13.5),
         T("Mỗi bức tranh, một câu chuyện.", 27, serif=True),
         V(27.5),
-        cropped_image(p.image, p.aspect, cw, 270, WELCOME_CROP, on_click=lambda e: app.go("/home")),
+        cropped_image(p.image, p.aspect, cw, 270, p.crop_for("welcome"), on_click=lambda e: app.go("/home")),
         V(6.5),
         T(f"{p.artist} · {p.year} · {p.museum}", 10, 400, MUTED),
         V(21.5),

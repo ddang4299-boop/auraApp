@@ -1,11 +1,13 @@
 """
-Đồng bộ khối meta.artwork (dữ liệu nhận diện tác phẩm + mọi vùng zoom/crop) của từng kịch bản với aura/data.py.
+Đồng bộ khối meta.artwork (dữ liệu nhận diện tác phẩm + mọi vùng zoom/crop) của từng kịch bản với painting.json.
 
     python -m Chatbot.sync_artwork            # ghi lại meta.artwork của mọi kịch bản có tranh tương ứng trong app
     python -m Chatbot.sync_artwork --check    # chỉ báo kịch bản nào đang lệch (không ghi), thoát mã 1 nếu có
 
-aura/data.py là nguồn duy nhất của tọa độ (details, chat_crop, chat_focus, hotspots) và tên/ảnh tranh: sửa tọa độ
-ở đó rồi chạy lệnh này. Các dữ kiện viết tay trong JSON (title_original, artist_dates, medium, dimensions_cm,
+content/paintings/<id>/painting.json (đọc qua aura/data.py) là nguồn duy nhất của tọa độ (details, chat_crop,
+chat_focus, hotspots) và tên/ảnh tranh: sửa tọa độ ở đó rồi chạy lệnh này.
+Đường dẫn ảnh (image.file) chỉ để tham khảo: chỉ khác đường dẫn thì vẫn tính là khớp, không ghi lại kịch bản
+(ghi lại kịch bản đổi dấu vân tay của nó, làm mất các cuộc trò chuyện người dùng đã lưu về bức tranh đó). Các dữ kiện viết tay trong JSON (title_original, artist_dates, medium, dimensions_cm,
 inventory, visual_signature) được giữ nguyên. Quy ước tọa độ: (x0, y0, x1, y1) theo tỉ lệ 0..1 của ảnh gốc,
 gốc ở góc trên-trái.
 """
@@ -50,7 +52,7 @@ def artwork(p, facts: dict) -> dict:
     out.update({
         "museum": p.museum,
         "source_url": p.url,
-        "image": {"file": "assets/" + p.image, "width_px": w, "height_px": h, "aspect": round(w / h, 4),
+        "image": {"file": p.image_source or "assets/" + p.image, "width_px": w, "height_px": h, "aspect": round(w / h, 4),
                   "sha1": hashlib.sha1(path.read_bytes()).hexdigest()},
         "recognition": {
             "method": "SIFT: điểm đặc trưng của ảnh gốc tính sẵn trong aura/scan_refs.npz "
@@ -90,6 +92,15 @@ def _with_artwork(meta: dict, block: dict) -> dict:
     return out
 
 
+def _same(old, new) -> bool:
+    """So hai khối artwork, bỏ qua image.file (chỗ để ảnh có thể đổi mà ảnh không đổi)."""
+    def strip(b):
+        b = json.loads(json.dumps(b or {}))
+        (b.get("image") or {}).pop("file", None)
+        return b
+    return strip(old) == strip(new)
+
+
 def sync(check: bool = False) -> int:
     sys.path.insert(0, str(ROOT))
     from aura.data import ALL_PAINTINGS
@@ -109,19 +120,19 @@ def sync(check: bool = False) -> int:
         if not facts["visual_signature"]:              # khi đã đồng bộ, chữ ký thị giác nằm trong recognition
             facts["visual_signature"] = (old.get("recognition") or {}).get("visual_signature") or []
         block = artwork(p, facts)
-        if data["meta"].get("artwork") == block:
-            print(f"  {info.path.name}: khớp")
+        if _same(data["meta"].get("artwork"), block):
+            print(f"  {info.path.parent.name}/{info.path.name}: khớp")
             continue
         stale += 1
         missing = [k for k in FACT_KEYS if not facts.get(k)]
         note = f" (thiếu dữ kiện viết tay: {', '.join(missing)})" if missing else ""
         if check:
-            print(f"  {info.path.name}: LỆCH so với aura/data.py{note}")
+            print(f"  {info.path.parent.name}/{info.path.name}: LỆCH so với painting.json{note}")
             continue
         data["meta"] = _with_artwork(data["meta"], block)
         text = json.dumps(data, ensure_ascii=False, indent=2) + ("\n" if raw.endswith(("\n", "\r\n")) else "")
         info.path.write_bytes(text.replace("\n", nl).encode("utf-8"))
-        print(f"  {info.path.name}: đã cập nhật{note}")
+        print(f"  {info.path.parent.name}/{info.path.name}: đã cập nhật{note}")
     return stale
 
 

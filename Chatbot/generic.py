@@ -1,4 +1,4 @@
-"""Hội thoại Socrates có AI cho tranh CHƯA có kịch bản JSON riêng (Chatbot/scripts/).
+"""Hội thoại Socrates có AI cho tranh CHƯA có kịch bản JSON riêng (content/paintings/<id>/script.json).
 
 Lộ trình dựng từ dữ liệu tranh trong aura/data.py:
     ấn tượng đầu -> từng "điểm nhìn" (look_points) -> chuyện phía sau (tư liệu) -> suy ngẫm -> kết.
@@ -244,7 +244,10 @@ class PaintingSocratic:
         first = next((e for e in log if int(e.get("i", -1)) == 0), None)
         context_done = any(stage_of(e) == 2 for e in log)
         reflect_done = any(stage_of(e) == 3 for e in log)
-        tech = sum(1 for e in typed if TECH_WORDS.search(e.get("t", ""))) + \
+        own = (getattr(p, "chatbot", None) or {}).get("technique_keywords")
+        own = [w.lower() for w in own if isinstance(w, str) and w] if isinstance(own, list) else []           # từ khoá kỹ thuật riêng của tranh (painting.json)
+        tech = sum(1 for e in typed if TECH_WORDS.search(e.get("t", ""))
+                   or any(w in e.get("t", "").lower() for w in own)) + \
             (1 if first and first.get("t") == FIRST_CHOICES[1] else 0)
         asked = sum(1 for e in typed if e.get("q"))
         low = lambda t: t[:1].lower() + t[1:]                                    # noqa: E731

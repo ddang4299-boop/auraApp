@@ -1,13 +1,14 @@
 """Hướng dẫn cho người dùng mới: hộp thoại 4 bước (hình minh hoạ + lời ngắn), có Tiếp theo / Quay lại / Bỏ qua.
 
 Chỉ hiện ở lần đầu: đã xem hoặc bấm Bỏ qua thì ghi "aura.onboarded" vào bộ nhớ trình duyệt.
-Hình minh hoạ dựng bằng chính ảnh tranh và thành phần giao diện của app (không cần thêm file ảnh).
+Hình minh hoạ dựng bằng chính ảnh tranh và thành phần giao diện của app (không cần thêm file ảnh): tranh mặc định
+(order nhỏ nhất, vùng "crops.onboarding" trong painting.json) và ba bức kế tiếp trong Kho tranh.
 """
 from __future__ import annotations
 
 import flet as ft
 
-from ..data import PAINTINGS
+from ..data import ALL_PAINTINGS, DEFAULT_PAINTING, Painting
 from ..theme import BG, BORDER, INK, MAT_BG, MUTED, PRIMARY, SHADOW_INK, SURFACE, TINT, WHITE, WINE_LIGHT
 from ..ui import H, T, V, cropped_image, icon, kicker
 
@@ -15,8 +16,7 @@ ONBOARD_KEY = "aura.onboarded"
 ILL_W, ILL_H = 264, 150
 
 
-def _thumb(pid: str, w: float, h: float) -> ft.Control:
-    p = PAINTINGS[pid]
+def _thumb(p: Painting, w: float, h: float) -> ft.Control:
     return ft.Container(cropped_image(p.image, p.aspect, w, h, (0, 0, 1, 1), radius=1), padding=4,
                         bgcolor=MAT_BG, border=ft.Border.all(2, "#6B4F3A"),
                         shadow=[ft.BoxShadow(blur_radius=8, offset=ft.Offset(0, 3), color=f"{SHADOW_INK},0.2")])
@@ -30,16 +30,17 @@ def _wall(*controls: ft.Control) -> ft.Container:
 
 
 def _ill_welcome() -> ft.Control:
-    p = PAINTINGS["mona-lisa"]
-    face = ft.Container(cropped_image(p.image, p.aspect, 84, 104, (0.2, 0.08, 0.8, 0.5), radius=1), padding=5,
+    p = DEFAULT_PAINTING
+    face = ft.Container(cropped_image(p.image, p.aspect, 84, 104, p.crop_for("onboarding"), radius=1), padding=5,
                         bgcolor=MAT_BG, border=ft.Border.all(2, "#6B4F3A"),
                         shadow=[ft.BoxShadow(blur_radius=10, offset=ft.Offset(0, 4), color=f"{SHADOW_INK},0.22")])
-    return _wall(ft.Column([face, V(8), T("Mona Lisa · Leonardo da Vinci", 9, 500, MUTED)], spacing=0,
+    return _wall(ft.Column([face, V(8), T(f"{p.title} · {p.artist}", 9, 500, MUTED)], spacing=0,
                            tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER))
 
 
 def _ill_gallery() -> ft.Control:
-    return _wall(_thumb("arnolfini", 52, 72), _thumb("madonna-pinks", 60, 76), _thumb("red-turban", 54, 70))
+    others = [p for p in ALL_PAINTINGS if p is not DEFAULT_PAINTING][:3]
+    return _wall(*[_thumb(p, w, h) for p, (w, h) in zip(others, ((52, 72), (60, 76), (54, 70)))])
 
 
 def _bubble(text: str, user: bool) -> ft.Control:
@@ -64,12 +65,12 @@ def _ill_chat() -> ft.Control:
 
 def _ill_ask() -> ft.Control:
     """Hỏi Aura: tả một bức tranh -> thẻ tranh dẫn thẳng vào Kho tranh; bên dưới là thanh điều hướng mới."""
-    p = PAINTINGS["mona-lisa"]
+    p = DEFAULT_PAINTING
     found = ft.Container(ft.Row([
         ft.Container(cropped_image(p.image, p.aspect, 22, 30, (0, 0, 1, 1), radius=1),
                      border=ft.Border.all(1.5, "#6B4F3A")),
         H(8),
-        ft.Column([T("CÓ TRONG KHO TRANH", 7, 600, PRIMARY, ls=0.8), T("Mona Lisa", 12, serif=True)],
+        ft.Column([T("CÓ TRONG KHO TRANH", 7, 600, PRIMARY, ls=0.8), T(p.title, 12, serif=True, max_lines=1)],
                   spacing=1, tight=True),
         H(10),
         ft.Container(T("Xem tranh", 8.5, 600, WHITE), bgcolor=PRIMARY, border_radius=9,

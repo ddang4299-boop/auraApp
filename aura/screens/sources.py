@@ -1,6 +1,6 @@
 """Màn Tư liệu: kho tư liệu AURA dựa vào khi trả lời về một bức tranh.
 
-Chatbot trả lời theo kiểu RAG: tìm trong các thẻ tư liệu của kịch bản (Chatbot/scripts/*.json) rồi mới
+Chatbot trả lời theo kiểu RAG: tìm trong các thẻ tư liệu của kịch bản (content/paintings/<id>/script.json) rồi mới
 trả lời. Màn này cho người xem thấy chính các thẻ đó, để biết câu trả lời của AURA dựa trên đâu."""
 from __future__ import annotations
 

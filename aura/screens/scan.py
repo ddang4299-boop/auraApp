@@ -22,7 +22,7 @@ import flet as ft
 
 from .. import vision
 from ..app import SCAN_MAX_BYTES
-from ..data import ALL_PAINTINGS, PAINTINGS
+from ..data import ALL_PAINTINGS, DEFAULT_PAINTING, PAINTINGS
 from ..theme import BORDER, GOLD, INK, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE
 from ..topics import FACTS
 from ..ui import (H, NAV_SCAN, T, V, body, compact, glass, icon, kicker, nav_bar, outline_button,
@@ -178,7 +178,7 @@ class _Screen:
         self._rows: list[ft.Container] = []
         self._shown_step = -1
         self._note = T("", 12.5, 400, MUTED, lh=1.4)
-        self._fact_i = int(time.time() // FACT_EVERY) % len(FACTS)
+        self._fact_i = int(time.time() // FACT_EVERY) % max(1, len(FACTS))
         self._fact = ft.AnimatedSwitcher(self._fact_body(), duration=450, reverse_duration=200,
                                          switch_in_curve=ft.AnimationCurve.EASE_OUT,
                                          transition=ft.AnimatedSwitcherTransition.FADE)
@@ -262,7 +262,7 @@ class _Screen:
         w = self.app.content_width - 32
         h = 168
         fw, fh = 112, 136
-        p = PAINTINGS.get("mona-lisa") or ALL_PAINTINGS[0]
+        p = DEFAULT_PAINTING
         finder = ft.Container(ft.Stack([
             ft.Container(_painting_thumb(p, fh - 40, border=3), alignment=ft.Alignment.CENTER, left=0, right=0,
                          top=0, bottom=0),
@@ -391,6 +391,8 @@ class _Screen:
                     pass
 
     def _fact_body(self) -> ft.Control:
+        if not FACTS:                              # content/explore/facts.json trống
+            return ft.Column([], spacing=0, tight=True)
         q, a, _ = FACTS[self._fact_i]
         return ft.Column([T(q, 16, 500, INK, serif=True, lh=1.3), V(4), T(a, 13.5, 400, MUTED, lh=1.45)],
                          spacing=0, tight=True)
@@ -415,7 +417,7 @@ class _Screen:
                 self.update_working()
                 if time.monotonic() - last >= FACT_EVERY:
                     last = time.monotonic()
-                    self._fact_i = (self._fact_i + 1) % len(FACTS)
+                    self._fact_i = (self._fact_i + 1) % max(1, len(FACTS))
                     self._fact.content = self._fact_body()
                     try:
                         self._fact.update()

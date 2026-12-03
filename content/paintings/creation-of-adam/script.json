@@ -27,16 +27,15 @@
       "Tấm áo choàng đỏ có hình gì?"
     ],
     "status": "draft",
-    "generated_by": "Claude, viết theo luồng Mona_Lisa / Landscape_with_St_Jerome (tools/script_kit.py)",
+    "generated_by": "Claude, viết theo khuôn chung content/templates/script_template.json (tools/script_kit.py)",
     "painting_id": "creation-of-adam",
-    "generated_at": "2026-12-02 03:05"
+    "generated_at": "2026-12-02 23:04"
   },
   "general_rules": {
     "options_per_question": "3-5 gợi ý kèm lựa chọn nhập tự do (free input)",
     "options_exceptions": {
-      "Q1": "8 lựa chọn (A-G cảm xúc + H free input) theo kịch bản gốc",
-      "Q2D.1": "6 lựa chọn theo kịch bản gốc",
-      "Q4.3_E": "6 lựa chọn theo kịch bản gốc"
+      "Q1": "Nhiều hơn 5 lựa chọn: các cảm xúc + 'Không có cảm xúc đặc biệt' + 'Cảm nhận khác (free input)'",
+      "Q4.3_E": "Một lựa chọn cho mỗi nhánh Stage 2 + 'Một chủ đề lịch sử'"
     },
     "repeat_avoidance": true,
     "custom_input_handling": "Nếu câu trả lời ngoài options, tạo nhánh xử lý dựa trên nội dung thực tế người dùng nhập",
@@ -121,7 +120,7 @@
     "state_tracking": {
       "answers": "Lưu mọi câu trả lời theo question id để tránh lặp câu hỏi.",
       "explored_branches": "Danh sách nhánh Stage 2 đã khám phá đầy đủ.",
-      "selected_details": "Các chi tiết người dùng đã quan tâm (nụ cười, ánh mắt, bàn tay, ...).",
+      "selected_details": "Các chi tiết người dùng đã quan tâm (các vùng, đồ vật, nhân vật của tranh mà họ đã nhắc tới).",
       "interpretations": "Các cách diễn giải người dùng đã đưa ra (Stage 3).",
       "pending_next": "Nhánh Stage 3 đang chờ khi người dùng ở màn Q2.F.",
       "initial_impression": "Câu trả lời Q1, dùng để so sánh ở Stage 4.",
@@ -136,7 +135,7 @@
       "pending_stage3_branch": "Chuyển tới nhánh Stage 3 đã được lưu ở state.pending_next khi người dùng rời nhánh Stage 2.",
       "q1_1_by_emotion": "Với Q1 = H (free input): xác định cảm xúc chính trong câu trả lời rồi hỏi Q1.1 tương ứng (A-F).",
       "branch_by_detail_in_free_input": "Với Q1 = H (free input): nếu có chi tiết cụ thể, chuyển sang nhánh Stage 2 tương ứng (xem ai_behavior.free_input_keyword_routing).",
-      "revisit_branch_of_selected_detail": "Quay lại nhánh Stage 2 tương ứng chi tiết người dùng vừa chọn (Gương mặt→2A, Đôi bàn tay→2B, Trang phục→2C, Phong cảnh→2D, Bố cục→2E). Sau khi xong nhánh, quay về Stage 4."
+      "revisit_branch_of_selected_detail": "Quay lại nhánh Stage 2 tương ứng chi tiết người dùng vừa chọn (mỗi nhánh 2A–2E là một vùng / khía cạnh của tranh, xem tên nhánh). Sau khi xong nhánh, quay về Stage 4."
     },
     "auto_assessment_ref": "AUTO_ASSESSMENT"
   },
@@ -284,7 +283,7 @@
                 "type": "question",
                 "id": "Q1.1_A"
               },
-              "feedback": "Cảm giác ấy có cơ sở: hai ngón tay gần chạm mà chưa chạm, như một hơi thở bị nín lại."
+              "feedback": "Bạn cảm được sự hồi hộp ấy: hai ngón tay gần chạm mà chưa chạm, như một hơi thở đang bị nín lại."
             },
             {
               "id": "B",
@@ -293,7 +292,7 @@
                 "type": "question",
                 "id": "Q1.1_B"
               },
-              "feedback": "Bên phải là cả một khối người lao tới, áo choàng cuộn, râu tóc bay ngược."
+              "feedback": "Bạn thấy nguồn năng lượng ở bên phải: cả một khối người lao tới, áo choàng cuộn, râu tóc bay ngược."
             },
             {
               "id": "C",
@@ -302,7 +301,7 @@
                 "type": "question",
                 "id": "Q1.1_C"
               },
-              "feedback": "Nhiều người cũng thấy vậy: đây là khoảnh khắc sự sống bắt đầu theo câu chuyện Sáng Thế."
+              "feedback": "Bạn cảm thấy một điều thiêng liêng: hai bàn tay ở giữa như đang trao nhau một điều lớn lao hơn con người."
             },
             {
               "id": "D",
@@ -311,7 +310,7 @@
                 "type": "question",
                 "id": "Q1.1_D"
               },
-              "feedback": "Michelangelo là nhà điêu khắc, và cơ thể trong tranh như được tạc từ đá."
+              "feedback": "Bạn để ý vẻ đẹp của những cơ thể: từng khối cơ tròn đầy, như được tạc từ đá rồi đặt lên trần."
             },
             {
               "id": "E",
@@ -320,7 +319,7 @@
                 "type": "question",
                 "id": "Q1.1_E"
               },
-              "feedback": "Bức tranh này được bắt chước nhiều tới mức ai cũng từng thấy ít nhất hai bàn tay ấy."
+              "feedback": "Bạn thấy bức tranh quen thuộc, nhất là hai bàn tay ở giữa; giờ là lúc thử nhìn chúng như lần đầu."
             },
             {
               "id": "F",
@@ -329,7 +328,7 @@
                 "type": "question",
                 "id": "Q1.1_F"
               },
-              "feedback": "Bạn để ý đúng: giữa hai nhóm là một khoảng trời trống, và người bên trái nằm một mình."
+              "feedback": "Bạn để ý khoảng trời trống giữa hai nhóm, và người đàn ông bên trái đang nằm một mình trên sườn đồi."
             },
             {
               "id": "G",
@@ -338,7 +337,7 @@
                 "type": "question",
                 "id": "Q1.1_G"
               },
-              "feedback": "Chưa có cảm xúc rõ ràng cũng không sao, mình cùng nhìn chậm từng phần nhé."
+              "feedback": "Chưa có cảm xúc rõ ràng cũng là một điểm khởi đầu tốt, mình cùng nhìn chậm từng phần nhé."
             },
             {
               "id": "H",
@@ -364,7 +363,7 @@
                 "type": "branch",
                 "id": "BRANCH_2A"
               },
-              "feedback": "Một khoảng hở nhỏ xíu mà giữ cả bức tranh căng như dây đàn."
+              "feedback": "Bạn dồn mắt vào khoảng hở nhỏ xíu giữa hai đầu ngón tay, chỗ giữ cả bức tranh căng như dây đàn."
             },
             {
               "id": "B",
@@ -373,7 +372,7 @@
                 "type": "branch",
                 "id": "BRANCH_2B"
               },
-              "feedback": "Người nằm ngẩng đầu nhìn sang, như đang chờ đợi."
+              "feedback": "Bạn để ý ánh mắt người nằm: đầu ngẩng lên, mắt hướng sang, như đang chờ một điều sắp tới."
             },
             {
               "id": "C",
@@ -382,7 +381,7 @@
                 "type": "branch",
                 "id": "BRANCH_2C"
               },
-              "feedback": "Cả nhóm như vẫn đang chuyển động, chưa dừng hẳn."
+              "feedback": "Bạn cảm thấy đà lao tới của nhóm bên phải, như cả khối người vẫn đang chuyển động, chưa dừng hẳn."
             },
             {
               "id": "D",
@@ -391,7 +390,7 @@
                 "type": "branch",
                 "id": "BRANCH_2E"
               },
-              "feedback": "Khoảng trống giữa hai nhóm là nơi sự chờ đợi được treo lên.",
+              "feedback": "Bạn nhìn vào khoảng trời trống ở giữa, nơi sự chờ đợi như được treo lên giữa hai nhóm người.",
               "entry_hint": "color_light"
             }
           ],
@@ -410,7 +409,7 @@
                 "type": "branch",
                 "id": "BRANCH_2C"
               },
-              "feedback": "Cánh tay vươn dài, thân người chồm tới: ông lão như vừa bay đến."
+              "feedback": "Bạn thấy năng lượng ở ông lão: cánh tay vươn dài, thân người chồm tới như vừa bay đến."
             },
             {
               "id": "B",
@@ -419,7 +418,7 @@
                 "type": "branch",
                 "id": "BRANCH_2D"
               },
-              "feedback": "Tấm áo đỏ cuộn lại như một cánh buồm căng gió."
+              "feedback": "Bạn để ý khối đỏ cuộn lại như một cánh buồm căng gió, ôm lấy cả nhóm người bên phải."
             },
             {
               "id": "C",
@@ -428,7 +427,7 @@
                 "type": "branch",
                 "id": "BRANCH_2D"
               },
-              "feedback": "Một nhóm người nhỏ quấn quýt quanh ông lão, như bị cuốn theo."
+              "feedback": "Bạn thấy những nhân vật nhỏ quấn quýt quanh ông lão, như bị cuốn theo đà bay của ông."
             },
             {
               "id": "D",
@@ -437,7 +436,7 @@
                 "type": "branch",
                 "id": "BRANCH_2E"
               },
-              "feedback": "Một bên nằm yên, một bên lao tới: sự đối lập làm năng lượng càng rõ."
+              "feedback": "Bạn nhìn ra sự đối lập: một bên nằm yên, một bên lao tới, và chính sự trái ngược làm năng lượng rõ hơn."
             }
           ],
           "feedback": "Mình cùng lần theo dòng năng lượng chạy từ phải sang trái nhé.",
@@ -455,7 +454,7 @@
                 "type": "branch",
                 "id": "BRANCH_2A"
               },
-              "feedback": "Hai bàn tay ở giữa là nơi câu chuyện thiêng liêng diễn ra."
+              "feedback": "Bạn đặt sự thiêng liêng vào hai bàn tay ở giữa, nơi điều quan trọng nhất của bức tranh đang diễn ra."
             },
             {
               "id": "B",
@@ -464,7 +463,7 @@
                 "type": "branch",
                 "id": "BRANCH_2C"
               },
-              "feedback": "Ông lão râu trắng là hình ảnh Thiên Chúa quen thuộc nhất trong nghệ thuật phương Tây."
+              "feedback": "Bạn thấy ông lão râu trắng mang một vẻ uy nghi, như một người cha già quyền năng đang tìm tới."
             },
             {
               "id": "C",
@@ -473,7 +472,7 @@
                 "type": "branch",
                 "id": "BRANCH_2B"
               },
-              "feedback": "Người đàn ông đầu tiên, nằm trên mặt đất, chờ được sống."
+              "feedback": "Bạn chọn người đàn ông bên trái, nằm trên mặt đất trống, như đang chờ được đánh thức."
             },
             {
               "id": "D",
@@ -482,7 +481,7 @@
                 "type": "branch",
                 "id": "BRANCH_2E"
               },
-              "feedback": "Đây là một phần trần nhà nguyện, người xem phải ngước nhìn lên."
+              "feedback": "Bạn nghĩ tới vị trí của bức tranh trên cao, nơi người xem phải ngước nhìn lên như nhìn trời."
             }
           ],
           "feedback": "Mình cùng xem sự thiêng liêng ấy được dựng nên thế nào nhé.",
@@ -500,7 +499,7 @@
                 "type": "branch",
                 "id": "BRANCH_2B"
               },
-              "feedback": "Từng khối cơ trên ngực, bụng, đùi đều được vẽ rõ như đá cẩm thạch."
+              "feedback": "Bạn thấy từng khối cơ trên ngực, bụng, đùi người nằm được vẽ rõ, như đá cẩm thạch được đánh bóng."
             },
             {
               "id": "B",
@@ -509,7 +508,7 @@
                 "type": "branch",
                 "id": "BRANCH_2C"
               },
-              "feedback": "Cánh tay vươn ra căng tràn sức mạnh dù đó là một ông lão."
+              "feedback": "Bạn để ý cánh tay vươn ra của ông lão căng tràn sức mạnh, dù râu tóc ông đã bạc trắng."
             },
             {
               "id": "C",
@@ -518,7 +517,7 @@
                 "type": "branch",
                 "id": "BRANCH_2D"
               },
-              "feedback": "Ngay cả những nhân vật nhỏ cũng có thân hình khỏe khoắn."
+              "feedback": "Bạn để ý ngay cả những nhân vật nhỏ cũng có thân hình khỏe khoắn, tròn đầy."
             },
             {
               "id": "D",
@@ -527,7 +526,7 @@
                 "type": "branch",
                 "id": "BRANCH_2A"
               },
-              "feedback": "Hai bàn tay được vẽ chính xác tới từng đốt ngón."
+              "feedback": "Bạn chọn hai bàn tay, được vẽ kỹ tới từng đốt ngón, từng nếp gấp ở khớp tay."
             }
           ],
           "feedback": "Con mắt của nhà điêu khắc hiện diện trong từng đường nét của bức tranh.",
@@ -545,7 +544,7 @@
                 "type": "branch",
                 "id": "BRANCH_2A"
               },
-              "feedback": "Mình cùng nhìn thật chậm hai bàn tay, như chưa từng thấy."
+              "feedback": "Bạn muốn nhìn chậm hai bàn tay quen thuộc như chưa từng thấy, mình cùng bắt đầu từ đó nhé."
             },
             {
               "id": "B",
@@ -554,7 +553,7 @@
                 "type": "branch",
                 "id": "BRANCH_2D"
               },
-              "feedback": "Nhóm nhân vật nhỏ quanh ông lão hiếm khi được để ý."
+              "feedback": "Bạn chọn phần ít được nhắc tới, mình cùng nhìn nhóm nhân vật nhỏ quanh ông lão nhé."
             },
             {
               "id": "C",
@@ -563,7 +562,7 @@
                 "type": "branch",
                 "id": "BRANCH_2B"
               },
-              "feedback": "Ánh mắt người nằm thường bị lu mờ vì hai bàn tay."
+              "feedback": "Bạn chọn gương mặt người nằm, thứ thường bị hai bàn tay làm lu mờ, mình cùng nhìn kỹ nhé."
             },
             {
               "id": "D",
@@ -572,7 +571,7 @@
                 "type": "branch",
                 "id": "BRANCH_2E"
               },
-              "feedback": "Mình cùng lùi lại nhìn cả khung tranh nhé."
+              "feedback": "Bạn muốn lùi lại nhìn toàn bộ, mình cùng xem bức tranh được chia và sắp xếp thế nào nhé."
             }
           ],
           "feedback": "Nhìn lại một hình ảnh quen thuộc là cách khám phá điều mình tưởng đã biết.",
@@ -590,7 +589,7 @@
                 "type": "branch",
                 "id": "BRANCH_2B"
               },
-              "feedback": "Người bên trái nằm một mình trên sườn đồi trống."
+              "feedback": "Bạn thấy nỗi cô đơn ở người bên trái, nằm một mình trên sườn đồi không có ai bên cạnh."
             },
             {
               "id": "B",
@@ -599,7 +598,7 @@
                 "type": "branch",
                 "id": "BRANCH_2E"
               },
-              "feedback": "Phía dưới người nằm là đất trống, gần như không có cây cỏ.",
+              "feedback": "Bạn để ý mặt đất dưới người nằm trơ trụi, gần như không có một cây cỏ nào.",
               "entry_hint": "color_light"
             },
             {
@@ -609,7 +608,7 @@
                 "type": "branch",
                 "id": "BRANCH_2A"
               },
-              "feedback": "Khoảng cách ấy là nơi cảm giác cô đơn đậm nhất."
+              "feedback": "Bạn thấy khoảng cách giữa hai bàn tay là nơi cảm giác cô đơn đậm nhất, gần mà chưa tới."
             },
             {
               "id": "D",
@@ -618,7 +617,7 @@
                 "type": "branch",
                 "id": "BRANCH_2C"
               },
-              "feedback": "Bên phải đông đúc, bên trái lẻ loi: sự đối lập làm nỗi cô đơn rõ hơn."
+              "feedback": "Bạn nhìn ra sự đối lập: bên phải đông đúc, bên trái lẻ loi, và nỗi cô đơn vì thế càng rõ."
             }
           ],
           "feedback": "Mình cùng lần theo cảm giác ấy trên bức tranh nhé.",
@@ -636,7 +635,7 @@
                 "type": "branch",
                 "id": "BRANCH_2A"
               },
-              "feedback": "Mình cùng nhìn gần hai bàn tay nhé."
+              "feedback": "Bạn chọn đôi bàn tay ở giữa, mình cùng nhìn thật gần hai bàn tay nhé."
             },
             {
               "id": "B",
@@ -645,7 +644,7 @@
                 "type": "branch",
                 "id": "BRANCH_2B"
               },
-              "feedback": "Mình cùng nhìn người đàn ông đang nằm nhé."
+              "feedback": "Bạn chọn người bên trái, mình cùng nhìn người đàn ông đang nằm nhé."
             },
             {
               "id": "C",
@@ -654,7 +653,7 @@
                 "type": "branch",
                 "id": "BRANCH_2C"
               },
-              "feedback": "Mình cùng nhìn ông lão đang bay tới nhé."
+              "feedback": "Bạn chọn người bên phải, mình cùng nhìn ông lão đang bay tới nhé."
             },
             {
               "id": "D",
@@ -663,7 +662,7 @@
                 "type": "branch",
                 "id": "BRANCH_2D"
               },
-              "feedback": "Mình cùng nhìn tấm áo choàng và những nhân vật nhỏ nhé."
+              "feedback": "Bạn chọn khối màu đỏ, mình cùng nhìn tấm áo choàng và những nhân vật nhỏ bên trong nhé."
             },
             {
               "id": "E",
@@ -672,7 +671,7 @@
                 "type": "branch",
                 "id": "BRANCH_2E"
               },
-              "feedback": "Mình cùng lùi lại nhìn cách mọi thứ được sắp xếp nhé."
+              "feedback": "Bạn muốn lùi lại một bước, mình cùng nhìn cách mọi thứ được sắp xếp và tô màu nhé."
             }
           ],
           "feedback": "Bắt đầu từ một phần nhỏ là cách rất tốt để làm quen với một bức tranh.",
@@ -737,7 +736,7 @@
                     "type": "question",
                     "id": "Q2A.2_A"
                   },
-                  "feedback": "Hai đầu ngón tay gần như chạm mà không chạm: một khoảng hở rất nhỏ."
+                  "feedback": "Bạn để ý khoảng hở rất nhỏ: hai đầu ngón tay gần như chạm mà vẫn chưa chạm vào nhau."
                 },
                 {
                   "id": "B",
@@ -746,7 +745,7 @@
                     "type": "question",
                     "id": "Q2A.2_B"
                   },
-                  "feedback": "Một bàn tay duỗi thẳng mạnh mẽ, một bàn tay buông lơi."
+                  "feedback": "Bạn thấy hai bàn tay khác hẳn nhau: một bàn tay duỗi thẳng mạnh mẽ, một bàn tay buông lơi."
                 },
                 {
                   "id": "C",
@@ -755,7 +754,7 @@
                     "type": "question",
                     "id": "Q2A.2_C"
                   },
-                  "feedback": "Hai cánh tay vươn về nhau như hình phản chiếu."
+                  "feedback": "Bạn thấy hai cánh tay vươn về nhau như hình phản chiếu trong gương, cùng một hướng, cùng một độ cao."
                 },
                 {
                   "id": "D",
@@ -764,7 +763,7 @@
                     "type": "question",
                     "id": "Q2A.2_A"
                   },
-                  "feedback": "Hai bàn tay hiện lên trên nền trời nhạt, không có gì che khuất."
+                  "feedback": "Bạn để ý hai bàn tay hiện lên trên nền trời nhạt, không có gì che khuất hay chen vào."
                 }
               ],
               "feedback": "Hai bàn tay là trung tâm nổi tiếng nhất của bức tranh.",
@@ -777,22 +776,22 @@
                 {
                   "id": "A",
                   "label": "Như sắp chạm tới",
-                  "feedback": "Như một khoảnh khắc chỉ còn tích tắc nữa thôi là xảy ra."
+                  "feedback": "Bạn cảm thấy chỉ còn tích tắc nữa thôi là hai ngón tay chạm nhau, như một khoảnh khắc sắp vỡ ra."
                 },
                 {
                   "id": "B",
                   "label": "Như vừa mới rời ra",
-                  "feedback": "Cũng có thể sự sống vừa được trao và hai bàn tay đang rời nhau."
+                  "feedback": "Bạn đọc theo chiều ngược lại: có thể điều gì đó vừa được trao, và hai bàn tay đang rời nhau."
                 },
                 {
                   "id": "C",
                   "label": "Như không bao giờ chạm được",
-                  "feedback": "Một khoảng cách nhỏ mà có thể mãi mãi không vượt qua."
+                  "feedback": "Bạn thấy một khoảng cách nhỏ mà có thể mãi mãi không vượt qua, gần đến thế mà vẫn tách rời."
                 },
                 {
                   "id": "D",
                   "label": "Căng thẳng",
-                  "feedback": "Khoảng hở nhỏ tạo một sức căng như tia điện sắp phóng qua."
+                  "feedback": "Bạn cảm được sức căng của khoảng hở, như có một tia điện sắp phóng qua hai đầu ngón tay."
                 }
               ],
               "feedback": "Khoảng hở ấy được đọc theo nhiều cách, và chính nó làm bức tranh sống mãi.",
@@ -809,23 +808,23 @@
               "id": "Q2A.2_A"
             },
             "Q2A.3_A": {
-              "text": "Mình thử một thí nghiệm: hình dung hai ngón tay chạm hẳn vào nhau. Bức tranh khi ấy sẽ thay đổi thế nào?",
+              "text": "Mình đã phóng to hai đầu ngón tay trên màn hình rồi đó. Giờ mình thử một thí nghiệm: hình dung hai ngón tay chạm hẳn vào nhau. Bức tranh khi ấy sẽ thay đổi thế nào?",
               "input_type": "choice_with_free_input",
               "options": [
                 {
                   "id": "A",
                   "label": "Mất đi sự hồi hộp",
-                  "feedback": "Khi đã chạm, câu chuyện đã xong, không còn gì để chờ đợi."
+                  "feedback": "Bạn thấy khi đã chạm, câu chuyện kết thúc: không còn gì để chờ đợi, sự hồi hộp biến mất."
                 },
                 {
                   "id": "B",
                   "label": "Rõ ràng hơn",
-                  "feedback": "Một cái chạm rõ ràng cho thấy ngay sự sống đã được trao."
+                  "feedback": "Bạn thấy một cái chạm sẽ rõ ràng hơn: người xem biết ngay điều được trao đã tới nơi."
                 },
                 {
                   "id": "C",
                   "label": "Kém thiêng liêng hơn",
-                  "feedback": "Một cái chạm bình thường có thể làm khoảnh khắc trở nên quá đời thường."
+                  "feedback": "Bạn nghĩ một cái chạm bình thường có thể làm khoảnh khắc trở nên quá đời thường."
                 }
               ],
               "feedback": "Thử thay đổi một chi tiết là cách thấy chi tiết ấy quan trọng thế nào.",
@@ -842,22 +841,22 @@
                 {
                   "id": "A",
                   "label": "Khoảnh khắc",
-                  "feedback": "Một khoảnh khắc treo lơ lửng giữa trước và sau."
+                  "feedback": "Bạn gọi nó là “khoảnh khắc”, một thời điểm treo lơ lửng giữa trước và sau."
                 },
                 {
                   "id": "B",
                   "label": "Khoảng cách",
-                  "feedback": "Khoảng cách giữa con người và điều lớn lao hơn mình."
+                  "feedback": "Bạn gọi nó là “khoảng cách”, khoảng giữa con người và điều lớn lao hơn mình."
                 },
                 {
                   "id": "C",
                   "label": "Tia lửa",
-                  "feedback": "Nơi tia lửa sự sống sắp phóng qua."
+                  "feedback": "Bạn gọi nó là “tia lửa”, nơi một điều gì đó sắp phóng qua từ bàn tay này sang bàn tay kia."
                 },
                 {
                   "id": "D",
                   "label": "Lời hứa",
-                  "feedback": "Một lời hứa sắp được thực hiện."
+                  "feedback": "Bạn gọi nó là “lời hứa”, một điều đã định sẵn mà chưa được thực hiện."
                 }
               ],
               "feedback": "Đặt tên cho một chi tiết là cách giữ lại cảm nhận của chính mình.",
@@ -874,17 +873,17 @@
                 {
                   "id": "A",
                   "label": "Một người trao, một người nhận",
-                  "feedback": "Bàn tay chủ động và bàn tay chờ đợi: hai vai trò rất rõ."
+                  "feedback": "Bạn đọc ra hai vai trò: bàn tay chủ động trao, và bàn tay chờ đợi để nhận."
                 },
                 {
                   "id": "B",
                   "label": "Một người mạnh, một người yếu",
-                  "feedback": "Bàn tay căng sức sống và bàn tay chưa có sức lực."
+                  "feedback": "Bạn thấy một bàn tay căng sức sống, một bàn tay như chưa có sức lực để tự giơ lên."
                 },
                 {
                   "id": "C",
                   "label": "Một người muốn, một người do dự",
-                  "feedback": "Bàn tay bên trái như chưa quyết định vươn tới hay không."
+                  "feedback": "Bạn để ý bàn tay bên trái như chưa quyết định vươn tới hay không, ngón tay còn hơi cong."
                 }
               ],
               "feedback": "Hai bàn tay kể câu chuyện của cả hai nhân vật mà không cần gương mặt.",
@@ -907,17 +906,17 @@
                 {
                   "id": "A",
                   "label": "Hai người ngang hàng nhau",
-                  "feedback": "Hai bàn tay cùng mạnh sẽ biến cảnh trao tặng thành một cái bắt tay."
+                  "feedback": "Bạn hình dung hai bàn tay cùng mạnh, và cảnh trao tặng sẽ thành một cái bắt tay ngang hàng."
                 },
                 {
                   "id": "B",
                   "label": "Người nằm không cần được trao gì",
-                  "feedback": "Nếu đã đủ sức, có lẽ người ấy không còn chờ sự sống nữa."
+                  "feedback": "Bạn nghĩ nếu người nằm đã đủ sức, có lẽ người ấy không còn chờ được trao điều gì nữa."
                 },
                 {
                   "id": "C",
                   "label": "Không khác mấy",
-                  "feedback": "Với bạn, khoảng hở vẫn là điều quan trọng nhất."
+                  "feedback": "Bạn thấy khoảng hở vẫn là điều quan trọng nhất, dù bàn tay bên trái mạnh hay yếu."
                 }
               ],
               "feedback": "Sức nặng của một cổ tay có thể thay đổi cả ý nghĩa của câu chuyện.",
@@ -934,17 +933,17 @@
                 {
                   "id": "A",
                   "label": "Hai người giống nhau",
-                  "feedback": "Cánh tay như phản chiếu nhau gợi rằng người này được tạo theo hình ảnh người kia."
+                  "feedback": "Bạn thấy hai người như giống nhau: cánh tay phản chiếu nhau, như người này mang hình ảnh của người kia."
                 },
                 {
                   "id": "B",
                   "label": "Hai người đang tìm về nhau",
-                  "feedback": "Hai cánh tay hướng về nhau như hai nửa của một vòng tròn."
+                  "feedback": "Bạn thấy hai cánh tay như hai nửa của một vòng tròn đang tìm về nhau."
                 },
                 {
                   "id": "C",
                   "label": "Chỉ là để cân đối",
-                  "feedback": "Với bạn, đó là lựa chọn bố cục để bức tranh cân bằng."
+                  "feedback": "Bạn đọc sự giống nhau như một lựa chọn bố cục, để hai bên bức tranh cân với nhau."
                 }
               ],
               "feedback": "Sự lặp lại hình dáng giữa hai nhân vật là một cách nói về mối quan hệ của họ.",
@@ -971,7 +970,7 @@
                     "type": "branch",
                     "id": "BRANCH_3C"
                   },
-                  "feedback": "Chỉ một điểm chạm nhỏ là đủ để trao điều lớn lao nhất."
+                  "feedback": "Bạn thấy sự tinh tế: chỉ một điểm chạm nhỏ là đủ để trao điều lớn lao nhất."
                 },
                 {
                   "id": "B",
@@ -980,7 +979,7 @@
                     "type": "branch",
                     "id": "BRANCH_3C"
                   },
-                  "feedback": "Một hình ảnh mới mẻ khiến người xem nhớ mãi."
+                  "feedback": "Bạn thấy hình ảnh ấy lạ, và chính sự lạ ấy khiến người xem nhớ mãi."
                 },
                 {
                   "id": "C",
@@ -989,7 +988,7 @@
                     "type": "branch",
                     "id": "BRANCH_3D"
                   },
-                  "feedback": "Mình cùng tìm hiểu câu chuyện phía sau nhé."
+                  "feedback": "Bạn muốn biết ý tưởng ấy đến từ đâu, mình cùng tìm hiểu câu chuyện phía sau nhé."
                 }
               ],
               "feedback": "Cách trao sự sống qua ngón tay đã trở thành một hình ảnh của cả nhân loại.",
@@ -1013,7 +1012,7 @@
                     "type": "question",
                     "id": "Q2B.2_A"
                   },
-                  "feedback": "Người ấy dựa nghiêng trên sườn đồi, một chân co, một tay chống: rất thư thái."
+                  "feedback": "Bạn để ý dáng nằm thả lỏng: dựa nghiêng trên sườn đồi, một chân co, một tay chống xuống đất."
                 },
                 {
                   "id": "B",
@@ -1022,7 +1021,7 @@
                     "type": "question",
                     "id": "Q2B.2_B"
                   },
-                  "feedback": "Đầu ngẩng lên, mắt hướng về phía ông lão."
+                  "feedback": "Bạn chú ý ánh mắt: đầu ngẩng lên, mắt hướng về phía ông lão đang bay tới."
                 },
                 {
                   "id": "C",
@@ -1031,7 +1030,7 @@
                     "type": "question",
                     "id": "Q2B.2_C"
                   },
-                  "feedback": "Từng khối cơ được vẽ rõ, như một bức tượng nằm."
+                  "feedback": "Bạn để ý cơ thể khỏe mạnh, từng khối cơ được vẽ rõ như một bức tượng đang nằm."
                 },
                 {
                   "id": "D",
@@ -1040,7 +1039,7 @@
                     "type": "question",
                     "id": "Q2B.2_A"
                   },
-                  "feedback": "Xung quanh chỉ có sườn đồi trơ trụi."
+                  "feedback": "Bạn thấy người ấy nằm một mình, xung quanh chỉ có sườn đồi trơ trụi."
                 }
               ],
               "feedback": "Người nằm bên trái là người sắp nhận được món quà lớn nhất.",
@@ -1053,22 +1052,22 @@
                 {
                   "id": "A",
                   "label": "Uể oải, chưa tỉnh hẳn",
-                  "feedback": "Như người vừa ngủ dậy, cơ thể còn nặng nề, chưa có sức sống."
+                  "feedback": "Bạn thấy sự uể oải: như người vừa ngủ dậy, cơ thể còn nặng nề, chưa tỉnh hẳn."
                 },
                 {
                   "id": "B",
                   "label": "Thư thái, nghỉ ngơi",
-                  "feedback": "Một dáng nằm thoải mái như đang nghỉ trên cỏ."
+                  "feedback": "Bạn đọc ra sự thư thái, một dáng nằm thoải mái như đang nghỉ trên cỏ."
                 },
                 {
                   "id": "C",
                   "label": "Mệt mỏi",
-                  "feedback": "Như người kiệt sức, không đủ lực ngồi dậy."
+                  "feedback": "Bạn cảm thấy sự mệt mỏi, như người kiệt sức không đủ lực ngồi dậy."
                 },
                 {
                   "id": "D",
                   "label": "Kiêu hãnh",
-                  "feedback": "Một dáng nằm phô bày cơ thể như tượng thần cổ đại."
+                  "feedback": "Bạn thấy một vẻ kiêu hãnh: cơ thể được phô bày như một bức tượng được đặt nằm trên đồi."
                 }
               ],
               "feedback": "Dáng nằm là cách họa sĩ cho ta biết người ấy đang ở trạng thái nào.",
@@ -1091,22 +1090,22 @@
                 {
                   "id": "A",
                   "label": "Sự sống",
-                  "feedback": "Có hình hài rồi, nhưng chưa có sinh khí: đúng điều sắp được trao."
+                  "feedback": "Bạn đoán người ấy đang thiếu sự sống: có hình hài rồi mà chưa có sinh khí."
                 },
                 {
                   "id": "B",
                   "label": "Ý chí",
-                  "feedback": "Có sức mạnh nhưng chưa có ý muốn làm gì."
+                  "feedback": "Bạn thấy một cơ thể có sức mạnh mà chưa có ý muốn làm gì, như đang thiếu ý chí."
                 },
                 {
                   "id": "C",
                   "label": "Một người bên cạnh",
-                  "feedback": "Người ấy nằm một mình, có lẽ đang thiếu một người đồng hành."
+                  "feedback": "Bạn để ý người ấy nằm một mình, và đoán điều còn thiếu là một người bên cạnh."
                 },
                 {
                   "id": "D",
                   "label": "Mình chưa nghĩ ra",
-                  "feedback": "Câu hỏi này còn mở, mình cứ giữ nó lại nhé."
+                  "feedback": "Câu hỏi này còn mở, mình cứ giữ nó lại; bạn thử nhìn bàn tay buông lơi khi đi tiếp nhé."
                 }
               ],
               "feedback": "Điều nhân vật thiếu thường là điều câu chuyện sẽ mang đến.",
@@ -1123,22 +1122,22 @@
                 {
                   "id": "A",
                   "label": "Chờ đợi",
-                  "feedback": "Mọi thứ ở người ấy như đang chờ một điều sắp tới."
+                  "feedback": "Bạn chọn “chờ đợi”, vì mọi thứ ở người ấy như đang hướng về một điều sắp tới."
                 },
                 {
                   "id": "B",
                   "label": "Ngây thơ",
-                  "feedback": "Như một người mới bước vào thế giới, chưa biết gì."
+                  "feedback": "Bạn chọn “ngây thơ”, như một người mới bước vào thế giới, chưa biết gì."
                 },
                 {
                   "id": "C",
                   "label": "Mạnh mẽ",
-                  "feedback": "Cơ thể ấy hứa hẹn một sức mạnh lớn khi được đánh thức."
+                  "feedback": "Bạn chọn “mạnh mẽ”, một cơ thể hứa hẹn sức lực lớn khi được đánh thức."
                 },
                 {
                   "id": "D",
                   "label": "Cô đơn",
-                  "feedback": "Nằm một mình trên đất trống, người ấy rất lẻ loi."
+                  "feedback": "Bạn chọn “cô đơn”, vì người ấy nằm một mình trên mặt đất trống."
                 }
               ],
               "feedback": "Đặt tên cho một nhân vật là cách giữ lại cảm nhận của chính mình.",
@@ -1155,22 +1154,22 @@
                 {
                   "id": "A",
                   "label": "Ngưỡng mộ",
-                  "feedback": "Ánh mắt như ngước nhìn một điều lớn lao."
+                  "feedback": "Bạn đọc thấy sự ngưỡng mộ trong ánh mắt ngước nhìn một điều lớn lao đang tới gần."
                 },
                 {
                   "id": "B",
                   "label": "Mong chờ",
-                  "feedback": "Như đang chờ đợi điều sắp xảy ra."
+                  "feedback": "Bạn đọc thấy sự mong chờ, như người ấy đã biết điều gì sắp xảy ra."
                 },
                 {
                   "id": "C",
                   "label": "Ngơ ngác",
-                  "feedback": "Như người chưa hiểu chuyện gì đang diễn ra."
+                  "feedback": "Bạn đọc thấy sự ngơ ngác, như người chưa hiểu chuyện gì đang diễn ra quanh mình."
                 },
                 {
                   "id": "D",
                   "label": "Buồn",
-                  "feedback": "Có người thấy trong ánh mắt ấy một nỗi buồn nhẹ."
+                  "feedback": "Bạn thấy một nỗi buồn nhẹ trong ánh mắt ấy, như người biết mình còn đang thiếu một điều gì."
                 }
               ],
               "feedback": "Ánh mắt nối hai nhân vật cũng mạnh như hai bàn tay.",
@@ -1187,17 +1186,17 @@
                 {
                   "id": "A",
                   "label": "Có, hai người nhìn nhau",
-                  "feedback": "Ánh mắt của ông lão hướng về phía bàn tay và người nằm."
+                  "feedback": "Bạn thấy hai người nhìn nhau, ánh mắt ông lão cũng hướng về phía người nằm."
                 },
                 {
                   "id": "B",
                   "label": "Ông lão nhìn vào bàn tay",
-                  "feedback": "Ông lão như tập trung vào điểm trao sự sống."
+                  "feedback": "Bạn để ý ông lão như tập trung vào bàn tay, vào điểm sắp trao đi, hơn là vào gương mặt người nằm."
                 },
                 {
                   "id": "C",
                   "label": "Mình không chắc",
-                  "feedback": "Gương mặt ông lão khá nhỏ trong tranh, thử phóng to nhé."
+                  "feedback": "Không sao, gương mặt ông lão khá nhỏ trong tranh; bạn thử phóng to vùng giữa râu và cánh tay ông nhé."
                 }
               ],
               "feedback": "Ai nhìn ai trong tranh là cách đọc mối quan hệ giữa các nhân vật.",
@@ -1214,17 +1213,17 @@
                 {
                   "id": "A",
                   "label": "Như tượng đá",
-                  "feedback": "Các khối cơ tròn đầy và rõ nét như được tạc từ cẩm thạch."
+                  "feedback": "Bạn thấy các khối cơ tròn đầy và rõ nét, như được tạc từ cẩm thạch rồi đặt nằm xuống."
                 },
                 {
                   "id": "B",
                   "label": "Như người thật",
-                  "feedback": "Rất chi tiết, như thể họa sĩ đã nghiên cứu cơ thể người rất kỹ."
+                  "feedback": "Bạn thấy cơ thể rất chi tiết, như người vẽ đã quan sát cơ thể người rất kỹ."
                 },
                 {
                   "id": "C",
                   "label": "Lý tưởng, hoàn hảo",
-                  "feedback": "Một cơ thể đẹp hơn người thường, như một hình mẫu."
+                  "feedback": "Bạn thấy một cơ thể đẹp hơn người thường, như một hình mẫu hoàn hảo."
                 }
               ],
               "feedback": "Michelangelo là nhà điêu khắc, và con mắt của ông hiện rõ trong từng khối cơ.",
@@ -1235,23 +1234,23 @@
               "id": "Q2B.2_C"
             },
             "Q2B.3_C": {
-              "text": "Bạn thử tìm trên bụng người nằm: có một chiếc rốn. Theo câu chuyện, người ấy được tạo ra chứ không được sinh ra. Bạn thấy chi tiết ấy thế nào?",
+              "text": "Mình đã phóng to phần thân người nằm trên màn hình rồi đó. Bạn thử tìm trên bụng: có một chiếc rốn. Theo câu chuyện, người ấy được tạo ra chứ không được sinh ra. Bạn thấy chi tiết ấy thế nào?",
               "input_type": "choice_with_free_input",
               "options": [
                 {
                   "id": "A",
                   "label": "Rất lạ, đáng để ý",
-                  "feedback": "Một chi tiết nhỏ mà đặt ra cả một câu hỏi lớn."
+                  "feedback": "Bạn thấy một chi tiết nhỏ mà đặt ra cả một câu hỏi lớn về người nằm là ai, đến từ đâu."
                 },
                 {
                   "id": "B",
                   "label": "Họa sĩ vẽ theo người thật",
-                  "feedback": "Có lẽ đơn giản là vì người mẫu nào cũng có rốn."
+                  "feedback": "Bạn nghĩ đơn giản là người vẽ dựa vào người mẫu thật, mà người mẫu nào cũng có rốn."
                 },
                 {
                   "id": "C",
                   "label": "Mình chưa từng để ý",
-                  "feedback": "Rất ít người để ý chi tiết này khi nhìn lần đầu."
+                  "feedback": "Không sao, chi tiết này rất dễ bị bỏ qua ở lần nhìn đầu; giờ bạn thử tìm nó trên bụng người nằm nhé."
                 }
               ],
               "feedback": "Một chi tiết không khớp với câu chuyện có thể là lỗi, cũng có thể là một manh mối.",
@@ -1288,7 +1287,7 @@
                     "type": "question",
                     "id": "Q2C.2_A"
                   },
-                  "feedback": "Cánh tay phải vươn hết cỡ về phía trước, như đang cố với tới."
+                  "feedback": "Bạn để ý cánh tay phải vươn hết cỡ về phía trước, như đang cố với tới người bên kia."
                 },
                 {
                   "id": "B",
@@ -1297,7 +1296,7 @@
                     "type": "question",
                     "id": "Q2C.2_B"
                   },
-                  "feedback": "Râu tóc bạc bị gió thổi ngược ra sau, như đang lao rất nhanh."
+                  "feedback": "Bạn thấy râu tóc bạc bị gió thổi ngược ra sau, như ông đang lao đi rất nhanh."
                 },
                 {
                   "id": "C",
@@ -1306,7 +1305,7 @@
                     "type": "question",
                     "id": "Q2C.2_C"
                   },
-                  "feedback": "Gương mặt ông lão nghiêm và chăm chú."
+                  "feedback": "Bạn chú ý gương mặt ông lão: nghiêm, chăm chú, dồn hết vào một hướng."
                 },
                 {
                   "id": "D",
@@ -1315,7 +1314,7 @@
                     "type": "question",
                     "id": "Q2C.2_B"
                   },
-                  "feedback": "Không có đôi cánh nào, vậy mà cả nhóm vẫn lơ lửng trên không."
+                  "feedback": "Bạn để ý điều lạ: không có đôi cánh nào, vậy mà cả nhóm vẫn lơ lửng trên không."
                 }
               ],
               "feedback": "Ông lão bên phải là nguồn năng lượng của cả bức tranh.",
@@ -1328,17 +1327,17 @@
                 {
                   "id": "A",
                   "label": "Cánh tay ông lão",
-                  "feedback": "Cánh tay duỗi thẳng, căng cơ: một sức mạnh đang dồn ra đầu ngón tay."
+                  "feedback": "Bạn thấy cánh tay ông lão duỗi thẳng, căng cơ, như cả sức mạnh đang dồn ra đầu ngón tay."
                 },
                 {
                   "id": "B",
                   "label": "Cánh tay người nằm",
-                  "feedback": "Cánh tay người nằm to khỏe hơn, nhưng lại buông lơi."
+                  "feedback": "Bạn để ý cánh tay người nằm to khỏe hơn, nhưng lại buông lơi, chưa dùng tới sức."
                 },
                 {
                   "id": "C",
                   "label": "Mạnh theo hai kiểu khác nhau",
-                  "feedback": "Một bên mạnh vì hành động, một bên mạnh vì hình thể."
+                  "feedback": "Bạn thấy hai kiểu mạnh: một bên mạnh vì hành động, một bên mạnh vì hình thể."
                 }
               ],
               "feedback": "Sức mạnh trong tranh không chỉ ở cơ bắp mà ở ý muốn hành động.",
@@ -1355,17 +1354,17 @@
                 {
                   "id": "A",
                   "label": "Trí tuệ và sức mạnh cùng lúc",
-                  "feedback": "Râu bạc của tuổi tác và cơ bắp của sức mạnh trong một con người."
+                  "feedback": "Bạn thấy trí tuệ và sức mạnh cùng lúc: râu bạc của tuổi tác và cơ bắp của người còn đầy sức."
                 },
                 {
                   "id": "B",
                   "label": "Một điều vượt thời gian",
-                  "feedback": "Già mà không yếu, như không bị thời gian chạm tới."
+                  "feedback": "Bạn thấy một điều vượt thời gian: già mà không yếu, như không bị năm tháng chạm tới."
                 },
                 {
                   "id": "C",
                   "label": "Hình ảnh người cha",
-                  "feedback": "Một người cha mạnh mẽ đang trao điều quý nhất cho con."
+                  "feedback": "Bạn đọc ra hình ảnh người cha mạnh mẽ, đang vươn tay về phía đứa con."
                 }
               ],
               "feedback": "Hình ảnh ông lão này đã ảnh hưởng tới cách người phương Tây hình dung Thiên Chúa suốt nhiều thế kỷ.",
@@ -1388,17 +1387,17 @@
                 {
                   "id": "A",
                   "label": "Từ một nơi rất xa",
-                  "feedback": "Đà lao mạnh như vậy gợi một chặng đường dài vừa đi qua."
+                  "feedback": "Bạn thấy đà lao mạnh như vậy gợi một chặng đường dài vừa đi qua."
                 },
                 {
                   "id": "B",
                   "label": "Từ bầu trời",
-                  "feedback": "Họ lơ lửng trên không, như vừa từ trời cao xuống."
+                  "feedback": "Bạn thấy họ lơ lửng trên không, như vừa từ trời cao xuống."
                 },
                 {
                   "id": "C",
                   "label": "Không từ đâu cả, họ luôn ở đó",
-                  "feedback": "Có thể họ không đi đâu, chỉ chuyển động mãi như vậy."
+                  "feedback": "Bạn nghĩ họ không đi đâu cả, chỉ chuyển động mãi như vậy trong khối áo đỏ."
                 }
               ],
               "feedback": "Chuyển động trong tranh gợi một câu chuyện trước và sau khoảnh khắc được vẽ.",
@@ -1415,17 +1414,17 @@
                 {
                   "id": "A",
                   "label": "Ý nghĩa đảo ngược hoàn toàn",
-                  "feedback": "Người nhận trở thành người chủ động tìm đến, một câu chuyện rất khác."
+                  "feedback": "Bạn thấy nếu đổi ngược, người nhận trở thành người chủ động tìm đến, một câu chuyện rất khác."
                 },
                 {
                   "id": "B",
                   "label": "Không hợp lý",
-                  "feedback": "Người chưa có sự sống thì khó mà lao tới được."
+                  "feedback": "Bạn thấy điều đó khó hợp lý: người còn uể oải như vậy thì khó mà lao tới được."
                 },
                 {
                   "id": "C",
                   "label": "Thú vị để nghĩ",
-                  "feedback": "Một cách đọc ngược giúp thấy rõ lựa chọn của họa sĩ."
+                  "feedback": "Bạn thấy đọc ngược là cách hay để nhận ra người vẽ đã chọn đặt ai tĩnh, ai động."
                 }
               ],
               "feedback": "Đảo vai trò của nhân vật là cách thấy rõ ai đang làm gì trong câu chuyện.",
@@ -1436,36 +1435,68 @@
               "id": "Q2C.3_B"
             },
             "Q2C.2_C": {
-              "text": "Bạn thử phóng to gương mặt ông lão: lông mày nhíu, mắt chăm chú. Bạn đọc thấy gì trên gương mặt ấy?",
+              "text": "Mình đã phóng to gương mặt ông lão trên màn hình rồi đó: lông mày nhíu, mắt chăm chú. Bạn đọc thấy gì trên gương mặt ấy?",
               "input_type": "choice_with_free_input",
               "options": [
                 {
                   "id": "A",
                   "label": "Sự tập trung",
-                  "feedback": "Như đang dồn hết tâm sức vào điều sắp làm."
+                  "feedback": "Bạn đọc thấy sự tập trung: lông mày nhíu, ánh mắt dồn hết vào điều sắp làm."
                 },
                 {
                   "id": "B",
                   "label": "Sự nghiêm trang",
-                  "feedback": "Đây là một khoảnh khắc trọng đại, không phải trò đùa."
+                  "feedback": "Bạn đọc thấy sự nghiêm trang, như đây là một khoảnh khắc không thể làm sai."
                 },
                 {
                   "id": "C",
                   "label": "Sự âu lo",
-                  "feedback": "Có người thấy một chút lo lắng, như sợ không thành."
+                  "feedback": "Bạn thấy một chút âu lo trên gương mặt, như ông sợ điều mình làm không thành."
                 },
                 {
                   "id": "D",
                   "label": "Sự trìu mến",
-                  "feedback": "Có người lại thấy sự trìu mến của người cha nhìn đứa con."
+                  "feedback": "Bạn thấy sự trìu mến của một người cha đang nhìn về phía đứa con."
                 }
               ],
               "feedback": "Gương mặt của người trao cũng nói nhiều như bàn tay của họ.",
               "default_next": {
+                "type": "question",
+                "id": "Q2C.3_C"
+              },
+              "id": "Q2C.2_C"
+            },
+            "Q2C.3_C": {
+              "text": "Ông lão không có đôi cánh nào mà vẫn lơ lửng giữa trời. Theo bạn, điều gì đang nâng ông lên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Những người nhỏ bên dưới",
+                  "feedback": "Bạn để ý những thân người nhỏ chen dưới vai và chân ông, như đang đỡ cả khối người bay đi."
+                },
+                {
+                  "id": "B",
+                  "label": "Tấm áo đỏ như cánh buồm",
+                  "feedback": "Bạn thấy tấm áo căng phồng ôm lấy cả nhóm, như một cánh buồm đang đón gió."
+                },
+                {
+                  "id": "C",
+                  "label": "Sức mạnh của chính ông",
+                  "feedback": "Bạn đọc thân người chồm tới và cánh tay căng thẳng như một sức mạnh tự nó đủ để bay."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không sao, bạn thử nhìn phía dưới thân ông lão, xem có gì đang chạm vào ông không nhé."
+                }
+              ],
+              "feedback": "Một nhân vật bay mà không có cánh khiến người xem tự hỏi sức mạnh ấy đến từ đâu.",
+              "default_next": {
                 "type": "branch",
                 "id": "BRANCH_3A"
               },
-              "id": "Q2C.2_C"
+              "id": "Q2C.3_C"
             }
           }
         },
@@ -1485,7 +1516,7 @@
                     "type": "question",
                     "id": "Q2D.2_A"
                   },
-                  "feedback": "Tấm áo cuộn lại thành một hình khối tròn lạ mắt."
+                  "feedback": "Bạn để ý hình dạng của tấm áo: nó cuộn lại thành một khối tròn lạ mắt, ôm trọn cả nhóm người."
                 },
                 {
                   "id": "B",
@@ -1494,7 +1525,7 @@
                     "type": "question",
                     "id": "Q2D.2_B"
                   },
-                  "feedback": "Bên trong có nhiều gương mặt nhỏ, như những đứa trẻ hay thiên thần."
+                  "feedback": "Bạn thấy bên trong có nhiều gương mặt nhỏ, như những đứa trẻ đang ngó ra."
                 },
                 {
                   "id": "C",
@@ -1503,7 +1534,7 @@
                     "type": "question",
                     "id": "Q2D.2_C"
                   },
-                  "feedback": "Dưới cánh tay trái ông lão có một người phụ nữ đang nhìn ra."
+                  "feedback": "Bạn tìm thấy người phụ nữ dưới cánh tay trái ông lão, ánh mắt đang nhìn ra ngoài."
                 },
                 {
                   "id": "D",
@@ -1512,35 +1543,35 @@
                     "type": "question",
                     "id": "Q2D.2_A"
                   },
-                  "feedback": "Một dải lụa xanh lục thòng xuống từ mép áo choàng."
+                  "feedback": "Bạn để ý dải lụa xanh lục thòng xuống từ mép áo choàng, một mảng màu lạ giữa khối đỏ."
                 }
               ],
               "feedback": "Tấm áo choàng và những nhân vật nhỏ là phần bí ẩn nhất của bức tranh.",
               "id": "Q2D.1"
             },
             "Q2D.2_A": {
-              "text": "Bạn thử nheo mắt nhìn đường viền của tấm áo choàng đỏ cùng các nhân vật bên trong. Hình dạng ấy gợi cho bạn liên tưởng gì?",
+              "text": "Mình đã phóng to cả khối áo choàng đỏ trên màn hình rồi đó. Bạn thử nheo mắt nhìn đường viền của tấm áo cùng các nhân vật bên trong. Hình dạng ấy gợi cho bạn liên tưởng gì?",
               "input_type": "choice_with_free_input",
               "options": [
                 {
                   "id": "A",
                   "label": "Một bộ não",
-                  "feedback": "Nhiều người, cả các bác sĩ, cũng thấy một bộ não người ở đó."
+                  "feedback": "Bạn thấy hình một bộ não người trong đường viền ấy, một liên tưởng mà nhiều người khác cũng có."
                 },
                 {
                   "id": "B",
                   "label": "Một vỏ sò hay hạt đậu",
-                  "feedback": "Một hình bầu dục khép kín ôm lấy những người bên trong."
+                  "feedback": "Bạn thấy một hình bầu dục khép kín như vỏ sò hay hạt đậu, ôm lấy những người bên trong."
                 },
                 {
                   "id": "C",
                   "label": "Một đám mây",
-                  "feedback": "Như một đám mây đỏ chở các nhân vật bay đi."
+                  "feedback": "Bạn thấy một đám mây đỏ đang chở các nhân vật bay đi."
                 },
                 {
                   "id": "D",
                   "label": "Không gợi gì đặc biệt",
-                  "feedback": "Với bạn, đó chỉ là tấm áo cuộn theo gió."
+                  "feedback": "Bạn nhìn đó đơn giản là tấm áo cuộn theo gió, không cần gợi thêm hình gì."
                 }
               ],
               "feedback": "Hình dạng tấm áo đã gợi ra nhiều giả thuyết thú vị qua các thời kỳ.",
@@ -1563,23 +1594,23 @@
                 {
                   "id": "A",
                   "label": "Thứ được trao là trí tuệ",
-                  "feedback": "Có lẽ món quà không chỉ là sự sống mà là khả năng suy nghĩ."
+                  "feedback": "Bạn nghĩ món quà có thể không chỉ là sự sống, mà còn là khả năng suy nghĩ."
                 },
                 {
                   "id": "B",
                   "label": "Họa sĩ khoe hiểu biết giải phẫu",
-                  "feedback": "Michelangelo rất am hiểu cơ thể người, có thể ông đã gửi gắm điều đó."
+                  "feedback": "Bạn nghĩ người vẽ có thể muốn cho thấy mình hiểu cơ thể người sâu đến mức nào."
                 },
                 {
                   "id": "C",
                   "label": "Chỉ là sự trùng hợp",
-                  "feedback": "Mắt người rất giỏi tìm ra hình quen thuộc ở mọi nơi."
+                  "feedback": "Bạn thấy đó có thể là trùng hợp, vì mắt người rất giỏi tìm ra hình quen thuộc ở mọi nơi."
                 }
               ],
               "feedback": "Giả thuyết hay đến đâu cũng cần được giữ ở vị trí của một giả thuyết.",
               "default_next": {
-                "type": "branch",
-                "id": "BRANCH_3C"
+                "type": "question",
+                "id": "Q2D.4_A"
               },
               "conditional_next": [
                 {
@@ -1592,6 +1623,38 @@
               ],
               "id": "Q2D.3_A"
             },
+            "Q2D.4_A": {
+              "text": "Mình đã phóng to dải lụa xanh thòng xuống dưới tấm áo đỏ trên màn hình rồi đó. Nhìn riêng nó, bạn thấy dải lụa giống gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một dải khăn bay theo gió",
+                  "feedback": "Bạn thấy dải lụa uốn lượn như vừa bị gió kéo ra khỏi tấm áo, cùng nhịp với cả khối người đang lao tới."
+                },
+                {
+                  "id": "B",
+                  "label": "Một dòng nước chảy",
+                  "feedback": "Bạn để ý những nếp xanh cuộn xuống như một dòng nước, mảng màu mát duy nhất giữa khối đỏ."
+                },
+                {
+                  "id": "C",
+                  "label": "Một sợi dây nối với điều gì",
+                  "feedback": "Bạn thấy dải lụa như một sợi dây buông từ tấm áo xuống, và tự hỏi nó nối với điều gì."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không sao, bạn thử nhìn chỗ dải lụa bắt đầu ở mép áo đỏ rồi lần xuống đuôi của nó nhé."
+                }
+              ],
+              "feedback": "Một chi tiết nhỏ ở rìa tấm áo có thể gợi thêm những liên tưởng khác.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2D.4_A"
+            },
             "Q2D.2_B": {
               "text": "Bạn thử đếm những gương mặt nhỏ quanh ông lão. Họ đang làm gì?",
               "input_type": "choice_with_free_input",
@@ -1599,22 +1662,22 @@
                 {
                   "id": "A",
                   "label": "Nâng đỡ ông lão",
-                  "feedback": "Một số như đang đỡ ông lão bay, như một chiếc xe sống."
+                  "feedback": "Bạn thấy một số nhân vật như đang đỡ ông lão bay, như một cỗ xe làm bằng người."
                 },
                 {
                   "id": "B",
                   "label": "Tò mò nhìn ra",
-                  "feedback": "Một số ngó ra như muốn xem chuyện gì sắp xảy ra."
+                  "feedback": "Bạn thấy vài gương mặt ngó ra, tò mò muốn xem chuyện gì sắp xảy ra."
                 },
                 {
                   "id": "C",
                   "label": "Bám theo",
-                  "feedback": "Họ quấn quýt quanh ông lão như những đứa trẻ bám người lớn."
+                  "feedback": "Bạn thấy họ quấn quýt quanh ông lão như những đứa trẻ bám lấy người lớn."
                 },
                 {
                   "id": "D",
                   "label": "Mình không đếm được",
-                  "feedback": "Có khoảng mười hai nhân vật, một số khá khuất."
+                  "feedback": "Không sao, nhiều gương mặt khá khuất sau vai và áo; bạn thử đếm từ người phụ nữ dưới cánh tay ông lão nhé."
                 }
               ],
               "feedback": "Những nhân vật nhỏ làm bức tranh đông đúc và sống động ở phía bên phải.",
@@ -1631,17 +1694,17 @@
                 {
                   "id": "A",
                   "label": "Người nằm rất cô đơn",
-                  "feedback": "Một mình đối diện cả một thế giới đông đúc."
+                  "feedback": "Bạn thấy người nằm rất cô đơn: một mình đối diện cả một thế giới đông đúc."
                 },
                 {
                   "id": "B",
                   "label": "Thế giới bên phải đầy sự sống",
-                  "feedback": "Phía bên phải là nơi sự sống tràn đầy, sắp được trao sang."
+                  "feedback": "Bạn thấy bên phải là nơi sự sống tràn đầy, sắp được trao sang phía trống trải."
                 },
                 {
                   "id": "C",
                   "label": "Để cân bằng sức nặng",
-                  "feedback": "Một khối người lớn cân với một cơ thể to khỏe nằm dài."
+                  "feedback": "Bạn thấy một sự cân bằng: khối người lớn bên phải cân với một cơ thể to khỏe nằm dài bên trái."
                 }
               ],
               "feedback": "Sự chênh lệch số người hai bên là một lựa chọn có ý nghĩa của bố cục.",
@@ -1658,17 +1721,17 @@
                 {
                   "id": "A",
                   "label": "Nhìn về phía người nằm",
-                  "feedback": "Ánh mắt cô hướng về phía người đàn ông bên trái."
+                  "feedback": "Bạn thấy ánh mắt cô hướng về phía người đàn ông đang nằm bên trái."
                 },
                 {
                   "id": "B",
                   "label": "Nhìn ra ngoài tranh",
-                  "feedback": "Có người thấy cô nhìn ra phía người xem."
+                  "feedback": "Bạn thấy cô như nhìn ra ngoài tranh, về phía người đang đứng xem."
                 },
                 {
                   "id": "C",
                   "label": "Mình không tìm thấy cô ấy",
-                  "feedback": "Cô ở ngay dưới cánh tay trái ông lão, hơi khuất sau vai."
+                  "feedback": "Không sao, cô khá khuất; bạn thử tìm ngay dưới cánh tay trái ông lão, hơi lấp sau vai ông nhé."
                 }
               ],
               "feedback": "Người phụ nữ ấy là một trong những bí ẩn được bàn luận nhiều nhất của bức tranh.",
@@ -1691,17 +1754,17 @@
                 {
                   "id": "A",
                   "label": "Một người sắp được tạo ra tiếp",
-                  "feedback": "Cô như đang chờ tới lượt mình bước vào câu chuyện."
+                  "feedback": "Bạn đọc cô như một người sắp bước vào câu chuyện, đang chờ tới lượt mình."
                 },
                 {
                   "id": "B",
                   "label": "Một thiên thần",
-                  "feedback": "Cô có thể là một trong những thiên thần đi cùng ông lão."
+                  "feedback": "Bạn đọc cô như một thiên thần đi cùng ông lão, giống những gương mặt nhỏ xung quanh."
                 },
                 {
                   "id": "C",
                   "label": "Mình không đoán được",
-                  "feedback": "Không đoán được cũng không sao, chính các học giả cũng chưa thống nhất."
+                  "feedback": "Không đoán được cũng không sao, cô vốn để ngỏ nhiều cách hiểu; mình có thể tìm hiểu ở phần sau."
                 }
               ],
               "feedback": "Danh tính người phụ nữ vẫn là một câu hỏi mở, và mỗi câu trả lời kể một câu chuyện khác.",
@@ -1725,22 +1788,22 @@
                 {
                   "id": "A",
                   "label": "Hai khối hai bên, giữa trống",
-                  "feedback": "Hai nhóm ở hai đầu, một khoảng trống ở giữa: bố cục rất đơn giản."
+                  "feedback": "Bạn thấy bố cục rất đơn giản: hai khối người ở hai đầu, một khoảng trống ở giữa."
                 },
                 {
                   "id": "B",
                   "label": "Một đường chéo",
-                  "feedback": "Từ người nằm dưới thấp bên trái lên ông lão cao hơn bên phải."
+                  "feedback": "Bạn thấy một đường chéo đi từ người nằm dưới thấp bên trái lên ông lão cao hơn bên phải."
                 },
                 {
                   "id": "C",
                   "label": "Lệch về bên phải",
-                  "feedback": "Khối đỏ bên phải nặng hơn, kéo mắt sang đó."
+                  "feedback": "Bạn để ý khối đỏ bên phải nặng hơn, kéo mắt sang phía đó."
                 },
                 {
                   "id": "D",
                   "label": "Như một cây cầu",
-                  "feedback": "Hai cánh tay bắc qua khoảng trống như một cây cầu."
+                  "feedback": "Bạn thấy hai cánh tay bắc qua khoảng trống như một cây cầu nối hai bờ."
                 }
               ],
               "feedback": "Một bố cục đơn giản đến bất ngờ cho một khoảnh khắc lớn lao.",
@@ -1757,30 +1820,62 @@
                 {
                   "id": "A",
                   "label": "Màu da của các cơ thể",
-                  "feedback": "Màu da ấm áp chiếm nhiều nhất, trên cả hai bên."
+                  "feedback": "Bạn thấy màu da ấm của các cơ thể chiếm nhiều nhất, ở cả hai bên tranh."
                 },
                 {
                   "id": "B",
                   "label": "Đỏ của tấm áo choàng",
-                  "feedback": "Mảng đỏ là màu mạnh nhất, kéo mắt về bên phải."
+                  "feedback": "Bạn thấy mảng đỏ của tấm áo choàng là màu mạnh nhất, kéo mắt về bên phải."
                 },
                 {
                   "id": "C",
                   "label": "Xanh lục của sườn đồi và dải lụa",
-                  "feedback": "Xanh lục xuất hiện ở cả hai bên, nối chúng với nhau."
+                  "feedback": "Bạn để ý màu xanh lục xuất hiện ở cả sườn đồi lẫn dải lụa, như sợi chỉ nối hai bên."
                 },
                 {
                   "id": "D",
                   "label": "Trời nhạt ở giữa",
-                  "feedback": "Khoảng trời nhạt ở giữa là nền cho hai bàn tay."
+                  "feedback": "Bạn thấy khoảng trời nhạt ở giữa làm nền cho hai bàn tay nổi lên."
                 }
               ],
               "feedback": "Nheo mắt nhìn là cách để thấy bộ khung màu của bức tranh.",
               "default_next": {
+                "type": "question",
+                "id": "Q2E.5"
+              },
+              "id": "Q2E.2"
+            },
+            "Q2E.5": {
+              "text": "Mình thử một thí nghiệm nhỏ nhé: mình đã che cả người nằm lẫn ông lão, chỉ để lại hai bàn tay giữa khoảng trời trên màn hình. Khi chỉ còn hai bàn tay, bức tranh còn kể được câu chuyện không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Vẫn kể được, hai bàn tay đủ rồi",
+                  "feedback": "Bạn thấy hai bàn tay tự chúng đã nói lên điều chính: một bên trao, một bên chờ, và khoảng hở ở giữa."
+                },
+                {
+                  "id": "B",
+                  "label": "Kể được, nhưng mất sức nặng",
+                  "feedback": "Bạn nhận ra thiếu cơ thể uể oải và khối người lao tới, hai bàn tay nhẹ hẳn đi."
+                },
+                {
+                  "id": "C",
+                  "label": "Khoảng hở trở nên rõ hơn",
+                  "feedback": "Bạn để ý khi không còn gì khác, mắt chỉ còn nhìn vào khoảng trống nhỏ giữa hai đầu ngón tay."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không sao, bạn thử so cảm giác lúc này với lúc nhìn cả bức tranh, xem điều gì đã biến mất nhé."
+                }
+              ],
+              "feedback": "Tách riêng một phần giúp mình thấy phần ấy gánh bao nhiêu câu chuyện của bức tranh.",
+              "default_next": {
                 "type": "branch",
                 "id": "BRANCH_3A"
               },
-              "id": "Q2E.2"
+              "id": "Q2E.5"
             },
             "Q2E.3": {
               "text": "Bạn thử tìm nơi sáng nhất trong tranh, nơi mắt mình dừng lại đầu tiên. Ánh sáng tập trung ở đâu?",
@@ -1793,7 +1888,7 @@
                     "type": "question",
                     "id": "Q2E.3_A"
                   },
-                  "feedback": "Cơ thể người nằm được chiếu sáng như đang phơi dưới nắng."
+                  "feedback": "Bạn thấy cơ thể người nằm được chiếu sáng như đang phơi dưới nắng."
                 },
                 {
                   "id": "B",
@@ -1802,7 +1897,7 @@
                     "type": "question",
                     "id": "Q2E.3_B"
                   },
-                  "feedback": "Khoảng trời sáng làm hai bàn tay nổi bật như hình cắt."
+                  "feedback": "Bạn để ý khoảng trời sáng làm hai bàn tay nổi lên như hình cắt."
                 },
                 {
                   "id": "C",
@@ -1811,7 +1906,7 @@
                     "type": "question",
                     "id": "Q2E.3_A"
                   },
-                  "feedback": "Cánh tay sáng nổi trên nền áo đỏ sẫm."
+                  "feedback": "Bạn thấy cánh tay ông lão sáng nổi trên nền áo đỏ sẫm."
                 },
                 {
                   "id": "D",
@@ -1820,7 +1915,7 @@
                     "type": "question",
                     "id": "Q2E.3_C"
                   },
-                  "feedback": "Không chắc cũng không sao, mình thử nhìn mặt đất nhé."
+                  "feedback": "Không chắc cũng không sao, bạn thử nheo mắt nhìn mặt đất và bầu trời, xem đâu sáng hơn nhé."
                 }
               ],
               "feedback": "Chỗ sáng nhất trong tranh thường là chỗ họa sĩ muốn mình nhìn trước.",
@@ -1833,17 +1928,17 @@
                 {
                   "id": "A",
                   "label": "Làm cơ thể như tượng thật",
-                  "feedback": "Sáng tối rõ ràng làm cơ thể nổi khối như có thể chạm vào."
+                  "feedback": "Bạn thấy sáng tối rõ ràng làm cơ thể nổi khối, như có thể đưa tay chạm vào."
                 },
                 {
                   "id": "B",
                   "label": "Làm cơ thể đẹp hơn",
-                  "feedback": "Ánh sáng tôn vinh vẻ đẹp của cơ thể người."
+                  "feedback": "Bạn thấy ánh sáng tôn vinh vẻ đẹp của cơ thể người, làm làn da ấm và mịn."
                 },
                 {
                   "id": "C",
                   "label": "Mình không để ý ánh sáng",
-                  "feedback": "Thử nhìn phần vai và ngực người nằm, nơi sáng tối rõ nhất."
+                  "feedback": "Không sao, bạn thử nhìn phần vai và ngực người nằm, nơi sáng tối rõ nhất nhé."
                 }
               ],
               "feedback": "Ánh sáng trên cơ thể là cách họa sĩ biến mặt phẳng thành khối tượng.",
@@ -1860,17 +1955,17 @@
                 {
                   "id": "A",
                   "label": "Làm hai bàn tay nổi bật hoàn toàn",
-                  "feedback": "Không có gì cạnh tranh, mắt người xem chỉ còn nhìn vào đó."
+                  "feedback": "Bạn thấy không có gì cạnh tranh, nên mắt người xem chỉ còn nhìn vào hai bàn tay."
                 },
                 {
                   "id": "B",
                   "label": "Làm khoảng hở rõ ràng hơn",
-                  "feedback": "Trên nền trống, khoảng hở nhỏ hiện ra rất rõ."
+                  "feedback": "Bạn thấy trên nền trống, khoảng hở nhỏ giữa hai ngón tay hiện ra rất rõ."
                 },
                 {
                   "id": "C",
                   "label": "Tạo cảm giác trống vắng",
-                  "feedback": "Khoảng trời trống cũng gợi sự hư không trước khi có sự sống."
+                  "feedback": "Bạn cảm thấy khoảng trời trống cũng gợi một sự hư không trước khi điều gì đó bắt đầu."
                 }
               ],
               "feedback": "Khoảng trống quanh một chi tiết cũng quan trọng như chính chi tiết ấy.",
@@ -1887,17 +1982,17 @@
                 {
                   "id": "A",
                   "label": "Như thế giới còn trống",
-                  "feedback": "Mặt đất chưa có gì, như thế giới vừa mới bắt đầu."
+                  "feedback": "Bạn thấy mặt đất như thế giới còn trống, vừa mới bắt đầu, chưa có gì mọc lên."
                 },
                 {
                   "id": "B",
                   "label": "Cằn cỗi",
-                  "feedback": "Một vùng đất khô cằn chờ sự sống."
+                  "feedback": "Bạn thấy một vùng đất khô cằn, như cũng đang chờ được sống dậy."
                 },
                 {
                   "id": "C",
                   "label": "Không đáng để ý",
-                  "feedback": "Với bạn, mặt đất chỉ là chỗ để người nằm tựa vào."
+                  "feedback": "Bạn nhìn mặt đất chỉ là chỗ để người nằm tựa vào, để mắt dành cho các nhân vật."
                 }
               ],
               "feedback": "Phong cảnh trơ trụi có thể là một cách kể rằng mọi thứ mới vừa bắt đầu.",
@@ -1914,17 +2009,17 @@
                 {
                   "id": "A",
                   "label": "Cảm thấy mình nhỏ bé",
-                  "feedback": "Ngước lên nhìn những hình người khổng lồ làm người xem thấy mình nhỏ bé."
+                  "feedback": "Bạn cảm thấy mình nhỏ bé khi ngước lên nhìn những hình người khổng lồ phía trên."
                 },
                 {
                   "id": "B",
                   "label": "Cảm thấy như nhìn lên trời",
-                  "feedback": "Trần nhà trở thành bầu trời nơi câu chuyện diễn ra."
+                  "feedback": "Bạn thấy trần nhà trở thành bầu trời, nơi câu chuyện diễn ra trên đầu mình."
                 },
                 {
                   "id": "C",
                   "label": "Mỏi cổ",
-                  "feedback": "Một cảm giác rất thật của người xem trần nhà Sistine."
+                  "feedback": "Bạn nói ra một cảm giác rất thật: ngửa cổ nhìn lâu một bức tranh trên trần quả là mỏi."
                 }
               ],
               "feedback": "Vị trí của bức tranh trong không gian là một phần của trải nghiệm xem tranh.",
@@ -2129,7 +2224,7 @@
                     "type": "question",
                     "id": "Q3A.2_A"
                   },
-                  "feedback": "Mọi thứ đều đang hướng về một điều sắp xảy ra."
+                  "feedback": "Bạn thấy sự chờ đợi: mọi thứ, từ ánh mắt tới bàn tay, đều hướng về một điều sắp xảy ra."
                 },
                 {
                   "id": "B",
@@ -2138,7 +2233,7 @@
                     "type": "question",
                     "id": "Q3A.2_B"
                   },
-                  "feedback": "Hai bàn tay vươn về nhau như một sự khao khát được chạm."
+                  "feedback": "Bạn thấy sự khao khát trong hai bàn tay vươn về nhau, như muốn được chạm."
                 },
                 {
                   "id": "C",
@@ -2147,7 +2242,7 @@
                     "type": "question",
                     "id": "Q3A.2_C"
                   },
-                  "feedback": "Có một sự dịu dàng giữa người trao và người nhận."
+                  "feedback": "Bạn thấy sự trìu mến giữa người trao và người nhận, dù họ còn cách nhau một khoảng nhỏ."
                 },
                 {
                   "id": "D",
@@ -2156,7 +2251,7 @@
                     "type": "question",
                     "id": "Q3A.2_D"
                   },
-                  "feedback": "Sức mạnh của cơ thể và chuyển động làm khoảnh khắc trở nên lớn lao."
+                  "feedback": "Bạn thấy sự hùng tráng: cơ thể mạnh mẽ và chuyển động lớn làm khoảnh khắc trở nên lớn lao."
                 },
                 {
                   "id": "E",
@@ -2165,7 +2260,7 @@
                     "type": "question",
                     "id": "Q3A.2_E"
                   },
-                  "feedback": "Mỗi bên mang một cảm xúc khác nhau."
+                  "feedback": "Bạn thấy mỗi bên mang một cảm xúc khác nhau, và bức tranh giữ cả hai trong cùng một khung."
                 },
                 {
                   "id": "F",
@@ -2174,7 +2269,7 @@
                     "type": "question",
                     "id": "Q3A.2_F"
                   },
-                  "feedback": "Không gọi tên được cũng là một cách nhìn rất thật."
+                  "feedback": "Không gọi tên được cũng là một cách nhìn rất thật, có những khoảnh khắc cần thời gian để lắng xuống."
                 }
               ],
               "max_options_exception": true,
@@ -2188,17 +2283,17 @@
                 {
                   "id": "A",
                   "label": "Ở người nằm",
-                  "feedback": "Người nằm là người đang chờ điều sắp được trao."
+                  "feedback": "Bạn thấy sự chờ đợi ở người nằm, người đang đón điều sắp được trao."
                 },
                 {
                   "id": "B",
                   "label": "Ở khoảng hở",
-                  "feedback": "Khoảng hở là nơi chính sự chờ đợi được vẽ ra."
+                  "feedback": "Bạn thấy chính khoảng hở là nơi sự chờ đợi được vẽ ra thành hình."
                 },
                 {
                   "id": "C",
                   "label": "Ở người phụ nữ được che chở",
-                  "feedback": "Cô ấy cũng như đang chờ tới lượt mình."
+                  "feedback": "Bạn thấy người phụ nữ được che chở cũng như đang chờ tới lượt mình."
                 }
               ],
               "feedback": "Sự chờ đợi là một cảm xúc khó vẽ, vì nó nằm ở điều chưa xảy ra.",
@@ -2215,17 +2310,17 @@
                 {
                   "id": "A",
                   "label": "Hồi hộp",
-                  "feedback": "Hồi hộp như khoảng hở giữa hai ngón tay."
+                  "feedback": "Bạn nhớ cảm giác hồi hộp, giống như khoảng hở giữa hai ngón tay chưa chạm."
                 },
                 {
                   "id": "B",
                   "label": "Bất lực",
-                  "feedback": "Như người nằm, chỉ có thể chờ mà không làm gì được."
+                  "feedback": "Bạn nhớ cảm giác bất lực, như người nằm chỉ có thể chờ mà không làm gì được."
                 },
                 {
                   "id": "C",
                   "label": "Hy vọng",
-                  "feedback": "Như ánh mắt người nằm hướng về phía ông lão."
+                  "feedback": "Bạn nhớ cảm giác hy vọng, như ánh mắt người nằm hướng về phía ông lão."
                 }
               ],
               "feedback": "Liên hệ bản thân làm một khoảnh khắc thần thoại trở nên gần gũi.",
@@ -2242,17 +2337,17 @@
                 {
                   "id": "A",
                   "label": "Từ cả hai phía",
-                  "feedback": "Cả hai cánh tay đều vươn ra, dù với sức mạnh khác nhau."
+                  "feedback": "Bạn thấy khao khát đến từ cả hai phía: cả hai cánh tay đều vươn ra, dù với sức mạnh khác nhau."
                 },
                 {
                   "id": "B",
                   "label": "Chủ yếu từ ông lão",
-                  "feedback": "Người chủ động vươn tới rõ ràng là ông lão."
+                  "feedback": "Bạn thấy người chủ động vươn tới rõ ràng là ông lão, cả thân người lao về phía trước."
                 },
                 {
                   "id": "C",
                   "label": "Chủ yếu từ người nằm",
-                  "feedback": "Ánh mắt người nằm mang nhiều khao khát hơn."
+                  "feedback": "Bạn thấy ánh mắt người nằm mang nhiều khao khát hơn, dù bàn tay còn buông lơi."
                 }
               ],
               "feedback": "Khao khát được chạm tới là một cảm xúc rất con người trong một câu chuyện thiêng liêng.",
@@ -2269,17 +2364,17 @@
                 {
                   "id": "A",
                   "label": "Ở gương mặt ông lão",
-                  "feedback": "Gương mặt chăm chú như người cha nhìn đứa con."
+                  "feedback": "Bạn thấy sự trìu mến trên gương mặt chăm chú của ông lão, như người cha nhìn đứa con."
                 },
                 {
                   "id": "B",
                   "label": "Ở cánh tay ôm người phụ nữ",
-                  "feedback": "Cánh tay trái che chở cũng là một cử chỉ trìu mến."
+                  "feedback": "Bạn thấy cánh tay trái che chở người phụ nữ cũng là một cử chỉ trìu mến."
                 },
                 {
                   "id": "C",
                   "label": "Ở ánh mắt người nằm",
-                  "feedback": "Ánh mắt ngước nhìn mang một sự tin cậy dịu dàng."
+                  "feedback": "Bạn thấy ánh mắt ngước nhìn của người nằm mang một sự tin cậy dịu dàng."
                 }
               ],
               "feedback": "Sự trìu mến làm khoảnh khắc lớn lao trở nên ấm áp.",
@@ -2296,17 +2391,17 @@
                 {
                   "id": "A",
                   "label": "Từ những cơ thể khỏe mạnh",
-                  "feedback": "Những thân hình như tượng làm mọi thứ trông lớn lao."
+                  "feedback": "Bạn thấy sự hùng tráng từ những thân hình như tượng, làm mọi thứ trông lớn lao."
                 },
                 {
                   "id": "B",
                   "label": "Từ chuyển động mạnh",
-                  "feedback": "Đà lao tới của ông lão là nguồn hùng tráng."
+                  "feedback": "Bạn thấy đà lao tới của ông lão là nguồn hùng tráng của cả bức tranh."
                 },
                 {
                   "id": "C",
                   "label": "Từ ý nghĩa câu chuyện",
-                  "feedback": "Khởi đầu của loài người là một câu chuyện hùng tráng."
+                  "feedback": "Bạn thấy sự hùng tráng nằm ở ý nghĩa câu chuyện: một khởi đầu lớn của con người."
                 }
               ],
               "feedback": "Sự hùng tráng của Michelangelo đến từ cả hình thể lẫn câu chuyện.",
@@ -2323,17 +2418,17 @@
                 {
                   "id": "A",
                   "label": "Bên trái chờ đợi, bên phải hành động",
-                  "feedback": "Một sự đối lập rõ giữa nhận và trao."
+                  "feedback": "Bạn nhìn ra sự đối lập rõ: bên trái chờ đợi, bên phải hành động, một bên nhận, một bên trao."
                 },
                 {
                   "id": "B",
                   "label": "Bên trái yếu đuối, bên phải mạnh mẽ",
-                  "feedback": "Hai trạng thái trước và sau khi có sự sống."
+                  "feedback": "Bạn thấy hai trạng thái: bên trái yếu đuối như trước khi có sự sống, bên phải mạnh mẽ đầy sinh khí."
                 },
                 {
                   "id": "C",
                   "label": "Mình chưa so sánh được",
-                  "feedback": "Thử che một bên rồi nhìn bên kia nhé."
+                  "feedback": "Không sao, bạn thử lấy tay che một bên rồi nhìn bên kia, xem cảm xúc mỗi bên là gì nhé."
                 }
               ],
               "feedback": "So sánh hai bên là cách thấy mỗi bên rõ hơn.",
@@ -2354,7 +2449,7 @@
                     "type": "branch",
                     "id": "BRANCH_2A"
                   },
-                  "feedback": "Mình cùng quay lại hai bàn tay nhé."
+                  "feedback": "Bạn muốn quay lại hai bàn tay, mình cùng nhìn lại chúng thêm lần nữa nhé."
                 },
                 {
                   "id": "B",
@@ -2363,7 +2458,7 @@
                     "type": "question",
                     "id": "Q3A.6"
                   },
-                  "feedback": "Giữ nhiều khả năng cũng là một cách hiểu bức tranh."
+                  "feedback": "Bạn chọn giữ nhiều khả năng, và đó cũng là một cách hiểu bức tranh này."
                 },
                 {
                   "id": "C",
@@ -2372,7 +2467,7 @@
                     "type": "question",
                     "id": "Q3A.2F_switch"
                   },
-                  "feedback": "Mình cùng nhìn bức tranh từ một hướng khác nhé."
+                  "feedback": "Bạn muốn đổi hướng, mình cùng nhìn bức tranh từ một khía cạnh khác nhé."
                 }
               ],
               "feedback": "Có những bức tranh cần nhiều lần nhìn mới lên tiếng.",
@@ -2411,22 +2506,22 @@
                 {
                   "id": "A",
                   "label": "Khoảnh khắc sự sống bắt đầu",
-                  "feedback": "Ngay trước lúc mọi thứ bắt đầu."
+                  "feedback": "Bạn thấy bức tranh giữ lại khoảnh khắc ngay trước lúc sự sống bắt đầu."
                 },
                 {
                   "id": "B",
                   "label": "Mối quan hệ giữa con người và điều lớn lao hơn",
-                  "feedback": "Một khoảng cách nhỏ mà sâu sắc."
+                  "feedback": "Bạn thấy bức tranh giữ lại mối quan hệ giữa con người và điều lớn lao hơn, qua một khoảng hở nhỏ."
                 },
                 {
                   "id": "C",
                   "label": "Vẻ đẹp của cơ thể người",
-                  "feedback": "Một bài ca về hình thể con người."
+                  "feedback": "Bạn thấy bức tranh giữ lại vẻ đẹp của cơ thể người, như một bài ca về hình thể."
                 },
                 {
                   "id": "D",
                   "label": "Mình chưa chắc",
-                  "feedback": "Chưa chắc cũng không sao, câu hỏi này còn mở."
+                  "feedback": "Chưa chắc cũng không sao, câu hỏi này còn mở, và bức tranh có thể giữ lại nhiều điều cùng lúc."
                 }
               ],
               "feedback": "Điều một bức tranh giữ lại thường là điều người vẽ muốn không bị quên.",
@@ -2443,17 +2538,17 @@
                 {
                   "id": "A",
                   "label": "Có lẽ giống",
-                  "feedback": "Hai bàn tay đủ rõ để nhiều người cùng cảm nhận."
+                  "feedback": "Bạn nghĩ nhiều người sẽ thấy giống mình, vì hai bàn tay đủ rõ để ai cũng cảm nhận."
                 },
                 {
                   "id": "B",
                   "label": "Có lẽ khác",
-                  "feedback": "Người có đức tin và người không có sẽ thấy rất khác nhau."
+                  "feedback": "Bạn nghĩ mỗi người sẽ thấy khác, tùy họ mang theo niềm tin nào khi đứng trước bức tranh."
                 },
                 {
                   "id": "C",
                   "label": "Mỗi người sẽ thấy một kiểu",
-                  "feedback": "Đó cũng là lý do bức tranh được nhại lại theo vô số cách."
+                  "feedback": "Bạn thấy mỗi người sẽ thấy một kiểu, và có lẽ vì vậy hình ảnh này được kể lại theo vô số cách."
                 }
               ],
               "feedback": "Nghĩ đến cách người khác nhìn giúp mình thấy rõ hơn cách nhìn của chính mình.",
@@ -2474,7 +2569,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Cách hiểu của bạn đã có những chi tiết trên tranh làm điểm tựa."
+                  "feedback": "Bạn giữ cách hiểu của mình, và nó đã có những chi tiết trên tranh làm điểm tựa."
                 },
                 {
                   "id": "B",
@@ -2483,7 +2578,7 @@
                     "type": "branch",
                     "id": "BRANCH_3E"
                   },
-                  "feedback": "Mình cùng thử một góc nhìn khác nhé."
+                  "feedback": "Bạn muốn thử một hướng khác, mình cùng đặt bức tranh dưới một góc nhìn mới nhé."
                 }
               ],
               "feedback": "Giữ hay đổi cách hiểu đều là một lựa chọn có ý thức.",
@@ -2507,7 +2602,7 @@
                     "type": "question",
                     "id": "Q3B.2_A"
                   },
-                  "feedback": "Người xem ở mặt đất, câu chuyện diễn ra trên trời."
+                  "feedback": "Bạn thấy mình ở dưới, như người trần thế, còn câu chuyện diễn ra trên trời."
                 },
                 {
                   "id": "B",
@@ -2516,7 +2611,7 @@
                     "type": "question",
                     "id": "Q3B.2_B"
                   },
-                  "feedback": "Người xem ngước lên giống hệt người nằm ngước nhìn ông lão."
+                  "feedback": "Bạn thấy mình như người nằm, cũng đang ngước lên nhìn một điều lớn lao phía trên."
                 },
                 {
                   "id": "C",
@@ -2525,7 +2620,7 @@
                     "type": "question",
                     "id": "Q3B.2_C"
                   },
-                  "feedback": "Như đứng xem một sự kiện lớn diễn ra trên đầu."
+                  "feedback": "Bạn thấy mình là người chứng kiến, đứng xem một sự kiện lớn diễn ra trên đầu."
                 },
                 {
                   "id": "D",
@@ -2534,7 +2629,7 @@
                     "type": "question",
                     "id": "Q3B.2_D"
                   },
-                  "feedback": "Không cảm thấy gì đặc biệt cũng là một cách đứng trước tranh."
+                  "feedback": "Không cảm thấy gì đặc biệt cũng là một cách đứng trước tranh; bạn có thể nhìn nó như một người ngoài cuộc."
                 }
               ],
               "feedback": "Mỗi bức tranh đặt người xem vào một vị trí riêng, bức này đặt người xem ở dưới thấp.",
@@ -2547,17 +2642,17 @@
                 {
                   "id": "A",
                   "label": "Xa, vì ở trên cao",
-                  "feedback": "Khoảng cách thật làm câu chuyện như ở một thế giới khác."
+                  "feedback": "Bạn thấy bức tranh xa, vì ở trên cao: khoảng cách thật làm câu chuyện như ở một thế giới khác."
                 },
                 {
                   "id": "B",
                   "label": "Gần, vì nó lớn",
-                  "feedback": "Những hình người khổng lồ khiến câu chuyện như bao trùm lấy mình."
+                  "feedback": "Bạn thấy bức tranh gần, vì những hình người khổng lồ như bao trùm lấy mình."
                 },
                 {
                   "id": "C",
                   "label": "Vừa gần vừa xa",
-                  "feedback": "Gần về kích thước, xa về khoảng cách."
+                  "feedback": "Bạn thấy cả hai: gần về kích thước, xa về khoảng cách."
                 }
               ],
               "feedback": "Khoảng cách giữa người xem và tranh cũng là một phần ý nghĩa.",
@@ -2574,17 +2669,17 @@
                 {
                   "id": "A",
                   "label": "Như mình là người nằm",
-                  "feedback": "Người xem trở thành một phần của câu chuyện."
+                  "feedback": "Bạn thấy mình như người nằm, và người xem trở thành một phần của câu chuyện."
                 },
                 {
                   "id": "B",
                   "label": "Có lẽ là cố ý",
-                  "feedback": "Có thể họa sĩ muốn người xem chia sẻ ánh nhìn của nhân vật."
+                  "feedback": "Bạn nghĩ có thể người vẽ cố ý để người xem chia sẻ ánh nhìn của nhân vật."
                 },
                 {
                   "id": "C",
                   "label": "Chỉ là tình cờ",
-                  "feedback": "Với bạn, đó chỉ là vì tranh nằm trên trần."
+                  "feedback": "Bạn thấy đó chỉ là tình cờ, vì tranh nằm trên trần nên ai cũng phải ngước lên."
                 }
               ],
               "feedback": "Khi người xem làm cùng động tác với nhân vật, ranh giới giữa tranh và đời thật mờ đi.",
@@ -2601,17 +2696,17 @@
                 {
                   "id": "A",
                   "label": "Vì hai bàn tay",
-                  "feedback": "Hai bàn tay là điểm dễ nhận ra nhất giữa cả trần nhà."
+                  "feedback": "Bạn nghĩ người xem dừng lại vì hai bàn tay, điểm dễ nhận ra nhất giữa cả trần nhà."
                 },
                 {
                   "id": "B",
                   "label": "Vì bố cục đơn giản",
-                  "feedback": "Giữa trần nhà đông đúc, một bố cục thoáng sẽ nổi bật."
+                  "feedback": "Bạn nghĩ bố cục thoáng giúp cảnh này nổi bật giữa một trần nhà đông đúc."
                 },
                 {
                   "id": "C",
                   "label": "Vì câu chuyện quan trọng",
-                  "feedback": "Khởi đầu của con người là cảnh ai cũng muốn tìm."
+                  "feedback": "Bạn nghĩ câu chuyện về khởi đầu của con người là cảnh ai cũng muốn tìm."
                 }
               ],
               "feedback": "Một cảnh nổi bật giữa hàng trăm nhân vật phải có lý do riêng.",
@@ -2634,17 +2729,17 @@
                 {
                   "id": "A",
                   "label": "Mình đang chờ",
-                  "feedback": "Câu ấy hợp với bàn tay buông lơi và ánh mắt ngước lên."
+                  "feedback": "Bạn nghe người nằm nói “mình đang chờ”, một câu hợp với bàn tay buông lơi và ánh mắt ngước lên."
                 },
                 {
                   "id": "B",
                   "label": "Hãy nhìn lên kia",
-                  "feedback": "Một lời mời người xem cùng hướng mắt về phía ông lão."
+                  "feedback": "Bạn nghe người nằm nói “hãy nhìn lên kia”, một lời mời người xem cùng hướng mắt về phía ông lão."
                 },
                 {
                   "id": "C",
                   "label": "Mình không đoán được",
-                  "feedback": "Một gương mặt như vậy đúng là khó đoán lời."
+                  "feedback": "Một gương mặt như vậy quả thật khó đoán lời, và có lẽ người vẽ để điều ấy cho người xem tự nghĩ."
                 }
               ],
               "feedback": "Cho nhân vật một câu nói là cách mình bước vào câu chuyện của họ.",
@@ -2661,17 +2756,17 @@
                 {
                   "id": "A",
                   "label": "Dễ nhìn hơn nhưng bớt choáng ngợp",
-                  "feedback": "Ngang tầm mắt thì thấy rõ chi tiết nhưng mất cảm giác ngước lên trời."
+                  "feedback": "Bạn thấy ngang tầm mắt thì dễ nhìn chi tiết, nhưng mất cảm giác ngước lên trời."
                 },
                 {
                   "id": "B",
                   "label": "Gần gũi hơn",
-                  "feedback": "Bức tranh như hạ xuống ngang hàng với người xem."
+                  "feedback": "Bạn thấy bức tranh sẽ gần gũi hơn, như hạ xuống ngang hàng với người xem."
                 },
                 {
                   "id": "C",
                   "label": "Không thay đổi nhiều",
-                  "feedback": "Với bạn, hai bàn tay vẫn mạnh mẽ ở bất cứ đâu."
+                  "feedback": "Bạn thấy hai bàn tay vẫn mạnh mẽ ở bất cứ đâu, trên trần hay trên tường."
                 }
               ],
               "feedback": "Tưởng tượng một vị trí khác giúp thấy vị trí hiện tại quan trọng thế nào.",
@@ -2699,7 +2794,7 @@
                     "type": "question",
                     "id": "Q3C.2_A"
                   },
-                  "feedback": "Mọi thứ đã sẵn sàng, chỉ còn chờ tia sự sống."
+                  "feedback": "Bạn đọc khoảng hở như khoảnh khắc trước khi bắt đầu: mọi thứ đã sẵn sàng, chỉ còn chờ."
                 },
                 {
                   "id": "B",
@@ -2708,7 +2803,7 @@
                     "type": "question",
                     "id": "Q3C.2_B"
                   },
-                  "feedback": "Con người dù được tạo theo hình ảnh vẫn không chạm tới được sự hoàn hảo."
+                  "feedback": "Bạn đọc khoảng hở như một khoảng cách không vượt qua được giữa con người và sự hoàn hảo."
                 },
                 {
                   "id": "C",
@@ -2717,7 +2812,7 @@
                     "type": "question",
                     "id": "Q3C.2_C"
                   },
-                  "feedback": "Có lẽ người nằm vẫn còn phải tự vươn thêm một chút."
+                  "feedback": "Bạn đọc khoảng hở như một sự lựa chọn: có lẽ người nằm vẫn phải tự vươn thêm một chút."
                 }
               ],
               "feedback": "Một khoảng hở nhỏ có thể chứa cả một câu hỏi lớn.",
@@ -2730,17 +2825,17 @@
                 {
                   "id": "A",
                   "label": "Có, rất giống",
-                  "feedback": "Khoảnh khắc ấy luôn có chút nín thở như hai ngón tay chưa chạm."
+                  "feedback": "Bạn nhận ra cảm giác nín thở ấy trong chính mình, như hai ngón tay chưa chạm."
                 },
                 {
                   "id": "B",
                   "label": "Có, nhưng ồn ào hơn",
-                  "feedback": "Ngoài đời, khoảnh khắc ấy thường không yên tĩnh như trong tranh."
+                  "feedback": "Bạn thấy ngoài đời khoảnh khắc ấy thường ồn ào hơn, không yên tĩnh như trong tranh."
                 },
                 {
                   "id": "C",
                   "label": "Mình chưa nghĩ tới",
-                  "feedback": "Có lẽ giờ nghĩ lại, bạn sẽ thấy bức tranh gần mình hơn."
+                  "feedback": "Chưa nghĩ tới cũng không sao, có thể giờ nghĩ lại, bức tranh sẽ gần với bạn hơn một chút."
                 }
               ],
               "feedback": "Liên hệ bản thân làm bức tranh hơn năm trăm năm trở nên gần gũi.",
@@ -2757,17 +2852,17 @@
                 {
                   "id": "A",
                   "label": "Buồn",
-                  "feedback": "Một khoảng cách vĩnh viễn có thể là nỗi buồn của con người."
+                  "feedback": "Bạn thấy nỗi buồn của một khoảng cách vĩnh viễn, gần đến thế mà không chạm được."
                 },
                 {
                   "id": "B",
                   "label": "Đầy hy vọng",
-                  "feedback": "Dù không chạm, hai bàn tay vẫn luôn hướng về nhau."
+                  "feedback": "Bạn thấy hy vọng: dù không chạm, hai bàn tay vẫn luôn hướng về nhau."
                 },
                 {
                   "id": "C",
                   "label": "Cả hai",
-                  "feedback": "Có lẽ sức mạnh của bức tranh nằm ở chính sự lưng chừng ấy."
+                  "feedback": "Bạn thấy cả hai, và có lẽ sức mạnh của bức tranh nằm ở chính sự lưng chừng ấy."
                 }
               ],
               "feedback": "Một hình ảnh có thể chứa cả nỗi buồn lẫn hy vọng.",
@@ -2790,17 +2885,17 @@
                 {
                   "id": "A",
                   "label": "Con người cần chủ động",
-                  "feedback": "Món quà được trao, nhưng con người cũng phải vươn tay đón."
+                  "feedback": "Bạn thấy con người cần chủ động: món quà được trao, nhưng cũng phải vươn tay ra đón."
                 },
                 {
                   "id": "B",
                   "label": "Con người còn do dự",
-                  "feedback": "Bàn tay buông lơi cho thấy sự do dự."
+                  "feedback": "Bạn thấy con người còn do dự, như bàn tay buông lơi chưa quyết định vươn tới."
                 },
                 {
                   "id": "C",
                   "label": "Mình chưa nghĩ ra",
-                  "feedback": "Câu hỏi này không dễ, mình cứ giữ nó lại nhé."
+                  "feedback": "Câu hỏi này không dễ, mình cứ giữ lại; bạn thử nhìn lại cổ tay rủ xuống của người nằm nhé."
                 }
               ],
               "feedback": "Đọc khoảng hở như một lựa chọn mở ra một cách hiểu rất riêng.",
@@ -2831,7 +2926,7 @@
                     "type": "branch",
                     "id": "BRANCH_3E"
                   },
-                  "feedback": "Một chi tiết nhỏ giờ đã mang cả một lớp nghĩa."
+                  "feedback": "Bạn thấy bức tranh sâu sắc hơn khi một chi tiết nhỏ giờ đã mang cả một lớp nghĩa."
                 },
                 {
                   "id": "B",
@@ -2840,7 +2935,7 @@
                     "type": "branch",
                     "id": "BRANCH_3E"
                   },
-                  "feedback": "Một khoảnh khắc thần thoại giờ cũng là khoảnh khắc của mình."
+                  "feedback": "Bạn thấy bức tranh gần gũi hơn, khi khoảnh khắc thần thoại cũng là khoảnh khắc của mình."
                 },
                 {
                   "id": "C",
@@ -2849,7 +2944,7 @@
                     "type": "branch",
                     "id": "BRANCH_3E"
                   },
-                  "feedback": "Cảm nhận ban đầu của bạn đứng vững sau khi nhìn kỹ."
+                  "feedback": "Cảm nhận ban đầu của bạn đứng vững sau khi nhìn kỹ, và giờ nó có thêm chi tiết làm điểm tựa."
                 },
                 {
                   "id": "D",
@@ -2858,7 +2953,7 @@
                     "type": "branch",
                     "id": "BRANCH_2A"
                   },
-                  "feedback": "Mình cùng quay lại hai bàn tay nhé."
+                  "feedback": "Bạn muốn quay lại hai bàn tay, mình cùng nhìn lại khoảng hở ấy nhé."
                 }
               ],
               "feedback": "Nhìn kỹ một chi tiết nhỏ thường làm cả bức tranh trọn vẹn hơn.",
@@ -2981,7 +3076,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Bàn tay ấy đúng là của một người chưa có sinh khí."
+                  "feedback": "Bạn giờ đã hiểu vì sao bàn tay ấy yếu: đó là bàn tay của một người chưa có sinh khí."
                 },
                 {
                   "id": "B",
@@ -2990,7 +3085,7 @@
                     "type": "branch",
                     "id": "BRANCH_2B"
                   },
-                  "feedback": "Mình cùng quay lại người đàn ông bên trái nhé."
+                  "feedback": "Bạn muốn nhìn lại người nằm, mình cùng quay lại người đàn ông bên trái nhé."
                 },
                 {
                   "id": "C",
@@ -2999,7 +3094,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Những gì bạn thấy bằng mắt đã đủ để cảm nhận khoảnh khắc ấy."
+                  "feedback": "Bạn thấy những gì mình thấy bằng mắt đã đủ để cảm nhận khoảnh khắc ấy."
                 }
               ],
               "feedback": "Biết câu chuyện giúp đọc tranh, nhưng cái nhìn của bạn vẫn là điểm khởi đầu.",
@@ -3016,7 +3111,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Một công trình như vậy đòi hỏi sức lực và ý chí phi thường."
+                  "feedback": "Bạn thấy một công trình như vậy đòi hỏi sức lực và ý chí phi thường, ngày này qua ngày khác trên giàn giáo."
                 },
                 {
                   "id": "B",
@@ -3025,7 +3120,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Con mắt nhà điêu khắc hiện rõ trong từng hình người."
+                  "feedback": "Bạn giờ hiểu vì sao cơ thể như tượng: con mắt của nhà điêu khắc hiện rõ trong từng hình người."
                 },
                 {
                   "id": "C",
@@ -3051,7 +3146,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Một cách đọc sâu sắc về giới hạn của con người."
+                  "feedback": "Bạn nghiêng về cách đọc “không với tới”, một cách nhìn sâu sắc về giới hạn của con người."
                 },
                 {
                   "id": "B",
@@ -3060,7 +3155,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Một cách đọc đầy hy vọng về khoảnh khắc khởi đầu."
+                  "feedback": "Bạn nghiêng về cách đọc “trước khi chạm”, một cách nhìn đầy hy vọng về khoảnh khắc khởi đầu."
                 },
                 {
                   "id": "C",
@@ -3117,17 +3212,17 @@
                 {
                   "id": "A",
                   "label": "Thú vị và có lý",
-                  "feedback": "Michelangelo am hiểu giải phẫu, nên những giả thuyết này đáng để nghĩ."
+                  "feedback": "Bạn thấy những giả thuyết ấy thú vị, vì người vẽ quả thật rất am hiểu cơ thể người."
                 },
                 {
                   "id": "B",
                   "label": "Hơi gượng ép",
-                  "feedback": "Mắt người rất giỏi tìm hình quen thuộc, nên cần thận trọng."
+                  "feedback": "Bạn thận trọng, vì mắt người rất giỏi tìm hình quen thuộc ở những nơi không định có."
                 },
                 {
                   "id": "C",
                   "label": "Mình thích tự cảm nhận hơn",
-                  "feedback": "Giả thuyết là một chuyện, cảm nhận của mình là chuyện khác."
+                  "feedback": "Bạn thích tự cảm nhận hơn: giả thuyết là một chuyện, điều mình thấy là chuyện khác."
                 }
               ],
               "feedback": "Giả thuyết hay đến đâu cũng cần được giữ ở vị trí của một giả thuyết.",
@@ -3148,7 +3243,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Cảm hứng có thể đến từ những nơi không ngờ nhất."
+                  "feedback": "Bạn thấy thú vị khi cảm hứng có thể đến từ những nơi không ngờ nhất, như một vật nhỏ trong tay."
                 },
                 {
                   "id": "B",
@@ -3157,7 +3252,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Họa sĩ nào cũng học từ những gì mình thấy quanh mình."
+                  "feedback": "Bạn thấy điều đó bình thường: người vẽ nào cũng học từ những gì mình thấy quanh mình."
                 },
                 {
                   "id": "C",
@@ -3179,17 +3274,17 @@
                 {
                   "id": "A",
                   "label": "Mạnh hơn",
-                  "feedback": "Một hình ảnh được lặp lại nhiều là hình ảnh đã thuộc về cả nhân loại."
+                  "feedback": "Bạn thấy hình ảnh được lặp lại nhiều đã thành của chung, và vì thế mạnh hơn."
                 },
                 {
                   "id": "B",
                   "label": "Mòn đi",
-                  "feedback": "Thấy quá nhiều có thể khiến ta không còn thật sự nhìn nữa."
+                  "feedback": "Bạn thấy hình ảnh có thể mòn đi, vì thấy quá nhiều khiến ta không còn thật sự nhìn."
                 },
                 {
                   "id": "C",
                   "label": "Tùy cách mình nhìn",
-                  "feedback": "Nhìn chậm như hôm nay có thể làm hình ảnh quen thuộc mới lại."
+                  "feedback": "Bạn thấy tùy cách nhìn, và nhìn chậm như hôm nay có thể làm hình ảnh quen thuộc mới lại."
                 }
               ],
               "feedback": "Nhìn lại một hình ảnh quen thuộc là cách làm nó sống lại với mình.",
@@ -3236,7 +3331,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Cách hiểu của bạn đã có những chi tiết trên tranh làm điểm tựa."
+                  "feedback": "Bạn giữ cách hiểu hiện tại, và nó đã có những chi tiết trên tranh làm điểm tựa."
                 },
                 {
                   "id": "C",
@@ -3245,7 +3340,7 @@
                     "type": "question",
                     "id": "Q3E.2_C"
                   },
-                  "feedback": "Mình cùng xem cách hiểu ấy dựa vào đâu nhé."
+                  "feedback": "Bạn muốn kiểm tra cách hiểu của mình, mình cùng xem nó dựa vào những chi tiết nào nhé."
                 }
               ],
               "feedback": "Thử một góc nhìn khác không có nghĩa là bỏ cách nhìn của mình.",
@@ -3258,22 +3353,22 @@
                 {
                   "id": "A",
                   "label": "Qua mắt người nằm",
-                  "feedback": "Nhìn từ đó, cả một thế giới đông đúc đang lao về phía mình."
+                  "feedback": "Bạn nhìn từ người nằm: cả một thế giới đông đúc đang lao về phía mình."
                 },
                 {
                   "id": "B",
                   "label": "Qua mắt ông lão",
-                  "feedback": "Nhìn từ đó, người nằm là điều quý giá mình sắp trao sự sống."
+                  "feedback": "Bạn nhìn từ ông lão: người nằm là điều quý giá mình sắp trao sự sống."
                 },
                 {
                   "id": "C",
                   "label": "Qua mắt người phụ nữ",
-                  "feedback": "Nhìn từ đó, người nằm là người mình sắp gặp."
+                  "feedback": "Bạn nhìn từ người phụ nữ: người nằm là người mình sắp gặp."
                 },
                 {
                   "id": "D",
                   "label": "Qua mắt một nhân vật nhỏ",
-                  "feedback": "Nhìn từ đó, mình đang chứng kiến khởi đầu của mọi thứ."
+                  "feedback": "Bạn nhìn từ một nhân vật nhỏ: mình đang chứng kiến khởi đầu của mọi thứ."
                 }
               ],
               "feedback": "Đổi người kể thường đổi cả câu chuyện.",
@@ -3290,17 +3385,17 @@
                 {
                   "id": "A",
                   "label": "Có, khác hẳn",
-                  "feedback": "Một người kể khác đã cho bạn một bức tranh khác."
+                  "feedback": "Bạn thấy một người kể khác đã cho mình một bức tranh khác, dù các chi tiết vẫn y nguyên."
                 },
                 {
                   "id": "B",
                   "label": "Có, một chút",
-                  "feedback": "Một chút thay đổi cũng là dấu hiệu bạn đã thật sự nhìn lại."
+                  "feedback": "Một chút thay đổi cũng là dấu hiệu bạn đã thật sự nhìn lại từ một chỗ đứng mới."
                 },
                 {
                   "id": "C",
                   "label": "Không thay đổi",
-                  "feedback": "Cách hiểu của bạn đứng vững dù nhìn từ hướng khác."
+                  "feedback": "Cách hiểu của bạn đứng vững dù nhìn từ hướng khác, và điều đó cho thấy nó có nền khá chắc."
                 }
               ],
               "feedback": "Thử một góc nhìn mới luôn để lại một điều gì đó.",
@@ -3317,22 +3412,22 @@
                 {
                   "id": "A",
                   "label": "Những gì mình thấy trong tranh",
-                  "feedback": "Dựa vào những gì nhìn thấy là cách hiểu có điểm tựa rõ nhất."
+                  "feedback": "Bạn dựa vào những gì thấy trong tranh, đó là điểm tựa rõ nhất cho bất kỳ cách hiểu nào."
                 },
                 {
                   "id": "B",
                   "label": "Cảm xúc của riêng mình",
-                  "feedback": "Cảm xúc riêng cũng là một nguồn hiểu tranh rất thật."
+                  "feedback": "Bạn dựa vào cảm xúc của mình, một nguồn hiểu tranh rất thật."
                 },
                 {
                   "id": "C",
                   "label": "Câu chuyện mình đã biết từ trước",
-                  "feedback": "Câu chuyện quen thuộc giúp đọc tranh, nhưng cũng có thể che mắt mình."
+                  "feedback": "Bạn dựa vào câu chuyện đã biết từ trước; nó giúp đọc tranh, nhưng cũng có thể che bớt điều mắt thấy."
                 },
                 {
                   "id": "D",
                   "label": "Kết hợp tất cả",
-                  "feedback": "Kết hợp nhiều nguồn thường cho một cách hiểu vững nhất."
+                  "feedback": "Bạn kết hợp tất cả, và mắt, cảm xúc, câu chuyện đỡ nhau thành một cách hiểu khá vững."
                 }
               ],
               "feedback": "Biết mình hiểu dựa vào đâu giúp mình tự tin hơn với cách hiểu ấy.",
@@ -3353,7 +3448,7 @@
                     "type": "question",
                     "id": "Q3E.2_A"
                   },
-                  "feedback": "Mình cùng thử nhìn từ chi tiết ấy nhé."
+                  "feedback": "Bạn thấy có một chi tiết có thể đổi cách hiểu, mình cùng thử nhìn từ chi tiết ấy nhé."
                 },
                 {
                   "id": "B",
@@ -3362,7 +3457,7 @@
                     "type": "stage",
                     "id": "STAGE_4"
                   },
-                  "feedback": "Cách hiểu của bạn đã đi qua được câu hỏi này."
+                  "feedback": "Cách hiểu của bạn đã đi qua được câu hỏi này, vì chưa có chi tiết nào trong tranh nói ngược lại nó."
                 },
                 {
                   "id": "C",
@@ -3527,12 +3622,12 @@
             {
               "id": "A",
               "label": "Hai bàn tay",
-              "feedback": "Hai bàn tay là trung tâm nổi tiếng nhất, và bạn đã nhìn chúng thật chậm."
+              "feedback": "Bạn đã nhìn thật chậm hai bàn tay, và khoảng hở nhỏ giữa hai đầu ngón tay."
             },
             {
               "id": "B",
               "label": "Người đàn ông nằm",
-              "feedback": "Người nằm với bàn tay buông lơi là chỗ nhiều người lướt qua."
+              "feedback": "Bạn đã để ý người nằm với bàn tay buông lơi, một chỗ nhiều người lướt qua."
             },
             {
               "id": "C",
@@ -3542,12 +3637,12 @@
             {
               "id": "D",
               "label": "Tấm áo choàng đỏ",
-              "feedback": "Tấm áo choàng đỏ giấu nhiều bí ẩn nhất, bạn có con mắt của người đi tìm."
+              "feedback": "Bạn đã tìm vào tấm áo choàng đỏ, nơi giấu những gương mặt nhỏ và người phụ nữ dưới cánh tay."
             },
             {
               "id": "E",
               "label": "Bố cục, màu sắc và ánh sáng",
-              "feedback": "Bạn nhớ cách bức tranh được dựng lên, như cách nhìn của người họa sĩ."
+              "feedback": "Bạn nhớ cách bức tranh được chia hai bên và chiếu sáng, như con mắt của người vẽ."
             }
           ],
           "default_next": {

@@ -127,8 +127,32 @@ def _terms(s: str) -> tuple[set, set]:
     return uni, bi
 
 
+# Tự chọn tư liệu nền khi tranh chưa khai báo "background_contexts": theo CHỦ ĐỀ của mục, không theo số thứ tự
+BG_IDENTITY = re.compile(r"danh tính|là ai|nhân vật|người trong tranh|vẽ gì|kể gì|cảnh trong tranh", re.I)
+BG_HISTORY = re.compile(r"lịch sử|sáng tác|đặt vẽ|niên đại|vẽ khi nào|hợp đồng|người vẽ|họa sĩ", re.I)
+BG_PLACE = re.compile(r"nơi lưu|lưu giữ|danh tiếng|hành trình|bảo tàng", re.I)
+
+
+def background_ids(items: dict, declared=None) -> list[str]:
+    """Các mục tư liệu luôn gửi kèm AI: ai/cái gì, ai vẽ và khi nào, tranh đang ở đâu.
+    declared = "background_contexts" trong painting.json của tranh (ưu tiên); thiếu thì tự chọn theo chủ đề."""
+    ids = [c for c in (declared or []) if c in items]
+    if ids:
+        return ids
+    for rx in (BG_IDENTITY, BG_HISTORY, BG_PLACE):
+        c = next((c for c, v in items.items() if c not in ids and rx.search(v.get("topic", ""))), None)
+        if c:
+            ids.append(c)
+    for c in items:                                   # chưa đủ hai mục: thêm các mục đầu tiên
+        if len(ids) >= 2:
+            break
+        if c not in ids:
+            ids.append(c)
+    return ids
+
+
 class ScriptQA:
-    def __init__(self, data: dict, title: str = "", artist: str = ""):
+    def __init__(self, data: dict, title: str = "", artist: str = "", background=None):
         self.title, self.artist = title, artist
         texts: list[str] = [v["content"] for v in data.get("context_database", {}).get("items", {}).values()]
         self.owner: dict = {}      # ghi chú -> [(id câu hỏi, id lựa chọn)] (ghi chú là phản hồi của lựa chọn đó)
@@ -147,13 +171,14 @@ class ScriptQA:
                     walk(v)
         walk(data.get("stages", {}))
         self.docs = list(dict.fromkeys(t.strip() for t in texts if len(t.strip()) > 30))
-        # thông tin nền luôn gửi kèm: mục danh tính + lịch sử sáng tác (ai, vì sao được vẽ) và câu đầu mục danh
-        # tiếng (tranh đang ở đâu), để AI trả lời câu đời tư kiểu "cô ấy đã đến Việt Nam chưa", "bà ấy có nổi
-        # tiếng không mà được vẽ" bằng điều có thật
+        # thông tin nền luôn gửi kèm (mỗi tranh tự khai báo, xem background_ids): hai mục đầu gửi nguyên văn, các
+        # mục sau chỉ câu đầu (vd tranh đang ở đâu), để AI trả lời câu đời tư kiểu "cô ấy đã đến Việt Nam chưa",
+        # "bà ấy có nổi tiếng không mà được vẽ" bằng điều có thật
         items = data.get("context_database", {}).get("items", {})
-        self.facts = [items[c]["content"].strip()[:520] for c in ("C1", "C2") if c in items]
-        if "C8" in items:
-            self.facts.append(re.split(r"(?<=[.;])\s", items["C8"]["content"].strip())[0][:240])
+        self.background = background_ids(items, background)
+        self.facts = [items[c]["content"].strip()[:520] if k < 2 else
+                      re.split(r"(?<=[.;])\s", items[c]["content"].strip())[0][:240]
+                      for k, c in enumerate(self.background)]
         self.terms = [_terms(t) for t in self.docs]
         n = len(self.docs)
         df: dict = {}

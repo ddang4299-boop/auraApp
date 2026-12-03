@@ -146,7 +146,7 @@ def _generic_script(p: Painting) -> list[AuraTurn]:
 
 class ScriptedSocraticEngine:
     """Engine dự phòng: kịch bản chung dựng từ dữ liệu tranh, dùng khi tranh chưa có
-    kịch bản JSON trong Chatbot/scripts/."""
+    kịch bản JSON trong content/paintings/<id>/script.json."""
 
     def __init__(self, think_delay: float = 0.9):
         self.think_delay = think_delay

@@ -1,6 +1,6 @@
 """
 Kiểm thử LOGIC và CHẤT LƯỢNG kịch bản Socratic AURA, theo đặc tả docs/SCRIPT_SPEC.md
-(rút ra từ 2 kịch bản viết tay: Mona_Lisa.json, Landscape_with_St_Jerome.json).
+(rút ra từ các kịch bản viết tay; ngưỡng số lượng nằm trong content/templates/script_template.json).
 
     python tools/qa_script.py                              # mọi kịch bản: content/paintings/*/script.json
     python tools/qa_script.py path/to/X.json               # một (vài) file
@@ -35,7 +35,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-REFERENCE = ("Mona_Lisa", "Landscape_with_St_Jerome")       # 2 kịch bản viết tay làm chuẩn
 STAGES = ("STAGE_1", "STAGE_2", "STAGE_3", "STAGE_4")
 S2 = [f"BRANCH_2{c}" for c in "ABCDE"]
 S3 = [f"BRANCH_3{c}" for c in "ABCDE"]
@@ -44,10 +43,15 @@ DYNAMIC_RULES = {"return_current_branch", "open_unexplored_branch_list", "cross_
                  "revisit_branch_of_selected_detail", "explore_new_detail_or_3c"}
 Q2F_RULES = ["return_current_branch", "open_unexplored_branch_list", "cross_branch_questions",
              "pending_stage3_branch"]
-THRESH = {  # khoảng của 2 kịch bản chuẩn, nới ~25% (xem SCRIPT_SPEC.md mục 10)
+THRESH = {  # khoảng số lượng hợp lý (xem SCRIPT_SPEC.md mục 10); file khuôn có "qa_thresholds" thì dùng số trong đó
     "questions": (90, 200), "options": (320, 800), "s2_branch": (5, 24), "s3_branch": (4, 20),
     "contexts": (7, 16), "stage4": (12, 16),
 }
+try:
+    THRESH.update({k: tuple(v) for k, v in json.loads((ROOT / "content" / "templates" / "script_template.json")
+                                                      .read_text(encoding="utf-8")).get("qa_thresholds", {}).items()})
+except (OSError, ValueError):
+    pass
 Q1_FREE_RE = re.compile(r"free input|nhập tự do", re.I)
 Q1_PLAIN_RE = re.compile(r"không có cảm xúc|khó xác định|chưa (rõ|xác định)", re.I)
 JUDGE_RE = re.compile(r"^\s*(đúng|chính xác|sai|không phải|thực ra|thật ra|hay quá|tuyệt vời|giỏi|bạn nói đúng|"

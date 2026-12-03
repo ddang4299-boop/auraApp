@@ -1,8 +1,8 @@
 """
-Sinh sẵn CHIP GỢI Ý (câu user có thể hỏi bot) cho mọi câu trong kịch bản, lưu ở scripts/<tranh>.hints.json.
+Sinh sẵn CHIP GỢI Ý (câu user có thể hỏi bot) cho mọi câu trong kịch bản, lưu cạnh kịch bản (content/paintings/<id>/script.hints.json).
 Chạy 1 lần (cần key LLM), sau đó app dùng offline/không tốn token. File này đọc được, sửa tay được.
 
-    python -m Chatbot.build_hints              # mọi tranh trong scripts/ (chỉ câu còn thiếu)
+    python -m Chatbot.build_hints              # mọi tranh có kịch bản (chỉ câu còn thiếu)
     python -m Chatbot.build_hints mona_lisa    # một tranh
     python -m Chatbot.build_hints --force      # sinh lại tất cả
 """

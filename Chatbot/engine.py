@@ -1,5 +1,5 @@
 """
-Engine chạy kịch bản Socratic dạng đồ thị. Mỗi tranh = 1 file json trong scripts/ (xem library.py).
+Engine chạy kịch bản Socratic dạng đồ thị. Mỗi tranh = 1 file content/paintings/<id>/script.json (xem library.py).
 
 PHÂN VAI:
   - JSON kịch bản : câu hỏi chính, đường đi, nội dung context (C1-C8).
@@ -38,7 +38,7 @@ from typing import Optional, Union
 
 from .journey import (PAUSE_AGAIN, PAUSE_LEAD, REST_CHIP, RESUME_CHIP, RESUME_LEAD, RESUME_QUESTION, join_vi,
                       report, sentence, wants_continue, wants_exit)
-from .library import EXIT_Q, PaintingLibrary
+from .library import EXIT_Q, PaintingLibrary, painting_settings
 from .llm import LLMFn
 from .qa import ScriptQA
 
@@ -50,12 +50,14 @@ FORBIDDEN = re.compile(
 STOCK_LEAD = re.compile(r"^\s*(cảm ơn|mình hiểu|mình rất hiểu|thật thú vị|thú vị thật|thú vị|câu trả lời (hay|thú vị)|"
                         r"rất hay|hay đấy|một (ý|câu trả lời|nhận xét) (rất )?(hay|thú vị|tinh tế)|mình rất thích)"
                         r"[^.!…]*[.!…]+\s*", re.I)
-# Đánh giá ngầm (journey.py): nhận ra thẻ tư liệu / nhánh nói về kỹ thuật, bối cảnh, góc nhìn khác
-TECH_RE = re.compile(r"sfumato|kỹ thuật|phối cảnh|perspective|bố cục|ánh sáng|màu|bút pháp|đường nét|chất liệu", re.I)
+# Đánh giá ngầm (journey.py): nhận ra thẻ tư liệu / nhánh nói về kỹ thuật, bối cảnh, góc nhìn khác.
+# Chỉ là từ CHUNG của hội họa; mục tư liệu và từ khoá kỹ thuật RIÊNG của từng tranh nằm trong painting.json
+# của tranh đó (mục "chatbot": technique_contexts, technique_keywords), xem docs/CONTENT.md.
+TECH_RE = re.compile(r"kỹ thuật|phối cảnh|perspective|bố cục|ánh sáng|màu|bút pháp|đường nét|chất liệu", re.I)
 CONTEXT_BRANCH_RE = re.compile(r"bối cảnh|lịch sử", re.I)
 OTHER_VIEW_RE = re.compile(r"góc nhìn khác", re.I)
 EXPERIMENT_RE = re.compile(r"thí nghiệm|tưởng tượng", re.I)
-TECH_ANSWER_RE = re.compile(r"khóe miệng|sfumato|bóng|ánh sáng|bố cục|màu|chiều sâu|tách lớp", re.I)
+TECH_ANSWER_BASE = ["bóng", "ánh sáng", "bố cục", "màu", "chiều sâu"]   # câu trả lời chạm tới cách vẽ (mọi tranh)
 UNSURE_KW = ["không biết", "không chắc", "chưa chắc", "không rõ", "khó nói", "chịu"]
 # Q1: lựa chọn nhập tự do và lựa chọn "chưa có cảm xúc rõ" (không phải một cảm xúc cụ thể)
 Q1_FREE_RE = re.compile(r"free input|nhập tự do", re.I)
@@ -203,6 +205,14 @@ class Engine:
         self.s3 = [b for b, v in self.branches.items() if v["stage"] == "STAGE_3"]
         self.routing = self.d["ai_behavior"].get("free_input_keyword_routing", {})
         self.contexts = self.d["context_database"]["items"]
+        # Cấu hình riêng của tranh (painting.json, mục "chatbot"); thiếu thì tự suy ra, không mượn của tranh khác
+        self.settings = painting_settings(self.info.path)
+        declared = [c for c in self.settings.get("technique_contexts") or [] if c in self.contexts]
+        self.tech_ctx = set(declared) if declared else \
+            {c for c, v in self.contexts.items() if TECH_RE.search(v.get("topic", ""))}
+        words = TECH_ANSWER_BASE + [w for w in self.settings.get("technique_keywords") or []
+                                    if isinstance(w, str) and w]
+        self.tech_answer_re = re.compile("|".join(re.escape(w) for w in words), re.I)
         self.cross = self.d["stages"]["STAGE_2"]["cross_branch_questions"]
         # Q1 của mỗi kịch bản tự đặt chữ cái: Mona Lisa G = "không có cảm xúc", H = nhập tự do; tranh khác có
         # thể có 9 lựa chọn (G, H không phải cảm xúc, I nhập tự do). Nhận ra theo nội dung nhãn, không theo chữ.
@@ -213,7 +223,8 @@ class Engine:
         self.q11_free = f"Q1.1_{self.q1_free}" if self.q1_free else None
         self.ctx_kw = self._derive_ctx_keywords()
         self.hints = self._load_hints()
-        self.qa = ScriptQA(self.d, self.title, self.artist)   # hỏi đáp có căn cứ trên toàn kịch bản
+        self.qa = ScriptQA(self.d, self.title, self.artist,   # hỏi đáp có căn cứ trên toàn kịch bản
+                           background=self.settings.get("background_contexts"))
 
     # ======================================================================
     # PUBLIC API
@@ -504,12 +515,12 @@ class Engine:
             interp and f"{interp} cách diễn giải ở chặng Đối thoại",
         ], "Bạn chưa kể nhiều về cảm xúc của mình; chỉ một chữ thôi cũng đủ để bắt đầu.")
 
-        # 🏆 Kỹ thuật & Bút pháp: thẻ tư liệu về kỹ thuật (sfumato, phối cảnh, bố cục), nhánh bố cục - màu sắc,
-        #    câu trả lời chạm tới khóe miệng / bóng mờ / ánh sáng
+        # 🏆 Kỹ thuật & Bút pháp: thẻ tư liệu về kỹ thuật CỦA TRANH NÀY (technique_contexts), nhánh bố cục - màu
+        #    sắc, câu trả lời chạm tới cách vẽ (từ chung + technique_keywords của tranh, vd Mona Lisa: khóe miệng)
         shown = [c for c in s["contexts_shown"] if c in self.contexts]
-        tech = [c for c in shown if TECH_RE.search(self.contexts[c]["topic"])]
+        tech = [c for c in shown if c in self.tech_ctx]
         tech_branch = answered_in(TECH_RE)
-        tech_ans = sum(1 for x in a.values() if TECH_ANSWER_RE.search(f"{x.get('label') or ''} {x.get('text') or ''}"))
+        tech_ans = sum(1 for x in a.values() if self.tech_answer_re.search(f"{x.get('label') or ''} {x.get('text') or ''}"))
         pts["technique_understanding"] = 2 * len(tech) + min(3, tech_branch) + min(2, tech_ans)
         full["technique_understanding"] = 5
         notes["technique_understanding"] = sentence([

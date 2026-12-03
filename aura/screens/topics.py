@@ -1,4 +1,5 @@
 """Các màn về thời Phục Hưng: dòng thời gian đầy đủ, toàn bộ khái niệm, trang chi tiết một mục.
+Nội dung đọc từ content/explore/ (qua aura/topics.py).
 
 /timeline        dòng thời gian 1300–1600 (mọi mốc)
 /concepts        lưới tất cả khái niệm
@@ -9,7 +10,7 @@ from __future__ import annotations
 import flet as ft
 
 from ..theme import GLASS_EDGE, GLASS_STRONG, BEIGE, BORDER, INK, MUTED, PRIMARY, TINT, WHITE
-from ..topics import ALL, CONCEPTS, GROUPS, KIND_NAME, TIMELINE, Topic, small_image
+from ..topics import ALL, CONCEPTS, GROUPS, KIND_NAME, SECTIONS, TIMELINE, Topic, small_image
 from ..ui import (H, T, V, body, NAV_HOME, nav_bar, card, cropped_image, icon, kicker, screen,
                   top_bar)
 
@@ -84,36 +85,36 @@ def timeline_item(app, t: Topic, last: bool) -> ft.Control:
 
 # ---------------------------------------------------------------------------- /timeline
 def timeline(app, q) -> ft.View:
+    sec = SECTIONS["event"]
     items = [timeline_item(app, t, i == len(TIMELINE) - 1) for i, t in enumerate(TIMELINE)]
     content = body([
         V(12),
-        kicker("Dòng thời gian", ls=1.0),
+        kicker(sec.title, ls=1.0),
         V(8),
-        T("1300 – 1600", 34, 400, PRIMARY, serif=True),
+        T(sec.range, 34, 400, PRIMARY, serif=True),
         V(6),
-        T(f"{len(TIMELINE)} mốc đáng nhớ của thời Phục Hưng. Chạm vào từng mốc để đọc kỹ hơn.",
-          13, 400, MUTED),
+        T(sec.page_intro.replace("{n}", str(len(TIMELINE))), 13, 400, MUTED),
         V(20),
         *items,
     ], bottom=24)
-    return screen("/timeline", content, top=top_bar("Dòng thời gian", on_back=app.back_handler),
+    return screen("/timeline", content, top=top_bar(sec.title, on_back=app.back_handler),
                   nav=nav_bar(app, NAV_HOME))
 
 
 # ---------------------------------------------------------------------------- /concepts
 def concepts(app, q) -> ft.View:
+    sec = SECTIONS["concept"]
     content = body([
         V(12),
-        kicker("Khái niệm chính", ls=1.0),
+        kicker(sec.title, ls=1.0),
         V(8),
-        T("Những ý tưởng làm nên Phục Hưng", 26, serif=True),
+        T(sec.page_title, 26, serif=True),
         V(6),
-        T("Tư tưởng, kỹ thuật, chất liệu: chạm vào một ô để xem giải thích và tranh minh hoạ.",
-          13, 400, MUTED),
+        T(sec.page_intro.replace("{n}", str(len(CONCEPTS))), 13, 400, MUTED),
         V(18),
         concept_grid(app, CONCEPTS, app.content_width),
     ], bottom=24)
-    return screen("/concepts", content, top=top_bar("Khái niệm chính", on_back=app.back_handler),
+    return screen("/concepts", content, top=top_bar(sec.title, on_back=app.back_handler),
                   nav=nav_bar(app, NAV_HOME))
 
 
@@ -184,7 +185,9 @@ def _nav_card(app, t: Topic | None, prev: bool) -> ft.Control:
 
 
 def build(app, q, tid: str = "") -> ft.View:
-    t = ALL.get(tid) or TIMELINE[0]
+    t = ALL.get(tid) or (TIMELINE or list(ALL.values()) or [None])[0]
+    if t is None:                                  # content/explore/ trống hoặc lỗi
+        return timeline(app, q)
     group = GROUPS[t.kind]
     i = group.index(t)
     prev_t = group[i - 1] if i > 0 else None

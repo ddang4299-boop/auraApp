@@ -1,11 +1,9 @@
-"""Làm nhẹ ảnh và font cho bản web (chạy lại mỗi khi thay ảnh trong assets/images/ hoặc font trong assets/fonts/).
+"""Làm nhẹ logo và font cho bản web (chạy lại mỗi khi thay logo trong assets/images/ hoặc font trong assets/fonts/).
+Ảnh tranh và ảnh trang Khám phá nằm trong content/: tools/check_content.py lo thu nhỏ chúng.
 
     python tools/optimize_assets.py        (cần Pillow và fonttools: pip install pillow fonttools)
 
 Mọi file gốc giữ nguyên, bản nhẹ được ghi ra chỗ riêng:
-- assets/images/home/*.jpg -> assets/images/home/thumb/*.jpg (cạnh dài 640px).
-  Thẻ ở trang chủ và trang Khái niệm chỉ rộng 58-171px; tải ảnh gốc 1000px (100-300 KB mỗi ảnh)
-  làm trang chủ mở chậm trên mạng điện thoại. Trang chi tiết vẫn dùng ảnh gốc để phóng to.
 - assets/images/logo.png -> assets/images/logo_splash.png (rộng 600px) cho màn chờ trong index.html:
   logo chỉ hiện rộng 250px nhưng là thứ tải đầu tiên lúc máy chủ đang khởi động.
 - assets/fonts/*.ttf -> assets/fonts/web/*.ttf: chỉ giữ chữ Latin + tiếng Việt và các dấu câu, ký hiệu
@@ -19,7 +17,6 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "assets" / "images"
 FONTS = ROOT / "assets" / "fonts"
-THUMB_LONG = 640        # thẻ khái niệm ~171px, vùng cắt ~60% ảnh: 640px vẫn nét trên màn hình mật độ 2x
 SPLASH_W = 600          # logo màn chờ hiện 250px: đủ nét đến mật độ 2,4x
 # Latin cơ bản + mở rộng, dấu kết hợp, Latin mở rộng bổ sung (có đủ chữ Việt), dấu câu, chỉ số, tiền tệ,
 # ký hiệu chữ, phân số, mũi tên, toán, hình học, dingbat (✓ ✨)
@@ -29,18 +26,6 @@ FONT_UNICODES = ("U+0020-007E,U+00A0-024F,U+0300-036F,U+1E00-1EFF,U+2000-206F,U+
 
 def kb(p: Path) -> int:
     return p.stat().st_size // 1024
-
-
-def thumbs() -> None:
-    src_dir = IMAGES / "home"
-    out_dir = src_dir / "thumb"
-    out_dir.mkdir(exist_ok=True)
-    for src in sorted(src_dir.glob("*.jpg")):
-        im = Image.open(src).convert("RGB")
-        im.thumbnail((THUMB_LONG, THUMB_LONG), Image.Resampling.LANCZOS)
-        dst = out_dir / src.name
-        im.save(dst, "JPEG", quality=80, optimize=True, progressive=True)
-        print(f"home/{src.name}: {kb(src)} KB -> thumb {kb(dst)} KB {im.size[0]}x{im.size[1]}")
 
 
 def splash_logo() -> None:
@@ -67,6 +52,5 @@ def web_fonts() -> None:
 
 
 if __name__ == "__main__":
-    thumbs()
     splash_logo()
     web_fonts()

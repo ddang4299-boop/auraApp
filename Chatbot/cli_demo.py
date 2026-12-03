@@ -1,4 +1,4 @@
-"""python -m Chatbot.cli_demo -> tự quét folder scripts/, chọn tranh, chat thử trong terminal.
+"""python -m Chatbot.cli_demo -> tự quét các kịch bản trong content/paintings/, chọn tranh, chat thử trong terminal.
 Có key trong .env thì dùng LLM, không thì chạy keyword offline.
 Gõ SỐ để bấm chip gợi ý (chip thay cho tin nhắn của bạn), hoặc gõ chữ tự do. 'q' để kết thúc."""
 import json
@@ -9,7 +9,7 @@ for p in hub.problems():
     print(f"[!] {p['id']}: {'BỊ LOẠI - ' if p['errors'] else ''}{(p['errors'] + p['warnings'])[:3]}")
 paintings = hub.paintings()
 if not paintings:
-    raise SystemExit("Không có kịch bản hợp lệ trong folder scripts/")
+    raise SystemExit("Không có kịch bản hợp lệ trong content/paintings/")
 if len(paintings) == 1:
     pick = paintings[0]
 else:

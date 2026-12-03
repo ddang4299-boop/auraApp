@@ -4,7 +4,13 @@
 - `Mona_Lisa.json`: chân dung, 121 câu hỏi, 433 lựa chọn, 9 mục tư liệu.
 - `Landscape_with_St_Jerome.json`: phong cảnh có nhân vật, 153 câu hỏi, 640 lựa chọn, 13 mục tư liệu.
 
-Các quy tắc định tuyến lấy từ `Chatbot/engine.py`. Mọi kịch bản sinh tự động phải theo đúng đặc tả này. `tools/qa_script.py` kiểm tra tự động từng điểm có đánh dấu **[QA]**.
+Các quy tắc định tuyến lấy từ `Chatbot/engine.py`. Mọi kịch bản sinh tự động phải theo đúng đặc tả này.
+
+**Hai kịch bản trên chỉ là VÍ DỤ để học cách viết, không phải nguồn để chép.** Mỗi kịch bản mới viết nội dung của
+chính bức tranh đó; không câu hỏi, lựa chọn hay tư liệu nào của tranh ví dụ được đưa sang. Phần khung dùng chung
+(luật, câu "nhập tự do", câu chuyển chặng Q2.F, khung Stage 4…) nằm trong file khuôn trung tính
+`content/templates/script_template.json` (mục `skeleton`), cùng danh sách tranh ví dụ (`examples`) và ngưỡng QA
+(`qa_thresholds`). Đổi hay thêm tranh ví dụ = sửa file khuôn, không sửa code. `tools/qa_script.py` kiểm tra tự động từng điểm có đánh dấu **[QA]**.
 
 > Ghi chú về số lượng: "hơn 400" là số *lựa chọn* (options), không phải số câu hỏi. Mỗi kịch bản chuẩn có khoảng **120–150 câu hỏi** và **430–640 lựa chọn**.
 
@@ -115,14 +121,14 @@ Nhãn lựa chọn của Q4.3_B và Q4.3_E dùng **tên 5 chi tiết của bức
   - `entry_point: {type: "question", id: "Q1"}`.
   - `opening_question`: "Chào bạn, mình là AURA. Hôm nay mình cùng nhau nhìn chậm bức <tên> của <họa sĩ> nhé. Trước khi bắt đầu, bạn mong muốn tìm hiểu gì về bức tranh này?"
   - `starter_prompts`: 4 câu, câu đầu luôn là "Mình muốn tự cảm nhận bức tranh trước".
-  - `conventions`: chép nguyên.
+  - `conventions`: lấy từ file khuôn (`skeleton.conventions`).
   - `artwork`: do `sync_artwork.py` sinh, không viết tay.
-- `general_rules`, `navigation_schema`, `ai_behavior.{response_format, tone, context_policy, do_not, state_tracking}`: chép từ kịch bản chuẩn.
+- `general_rules`, `navigation_schema`, `ai_behavior.{response_format, tone, context_policy, do_not, state_tracking}`: lấy từ file khuôn (`skeleton`), không chép từ kịch bản của tranh khác.
 - `ai_behavior.free_input_keyword_routing`: `{BRANCH_2A…2E, BRANCH_3D: [5–8 từ khóa]}` **[QA]**. Từ khóa của các nhánh không được trùng nhau.
 
 ## 10. Ngưỡng thống kê dùng trong QA
 
-Lấy từ khoảng của 2 kịch bản chuẩn, nới thêm khoảng 25%:
+Lấy từ khoảng của 2 kịch bản ví dụ, nới thêm khoảng 25%. Số dùng thật nằm ở `qa_thresholds` trong file khuôn:
 
 | Chỉ số | Mona Lisa | St Jerome | Ngưỡng chấp nhận |
 |---|---|---|---|

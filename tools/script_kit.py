@@ -1,5 +1,6 @@
 """
-Bộ công cụ viết kịch bản Socratic theo đúng luồng Mona_Lisa / Landscape_with_St_Jerome (docs/SCRIPT_SPEC.md).
+Bộ công cụ viết kịch bản Socratic theo khuôn chung content/templates/script_template.json (docs/SCRIPT_SPEC.md).
+Không chép gì từ kịch bản của tranh khác: khung (câu "nhập tự do", Stage 4, luật chung) lấy từ file khuôn trung tính.
 Mỗi tranh chỉ cần một file nội dung content/paintings/<id>/build_script.py:
 
     from script_kit import *
@@ -9,8 +10,9 @@ Mỗi tranh chỉ cần một file nội dung content/paintings/<id>/build_scrip
     STAGE4 = stage4(BRIEF, q43b_feedback=[...])
     if __name__ == "__main__": finish(__file__, BRIEF, S1, {"BRANCH_2A": B2A, ...}, CROSS, STAGE4)
 
-finish(): ghép (khung + Q2.F + luật chung chép từ Mona Lisa), kiểm thử bằng tools/qa_script.py, ghi script.json (status draft)
-và brief.json cạnh file nội dung. Kịch bản chỉ được dùng khi người duyệt chạy `python tools/make_script.py install <id>`.
+finish(): ghép (khung chung + Q2.F + luật chung trong file khuôn), kiểm thử bằng tools/qa_script.py, ghi script.json
+(status draft), brief.json cạnh file nội dung, và gợi ý mục "chatbot" trong painting.json nếu chưa có.
+Kịch bản chỉ được dùng khi người duyệt chạy `python tools/make_script.py install <id>`.
 """
 from __future__ import annotations
 
@@ -77,9 +79,9 @@ def Q(text, opts=(), fb="", d=None, itype=None, **kw):
 
 
 def stage4(brief: dict, q43b_feedback: list[str]) -> dict:
-    """Stage 4 theo khuôn Mona Lisa (14 câu); hai câu liệt kê chi tiết dựng từ tên 5 nhánh Stage 2 của tranh."""
+    """Stage 4 theo khung chung (14 câu); hai câu liệt kê chi tiết dựng từ tên 5 nhánh Stage 2 của tranh."""
     ms = _mod("make_script")
-    st = copy.deepcopy(ms.refs()["ML"]["stages"]["STAGE_4"])
+    st = ms.skeleton(ms.refs(), "stage4")
     titles = [(x["id"], x["short"]) for x in brief["s2_branches"]] + [("BRANCH_2E", "Bố cục, màu sắc và ánh sáng")]
     st["questions"]["Q4.3_B"]["options"] = [{"id": LET[i], "label": t, "feedback": q43b_feedback[i]}
                                            for i, (_, t) in enumerate(titles)]
@@ -101,7 +103,7 @@ def finish(builder_file: str, brief: dict, s1: dict, branches: dict, cross: list
     s1 = dict(s1)
     free = next(o["id"] for o in s1["Q1"]["options"] if "free input" in o["label"])
     plain = next(o["id"] for o in s1["Q1"]["options"] if o["label"] == "Không có cảm xúc đặc biệt")
-    h = copy.deepcopy(ref["ML"]["stages"]["STAGE_1"]["questions"]["Q1.1_H"])
+    h = ms.skeleton(ref, "stage1_free_input")
     h["id"], h["condition"] = f"Q1.1_{free}", f"Q1 == {free} (free input)"
     h["routing_rules"][-1]["next"] = q(f"Q1.1_{plain}")
     s1[f"Q1.1_{free}"] = h
@@ -129,7 +131,7 @@ def finish(builder_file: str, brief: dict, s1: dict, branches: dict, cross: list
         blocks[bid] = blk
     painting = json.loads((folder / "painting.json").read_text(encoding="utf-8"))
     script = ms.assemble(pid, painting, brief, blocks, ref)
-    script["meta"]["generated_by"] = "Claude, viết theo luồng Mona_Lisa / Landscape_with_St_Jerome (tools/script_kit.py)"
+    script["meta"]["generated_by"] = "Claude, viết theo khuôn chung content/templates/script_template.json (tools/script_kit.py)"
     out = folder / "script.json"
     out.write_text(json.dumps(script, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (folder / "brief.json").write_text(json.dumps({**brief, "approved": False}, ensure_ascii=False, indent=2) + "\n",
@@ -138,4 +140,6 @@ def finish(builder_file: str, brief: dict, s1: dict, branches: dict, cross: list
     qa.print_report(rep, True)
     (folder / "qa_report.json").write_text(json.dumps({"ok": rep.ok, "stats": rep.stats, "items": rep.items},
                                                       ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if ms.write_chatbot(folder, ms.suggest_chatbot(script, ref, painting, brief)):
+        print(f"Đã ghi gợi ý mục \"chatbot\" vào painting.json (đọc lại: python tools/make_script.py chatbot {pid})")
     return rep

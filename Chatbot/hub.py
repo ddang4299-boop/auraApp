@@ -1,5 +1,5 @@
 """
-Hub: cửa vào duy nhất cho app. Tự quét folder scripts/, chọn tranh theo id/tên, giữ cache Engine.
+Hub: cửa vào duy nhất cho app. Tự quét kịch bản trong content/paintings/, chọn tranh theo id/tên, giữ cache Engine.
 
     hub = Hub(llm=make_llm())
     hub.paintings()                      # [{"id","title","artist"}, ...]  (chỉ tranh hợp lệ)
