@@ -7,13 +7,22 @@ Nguồn kịch bản (theo thứ tự ưu tiên):
   2. folder scripts/ kiểu cũ (vd Chatbot/scripts/*.json, đã bỏ), nếu còn: chỉ dùng cho tranh chưa có script.json.
 Thêm tranh mới = thêm thư mục content/paintings/<id>/ có script.json, không cần sửa code.
 Tranh nào lỗi cấu trúc sẽ bị báo lý do chứ không làm sập app.
+
+Hiệu năng (để chạy được ~1000 bức):
+- scan() vẫn xem lại thư mục mỗi lần gọi (thêm/sửa tranh lúc app đang chạy vẫn nhận ra), nhưng chỉ stat từng file;
+  kết quả đọc meta + validate được nhớ theo (đường dẫn, mtime, size), nên chỉ file mới/đã sửa mới bị đọc lại.
+- load() đọc toàn bộ kịch bản của ĐÚNG bức được mở, nhớ tối đa LOAD_CACHE_SIZE kịch bản gần nhất (LRU).
+  Dict trả về dùng chung giữa các lần gọi: chỉ đọc, không sửa.
 """
 from __future__ import annotations
 
 import json
 import os
 import re
+import threading
+import time
 import unicodedata
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional, Union
@@ -29,6 +38,24 @@ CONTENT_DIR = Path(os.getenv("AURA_CONTENT_DIR") or ROOT / "content" / "painting
 SHOW_DRAFTS = os.getenv("AURA_SHOW_DRAFTS") == "1"
 NOT_SCRIPTS = {"painting.json", "brief.json", "brief.llm.json", "sources.json", "qa_report.json", "crawl_log.json"}
 EXIT_Q = "Q2.F"  # câu hỏi chuyển Stage 2 -> 3, mọi kịch bản phải có
+LOAD_CACHE_SIZE = 10
+# Trong cùng một PaintingLibrary, kết quả scan() được dùng lại tối đa SCAN_TTL giây nếu thư mục content/paintings
+# không đổi (thêm/xoá/đổi tên thư mục tranh làm đổi mtime của nó -> quét lại ngay). Sửa một script.json lúc app
+# đang chạy: nhận ra sau tối đa SCAN_TTL giây. 0 = luôn stat lại mọi file như trước.
+SCAN_TTL = float(os.getenv("AURA_SCAN_TTL") or 2.0)
+
+# Bộ nhớ đệm dùng chung cho mọi PaintingLibrary trong tiến trình (Hub, QA, công cụ...).
+_LOCK = threading.Lock()
+_INFO_CACHE: dict[str, tuple[tuple[int, int], "PaintingInfo"]] = {}   # đường dẫn -> ((mtime_ns, size), info)
+_LOAD_CACHE: "OrderedDict[tuple[str, int, int], dict]" = OrderedDict()  # (đường dẫn, mtime_ns, size) -> kịch bản
+
+
+def _stamp(p: Path) -> Optional[tuple[int, int]]:
+    try:
+        st = p.stat()
+    except OSError:
+        return None
+    return st.st_mtime_ns, st.st_size
 
 
 def painting_settings(script_path: Union[str, Path]) -> dict:
@@ -164,8 +191,24 @@ class PaintingLibrary:
                 return Path(c)
         return None
 
+    @classmethod
+    def _info(cls, p: Path, pid: str, stamp: Optional[tuple[int, int]] = None) -> PaintingInfo:
+        """Meta + kết quả validate của một file kịch bản; đọc lại chỉ khi file đổi (mtime/size)."""
+        stamp = stamp or _stamp(p)
+        key = str(p)
+        if stamp is not None:
+            with _LOCK:
+                hit = _INFO_CACHE.get(key)
+            if hit and hit[0] == stamp and hit[1].id == pid:
+                return hit[1]
+        info = cls._read_info(p, pid)
+        if stamp is not None:
+            with _LOCK:
+                _INFO_CACHE[key] = (stamp, info)
+        return info
+
     @staticmethod
-    def _info(p: Path, pid: str) -> PaintingInfo:
+    def _read_info(p: Path, pid: str) -> PaintingInfo:
         info = PaintingInfo(id=pid, path=p, title=pid)
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
@@ -183,50 +226,139 @@ class PaintingLibrary:
     def _id_of(p: Path) -> str:
         return p.parent.name if p.name == "script.json" else p.stem
 
+    def _content_scripts(self) -> list[tuple[Path, tuple[int, int]]]:
+        """(content/<id>/script.json, (mtime_ns, size)) theo thứ tự như sorted(glob("*/script.json")); một lượt
+        scandir + một stat mỗi thư mục, không đọc nội dung file."""
+        out = []
+        try:
+            entries = list(os.scandir(self.content))
+        except OSError:
+            return out
+        for e in entries:
+            try:
+                if not e.is_dir():
+                    continue
+            except OSError:
+                continue
+            p = Path(e.path) / "script.json"
+            st = _stamp(p)
+            if st is not None:
+                out.append((p, st))
+        out.sort(key=lambda x: x[0])
+        return out
+
     def scan(self) -> list[PaintingInfo]:
-        """Quét lại mỗi lần gọi (rẻ) nên thêm thư mục tranh lúc app đang chạy vẫn nhận ra."""
+        """Xem lại thư mục mỗi lần gọi (chỉ stat, rẻ) nên thêm/sửa thư mục tranh lúc app đang chạy vẫn nhận ra;
+        chỉ file mới hoặc đã đổi (mtime/size) mới bị đọc và validate lại."""
         if self.explicit:                                  # quét đúng một folder (kiểm thử)
             files = [p for p in sorted(self.explicit.glob("*.json"))
                      if not p.name.lower().endswith(".hints.json") and p.name not in NOT_SCRIPTS]
             return [self._info(p, self._id_of(p)) for p in files]
+        now, dir_stamp = time.monotonic(), _stamp(self.content)
+        last = getattr(self, "_last_scan", None)
+        if SCAN_TTL > 0 and last and last[1] == dir_stamp and now - last[0] < SCAN_TTL:
+            return list(last[2])
+        out = self._scan_all()
+        self._last_scan = (time.monotonic(), dir_stamp, out)   # tính từ lúc quét XONG
+        return list(out)
+
+    def _scan_all(self) -> list[PaintingInfo]:
         out, seen = [], set()
         if self.content.is_dir():
-            for p in sorted(self.content.glob("*/script.json")):
-                info = self._info(p, p.parent.name)
+            for p, st in self._content_scripts():
+                info = self._info(p, p.parent.name, st)
                 if info.status == "draft" and not SHOW_DRAFTS:
                     continue
                 out.append(info)
-                seen |= {norm(info.id), norm(info.title)}
+                seen |= {_norm_id(info), _norm_title(info)}
         if self.dir:
             for p in sorted(self.dir.glob("*.json")):
                 if p.name.lower().endswith(".hints.json"):
                     continue
                 info = self._info(p, p.stem)
-                if norm(info.id) in seen or norm(info.title) in seen:
+                if _norm_id(info) in seen or _norm_title(info) in seen:
                     continue                               # tranh đã có script.json trong content/: bản mới thắng
                 out.append(info)
         return out
 
     def resolve(self, key: Union[str, Path]) -> PaintingInfo:
-        """key: id (tên file), tên tranh ('Mona Lisa', 'mona lisa'), hoặc đường dẫn file json."""
+        """key: id (tên file), tên tranh ('Mona Lisa', 'mona lisa'), hoặc đường dẫn file json.
+        Thứ tự ưu tiên như cũ: khớp đúng id/tên (bức đứng trước thắng), rồi khớp một phần."""
         if isinstance(key, Path) or str(key).lower().endswith(".json"):
             p = Path(key)
-            for i in self.scan():
-                if i.path.resolve() == p.resolve():
-                    return i
+            hit = self._path_index(self.scan()).get(p.resolve())
+            if hit is not None:
+                return hit
             raise FileNotFoundError(f"Không thấy file {p}")
         k = norm(str(key))
         infos = self.scan()
-        for i in infos:
-            if norm(i.id) == k or norm(i.title) == k:
-                return i
+        hit = self._exact_index(infos).get(k)
+        if hit is not None:
+            return hit
         for i in infos:  # khớp một phần
-            if k and (k in norm(i.id) or k in norm(i.title)):
+            if k and (k in _norm_id(i) or k in _norm_title(i)):
                 return i
         raise KeyError(f"Không có tranh '{key}'. Hiện có: {[i.id for i in infos]}")
 
+    def _path_index(self, infos: list[PaintingInfo]) -> dict:
+        """đường dẫn tuyệt đối -> bức ĐẦU TIÊN có file đó; dựng lại chỉ khi danh sách kết quả scan() đổi."""
+        sig = tuple(map(id, infos))
+        cached = getattr(self, "_pidx", None)
+        if cached and cached[0] == sig:
+            return cached[1]
+        idx: dict = {}
+        for i in infos:
+            idx.setdefault(i.path.resolve(), i)
+        self._pidx = (sig, idx)
+        return idx
+
+    def _exact_index(self, infos: list[PaintingInfo]) -> dict:
+        """norm(id)/norm(tên) -> bức ĐẦU TIÊN khớp; dựng lại chỉ khi danh sách kết quả scan() đổi."""
+        sig = tuple(map(id, infos))
+        cached = getattr(self, "_idx", None)
+        if cached and cached[0] == sig:
+            return cached[1]
+        idx: dict = {}
+        for i in infos:
+            idx.setdefault(_norm_id(i), i)
+            idx.setdefault(_norm_title(i), i)
+        self._idx = (sig, idx)
+        return idx
+
     def load(self, key) -> tuple[dict, PaintingInfo]:
+        """Đọc toàn bộ kịch bản của một bức. Nhớ LOAD_CACHE_SIZE kịch bản gần nhất theo (đường dẫn, mtime, size):
+        file sửa xong thì lần sau đọc lại. Dict trả về dùng chung: chỉ đọc, không sửa."""
         info = self.resolve(key)
         if not info.ok:
             raise ValueError(f"Kịch bản '{info.id}' lỗi: " + "; ".join(info.errors))
-        return json.loads(info.path.read_text(encoding="utf-8")), info
+        st = _stamp(info.path)
+        ck = (str(info.path), *st) if st else None
+        if ck:
+            with _LOCK:
+                data = _LOAD_CACHE.get(ck)
+                if data is not None:
+                    _LOAD_CACHE.move_to_end(ck)
+                    return data, info
+        data = json.loads(info.path.read_text(encoding="utf-8"))
+        if ck:
+            with _LOCK:
+                for old in [c for c in _LOAD_CACHE if c[0] == ck[0]]:   # bản cũ của cùng file
+                    del _LOAD_CACHE[old]
+                _LOAD_CACHE[ck] = data
+                while len(_LOAD_CACHE) > LOAD_CACHE_SIZE:
+                    _LOAD_CACHE.popitem(last=False)
+        return data, info
+
+
+def _norm_id(i: PaintingInfo) -> str:
+    v = i.__dict__.get("_nid")
+    if v is None:
+        v = i.__dict__["_nid"] = norm(i.id)
+    return v
+
+
+def _norm_title(i: PaintingInfo) -> str:
+    v = i.__dict__.get("_ntitle")
+    if v is None:
+        v = i.__dict__["_ntitle"] = norm(i.title)
+    return v

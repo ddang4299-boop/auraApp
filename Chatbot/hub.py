@@ -8,10 +8,11 @@ Hub: cửa vào duy nhất cho app. Tự quét kịch bản trong content/painti
 """
 from __future__ import annotations
 
+from collections import OrderedDict
 from typing import Optional, Union
 
 from .engine import Engine
-from .library import PaintingLibrary
+from .library import LOAD_CACHE_SIZE, PaintingLibrary
 from .llm import LLMFn
 
 
@@ -19,7 +20,8 @@ class Hub:
     def __init__(self, llm: Optional[LLMFn] = None, scripts_dir=None):
         self.llm = llm
         self.lib = PaintingLibrary(scripts_dir)
-        self._cache: dict = {}
+        # Engine của LOAD_CACHE_SIZE bức mở gần nhất (mỗi Engine ~2,6 MB RAM): không giữ cả kho khi có ~1000 bức
+        self._cache: OrderedDict = OrderedDict()
 
     def paintings(self) -> list:
         return [i.brief() for i in self.lib.scan() if i.ok]
@@ -35,9 +37,13 @@ class Hub:
         stamp = (info.path.stat().st_mtime, hints.stat().st_mtime if hints.exists() else 0)
         hit = self._cache.get(info.id)
         if hit and hit[0] == stamp:
+            self._cache.move_to_end(info.id)
             return hit[1]
         eng = Engine(info.path, llm=self.llm, library=self.lib)  # json sửa/thêm hints -> tự nạp lại
         self._cache[info.id] = (stamp, eng)
+        self._cache.move_to_end(info.id)
+        while len(self._cache) > LOAD_CACHE_SIZE:
+            self._cache.popitem(last=False)
         return eng
 
     def start(self, key: str) -> dict:
