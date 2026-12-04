@@ -5,16 +5,18 @@
 - "Phòng trưng bày": lưới hai cột kiểu tường tranh (masonry), mỗi tranh giữ tỉ lệ thật, biển tên gọn,
   dấu trang nổi trên ảnh. Có thể đổi sang Danh sách (hàng gọn: ảnh nhỏ + tên + câu dẫn) để lướt nhanh.
 - Chạm vào tranh: khung phóng nhẹ lên rồi mới mở trang tác phẩm (hiệu ứng chạy trên máy người xem).
+- Kho lớn: mỗi lần chỉ dựng PAGE_SIZE bức; cuộn gần cuối (hoặc bấm "Xem thêm") thì nối thêm trang sau vào lưới /
+  danh sách đang có. Lọc và tìm chạy qua aura/catalog.py (SQL khi có catalog.db).
 Không dùng làm mờ nền hay hiệu ứng chạy liên tục: chỉ khung, viền và một lớp bóng tĩnh.
 """
 from __future__ import annotations
 
 import asyncio
-import unicodedata
+import threading
 
 import flet as ft
 
-from ..data import FEATURED, FILTERS, GRID, PAINTINGS, Painting
+from ..data import CATALOG, FILTERS, PAINTINGS, Painting
 from ..theme import (BORDER, GLASS_EDGE, GLASS_STRONG, INK, MAT_BG, MUTED, PRIMARY, SHADOW_INK, SURFACE,
                      TINT)
 from ..ui import (H, NAV_GALLERY, T, V, body, cropped_image, icon, kicker, nav_bar, primary_button, push, screen,
@@ -27,11 +29,6 @@ FEATURED_W = 196
 FEATURED_H = 236
 TILE_SHADOW = [ft.BoxShadow(blur_radius=14, spread_radius=-6, offset=ft.Offset(0, 6),
                             color=f"{SHADOW_INK},0.16")]
-
-
-def _norm(s: str) -> str:
-    s = unicodedata.normalize("NFD", s.lower()).replace("đ", "d")
-    return "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
 
 
 def bookmark_icon(on: bool, size: float = 20, off_color: str = MUTED) -> ft.Control:
@@ -70,6 +67,10 @@ OPEN_MS = 120                    # khung tranh phóng nhẹ khi chạm (Flutter 
 GRID_GAP = 14                    # khe giữa hai cột / hai thẻ
 TILE_MIN_ASPECT = 0.62           # tranh quá cao (vd Léal Souvenir) được cắt bớt cho lưới không lệch
 LIST_THUMB = (64, 84)            # ảnh nhỏ ở chế độ Danh sách
+PAGE_SIZE = 48                   # số tranh dựng mỗi lần ở Phòng trưng bày
+FEATURED_MAX = PAGE_SIZE         # "Tranh nổi bật": tối đa chừng này bức đầu kho (kho nhỏ thì là cả kho như trước)
+LOAD_AHEAD = 1400                # còn ít hơn chừng này px phía dưới thì tải trang tiếp
+SCROLL_INTERVAL = 200            # ms: trình duyệt gửi sự kiện cuộn tối đa 5 lần/giây (máy chủ yếu)
 
 
 async def _open(app, holder: ft.Container, route: str) -> None:
@@ -158,21 +159,46 @@ def tile(app, p: Painting, w: float, on_change=None) -> ft.Control:
     return _zoomable(app, card, p, hover=True)
 
 
+class _Wall:
+    """Lưới (masonry) hoặc danh sách tranh có thể NỐI THÊM: add() đặt tiếp tranh mới vào đúng chỗ như khi dựng
+    cả danh sách một lần, nên trang sau nối vào không làm xê dịch tranh đã hiện.
+
+    Lưới hai cột kiểu "tường tranh": mỗi tranh giữ tỉ lệ thật, thẻ mới luôn vào cột đang thấp hơn nên hai cột cao
+    gần bằng nhau. Xem được 4–6 tranh trên một màn thay vì 1."""
+
+    def __init__(self, app, width: float, mode: str = "grid", on_change=None):
+        self.app, self.mode, self.on_change = app, mode, on_change
+        self.n = 0
+        if mode == "grid":
+            cols_n = 2 if width < 640 else 3
+            self.w = (width - GRID_GAP * (cols_n - 1)) / cols_n
+            self.heights = [0.0] * cols_n
+            self.cols = [ft.Column([], spacing=0, tight=True, width=self.w) for _ in range(cols_n)]
+            self.control: ft.Control = ft.Row(self.cols, spacing=GRID_GAP,
+                                              vertical_alignment=ft.CrossAxisAlignment.START)
+        else:
+            self.control = ft.Column([], spacing=0, tight=True)
+
+    def add(self, items: list[Painting]) -> None:
+        for p in items:
+            if self.mode == "grid":
+                k = self.heights.index(min(self.heights))
+                col = self.cols[k].controls
+                if col:
+                    col.append(V(GRID_GAP))
+                col.append(tile(self.app, p, self.w, self.on_change))
+                self.heights[k] += _tile_h(p, self.w) + 78 + GRID_GAP
+            else:
+                if self.n:
+                    self.control.controls.append(V(10))
+                self.control.controls.append(list_row(self.app, p, self.on_change))
+            self.n += 1
+
+
 def tile_grid(app, items: list[Painting], width: float, on_change=None) -> ft.Control:
-    """Lưới hai cột kiểu "tường tranh" (masonry): mỗi tranh giữ tỉ lệ thật, thẻ mới luôn vào cột đang thấp
-    hơn nên hai cột cao gần bằng nhau. Xem được 4–6 tranh trên một màn thay vì 1."""
-    cols_n = 2 if width < 640 else 3
-    w = (width - GRID_GAP * (cols_n - 1)) / cols_n
-    cols: list[list[ft.Control]] = [[] for _ in range(cols_n)]
-    heights = [0.0] * cols_n
-    for p in items:
-        k = heights.index(min(heights))
-        if cols[k]:
-            cols[k].append(V(GRID_GAP))
-        cols[k].append(tile(app, p, w, on_change))
-        heights[k] += _tile_h(p, w) + 78 + GRID_GAP
-    return ft.Row([ft.Column(c, spacing=0, tight=True, width=w) for c in cols], spacing=GRID_GAP,
-                  vertical_alignment=ft.CrossAxisAlignment.START)
+    wall = _Wall(app, width, "grid", on_change)
+    wall.add(items)
+    return wall.control
 
 
 def list_row(app, p: Painting, on_change=None) -> ft.Control:
@@ -196,14 +222,9 @@ def list_row(app, p: Painting, on_change=None) -> ft.Control:
 
 
 def painting_list(app, items: list[Painting], width: float, mode: str = "grid", on_change=None) -> ft.Control:
-    if mode == "grid":
-        return tile_grid(app, items, width, on_change)
-    rows: list[ft.Control] = []
-    for k, p in enumerate(items):
-        if k:
-            rows.append(V(10))
-        rows.append(list_row(app, p, on_change))
-    return ft.Column(rows, spacing=0, tight=True)
+    wall = _Wall(app, width, mode, on_change)
+    wall.add(items)
+    return wall.control
 
 
 def exhibit_list(app, items: list[Painting], width: float, on_change=None) -> ft.Control:
@@ -271,7 +292,8 @@ def build(app, q, tab: str | None = None) -> ft.View:
     tab = tab or ("saved" if q.get("tab") == "saved" else app.state.gallery_tab)
     app.state.gallery_tab = tab
     state = {"filter": q.get("filter", "Tất cả"), "query": "", "tab": tab,
-             "mode": app.state.gallery_mode}
+             "mode": app.state.gallery_mode, "wall": None, "shown": 0, "total": 0}
+    lock = threading.Lock()                 # sự kiện cuộn và đổi bộ lọc có thể tới cùng lúc
     cw = app.content_width
     tabs_holder = ft.Container()
     featured_row = ft.Row(spacing=0, scroll=ft.ScrollMode.AUTO,
@@ -292,16 +314,28 @@ def build(app, q, tab: str | None = None) -> ft.View:
     head_title = T("", 26, serif=True)
     head_sub = T("", 13, 400, MUTED)
 
-    def visible() -> list[Painting]:
-        f, qq = state["filter"], _norm(state["query"])
-        out = []
-        for p in GRID:
-            if f != "Tất cả" and f not in p.filters:
-                continue
-            if qq and qq not in _norm(p.title + " " + p.artist):
-                continue
-            out.append(p)
-        return out
+    def more_label() -> str:
+        return f"Xem thêm tranh · còn {state['total'] - state['shown']}"
+
+    def load_more(e=None) -> None:
+        """Nối trang tiếp theo vào lưới / danh sách đang hiện (không dựng lại phần đã có)."""
+        with lock:
+            wall = state["wall"]
+            if state["tab"] != "all" or wall is None or state["shown"] >= state["total"]:
+                return
+            page = CATALOG.list_paintings(state["filter"], state["query"], state["shown"], PAGE_SIZE)
+            if not page.items:
+                state["total"] = state["shown"]
+            wall.add(page.items)
+            state["shown"] += len(page.items)
+            more.visible = state["shown"] < state["total"]
+            more_text.value = more_label()
+            push(app, wall.control, more)
+
+    def on_scroll(e):
+        after = getattr(e, "extent_after", None)
+        if after is not None and after < LOAD_AHEAD and state["shown"] < state["total"]:
+            load_more()
 
     def render_saved() -> None:
         items = [PAINTINGS[i] for i in PAINTINGS if i in app.state.saved]
@@ -319,18 +353,26 @@ def build(app, q, tab: str | None = None) -> ft.View:
         all_head.visible = all_list.visible = is_all
         saved_box.visible = not is_all
         if is_all:
-            items = visible()
+            with lock:
+                page = CATALOG.list_paintings(state["filter"], state["query"], 0, PAGE_SIZE)
+                wall = _Wall(app, cw, state["mode"])
+                wall.add(page.items)
+                state.update(wall=wall, shown=len(page.items), total=page.total)
             tabs_holder.content = _tabs(state["filter"], select)
-            feats = [p for p in FEATURED if p in items]
-            cards: list[ft.Control] = [H(24)]
-            for p in feats:
-                cards += [featured_card(app, p), H(18)]
-            featured_row.controls = cards
-            featured_box.visible = bool(feats) and state["filter"] == "Tất cả" and not state["query"]
-            list_holder.content = painting_list(app, items, cw, state["mode"])
+            show_feats = state["filter"] == "Tất cả" and not state["query"]
+            feats = CATALOG.list_paintings(None, "", 0, FEATURED_MAX).items if show_feats else []
+            if show_feats:
+                cards: list[ft.Control] = [H(24)]
+                for p in feats:
+                    cards += [featured_card(app, p), H(18)]
+                featured_row.controls = cards
+            featured_box.visible = bool(feats)
+            list_holder.content = wall.control
             toggle_holder.content = _view_toggle(state["mode"], set_mode)
-            count.value = f"{len(items)} tác phẩm"
-            empty.value = "" if items else "Không tìm thấy tranh phù hợp. Thử từ khoá hoặc tab khác nhé."
+            count.value = f"{page.total} tác phẩm"
+            empty.value = "" if page.total else "Không tìm thấy tranh phù hợp. Thử từ khoá hoặc tab khác nhé."
+            more.visible = state["shown"] < state["total"]
+            more_text.value = more_label()
         else:
             featured_box.visible = False
             render_saved()
@@ -374,11 +416,17 @@ def build(app, q, tab: str | None = None) -> ft.View:
     featured_box.data = "bleed"            # hàng tranh trượt ngang tràn hết chiều ngang màn hình
     all_head = ft.Column([search, V(14), tabs_holder, V(22)], spacing=0, tight=True,
                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+    # Nút dự phòng khi kho còn tranh chưa tải (cuộn gần cuối cũng tự tải): chỉ hiện khi kho > PAGE_SIZE bức
+    more_text = T("", 13, 600, PRIMARY, no_wrap=True)
+    more = ft.Container(ft.Container(more_text, height=44, border_radius=22, alignment=ft.Alignment.CENTER,
+                                     border=ft.Border.all(1, BORDER), bgcolor=SURFACE, on_click=load_more),
+                        padding=ft.Padding.only(top=18), visible=False, data="load-more")
     all_list = ft.Column([
         ft.Row([ft.Column([T("Phòng trưng bày", 21, serif=True), V(2), count], spacing=0, tight=True, expand=True),
                 toggle_holder], vertical_alignment=ft.CrossAxisAlignment.CENTER),
         V(16),
         list_holder,
+        more,
         empty,
         V(24),
         T("Ảnh: Wikimedia Commons (tranh thuộc phạm vi công cộng)", 11, 400, MUTED),
@@ -399,6 +447,9 @@ def build(app, q, tab: str | None = None) -> ft.View:
         all_list,
         saved_box,
     ], bottom=25)
+    if len(CATALOG.all_paintings()) > PAGE_SIZE:     # kho nhỏ: không nghe sự kiện cuộn (không tốn gì thêm)
+        content.on_scroll = on_scroll
+        content.scroll_interval = SCROLL_INTERVAL
     route = "/saved" if tab == "saved" else "/gallery"
     return screen(route, content, top=top_bar("Kho tranh", on_back=app.back_handler, trailing="bookmark",
                                                on_trailing=lambda e: switch("saved")),
