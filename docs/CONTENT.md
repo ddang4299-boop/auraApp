@@ -95,6 +95,9 @@ python tools/build_catalog.py --drafts   # gồm cả bản nháp (dùng cùng A
   chung (giống khi đọc thư mục). Mỗi lần build đều in lại các lỗi còn tồn tại.
 - Dữ liệu của người dùng (tranh đã lưu, tiến độ, cảm nhận) **không** nằm trong `catalog.db`.
 
+Ảnh cho kho lớn (chuẩn bị, app chưa dùng): `python tools/make_thumbs.py` tạo WebP w400 / w1600 vào
+`build/images/` (không commit). Đề xuất đưa ảnh ra khỏi Git: [DE_XUAT_ANH.md](DE_XUAT_ANH.md).
+
 ## painting.json
 
 ```json
