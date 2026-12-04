@@ -38,7 +38,7 @@ from aura.content import CONTENT_ROOT  # noqa: E402
 from aura.model import fold, image_name_only, painting_from_dict  # noqa: E402
 from Chatbot.library import _all_nodes, validate_script  # noqa: E402
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 CONTENT_DIR = Path(os.getenv("AURA_CONTENT_DIR") or CONTENT_ROOT / "paintings")
 CATALOG_PATH = Path(os.getenv("AURA_CATALOG") or ROOT / "catalog.db")
 
@@ -53,6 +53,7 @@ CREATE TABLE paintings(
     folder_hash TEXT NOT NULL, updated_at TEXT NOT NULL,
     -- thêm so với bản đặc tả, để app dựng lại đủ màn hình mà không cần đọc thư mục:
     year TEXT,              -- nguyên văn trường "year" (vd "khoảng 1484–1486")
+    image_src TEXT,         -- ảnh gốc: tương đối với thư mục dự án (vd content/paintings/x/image.jpg)
     aspect REAL,            -- rộng / cao (trường "aspect", thiếu thì đo ảnh)
     stat_sig TEXT,          -- dấu vết nhanh của thư mục (tên + size + mtime) cho build tăng dần
     body BLOB NOT NULL      -- painting.json nguyên văn, nén zlib
@@ -72,10 +73,16 @@ CREATE TABLE details(
 CREATE TABLE scripts(
     painting_id TEXT PRIMARY KEY REFERENCES paintings(id) ON DELETE CASCADE,
     version TEXT, status TEXT, n_questions INTEGER, n_options INTEGER,
+    title TEXT, artist TEXT,  -- thêm: meta.target_artwork / meta.artist (thư viện chatbot tìm theo tên)
     body BLOB NOT NULL,     -- script.json nguyên văn, nén zlib
     hash TEXT NOT NULL,     -- sha1 của script.json
     hints BLOB              -- thêm: script.hints.json nén zlib (engine cần cùng kịch bản), NULL nếu không có
 );
+-- thêm: kịch bản có lỗi cấu trúc (không lưu nội dung). App coi như "có kịch bản nhưng lỗi" -> dùng kịch bản chung,
+-- giống hệt khi đọc thư mục; build nào cũng in lại các lỗi này.
+CREATE TABLE script_errors(
+    painting_id TEXT PRIMARY KEY REFERENCES paintings(id) ON DELETE CASCADE,
+    title TEXT, artist TEXT, status TEXT, errors TEXT NOT NULL);
 CREATE TABLE sources(
     painting_id TEXT NOT NULL REFERENCES paintings(id) ON DELETE CASCADE,
     url TEXT NOT NULL, title TEXT, license TEXT);
@@ -111,9 +118,20 @@ def image_size(path: Path) -> tuple[int | None, int | None]:
         return None, None
     try:
         with open(path, "rb") as f:
-            head = f.read(26)
+            head = f.read(30)
             if head[:8] == b"\x89PNG\r\n\x1a\n":
                 return struct.unpack(">II", head[16:24])
+            if head[:4] == b"RIFF" and head[8:12] == b"WEBP":      # WebP (kể cả file đặt đuôi .jpg)
+                kind = head[12:16]
+                if kind == b"VP8X":
+                    return (1 + int.from_bytes(head[24:27], "little"), 1 + int.from_bytes(head[27:30], "little"))
+                if kind == b"VP8 " and head[23:26] == b"\x9d\x01\x2a":
+                    w, h = struct.unpack("<HH", head[26:30])
+                    return w & 0x3FFF, h & 0x3FFF
+                if kind == b"VP8L" and head[20] == 0x2F:
+                    bits = int.from_bytes(head[21:25], "little")
+                    return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+                return None, None
             if head[:2] != b"\xff\xd8":
                 return None, None
             f.seek(2)
@@ -191,10 +209,10 @@ def read_folder(folder: Path, drafts: bool) -> tuple[dict | None, list[str], str
         "period": ", ".join(m for m in d.get("movements") or [] if isinstance(m, str)) or None,
         "museum": p.museum or None, "status": status, "sort_order": d.get("order", 1000),
         "image_key": p.image, "thumb_key": None, "width": w, "height": h,
-        "year": p.year, "aspect": p.aspect, "body": zlib.compress(raw, 6),
+        "year": p.year, "aspect": p.aspect, "body": zlib.compress(raw, 6), "image_src": p.image_source,
         "tags": list(dict.fromkeys(p.filters)),
         "details": [(k, v.title, *v.crop, v.note) for k, v in p.details.items()],
-        "sources": [], "script": None,
+        "sources": [], "script": None, "script_error": None,
     }
     if p.url:
         foot = p.footnote[0] if p.footnote and p.footnote[0] else None
@@ -222,14 +240,19 @@ def read_folder(folder: Path, drafts: bool) -> tuple[dict | None, list[str], str
             s_status = meta.get("status", "approved")            # như Chatbot/library.py
             errs, _warns = validate_script(sd) if isinstance(sd, dict) else (["không phải object JSON"], [])
         except (UnicodeDecodeError, json.JSONDecodeError) as e:
-            sd, meta, s_status, errs = None, {}, "", [f"không đọc được file: {e}"]
-        if errs:
+            sd, meta, s_status, errs = None, {}, "approved", [f"không đọc được file: {e}"]
+        title, artist = meta.get("target_artwork") or pid, meta.get("artist", "")    # như Chatbot/library.py
+        if s_status == "draft" and not drafts:
+            pass                                           # kịch bản nháp: thư viện chatbot bỏ qua (kể cả khi lỗi)
+        elif errs:
             errors += [f"script.json: {e}" for e in errs] + ["script.json: KHÔNG lưu kịch bản (app dùng kịch bản chung)"]
-        elif s_status != "draft" or drafts:
+            row["script_error"] = (title, artist, s_status, json.dumps(errs, ensure_ascii=False))
+        else:
             qs, _ = _all_nodes(sd)
             hp = sp.with_suffix(".hints.json")
             row["script"] = {
                 "version": meta.get("version"), "status": s_status, "n_questions": len(qs),
+                "title": title, "artist": artist,
                 "n_options": sum(len(q.get("options") or []) for q in qs.values()),
                 "body": zlib.compress(sraw, 6), "hash": hashlib.sha1(sraw).hexdigest(),
                 "hints": zlib.compress(hp.read_bytes(), 6) if hp.is_file() else None}
@@ -243,11 +266,11 @@ def write_row(con: sqlite3.Connection, row: dict, fhash: str, ssig: str, now: st
                 (aid, row["artist"]))
     delete_painting(con, pid)
     con.execute("""INSERT INTO paintings(id, title, artist_id, year_start, year_end, period, museum, status, sort_order,
-                   image_key, thumb_key, width, height, folder_hash, updated_at, year, aspect, stat_sig, body)
-                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   image_key, thumb_key, width, height, folder_hash, updated_at, year, image_src, aspect, stat_sig, body)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (pid, row["title"], aid, row["year_start"], row["year_end"], row["period"], row["museum"],
                  row["status"], row["sort_order"], row["image_key"], row["thumb_key"], row["width"], row["height"],
-                 fhash, now, row["year"], row["aspect"], ssig, row["body"]))
+                 fhash, now, row["year"], row["image_src"], row["aspect"], ssig, row["body"]))
     for t in row["tags"]:
         con.execute("INSERT OR IGNORE INTO tags(name) VALUES(?)", (t,))
         con.execute("INSERT OR IGNORE INTO painting_tags(painting_id, tag_id) SELECT ?, id FROM tags WHERE name=?",
@@ -256,36 +279,47 @@ def write_row(con: sqlite3.Connection, row: dict, fhash: str, ssig: str, now: st
     con.executemany("INSERT INTO sources VALUES(?,?,?,?)", [(pid, *s) for s in row["sources"]])
     s = row["script"]
     if s:
-        con.execute("INSERT INTO scripts VALUES(?,?,?,?,?,?,?,?)",
-                    (pid, s["version"], s["status"], s["n_questions"], s["n_options"], s["body"], s["hash"], s["hints"]))
+        con.execute("INSERT INTO scripts VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    (pid, s["version"], s["status"], s["n_questions"], s["n_options"], s["title"], s["artist"],
+                     s["body"], s["hash"], s["hints"]))
+    if row["script_error"]:
+        con.execute("INSERT INTO script_errors VALUES(?,?,?,?,?)", (pid, *row["script_error"]))
     con.execute("INSERT INTO search VALUES(?,?,?,?,?,?)",
                 (pid, row["title"], row["artist"], fold(row["title"]), " ".join(fold(t) for t in row["tags"]),
                  fold(row["title"] + " " + row["artist"])))
 
 
 def delete_painting(con: sqlite3.Connection, pid: str) -> None:
-    for t in ("painting_tags", "details", "sources", "scripts", "search"):
+    for t in ("painting_tags", "details", "sources", "scripts", "script_errors", "search"):
         con.execute(f"DELETE FROM {t} WHERE painting_id=?", (pid,))
     con.execute("DELETE FROM paintings WHERE id=?", (pid,))
 
 
 # ------------------------------------------------------------------------------------------------ cả kho
-def open_db(path: Path, full: bool, drafts: bool) -> tuple[sqlite3.Connection, bool]:
-    """Mở (hoặc tạo) catalog; cần build lại từ đầu khi --full, khác schema, hoặc khác tuỳ chọn --drafts."""
-    if path.exists() and not full:
-        try:
-            con = sqlite3.connect(path)
-            meta = dict(con.execute("SELECT key, value FROM meta"))
-            if meta.get("schema_version") == str(SCHEMA_VERSION) and meta.get("drafts") == str(int(drafts)):
-                con.execute("PRAGMA foreign_keys=ON")
-                return con, False
-            con.close()
-        except sqlite3.DatabaseError:
-            pass
-    for suffix in ("", "-journal", "-wal", "-shm"):
-        Path(str(path) + suffix).unlink(missing_ok=True)
+def open_db(path: Path, full: bool, drafts: bool, content_dir: Path) -> tuple[sqlite3.Connection, bool]:
+    """Mở (hoặc tạo) catalog. Build lại từ đầu khi --full, khác schema, khác --drafts hoặc khác thư mục tranh.
+    Build lại KHÔNG xoá file (Windows không xoá được file app đang mở): xoá hết bảng rồi tạo lại trong cùng file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(path)
+    try:
+        con = sqlite3.connect(path, timeout=30)
+        meta = dict(con.execute("SELECT key, value FROM meta")) if con.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='meta'").fetchone() else {}
+    except sqlite3.DatabaseError:                       # file hỏng / không phải SQLite: xoá rồi tạo mới
+        con.close()
+        path.unlink()
+        con, meta = sqlite3.connect(path, timeout=30), {}
+    same = (meta.get("schema_version") == str(SCHEMA_VERSION) and meta.get("drafts") == str(int(drafts))
+            and meta.get("content_dir") == str(content_dir.resolve()))
+    if same and not full:
+        con.execute("PRAGMA foreign_keys=ON")
+        return con, False
+    with con:
+        virt = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND sql LIKE 'CREATE VIRTUAL%'")]
+        for name in virt:                               # bảng ảo trước (tự xoá các bảng phụ của nó)
+            con.execute(f'DROP TABLE IF EXISTS "{name}"')
+        for name in [r[0] for r in con.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]:
+            con.execute(f'DROP TABLE IF EXISTS "{name}"')
     con.executescript(SCHEMA)
     con.execute(FTS.format(tok=tokenizer(con)))
     con.execute("PRAGMA foreign_keys=ON")
@@ -295,7 +329,8 @@ def open_db(path: Path, full: bool, drafts: bool) -> tuple[sqlite3.Connection, b
 def build(content_dir: Path = CONTENT_DIR, out: Path = CATALOG_PATH, full: bool = False, drafts: bool = False,
           quiet: bool = False) -> dict:
     t0 = time.perf_counter()
-    con, fresh = open_db(out, full, drafts)
+    content_dir = Path(content_dir).resolve()
+    con, fresh = open_db(out, full, drafts, content_dir)
     old = {r[0]: (r[1], r[2]) for r in con.execute("SELECT id, stat_sig, folder_hash FROM paintings")}
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     stats = {"new": 0, "updated": 0, "unchanged": 0, "removed": 0, "skipped": 0, "errors": {}}
@@ -328,6 +363,10 @@ def build(content_dir: Path = CONTENT_DIR, out: Path = CATALOG_PATH, full: bool 
         for pid in set(old) - seen:
             delete_painting(con, pid)
             stats["removed"] += 1
+        for pid, errs in con.execute("SELECT painting_id, errors FROM script_errors"):   # lỗi còn tồn tại (kể cả bức không đổi)
+            if pid not in stats["errors"]:
+                stats["errors"][pid] = [f"script.json: {e}" for e in json.loads(errs)] + [
+                    "script.json: KHÔNG lưu kịch bản (app dùng kịch bản chung)"]
         con.execute("DELETE FROM artists WHERE id NOT IN (SELECT DISTINCT artist_id FROM paintings)")
         con.execute("DELETE FROM tags WHERE id NOT IN (SELECT DISTINCT tag_id FROM painting_tags)")
         n = con.execute("SELECT COUNT(*) FROM paintings").fetchone()[0]

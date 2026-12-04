@@ -7,7 +7,8 @@ services:
     runtime: python
     plan: free
     region: singapore        # gần Việt Nam nhất -> ít trễ; KHÔNG đổi được sau khi đã tạo dịch vụ
-    buildCommand: pip install -r requirements-server.txt
+    # Dựng catalog.db từ content/ (app đọc nhanh hơn). Lỗi thì app vẫn chạy: tự đọc thẳng thư mục tranh.
+    buildCommand: pip install -r requirements-server.txt && (python tools/build_catalog.py --full || echo "catalog.db: build lỗi, app sẽ đọc thư mục")
     startCommand: python main.py
     envVars:
       - key: PYTHON_VERSION

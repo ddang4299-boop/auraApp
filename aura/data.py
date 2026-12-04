@@ -18,39 +18,16 @@ DEFAULT_PAINTING, FEELINGS và các dataclass).
 """
 from __future__ import annotations
 
-import json
-import os
 import sys
-from pathlib import Path
 
-from .content import CONTENT_ROOT, SHOW_DRAFTS
+from .catalog import (BASE_FILTERS, CATALOG, CONTENT_DIR, load_paintings)  # noqa: F401  (tên cũ vẫn dùng được)
 from .model import (DEFAULT_ORDER, REQUIRED, ChatFocus, Detail, Hotspot, LookPoint, Painting,  # noqa: F401
                     QuizQuestion, painting_from_dict)
 
-CONTENT_DIR = Path(os.getenv("AURA_CONTENT_DIR") or CONTENT_ROOT / "paintings")
-BASE_FILTERS = ["Phục Hưng Ý", "Phục Hưng phương Bắc", "Nổi tiếng", "Viên ngọc ẩn"]
-LOAD_PROBLEMS: list[str] = []          # lỗi khi đọc (in ra lúc khởi động; tools/check_content.py báo chi tiết)
+# Nguồn dữ liệu: catalog.db nếu có và khớp, không thì đọc thẳng thư mục (aura/catalog.py). Hai nguồn cho cùng kết quả.
+LOAD_PROBLEMS: list[str] = CATALOG.problems   # lỗi khi đọc (in ra lúc khởi động; tools/check_content.py báo chi tiết)
 
-
-def load_paintings(content_dir: Path = CONTENT_DIR, show_drafts: bool = SHOW_DRAFTS,
-                   problems: list | None = None) -> list[Painting]:
-    """Đọc mọi content/paintings/*/painting.json. Một bức lỗi thì bỏ qua bức đó (ghi vào problems), không làm sập app."""
-    problems = LOAD_PROBLEMS if problems is None else problems
-    rows = []
-    for pj in sorted(Path(content_dir).glob("*/painting.json")):
-        try:
-            d = json.loads(pj.read_text(encoding="utf-8"))
-            status = d.get("status", "draft")
-            if status != "approved" and not (show_drafts and status == "draft"):
-                continue
-            rows.append((d.get("order", DEFAULT_ORDER), d.get("title", ""), painting_from_dict(d, pj.parent)))
-        except Exception as e:                 # noqa: BLE001
-            problems.append(f"{pj.parent.name}: {type(e).__name__}: {e}")
-    rows.sort(key=lambda r: (r[0], r[1]))
-    return [r[2] for r in rows]
-
-
-ALL_PAINTINGS: tuple[Painting, ...] = tuple(load_paintings())
+ALL_PAINTINGS: tuple[Painting, ...] = CATALOG.all_paintings()
 for _p in LOAD_PROBLEMS:
     print(f"[aura.data] Bỏ qua tranh lỗi: {_p}", file=sys.stderr)
 if not ALL_PAINTINGS:
@@ -63,10 +40,9 @@ DEFAULT_ID = DEFAULT_PAINTING.id        # cũng dùng khi đường dẫn có id
 FEATURED = list(ALL_PAINTINGS)
 GRID = list(ALL_PAINTINGS)
 # Tab lọc ở Kho tranh: "Tất cả" + các nhóm có sẵn + nhóm mới xuất hiện trong painting.json (tự thêm)
-FILTERS = ["Tất cả"] + BASE_FILTERS + sorted({f for p in ALL_PAINTINGS for f in p.filters} - set(BASE_FILTERS))
+FILTERS = CATALOG.list_filters()
 # id tranh -> id tranh gợi ý tiếp theo (màn Kết quả): đi vòng qua cả kho
-NEXT_STORY: dict[str, str] = {p.id: ALL_PAINTINGS[(i + 1) % len(ALL_PAINTINGS)].id
-                              for i, p in enumerate(ALL_PAINTINGS)}
+NEXT_STORY: dict[str, str] = {p.id: CATALOG.next_story(p.id) for p in ALL_PAINTINGS}
 
 # Nội dung trang Khám phá (thời Phục Hưng) nằm trong content/explore/ (aura/topics.py đọc)
 

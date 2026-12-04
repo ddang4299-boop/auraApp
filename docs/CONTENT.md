@@ -2,6 +2,8 @@
 
 **Mọi nội dung nằm trong thư mục `content/`.** App đọc thư mục này khi khởi động.
 **Thêm, sửa hay gỡ một bức tranh, một mốc thời gian, một khái niệm đều không cần sửa file code nào.**
+Khi kho lớn (hàng trăm, hàng nghìn bức), app đọc nhanh hơn qua `catalog.db`, một bản tổng hợp dựng từ chính các
+thư mục này (xem [catalog.db](#catalogdb-cho-kho-lớn)). Thư mục `content/` vẫn là dữ liệu gốc.
 
 ```
 content/
@@ -29,8 +31,8 @@ content/
 
 | Ai đọc | Đọc gì |
 |---|---|
-| Kho tranh, Tổng quan, Chi tiết, Quiz, Scan, Hỏi Aura | `painting.json` + ảnh (qua `aura/data.py`) |
-| Chatbot | `script.json`, `script.hints.json` (qua `Chatbot/library.py`) |
+| Kho tranh, Tổng quan, Chi tiết, Quiz, Scan, Hỏi Aura | `painting.json` + ảnh (qua `aura/catalog.py` → `aura/data.py`) |
+| Chatbot | `script.json`, `script.hints.json` (qua `Chatbot/library.py`; danh sách + nội dung kịch bản lấy từ `catalog.db` nếu có) |
 | Trang Khám phá, Dòng thời gian, Khái niệm, màn chờ khi Scan | `content/explore/` (qua `aura/topics.py`) |
 | Không ai (chỉ để biên soạn, kiểm chứng) | `sources.json`, `brief.json`, `qa_report.json` |
 
@@ -62,10 +64,36 @@ App web chỉ phát được file trong `assets/`, nên ảnh gốc trong `conte
    (kịch bản: `python tools/make_script.py install ten-tranh` sau khi đã đọc thử).
 6. **Scan**: `python -m aura.vision` để tính sẵn điểm nhận diện cho tranh mới (không chạy thì máy chủ tự tính
    lúc khởi động, chậm hơn).
-7. **Đưa lên**: chạy `python tools/check_content.py` cho cả kho, commit, push. Render tự deploy.
+7. **Catalog** (nếu đang dùng `catalog.db` trên máy): `python tools/build_catalog.py`. Không chạy cũng được: app trên
+   máy tự build tăng dần lúc khởi động khi đã có `catalog.db`.
+8. **Đưa lên**: chạy `python tools/check_content.py` cho cả kho, commit, push. Render tự deploy và tự dựng
+   `catalog.db` ở bước build (`render.yaml`). **Không commit `catalog.db`** (đã có trong `.gitignore`).
 
 Gỡ một tranh: đổi `status` thành `archived` (giữ lại dữ liệu) hoặc xoá thư mục.
 Xem thử bản nháp trên máy mình: đặt biến môi trường `AURA_SHOW_DRAFTS=1` rồi chạy app.
+
+## catalog.db cho kho lớn
+
+`catalog.db` (SQLite, ở thư mục gốc dự án) là bản tổng hợp của `content/paintings/`: thông tin tranh, nhóm lọc, chi
+tiết, nguồn, kịch bản đã kiểm tra, bảng tìm kiếm không dấu. Nhờ nó, app không phải đọc từng thư mục và tính mã từng
+ảnh mỗi lần khởi động (1000 bức: nạp dữ liệu 3,6 s → 0,5 s; mở chat lần đầu 5 s → 0,08 s).
+
+```
+python tools/build_catalog.py            # build tăng dần: chỉ xử lý thư mục mới / đã sửa, xoá bức đã mất (vài trăm ms)
+python tools/build_catalog.py --full     # build lại từ đầu
+python tools/build_catalog.py --drafts   # gồm cả bản nháp (dùng cùng AURA_SHOW_DRAFTS=1)
+```
+
+- **Không bắt buộc.** Chưa có `catalog.db` thì app đọc thẳng thư mục như trước. Hai cách cho cùng dữ liệu.
+- **Không commit** `catalog.db`: nó được dựng lại từ `content/` bất cứ lúc nào. Render dựng nó ở bước build.
+- **Trên máy mình**: đã có `catalog.db` thì mỗi lần app khởi động sẽ tự build tăng dần cho kịp thư mục tranh. Tắt:
+  `AURA_CATALOG_AUTOBUILD=0`. Không dùng catalog: `AURA_CATALOG=off`. Dùng file khác: `AURA_CATALOG=<đường dẫn>`.
+- **Khi app không dùng catalog** (in lý do lúc khởi động, rồi đọc thư mục): file hỏng, catalog dựng bằng phiên bản
+  công cụ khác, dựng cho thư mục tranh khác, hoặc khác tuỳ chọn bản nháp (`AURA_SHOW_DRAFTS`). Trên máy mình app tự
+  build lại; trên máy chủ thì đọc thư mục cho tới lần deploy sau.
+- **Lỗi khi build**: `painting.json` lỗi → bỏ qua bức đó; `script.json` lỗi → vẫn giữ bức tranh, chat dùng kịch bản
+  chung (giống khi đọc thư mục). Mỗi lần build đều in lại các lỗi còn tồn tại.
+- Dữ liệu của người dùng (tranh đã lưu, tiến độ, cảm nhận) **không** nằm trong `catalog.db`.
 
 ## painting.json
 

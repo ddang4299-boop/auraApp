@@ -17,9 +17,10 @@ from .llm import LLMFn
 
 
 class Hub:
-    def __init__(self, llm: Optional[LLMFn] = None, scripts_dir=None):
+    def __init__(self, llm: Optional[LLMFn] = None, scripts_dir=None, library: Optional[PaintingLibrary] = None):
+        """library: thư viện kịch bản dựng sẵn (app truyền bản đọc từ catalog.db); mặc định quét thư mục."""
         self.llm = llm
-        self.lib = PaintingLibrary(scripts_dir)
+        self.lib = library or PaintingLibrary(scripts_dir)
         # Engine của LOAD_CACHE_SIZE bức mở gần nhất (mỗi Engine ~2,6 MB RAM): không giữ cả kho khi có ~1000 bức
         self._cache: OrderedDict = OrderedDict()
 
@@ -34,7 +35,10 @@ class Hub:
     def engine(self, key: Union[str, None]) -> Engine:
         info = self.lib.resolve(key)
         hints = info.path.with_suffix(".hints.json")
-        stamp = (info.path.stat().st_mtime, hints.stat().st_mtime if hints.exists() else 0)
+        try:
+            stamp = (info.path.stat().st_mtime, hints.stat().st_mtime if hints.exists() else 0)
+        except OSError:                                           # thư mục tranh vừa bị xoá lúc app đang chạy
+            stamp = (0, 0)
         hit = self._cache.get(info.id)
         if hit and hit[0] == stamp:
             self._cache.move_to_end(info.id)

@@ -172,11 +172,17 @@ def validate_script(data: dict) -> tuple[list, list]:
 class PaintingLibrary:
     ENV = "CHATBOT_SCRIPTS_DIR"
 
-    def __init__(self, scripts_dir: Union[str, Path, None] = None, content_dir: Union[str, Path, None] = None):
-        """scripts_dir: chỉ định MỘT folder (vd khi kiểm thử một file) -> chỉ quét folder đó, kể cả bản nháp."""
+    def __init__(self, scripts_dir: Union[str, Path, None] = None, content_dir: Union[str, Path, None] = None,
+                 catalog=None):
+        """scripts_dir: chỉ định MỘT folder (vd khi kiểm thử một file) -> chỉ quét folder đó, kể cả bản nháp.
+        catalog: aura.catalog.CATALOG của app. Nếu là catalog.db thì danh sách kịch bản + nội dung lấy từ đó (đã kiểm tra
+        lúc build, không phải đọc/validate từng file); bản đọc thư mục thì quét như cũ. Công cụ (QA, check_content...)
+        không truyền catalog nên luôn đọc thẳng file."""
         self.explicit = Path(scripts_dir) if scripts_dir else None
         self.content = Path(content_dir) if content_dir else CONTENT_DIR
         self.dir = self.find_dir(scripts_dir)
+        self.catalog = catalog if (catalog is not None and not scripts_dir) else None
+        self._cat_infos: Optional[list[PaintingInfo]] = None
 
     @classmethod
     def find_dir(cls, explicit=None) -> Optional[Path]:
@@ -262,9 +268,31 @@ class PaintingLibrary:
         self._last_scan = (time.monotonic(), dir_stamp, out)   # tính từ lúc quét XONG
         return list(out)
 
+    def _catalog_infos(self) -> Optional[list[PaintingInfo]]:
+        """PaintingInfo của các kịch bản theo catalog.db (cố định trong cả phiên chạy), hoặc None nếu không có catalog."""
+        if self.catalog is None:
+            return None
+        if self._cat_infos is None:
+            rows = self.catalog.script_rows()
+            if rows is None:
+                self.catalog = None
+                return None
+            infos = [PaintingInfo(id=r.id, path=self.content / r.id / "script.json", title=r.title, artist=r.artist,
+                                  ok=r.ok, errors=list(r.errors), status=r.status) for r in rows]
+            infos.sort(key=lambda i: i.path)                  # cùng thứ tự với khi quét thư mục
+            self._cat_infos = infos
+        return self._cat_infos
+
     def _scan_all(self) -> list[PaintingInfo]:
         out, seen = [], set()
-        if self.content.is_dir():
+        cat = self._catalog_infos()
+        if cat is not None:
+            for info in cat:
+                if info.status == "draft" and not SHOW_DRAFTS:
+                    continue
+                out.append(info)
+                seen |= {_norm_id(info), _norm_title(info)}
+        elif self.content.is_dir():
             for p, st in self._content_scripts():
                 info = self._info(p, p.parent.name, st)
                 if info.status == "draft" and not SHOW_DRAFTS:
@@ -286,7 +314,10 @@ class PaintingLibrary:
         Thứ tự ưu tiên như cũ: khớp đúng id/tên (bức đứng trước thắng), rồi khớp một phần."""
         if isinstance(key, Path) or str(key).lower().endswith(".json"):
             p = Path(key)
-            hit = self._path_index(self.scan()).get(p.resolve())
+            infos = self.scan()
+            hit = self._path_index(infos, resolved=False).get(p)       # đúng đường dẫn thư viện đã đưa ra (Engine)
+            if hit is None:
+                hit = self._path_index(infos).get(p.resolve())
             if hit is not None:
                 return hit
             raise FileNotFoundError(f"Không thấy file {p}")
@@ -300,16 +331,17 @@ class PaintingLibrary:
                 return i
         raise KeyError(f"Không có tranh '{key}'. Hiện có: {[i.id for i in infos]}")
 
-    def _path_index(self, infos: list[PaintingInfo]) -> dict:
-        """đường dẫn tuyệt đối -> bức ĐẦU TIÊN có file đó; dựng lại chỉ khi danh sách kết quả scan() đổi."""
+    def _path_index(self, infos: list[PaintingInfo], resolved: bool = True) -> dict:
+        """đường dẫn (tuyệt đối nếu resolved) -> bức ĐẦU TIÊN có file đó; dựng lại chỉ khi kết quả scan() đổi."""
         sig = tuple(map(id, infos))
-        cached = getattr(self, "_pidx", None)
+        attr = "_pidx" if resolved else "_pidx_raw"
+        cached = getattr(self, attr, None)
         if cached and cached[0] == sig:
             return cached[1]
         idx: dict = {}
         for i in infos:
-            idx.setdefault(i.path.resolve(), i)
-        self._pidx = (sig, idx)
+            idx.setdefault(i.path.resolve() if resolved else i.path, i)
+        setattr(self, attr, (sig, idx))
         return idx
 
     def _exact_index(self, infos: list[PaintingInfo]) -> dict:
@@ -331,6 +363,10 @@ class PaintingLibrary:
         info = self.resolve(key)
         if not info.ok:
             raise ValueError(f"Kịch bản '{info.id}' lỗi: " + "; ".join(info.errors))
+        if self._cat_infos is not None and info.path.parent.parent == self.content:
+            data = self.catalog.get_script(info.id)          # catalog đã nhớ đệm (LRU) bên trong
+            if data is not None:
+                return data, info
         st = _stamp(info.path)
         ck = (str(info.path), *st) if st else None
         if ck:

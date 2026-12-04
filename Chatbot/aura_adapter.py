@@ -115,6 +115,14 @@ def _make_llm():
         return None
 
 
+def _make_hub():
+    """Hub của app: kịch bản lấy theo nguồn dữ liệu của app (catalog.db nếu có, không thì thư mục)."""
+    from aura.data import CATALOG
+    from .hub import Hub
+    from .library import PaintingLibrary
+    return Hub(llm=_make_llm(), library=PaintingLibrary(catalog=CATALOG))
+
+
 class AuraChatbotEngine:
     def __init__(self, hub=None, fallback: Optional[SocraticEngine] = None):
         """hub: Chatbot.Hub đã tạo sẵn (để test). Mặc định tự tạo khi cần, kèm LLM nếu có key."""
@@ -309,8 +317,7 @@ class AuraChatbotEngine:
     @property
     def hub(self):
         if self._hub is None:
-            from .hub import Hub
-            self._hub = _shared("hub", lambda: Hub(llm=_make_llm()))
+            self._hub = _shared("hub", _make_hub)
         return self._hub
 
     def _script_for(self, painting: Painting) -> Optional[str]:
