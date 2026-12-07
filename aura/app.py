@@ -130,8 +130,11 @@ ROUTES = [
 
 
 class AuraApp:
-    def __init__(self, page: ft.Page, engine: SocraticEngine | None = None):
+    def __init__(self, page: ft.Page, engine: SocraticEngine | None = None, phone_frame: bool = False):
+        """phone_frame=True: cửa sổ máy tính mô phỏng điện thoại (main.py) -> luôn dùng bố cục điện thoại,
+        cột nội dung rộng hết cửa sổ, kể cả khi cửa sổ rộng hơn MAX_W."""
         self.page = page
+        self.phone_frame = phone_frame
         self.engine: SocraticEngine = engine or ScriptedSocraticEngine()
         self.state = AppState()
         self.signed_in = False
@@ -215,7 +218,12 @@ class AuraApp:
     @property
     def width(self) -> float:
         """Bề rộng cột nội dung: cả màn hình trên điện thoại, tối đa MAX_W trên máy tính."""
-        return min(self.page_width, MAX_W)
+        return self.page_width if self.phone_frame else min(self.page_width, MAX_W)
+
+    @property
+    def wide(self) -> bool:
+        """Bố cục máy tính (thanh điều hướng ở góc trên, cột giữa, chat hai cột)? Cửa sổ khung điện thoại: không."""
+        return self.page_width > MAX_W and not self.phone_frame
 
     @property
     def content_width(self) -> float:
@@ -298,7 +306,7 @@ class AuraApp:
 
     def _framed(self, builder, query, *args) -> ft.View:
         """Dựng màn với bề rộng cột đúng khổ màn hình (ui.screen đọc FRAME_W)."""
-        token = FRAME_W.set(self.width if self.page_width > MAX_W else None)
+        token = FRAME_W.set(self.width if self.wide else None)
         try:
             view = builder(self, query, *args)
         finally:

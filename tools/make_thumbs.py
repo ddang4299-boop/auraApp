@@ -1,5 +1,6 @@
 """
-Tạo ảnh WebP cỡ nhỏ cho từng bức tranh (CHUẨN BỊ cho kho lớn; app CHƯA dùng các file này).
+Tạo ảnh WebP cỡ nhỏ cho từng bức tranh vào build/ (CHUẨN BỊ cho kho lớn; app CHƯA dùng các file này).
+Ảnh thẻ w400 mà app ĐANG dùng ở Kho tranh do tools/check_content.py tạo trong assets/paintings/w400/.
 
     python tools/make_thumbs.py                     # mọi thư mục trong content/paintings -> build/images/
     python tools/make_thumbs.py --jobs 4            # số tiến trình song song (mặc định: số nhân CPU)

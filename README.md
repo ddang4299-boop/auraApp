@@ -142,7 +142,7 @@ Lần đầu mở app có hướng dẫn 4 bước (Tiếp theo / Quay lại / B
 - Tranh chưa có kịch bản (hoặc kịch bản còn là bản nháp) dùng `Chatbot/generic.py`: lộ trình
   ấn tượng đầu → từng điểm nhìn → chuyện phía sau → suy ngẫm, dựng từ dữ liệu tranh. Câu gõ tự do được
   trả lời theo 3 bước: bàn thẳng vào ý người xem, thêm một thông tin thật từ tư liệu, rồi một câu hỏi
-  gợi mở mới dẫn về lộ trình. Thông tin ngoài tư liệu được gắn nhãn "Kiến thức chung"; con số không
+  gợi mở mới dẫn về lộ trình. Thông tin ngoài tư liệu được đặt dưới tiêu đề "Ngoài tư liệu của bức tranh"; con số không
   có trong tư liệu (kích thước, tuổi...) thì không đoán. Không có AI vẫn chạy bằng lời viết sẵn.
 - Muốn đính kèm ảnh chi tiết khi hội thoại vào một nhánh, khai báo `chat_branches` trong
   `painting.json` của tranh (ví dụ `"BRANCH_2A": "face"`). Muốn AURA tự mở một ảnh chuyên biệt đúng lúc hỏi một

@@ -11,7 +11,7 @@ import flet as ft
 
 from ..data import DEFAULT_ID, PAINTINGS, Painting
 from ..socratic import STAGES, AuraTurn, Choice, Info, Message
-from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MAX_W, MUTED, PRIMARY, SHADOW_INK,
+from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MUTED, PRIMARY, SHADOW_INK,
                      SURFACE, TINT, WHITE, WIDE_W, WINE_LIGHT)
 from ..highlight import plain, rich, set_rich
 from ..ui import (H, NAV_PAINTING, T, V, body, bottom_sheet, compact, cropped_image, glass,
@@ -118,11 +118,13 @@ def _choice(c: Choice, *, picked: bool, enabled: bool, on_click) -> ft.Control:
 
 def _info_card(info: Info) -> ft.Control:
     """Thẻ tư liệu AURA tra được trong kho tư liệu của tranh: nhãn, chủ đề (chữ có chân), nội dung."""
-    return ft.Container(ft.Column([
-        ft.Row([icon("message-circle" if info.general else "book-open", 13, PRIMARY), H(6),
-                T("AI TRẢ LỜI · KIẾN THỨC CHUNG" if info.general else "TƯ LIỆU", 9, 600, PRIMARY, ls=1.1)],
+    # câu trả lời ngoài tư liệu: không gắn nhãn, tiêu đề "Ngoài tư liệu của bức tranh" đã nói rõ nguồn
+    label = [] if info.general else [
+        ft.Row([icon("book-open", 13, PRIMARY), H(6), T("TƯ LIỆU", 9, 600, PRIMARY, ls=1.1)],
                spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-        V(6),
+        V(6)]
+    return ft.Container(ft.Column([
+        *label,
         T(info.topic, 16, 400, INK, serif=True),
         V(5),
         rich(info.text, 13),
@@ -845,7 +847,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         thread,
     ], bottom=11.5, ref=scroller)          # tự cuộn bằng scroll_to (mượt) thay cho auto_scroll
     # Điện thoại: thanh điều hướng nổi nằm ngay dưới ô nhập nên chừa ít lề dưới hơn.
-    docked = app.page_width <= MAX_W
+    docked = not app.wide
     footer = ft.Container(ft.Column([prompts_box, composer], spacing=0, tight=True),
                           padding=ft.Padding.only(left=24, right=24, top=10, bottom=10 if docked else 20.5))
     sync(animate=False)                    # tin nhắn cũ (khi quay lại màn chat) hiện ngay
@@ -853,7 +855,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
     app.leave_guard = (f"/chat/{p.id}", leave_guard)    # rời màn khi còn dang dở: hiện bảng tổng kết trước
     app.page.run_task(start)
     # Máy tính / màn hình rộng: tranh lớn treo bên trái (phóng to được), cuộc trò chuyện bên phải.
-    aside = gallery_wall(app, p) if app.page_width >= WIDE_W else None
+    aside = gallery_wall(app, p) if app.wide and app.page_width >= WIDE_W else None
     nav = nav_bar(app, NAV_PAINTING)
     hide_nav_while_typing(app, field, nav, on_hide=keyboard_up)
     return screen(f"/chat/{p.id}", content,

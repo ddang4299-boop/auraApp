@@ -38,14 +38,15 @@ from aura.content import CONTENT_ROOT  # noqa: E402
 from aura.model import fold, image_name_only, painting_from_dict  # noqa: E402
 from Chatbot.library import _all_nodes, validate_script  # noqa: E402
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 CONTENT_DIR = Path(os.getenv("AURA_CONTENT_DIR") or CONTENT_ROOT / "paintings")
 CATALOG_PATH = Path(os.getenv("AURA_CATALOG") or ROOT / "catalog.db")
 
 SCHEMA = """
 CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE artists(
-    id TEXT PRIMARY KEY, name TEXT NOT NULL, born INTEGER, died INTEGER, nationality TEXT);
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, born INTEGER, died INTEGER, nationality TEXT,
+    lifespan TEXT);         -- born/died/lifespan lấy từ content/artists.json (xem apply_artists)
 CREATE TABLE paintings(
     id TEXT PRIMARY KEY, title TEXT NOT NULL, artist_id TEXT REFERENCES artists(id),
     year_start INTEGER, year_end INTEGER, period TEXT, museum TEXT,
@@ -289,6 +290,22 @@ def write_row(con: sqlite3.Connection, row: dict, fhash: str, ssig: str, now: st
                  fold(row["title"] + " " + row["artist"])))
 
 
+def apply_artists(con: sqlite3.Connection, content_dir: Path) -> list[str]:
+    """Điền năm sinh, năm mất từ content/artists.json cho mọi họa sĩ (chạy mỗi lần build, kể cả khi không bức nào đổi).
+    Trả về tên các họa sĩ trong catalog chưa có trong file."""
+    f = Path(content_dir).parent / "artists.json"
+    data = json.loads(f.read_text(encoding="utf-8")).get("artists", {}) if f.is_file() else {}
+    missing = []
+    for aid, name in con.execute("SELECT id, name FROM artists").fetchall():
+        a = data.get(name)
+        if a is None:
+            missing.append(name)
+        con.execute("UPDATE artists SET born=?, died=?, nationality=?, lifespan=? WHERE id=?",
+                    (a.get("born"), a.get("died"), a.get("nationality"), a.get("lifespan"), aid) if a else
+                    (None, None, None, None, aid))
+    return missing
+
+
 def delete_painting(con: sqlite3.Connection, pid: str) -> None:
     for t in ("painting_tags", "details", "sources", "scripts", "script_errors", "search"):
         con.execute(f"DELETE FROM {t} WHERE painting_id=?", (pid,))
@@ -368,6 +385,7 @@ def build(content_dir: Path = CONTENT_DIR, out: Path = CATALOG_PATH, full: bool 
                 stats["errors"][pid] = [f"script.json: {e}" for e in json.loads(errs)] + [
                     "script.json: KHÔNG lưu kịch bản (app dùng kịch bản chung)"]
         con.execute("DELETE FROM artists WHERE id NOT IN (SELECT DISTINCT artist_id FROM paintings)")
+        stats["artists_missing"] = apply_artists(con, content_dir)
         con.execute("DELETE FROM tags WHERE id NOT IN (SELECT DISTINCT tag_id FROM painting_tags)")
         n = con.execute("SELECT COUNT(*) FROM paintings").fetchone()[0]
         con.executemany("INSERT OR REPLACE INTO meta VALUES(?, ?)", [
@@ -389,6 +407,8 @@ def report(s: dict) -> None:
     print(f"catalog: {s['path']}  ({'build mới' if s['fresh'] else 'tăng dần'}, {s['seconds']} s, {s['size_kb']} KB)")
     print(f"  {s['paintings']} bức trong catalog · mới {s['new']} · cập nhật {s['updated']} · không đổi {s['unchanged']}"
           f" · xoá {s['removed']} · bỏ qua {s['skipped']}")
+    if s.get("artists_missing"):
+        print(f"  Họa sĩ chưa có năm sinh/mất trong content/artists.json: {', '.join(s['artists_missing'])}")
     if s["errors"]:
         print(f"  LỖI ở {len(s['errors'])} bức:")
         for pid, errs in s["errors"].items():

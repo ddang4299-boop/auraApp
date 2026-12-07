@@ -15,7 +15,7 @@ import time
 import flet as ft
 
 from ..data import ALL_PAINTINGS, PAINTINGS
-from ..theme import BG, GLASS, GLASS_EDGE, INK, MAX_W, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE, WINE_LIGHT
+from ..theme import BG, GLASS, GLASS_EDGE, INK, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE, WINE_LIGHT
 from ..topics import ALL as TOPICS
 from ..highlight import rich
 from ..ui import (H, NAV_ASK, T, V, body, compact, glass, hide_nav_while_typing, icon, kicker, logo, nav_bar,
@@ -33,7 +33,7 @@ STARTERS = [
 THINK_LABELS = [(0, "ĐANG ĐỌC CÂU HỎI CỦA BẠN"), (1.5, "ĐANG TRA CỨU"), (4, "ĐANG SOẠN CÂU TRẢ LỜI"),
                 (9, "SẮP XONG RỒI")]
 MIN_THINK = 0.5
-SOURCE_LABEL = {"ai": ("sparkles", "AI TRẢ LỜI · KIẾN THỨC CHUNG"), "notes": ("book-open", "TƯ LIỆU CỦA AURA")}
+SOURCE_LABEL = {"notes": ("book-open", "TƯ LIỆU CỦA AURA")}   # câu AI trả lời: không gắn nhãn
 
 
 def _guide(app):
@@ -338,7 +338,7 @@ def build(app, q) -> ft.View:
         strong=True, shadow=True, radius=26, padding=ft.Padding.only(left=10, right=10, top=8, bottom=8), height=54)
 
     content = body([intro, head, thread], bottom=11.5, ref=scroller)
-    docked = app.page_width <= MAX_W
+    docked = not app.wide
     footer = ft.Container(ft.Column([prompts_box, composer], spacing=0, tight=True),
                           padding=ft.Padding.only(left=24, right=24, top=10, bottom=10 if docked else 20.5))
     sync(animate=False)

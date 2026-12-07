@@ -7,7 +7,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .content import ROOT, box, find_image, image_aspect, publish, published
+from .content import ROOT, box, card_image, find_image, image_aspect, publish, published
 
 
 @dataclass
@@ -93,6 +93,9 @@ class Painting:
     crops: dict[str, tuple[float, float, float, float]] = field(default_factory=dict)
     image_source: str = ""             # ảnh gốc, tương đối với thư mục dự án (vd content/paintings/x/image.jpg)
     chatbot: dict = field(default_factory=dict)   # cấu hình chatbot riêng của tranh (mục "chatbot", docs/CONTENT.md)
+    # Ảnh nhỏ cho thẻ ở Kho tranh (WebP rộng 400 px, tools/check_content.py tạo); rỗng / chưa có = dùng image.
+    # Chỉ dùng cho thẻ: xem lớn, phóng chi tiết, quiz, Scan vẫn dùng image.
+    card: str = ""
 
     def crop_for(self, place: str, default=(0.0, 0.0, 1.0, 1.0)) -> tuple[float, float, float, float]:
         if place in self.crops:
@@ -171,6 +174,7 @@ def painting_from_dict(d: dict, folder: Path, image_for=_image_for) -> Painting:
         crops={k: b for k, v in (d.get("crops") or {}).items() if (b := box(v))},
         image_source=src.relative_to(ROOT).as_posix() if src.is_relative_to(ROOT) else str(src),
         chatbot=d.get("chatbot") if isinstance(d.get("chatbot"), dict) else {},
+        card=card_image(image),
     )
 
 

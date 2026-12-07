@@ -57,7 +57,8 @@ def framed(p: Painting, max_w: float, max_h: float, mat: float = 10) -> ft.Conta
     inner_h = max_h - 2 * (mat + 3)
     w = min(inner_w, inner_h * p.aspect)
     h = w / p.aspect
-    img = ft.Image(src=p.image, width=w, height=h, fit=ft.BoxFit.COVER, filter_quality=ft.FilterQuality.MEDIUM)
+    img = ft.Image(src=p.card or p.image, width=w, height=h, fit=ft.BoxFit.COVER,
+                   filter_quality=ft.FilterQuality.MEDIUM)
     return ft.Container(
         ft.Container(img, padding=mat, bgcolor=MAT_BG),
         border=ft.Border.all(3, FRAME_WOOD), shadow=WALL_SHADOW, bgcolor=MAT_BG)
@@ -143,7 +144,8 @@ def tile(app, p: Painting, w: float, on_change=None) -> ft.Control:
     """Một thẻ trong lưới phòng trưng bày: ảnh đúng tỉ lệ (tranh quá cao cắt nhẹ phần dưới), dấu trang nổi,
     biển tên gọn bên dưới. Cả thẻ bấm được."""
     img_h = _tile_h(p, w)
-    image = cropped_image(p.image, p.aspect, w, img_h, radius=0, center_y=True,
+
+    image = cropped_image(p.card or p.image, p.aspect, w, img_h, radius=0, center_y=True,
                           overlays=[_tile_bookmark(app, p, on_change)])
     group = p.filters[0].upper() if p.filters else ""
     label = ft.Container(ft.Column([
@@ -204,7 +206,7 @@ def tile_grid(app, items: list[Painting], width: float, on_change=None) -> ft.Co
 def list_row(app, p: Painting, on_change=None) -> ft.Control:
     """Chế độ Danh sách: một hàng gọn (ảnh nhỏ + tên + họa sĩ + câu dẫn) để lướt nhanh."""
     tw, th = LIST_THUMB
-    thumb = cropped_image(p.image, p.aspect, tw, th, radius=4, center_y=True)
+    thumb = cropped_image(p.card or p.image, p.aspect, tw, th, radius=4, center_y=True)
     row = ft.Container(ft.Row([
         thumb, H(13),
         ft.Column([

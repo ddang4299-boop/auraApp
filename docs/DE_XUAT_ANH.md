@@ -1,6 +1,8 @@
 # Đề xuất: đưa ảnh tranh ra khỏi Git khi kho lên ~1000 bức
 
-**Tình trạng: ĐỀ XUẤT, chưa làm gì.** Chưa tạo tài khoản, chưa upload ảnh, chưa sửa app. Chờ nhóm quyết định.
+**Tình trạng: ĐỀ XUẤT.** Phần ngắn hạn đã làm (12/2026): thẻ Kho tranh dùng WebP w400 trong
+`assets/paintings/w400/`, do `tools/check_content.py` tạo. Phần dài hạn (kho ảnh ngoài Git) chưa làm: chưa tạo
+tài khoản, chưa upload ảnh. Chờ nhóm quyết định khi kho tiến tới vài trăm bức.
 Đã có sẵn công cụ chuẩn bị ảnh: `python tools/make_thumbs.py` (tạo WebP vào `build/images/`, không commit).
 
 ## 1. Vì sao cần

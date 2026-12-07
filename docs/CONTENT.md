@@ -48,6 +48,9 @@ App web chỉ phát được file trong `assets/`, nên ảnh gốc trong `conte
 - Thay ảnh gốc thì mã đổi, tên bản phát hành đổi theo: app không bao giờ dùng nhầm ảnh cũ. Bản cũ được
   `check_content.py` tự xoá.
 - Quên chạy công cụ thì app vẫn hiện ảnh (tạm dùng nguyên ảnh gốc, nặng hơn) và in nhắc nhở lúc khởi động.
+- Tranh còn có **ảnh thẻ** `assets/paintings/w400/<tên>.<mã>.webp` (WebP rộng 400 px, ~26 KB thay vì ~400 KB),
+  dùng cho thẻ ở Kho tranh (lưới, danh sách, Tranh nổi bật). Xem lớn, phóng chi tiết, quiz, Scan vẫn dùng bản
+  phát hành. `check_content.py` tạo và dọn ảnh thẻ như bản phát hành; chưa có thì thẻ dùng bản phát hành như cũ.
 
 ## Thêm một bức tranh
 
@@ -94,9 +97,12 @@ python tools/build_catalog.py --drafts   # gồm cả bản nháp (dùng cùng A
 - **Lỗi khi build**: `painting.json` lỗi → bỏ qua bức đó; `script.json` lỗi → vẫn giữ bức tranh, chat dùng kịch bản
   chung (giống khi đọc thư mục). Mỗi lần build đều in lại các lỗi còn tồn tại.
 - Dữ liệu của người dùng (tranh đã lưu, tiến độ, cảm nhận) **không** nằm trong `catalog.db`.
+- **Năm sinh, năm mất họa sĩ** (bảng `artists`: `born`, `died`, `lifespan`) lấy từ `content/artists.json`, khoá là
+  tên họa sĩ đúng như trường `artist` trong `painting.json`. Thêm tranh của họa sĩ mới thì thêm một dòng vào file
+  này; build sẽ in tên họa sĩ còn thiếu.
 
-Ảnh cho kho lớn (chuẩn bị, app chưa dùng): `python tools/make_thumbs.py` tạo WebP w400 / w1600 vào
-`build/images/` (không commit). Đề xuất đưa ảnh ra khỏi Git: [DE_XUAT_ANH.md](DE_XUAT_ANH.md).
+Ảnh WebP w400 cho thẻ Kho tranh đã nằm trong `assets/paintings/w400/` (xem phần Ảnh ở trên). Chuẩn bị cho kho rất
+lớn: `python tools/make_thumbs.py` tạo thêm WebP w1600 (và w400) vào `build/images/` (không commit, app chưa dùng). Đề xuất đưa ảnh ra khỏi Git: [DE_XUAT_ANH.md](DE_XUAT_ANH.md).
 
 ## painting.json
 

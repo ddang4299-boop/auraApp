@@ -10,11 +10,12 @@ Làm gì:
      chat_branches / chat_focus / crops trỏ đúng chỗ, tên gọi khác (aliases) không trùng giữa các tranh.
      Mục "chatbot" (tư liệu nền, thẻ kỹ thuật, từ khoá kỹ thuật RIÊNG của tranh) trỏ tới mục tư liệu có thật.
   2. Ảnh tranh: có ảnh trong thư mục tranh; tạo bản phát hành assets/paintings/<id>.<mã>.jpg (cạnh dài tối đa
-     1400 px; ảnh JPEG đã đủ nhỏ thì chép nguyên) để app tải nhanh; ghi "aspect" vào painting.json nếu thiếu.
+     1400 px; ảnh JPEG đã đủ nhỏ thì chép nguyên) để app tải nhanh, và ảnh thẻ Kho tranh
+     assets/paintings/w400/<id>.<mã>.webp (rộng 400 px); ghi "aspect" vào painting.json nếu thiếu.
   3. script.json (nếu có): chạy tools/qa_script.py (cấu trúc, đồ thị, mô phỏng engine, văn phong).
   4. content/explore/ (trang Khám phá): đủ file, id không trùng, ảnh có thật, tranh / đường dẫn được nhắc tới có thật;
      tạo assets/explore/<tên>.<mã>.jpg + bản nhỏ cho thẻ ở assets/explore/thumb/; ghi "aspect" nếu thiếu.
-  5. Khi kiểm tra cả kho: xoá bản phát hành cũ không còn dùng trong assets/paintings/ và assets/explore/.
+  5. Khi kiểm tra cả kho: xoá bản phát hành / ảnh thẻ cũ không còn dùng trong assets/paintings/ và assets/explore/.
   6. Tóm tắt: những tranh app SẼ HIỆN (status approved), bản nháp, tranh nào chạy kịch bản riêng / engine chung.
 Thoát mã 1 nếu có lỗi ở tranh approved hoặc ở trang Khám phá (để chặn deploy).
 Cách đặt ảnh và tên bản phát hành: xem aura/content.py.
@@ -32,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from aura.content import ASSETS_DIR as ASSETS, CONTENT_ROOT, dumps, find_image, published  # noqa: E402
+from aura.content import ASSETS_DIR as ASSETS, CARD_W, CONTENT_ROOT, card_rel, dumps, find_image, published  # noqa: E402
 
 CONTENT = CONTENT_ROOT / "paintings"
 EXPLORE = CONTENT_ROOT / "explore"
@@ -96,6 +97,25 @@ def make_published(src: Path, rel: str, notes: list, max_side: int = MAX_SIDE, q
     return path
 
 
+def make_card(src: Path, crel: str, notes: list) -> None:
+    """Ảnh thẻ Kho tranh assets/<crel>: WebP rộng CARD_W px (không phóng to ảnh nhỏ hơn). Đã có thì bỏ qua:
+    tên chứa mã ảnh gốc nên thay ảnh là ra tên mới."""
+    path = ASSETS / crel
+    if path.is_file():
+        return
+    try:
+        from PIL import Image
+    except ImportError:
+        return                                   # make_published đã nhắc cài Pillow; thẻ dùng ảnh lớn như cũ
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        if im.width > CARD_W:
+            im = im.resize((CARD_W, max(1, round(im.height * CARD_W / im.width))), Image.Resampling.LANCZOS)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        im.save(path, "WEBP", quality=78, method=6)
+    notes.append(f"ảnh thẻ -> assets/{crel} ({path.stat().st_size // 1024} KB)")
+
+
 def fill_aspect(d: dict, path: Path, errs: list, notes: list) -> bool:
     """Ghi/sửa d["aspect"] theo ảnh thật. True nếu đã đổi (cần ghi lại file JSON)."""
     try:
@@ -118,8 +138,10 @@ def prepare_image(folder: Path, d: dict, errs: list, notes: list, used: set) -> 
         errs.append(f"không có ảnh (trường image: {d.get('image')!r}, cũng không có image.jpg trong thư mục)")
         return
     rel = published("paintings", pid, src)
-    used.add(rel)
+    crel = card_rel(rel)
+    used |= {rel, crel}
     path = make_published(src, rel, notes)
+    make_card(src, crel, notes)
     if path and fill_aspect(d, path, errs, notes):
         (folder / "painting.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -302,7 +324,7 @@ def check_explore(painting_ids: set, approved: set, used: set) -> tuple[list, li
 def clean_published(used: set) -> list[str]:
     """Xoá bản phát hành không còn ảnh gốc nào dùng (ảnh đã thay / đã xoá tranh)."""
     removed = []
-    for group in ("paintings", "explore", "explore/thumb"):
+    for group in ("paintings", f"paintings/w{CARD_W}", "explore", "explore/thumb"):
         folder = ASSETS / group
         for f in sorted(folder.glob("*")) if folder.is_dir() else []:
             if f.is_file() and re.fullmatch(r".+\.[0-9a-f]{8}\.\w+", f.name) and f"{group}/{f.name}" not in used:

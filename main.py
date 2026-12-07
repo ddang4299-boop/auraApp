@@ -4,6 +4,7 @@ Chạy trên máy tính (cửa sổ dạng điện thoại):   flet run main.py
 Chạy trên điện thoại thật (app Flet):           flet run --android  /  flet run --ios
 Đóng gói:                                        flet build apk  /  flet build ipa  /  flet build web
 """
+import mimetypes
 import os
 import secrets
 import sys
@@ -11,19 +12,73 @@ import tempfile
 
 import flet as ft
 
+# Python 3.10 (máy Windows, một số máy chủ) không biết đuôi .webp: thiếu dòng này máy chủ web trả ảnh thẻ
+# Kho tranh (assets/paintings/w400/*.webp) với kiểu sai.
+mimetypes.add_type("image/webp", ".webp")
+
 from aura.app import AuraApp
 from Chatbot.aura_adapter import AuraChatbotEngine
 
 
+PHONE_W, PHONE_H = 402, 874        # khung thiết kế (iPhone 402pt)
+FRAME_W, FRAME_H = 16, 39          # viền trái phải / thanh tiêu đề + viền dưới của cửa sổ Windows
+
+
+def _work_area() -> tuple[float, float, float, float] | None:
+    """Vùng làm việc của màn hình chính (trừ thanh taskbar), đơn vị điểm logic như Flet: (trái, trên, rộng, cao).
+    Chỉ đọc được trên Windows; máy khác hoặc lỗi -> None."""
+    if sys.platform != "win32":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u32 = ctypes.windll.user32
+        u32.SetThreadDpiAwarenessContext.restype = ctypes.c_void_p
+        u32.SetThreadDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+        u32.MonitorFromPoint.restype = ctypes.c_void_p
+        u32.MonitorFromPoint.argtypes = [wintypes.POINT, wintypes.DWORD]
+        old = u32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))     # đọc số điểm ảnh thật của màn hình
+        try:
+            r = wintypes.RECT()
+            u32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0)          # SPI_GETWORKAREA
+            mon = u32.MonitorFromPoint(wintypes.POINT(r.left, r.top), 1)
+            dpi, _ = ctypes.c_uint(96), ctypes.c_uint(96)
+            ctypes.windll.shcore.GetDpiForMonitor(ctypes.c_void_p(mon), 0, ctypes.byref(dpi), ctypes.byref(_))
+        finally:
+            if old:
+                u32.SetThreadDpiAwarenessContext(old)
+        k = 96 / (dpi.value or 96)                                          # vd màn hình đặt tỉ lệ 125% -> 0,8
+        return r.left * k, r.top * k, (r.right - r.left) * k, (r.bottom - r.top) * k
+    except Exception:                                                       # noqa: BLE001
+        return None
+
+
+def _size_window(page: ft.Page) -> None:
+    """Cửa sổ máy tính: cao hết màn hình (trừ taskbar), rộng theo đúng tỉ lệ điện thoại 402×874, đặt giữa;
+    kéo giãn vẫn giữ tỉ lệ. AURA_WINDOW=phone (hoặc máy không đọc được cỡ màn hình): cỡ cố định 402×874 như cũ."""
+    area = None if os.getenv("AURA_WINDOW") == "phone" else _work_area()
+    if not area:
+        page.window.width = PHONE_W + FRAME_W
+        page.window.height = PHONE_H
+        return
+    x, y, w, h = area
+    win_h = int(h)
+    win_w = round((win_h - FRAME_H) * PHONE_W / PHONE_H) + FRAME_W
+    page.window.width, page.window.height = win_w, win_h
+    page.window.left, page.window.top = round(x + (w - win_w) / 2), round(y)
+    page.window.aspect_ratio = win_w / win_h
+
+
 def main(page: ft.Page):
-    if page.platform in (ft.PagePlatform.WINDOWS, ft.PagePlatform.MACOS, ft.PagePlatform.LINUX) \
-            and not page.web:
-        # đặt kích thước cửa sổ khi chạy
-        page.window.width = 402 + 16
-        page.window.height = 874
+    # Cửa sổ máy tính (flet run main.py): dáng điện thoại, bố cục điện thoại.
+    # Bản web giữ bố cục theo bề rộng trình duyệt.
+    phone_frame = page.platform in (ft.PagePlatform.WINDOWS, ft.PagePlatform.MACOS, ft.PagePlatform.LINUX) \
+        and not page.web
+    if phone_frame:
+        _size_window(page)
     # Tranh có kịch bản (content/paintings/<id>/script.json) chạy bằng chatbot của nhóm,
     # tranh khác dùng kịch bản mẫu trong aura/socratic.py.
-    AuraApp(page, engine=AuraChatbotEngine())
+    AuraApp(page, engine=AuraChatbotEngine(), phone_frame=phone_frame)
 
 
 def _skip_send_log() -> None:

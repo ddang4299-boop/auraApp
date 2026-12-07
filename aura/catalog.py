@@ -35,7 +35,7 @@ from .model import DEFAULT_ORDER, Painting, fold, painting_from_dict
 CONTENT_DIR = Path(os.getenv("AURA_CONTENT_DIR") or CONTENT_ROOT / "paintings")
 _CAT_ENV = os.getenv("AURA_CATALOG") or ""
 CATALOG_PATH = Path(_CAT_ENV) if _CAT_ENV and _CAT_ENV.lower() != "off" else ROOT / "catalog.db"
-SCHEMA_VERSION = 3                    # phải trùng tools/build_catalog.py
+SCHEMA_VERSION = 4                    # phải trùng tools/build_catalog.py
 ALL = "Tất cả"
 BASE_FILTERS = ["Phục Hưng Ý", "Phục Hưng phương Bắc", "Nổi tiếng", "Viên ngọc ẩn"]
 SCRIPT_CACHE_SIZE = 10

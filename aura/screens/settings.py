@@ -27,7 +27,7 @@ ABOUT = [
     ("Hỏi Aura",
      "Tab Hỏi Aura dành cho câu hỏi mở: kiến thức về thời Phục Hưng, về bất kỳ bức tranh nào trên thế giới, "
      "hoặc tả một bức tranh để AURA đoán tên và dẫn bạn tới đúng bức trong Kho tranh. Câu trả lời do AI soạn "
-     "nên có thể chưa hoàn hảo; thông tin ngoài tư liệu của ứng dụng luôn được ghi rõ là kiến thức chung."),
+     "nên có thể chưa hoàn hảo; hãy xem đó là điểm khởi đầu để tìm hiểu thêm."),
     ("Scan tác phẩm",
      "Bấm nút Scan ở giữa thanh điều hướng, khung quét mở ngay: hướng camera vào bức tranh (cả bức hay chỉ "
      "một phần) rồi bấm chụp, hoặc chọn ảnh có sẵn trong Thư viện. AURA so các điểm đặc trưng trong ảnh với "

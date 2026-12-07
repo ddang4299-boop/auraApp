@@ -15,6 +15,8 @@ assets/<nhóm>/<tên>.<mã>.jpg, trong đó <mã> = 8 ký tự đầu mã sha1 c
 - Lúc chạy, app tính <mã> rồi dùng bản phát hành có sẵn. Chưa có (quên chạy công cụ) thì chép nguyên ảnh gốc.
 Thay ảnh gốc thì <mã> đổi nên tên file đổi: app không bao giờ dùng nhầm bản cũ (kể cả bản trình duyệt đã lưu),
 và không phụ thuộc giờ sửa file (git không giữ giờ sửa file).
+Tranh còn có ảnh thẻ assets/paintings/w400/<id>.<mã>.webp (rộng 400 px, ~20 KB) cho thẻ ở Kho tranh: cũng do
+tools/check_content.py tạo; chưa có thì thẻ dùng bản phát hành như trước (xem card_image).
 """
 from __future__ import annotations
 
@@ -89,6 +91,22 @@ def thumb(rel: str) -> str:
     group, _, name = rel.partition("/")
     t = f"{group}/thumb/{name}"
     return t if name and (ASSETS_DIR / t).is_file() else rel
+
+
+CARD_W = 400        # bề rộng ảnh thẻ tranh (WebP): thẻ Kho tranh rộng tối đa ~250 px, điện thoại ~170 px
+
+
+def card_rel(rel: str) -> str:
+    """Tên ảnh thẻ (tương đối với assets/) của bản phát hành rel:
+    paintings/<id>.<mã>.jpg -> paintings/w400/<id>.<mã>.webp (tools/check_content.py tạo)."""
+    group, _, name = rel.partition("/")
+    return f"{group}/w{CARD_W}/{name.rsplit('.', 1)[0]}.webp"
+
+
+def card_image(rel: str) -> str:
+    """Ảnh cho thẻ ở Kho tranh: bản WebP nhỏ nếu đã có, không thì chính ảnh (như trước)."""
+    t = card_rel(rel)
+    return t if "/" in rel and (ASSETS_DIR / t).is_file() else rel
 
 
 def image_aspect(path: Path, given=None, default: float = 0.75) -> float:

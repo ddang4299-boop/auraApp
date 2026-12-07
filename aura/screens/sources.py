@@ -50,8 +50,8 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         V(16),
         glass(ft.Row([
             icon("info", 18, PRIMARY), H(10),
-            T("Câu nào AURA phải trả lời ngoài các thẻ này, khung trả lời sẽ ghi rõ "
-              "“AI trả lời · Kiến thức chung” để bạn biết nguồn.", 12, 400, INK, expand=True),
+            T("Câu nào AURA phải trả lời ngoài các thẻ này, khung trả lời sẽ có tiêu đề "
+              "“Ngoài tư liệu của bức tranh” để bạn biết nguồn.", 12, 400, INK, expand=True),
         ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.START),
             radius=12, padding=ft.Padding.only(left=14, right=14, top=12, bottom=12)),
         V(20),
