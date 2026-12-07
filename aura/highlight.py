@@ -1,4 +1,5 @@
-"""Tô nổi thông tin quan trọng trong đoạn văn: tên riêng, năm / thế kỷ, tên tác phẩm trong ngoặc kép.
+"""Tô nổi thông tin quan trọng trong đoạn văn: tên riêng (đỏ rượu, đậm), năm / thế kỷ / con số (đậm), tên tác
+phẩm trong ngoặc kép (nghiêng). Không tô màu nền.
 
 Không cần đánh dấu tay trong dữ liệu: tiếng Việt chỉ viết hoa tên riêng ở giữa câu, nên mọi cụm viết hoa
 không đứng đầu câu đều là tên người, địa danh, tác phẩm (Botticelli, Florence, Phục Hưng, Uffizi…).
@@ -17,7 +18,9 @@ import flet as ft
 from .theme import INK, INTER_BY_WEIGHT, SANS_LINE_HEIGHT
 
 NAME_INK = "#5E2430"          # tên riêng: đỏ rượu đậm (tương phản ~10:1 trên nền kem)
-MARK_BG = "#F0DDB4"           # năm / con số / **nhấn mạnh**: nền vàng như bút dạ quang, chữ giữ màu gốc
+# năm / con số / **nhấn mạnh**: chỉ in đậm, chữ giữ màu gốc. Trước đây có nền vàng như bút dạ quang (#F0DDB4);
+# đã bỏ theo yêu cầu (rối mắt). Muốn tô nền lại thì đặt một mã màu vào đây.
+MARK_BG = None
 TITLE_INK = "#5E2430"         # tên tác phẩm trong ngoặc kép: nghiêng
 
 # Tên quen thuộc: tô nổi cả khi đứng đầu câu (giữa câu thì cụm viết hoa nào cũng được tô).
