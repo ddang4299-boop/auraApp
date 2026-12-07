@@ -29,6 +29,11 @@ CHATS_VERSION = 1
 ASK_KEY = "aura.ask"                   # cuộc hỏi đáp ở tab "Hỏi Aura"
 SAVED_KEY = "aura.saved"               # tranh đã lưu (dấu trang)
 SCAN_HINT_KEY = "aura.scan_hint"       # "off" = đã tắt bong bóng "Quét tranh ngay" trên nút Scan
+# AURA_FRESH_START=1 (chỉ đặt trong .env trên máy, để thử): mỗi lần khởi động lại app, lần mở đầu tiên xoá sạch
+# dữ liệu đã lưu của lần chạy trước (hồ sơ, trò chuyện, tranh đã lưu, đã xem hướng dẫn...). F5 trong cùng một
+# lần chạy thì vẫn giữ. Máy chủ (RENDER / AURA_SERVER) không bao giờ xoá.
+BOOT_KEY = "aura.boot"
+BOOT_ID = uuid.uuid4().hex             # đổi mỗi lần khởi động app
 ASK_KEEP = 60                          # chỉ cất ngần này tin gần nhất của "Hỏi Aura"
 APP_VERSION = "1.2.0"
 
@@ -433,6 +438,7 @@ class AuraApp:
     async def _restore_session(self) -> None:
         """Đọc lại cuộc trò chuyện đang dở, tự đăng nhập lại nếu đã lưu hồ sơ, rồi mở hướng dẫn cho người mới."""
         try:
+            await self._fresh_start()
             await self._restore_chats()
             await self._restore_local()
         finally:
@@ -443,6 +449,22 @@ class AuraApp:
             await asyncio.sleep(0.6)       # để màn đầu tiên hiện xong rồi mới mở hộp hướng dẫn
             from .screens import onboarding
             await onboarding.maybe_show(self)
+
+    async def _fresh_start(self) -> None:
+        """AURA_FRESH_START=1: lần mở đầu tiên sau khi khởi động lại app thì xoá dữ liệu cũ (xem BOOT_KEY)."""
+        if os.getenv("AURA_FRESH_START") != "1" or os.getenv("RENDER") or os.getenv("AURA_SERVER"):
+            return
+        try:
+            if await self.prefs.get(BOOT_KEY) == BOOT_ID:
+                return                          # đã xoá ở lần mở trước trong cùng lần chạy (vd F5)
+            keys = await self.prefs.get_keys("aura.")
+            for k in keys:
+                await self.prefs.remove(k)
+            await self.prefs.set(BOOT_KEY, BOOT_ID)
+            if keys:
+                print(f"[app] AURA_FRESH_START: đã xoá {len(keys)} mục dữ liệu của lần chạy trước")
+        except Exception as ex:
+            print(f"[app] AURA_FRESH_START lỗi: {ex}")
 
     async def _restore_profile(self) -> None:
         try:
