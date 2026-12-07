@@ -46,6 +46,7 @@ aura/
   socratic.py           Interface hội thoại (AuraTurn...) + kịch bản mẫu dự phòng + lưu/đọc lịch sử chat
   auth.py               Đăng nhập Google (OAuth 2.0 + PKCE)
   vision.py             Scan: nhận diện tranh trong ảnh chụp bằng điểm đặc trưng (OpenCV SIFT + RANSAC)
+  desk_camera.py        Scan trên cửa sổ máy tính: khung quét dùng webcam (OpenCV), chụp hoặc chọn ảnh có sẵn
   app.py                Điều hướng, trạng thái, phiên đăng nhập, lưu cuộc trò chuyện vào trình duyệt
   screens/
     auth.py             Chào mừng (đăng nhập Google hoặc bỏ qua)
@@ -247,6 +248,12 @@ Nếu chưa có khoá, app hiện hộp thoại hướng dẫn kèm nút **Dùng
   tiếp; chụp xong, ảnh được thu nhỏ ngay trên điện thoại (cạnh dài 1280px, vài trăm KB thay vì 3-12 MB) rồi trao
   lại cho Flet như thể người dùng vừa chọn tệp, nên phần Python không đổi. Trình duyệt không cho dùng camera
   (không HTTPS, trình duyệt cũ) thì tự quay về hộp chọn ảnh gốc. Camera chỉ bật khi khung đang mở.
+- Cửa sổ máy tính (`flet run main.py`): Flet chỉ có hộp chọn tệp, nên `aura/desk_camera.py` tự mở webcam
+  bằng OpenCV và vẽ khung quét giống bản web (hình trực tiếp, khung ngắm, nút chụp, Thư viện, phím Space chụp,
+  Esc đóng). Không mở được camera thì báo rõ và mời chọn ảnh có sẵn. `AURA_NO_CAMERA=1` tắt khung này.
+- Chạy bản web trên máy (`AURA_WEB_PORT=8601 python main.py`, mở http://localhost:8601): trình duyệt coi
+  `localhost` là an toàn nên khung quét camera chạy như trên Render. Mở từ máy khác qua địa chỉ IP
+  (http://192.168.x.x) thì trình duyệt chặn camera (cần HTTPS), nút Scan quay về hộp chọn ảnh.
 
 ## Kiểm thử
 

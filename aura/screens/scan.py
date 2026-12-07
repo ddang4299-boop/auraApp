@@ -2,7 +2,8 @@
 
 Luồng (gọn như quét mã QR ở app ngân hàng):
 1. Bấm nút Scan giữa thanh điều hướng: khung quét hiện NGAY, camera chạy trực tiếp, có khung ngắm, nút chụp
-   và nút Thư viện ảnh (bản web: assets/aura-scan.js; app trên máy: hộp chọn ảnh của hệ điều hành).
+   và nút Thư viện ảnh (bản web: assets/aura-scan.js; cửa sổ máy tính: aura/desk_camera.py dùng webcam;
+   app điện thoại: hộp chọn ảnh của hệ điều hành).
    Đóng khung quét thì ở nguyên màn đang xem, không có gì thay đổi.
 2. Chụp / chọn xong: on_photo mở màn này ở trạng thái chờ. Màn chờ cho người dùng thấy việc đang tới đâu
    (3 bước có dấu tích), một vệt sáng lướt qua các bức trong Kho tranh, và thẻ "Bạn có biết?" tự đổi để có
@@ -234,13 +235,13 @@ class _Screen:
 
     def shoot_button(self, text: str, *, height: float = 54) -> ft.Control:
         # action: trình duyệt mở khung quét / hộp chọn ảnh NGAY trong cú chạm; ảnh về on_photo
-        btn = primary_button(text, lambda e: self.app.page.run_task(warm), leading="camera", pill=True,
+        btn = primary_button(text, self.app.scan_tapped, leading="camera", pill=True,
                              height=height, size=16)
         btn.action = self.app.pick_action()
         return btn
 
     def again_link(self) -> ft.Control:
-        link = text_link("Quét bức khác", lambda e: None, size=14, color=PRIMARY)
+        link = text_link("Quét bức khác", self.app.scan_tapped, size=14, color=PRIMARY)
         link.action = self.app.pick_action()
         return link
 

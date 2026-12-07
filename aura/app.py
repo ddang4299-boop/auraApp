@@ -183,6 +183,9 @@ class AuraApp:
         # Hộp chọn ảnh cho Scan; bản web hiện khung quét trực tiếp (assets/aura-scan.js).
         # Xem pick_action / receive_photo và screens/scan.py.
         self.picker = ft.FilePicker(on_upload=self._on_upload, on_result=self._on_pick_result)
+        # Cửa sổ máy tính: bấm Scan mở khung quét có webcam (aura/desk_camera.py) thay cho hộp chọn tệp.
+        from . import desk_camera
+        self.desk_camera = desk_camera.enabled(page)
         self._uploads: dict[str, asyncio.Future] = {}
         # Bong bóng "Quét tranh ngay" trên nút Scan: None = chưa đọc xong bộ nhớ trình duyệt (dựng sẵn
         # nhưng ẩn), True = hiện, False = người dùng đã tắt. _hints: các bong bóng đang nằm trên màn.
@@ -571,10 +574,13 @@ class AuraApp:
 
     def scan_tapped(self, e=None) -> None:
         """Nút Scan vừa được bấm (khung quét đã tự mở trên trình duyệt nhờ `action`): tắt bong bóng gợi ý và
-        nạp sẵn bộ nhận diện trong lúc người dùng ngắm."""
+        nạp sẵn bộ nhận diện trong lúc người dùng ngắm. Cửa sổ máy tính: mở khung quét webcam."""
         self.dismiss_scan_hint()
         from .screens import scan
         self.page.run_task(scan.warm)
+        if self.desk_camera:                # cửa sổ máy tính: không có `action`, tự mở khung quét webcam
+            from .desk_camera import open_camera
+            open_camera(self)
 
     def dismiss_scan_hint(self, e=None) -> None:
         """Bấm vào bong bóng (hoặc dùng Scan lần đầu): tắt hẳn, lần sau không hiện nữa."""
@@ -603,12 +609,15 @@ class AuraApp:
                 pass
 
     # ---- Scan: lấy ảnh người dùng chụp / chọn --------------------------------
-    def pick_action(self) -> ft.PickFiles:
+    def pick_action(self) -> ft.PickFiles | None:
         """Gắn vào nút Scan / nút chụp (thuộc tính `action`): TRÌNH DUYỆT mở hộp chọn ảnh ngay trong cú chạm,
         không đợi hỏi máy chủ Python. Safari trên iPhone chỉ cho mở hộp chọn tệp trong lúc đang xử lý cú chạm,
         nên cách gọi pick_files từ Python (phải đi một vòng qua máy chủ) bị Safari lặng lẽ chặn.
         Bản web: assets/aura-scan.js đón lệnh này và hiện khung quét có camera trực tiếp + nút Thư viện ảnh.
-        App trên máy: hộp chọn ảnh của hệ điều hành. Ảnh chọn xong (hoặc huỷ) về _on_pick_result."""
+        Cửa sổ máy tính: None, nút tự mở khung quét webcam (aura/desk_camera.py) qua scan_tapped.
+        App điện thoại: hộp chọn ảnh của hệ điều hành. Ảnh chọn xong (hoặc huỷ) về _on_pick_result."""
+        if self.desk_camera:                # cửa sổ máy tính: on_click (scan_tapped) mở khung quét webcam
+            return None
         # bản web chạy không có thư mục nhận ảnh (vd `flet run --web`): đọc ảnh thẳng qua kết nối
         with_data = bool(self.page.web and not os.environ.get("AURA_UPLOAD_DIR"))
         # cancel_upload_on_window_blur=False: mở camera làm trang web mất tiêu điểm; để mặc định (True)
