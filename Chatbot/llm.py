@@ -1,6 +1,6 @@
 """
 Adapter LLM. Engine chỉ cần 1 hàm: llm(system, user, max_tokens) -> str
-Chọn nhà cung cấp bằng .env:  LLM_PROVIDER = gemini | groq | openrouter | anthropic
+Chọn nhà cung cấp bằng .env:  LLM_PROVIDER = gemini | groq | openrouter | anthropic | claude-cli
 make_llm() trả None nếu thiếu key -> Engine tự chạy chế độ keyword offline.
 """
 from __future__ import annotations
@@ -89,8 +89,12 @@ class CircuitBreaker:
     def _pause_for(self, e: Exception) -> float:
         s = str(e)
         # Key sai / hết tín dụng: thử lại sau vài giây cũng vô ích -> nghỉ 1 giờ (đỡ tốn thời gian mỗi lượt)
-        if re.search(r"\b40[13]\b|invalid api key|incorrect api key|insufficient_quota|no credits", s, re.I):
+        if re.search(r"\b40[13]\b|invalid api key|incorrect api key|insufficient_quota|no credits|"
+                     r"api_key client option|could not resolve authentication|credit balance", s, re.I):
             return 3600.0
+        # Claude Code: hết hạn mức của gói Pro trong khung giờ hiện tại / chưa đăng nhập
+        if re.search(r"usage limit|limit reached|not logged in|please run /login|invalid api key", s, re.I):
+            return 1800.0
         # 429: Google báo phải chờ bao lâu (hết lượt/phút: vài chục giây; hết lượt/ngày: nhiều giờ)
         m = re.search(r"retryDelay'?\"?:\s*'?\"?(\d+)", s)
         if m:
@@ -188,22 +192,97 @@ class OpenAICompatLLM(_LazyClient):
         raise last
 
 
-class AnthropicLLM:
-    """Claude (trả phí). pip install anthropic"""
+class AnthropicLLM(_LazyClient):
+    """Claude (Anthropic API, trả phí theo token). pip install anthropic
+    CHỈ dùng khi chạy trên máy (xem _build_all: trên Render bị bỏ qua).
+    Đăng nhập: `ant auth login` (tài khoản Claude Console) hoặc đặt ANTHROPIC_API_KEY trong .env.
+    - Không gửi temperature: các model Claude hiện tại từ chối tham số này (lỗi 400).
+    - Model luôn "suy nghĩ" trước khi trả lời; effort thấp (ANTHROPIC_EFFORT, mặc định "low") cho câu trả lời
+      chat ngắn đỡ chậm, đỡ tốn. Phần suy nghĩ tính vào max_tokens nên chừa thêm chỗ.
+    - Bị bộ lọc an toàn từ chối (stop_reason "refusal"): máy chủ Anthropic tự chạy lại bằng model dự phòng
+      (fallbacks="default"); vẫn từ chối thì báo lỗi để chuỗi LLM chuyển sang nhà cung cấp kế tiếp."""
 
-    def __init__(self, model: str, api_key: Optional[str] = None, temperature: float = 0.2):
-        import anthropic
-        self.client = anthropic.Anthropic(api_key=api_key, timeout=TIMEOUT, max_retries=1)
-        self.model, self.temperature = model, temperature
+    def __init__(self, model: str, api_key: Optional[str] = None):
+        _need("anthropic", "anthropic")
+        self._key, self._lock = api_key, threading.Lock()
+        self.model = model
+        self.effort = os.getenv("ANTHROPIC_EFFORT", "low")
         self.label = f"anthropic/{model}"
 
+    def _make_client(self):
+        import anthropic
+        # api_key=None: SDK tự tìm thông tin đăng nhập (ANTHROPIC_API_KEY, hoặc hồ sơ của `ant auth login`).
+        # Model suy nghĩ nên chậm hơn Groq: không dùng LLM_TIMEOUT ngắn (vd 5 giây) của các nhà cung cấp miễn phí.
+        return anthropic.Anthropic(api_key=self._key, timeout=max(TIMEOUT, 30.0), max_retries=1)
+
     def __call__(self, system: str, user: str, max_tokens: int = 450) -> str:
-        r = self.client.messages.create(
-            model=self.model, max_tokens=max_tokens, temperature=self.temperature,
+        r = self.client.beta.messages.create(
+            model=self.model,
+            max_tokens=max_tokens + 4000,                 # chừa chỗ cho phần suy nghĩ
+            output_config={"effort": self.effort},
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             messages=[{"role": "user", "content": user}],
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
         )
-        return "".join(b.text for b in r.content if b.type == "text")
+        if r.stop_reason == "refusal":
+            raise RuntimeError(f"Claude từ chối trả lời ({getattr(r.stop_details, 'category', None)})")
+        out = "".join(b.text for b in r.content if b.type == "text")
+        if not out.strip():
+            raise RuntimeError(f"Claude trả về chuỗi rỗng (stop_reason={r.stop_reason})")
+        return out
+
+
+class ClaudeCodeLLM:
+    """Claude qua Claude Code trên máy (lệnh `claude -p`), dùng gói Claude Pro / Max đang đăng nhập trong Claude
+    Code: không cần API key, không tính tiền API, nhưng trừ vào hạn mức sử dụng của gói.
+    CHỈ để thử trên máy của chính người dùng (xem _build_all: trên máy chủ bị bỏ qua).
+    - Tắt hết công cụ và máy chủ MCP, không lưu phiên: Claude chỉ đọc lời dặn + câu hỏi rồi trả lời.
+    - Câu hỏi đi qua stdin, chạy thẳng claude.exe (không qua claude.cmd) để ký tự đặc biệt không bị cmd làm hỏng.
+    - Bỏ ANTHROPIC_API_KEY khỏi môi trường của lệnh con: nếu không, Claude Code dùng key đó (tính tiền API)
+      thay vì gói Pro."""
+
+    def __init__(self, model: str):
+        self.exe = self._find()
+        if not self.exe:
+            raise ValueError("không thấy lệnh `claude` (Claude Code) trên máy")
+        self.model = model
+        self.effort = os.getenv("CLAUDE_CLI_EFFORT", "low")
+        self.label = f"claude-code/{model}"
+
+    @staticmethod
+    def _find() -> Optional[str]:
+        import shutil
+        path = os.getenv("CLAUDE_CLI_PATH") or shutil.which("claude")
+        if path and path.lower().endswith((".cmd", ".ps1")) or (path and os.path.exists(path + ".cmd")):
+            # bản cài bằng npm trên Windows: claude.cmd chỉ gọi tiếp claude.exe nằm trong node_modules
+            base = os.path.dirname(path)
+            exe = os.path.join(base, "node_modules", "@anthropic-ai", "claude-code", "bin", "claude.exe")
+            if os.path.exists(exe):
+                return exe
+        return path
+
+    def __call__(self, system: str, user: str, max_tokens: int = 450) -> str:
+        import json
+        import subprocess
+        env = {k: v for k, v in os.environ.items()
+               if not k.startswith(("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "ANTHROPIC_API_KEY",
+                                    "ANTHROPIC_AUTH_TOKEN"))}
+        cmd = [self.exe, "-p", "--model", self.model, "--effort", self.effort, "--system-prompt", system,
+               "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json"]
+        r = subprocess.run(cmd, input=user, capture_output=True, text=True, encoding="utf-8", env=env,
+                           timeout=max(TIMEOUT, 60.0), cwd=os.path.expanduser("~"),
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))   # Windows: không bật cửa sổ đen
+        try:
+            data = json.loads(r.stdout)
+        except ValueError:
+            raise RuntimeError(f"Claude Code lỗi (mã {r.returncode}): {(r.stderr or r.stdout).strip()[:200]}")
+        out = str(data.get("result") or "")
+        if data.get("is_error") or r.returncode != 0:
+            raise RuntimeError(f"Claude Code lỗi: {out[:200] or data.get('subtype')}")
+        if not out.strip():
+            raise RuntimeError("Claude Code trả về chuỗi rỗng")
+        return out
 
 
 # provider -> (biến env chứa key, model mặc định, base_url nếu dùng OpenAI-compat)
@@ -214,7 +293,10 @@ PROVIDERS = {
     "openrouter": ("OPENROUTER_API_KEY", "google/gemma-4-31b-it:free",  "https://openrouter.ai/api/v1"),
     # OpenAI tính phí theo lượt (cần nạp tín dụng ở platform.openai.com); gpt-4.1-mini nhanh, rẻ
     "openai":     ("OPENAI_API_KEY",     "gpt-4.1-mini",                "https://api.openai.com/v1"),
-    "anthropic":  ("ANTHROPIC_API_KEY",  "claude-haiku-5-5",            None),
+    # Claude: chỉ dùng khi chạy trên máy (trên Render bị bỏ qua, xem _build_all)
+    "anthropic":  ("ANTHROPIC_API_KEY",  "claude-opus-5-5",             None),
+    # Claude qua Claude Code trên máy (gói Pro/Max đang đăng nhập, không cần key). Model: sonnet | opus | haiku
+    "claude-cli": (None,                 "sonnet",                      None),
 }
 # Tên biến khác mà người dùng hay đặt cho cùng một key
 KEY_ALIASES = {"OPENAI_API_KEY": ["CHAT_GPT_KEY", "CHATGPT_API_KEY"]}
@@ -256,11 +338,27 @@ def _build_all(provider: str) -> list:
     if provider not in PROVIDERS:
         raise ValueError(f"Provider không hợp lệ: {provider}. Chọn: {list(PROVIDERS)}")
     key_env, default_model, base_url = PROVIDERS[provider]
-    model = pinned.strip() or os.getenv(f"{provider.upper()}_MODEL") or default_model
+    model = pinned.strip() or os.getenv(f"{provider.upper().replace('-', '_')}_MODEL") or default_model
     if not model:
         raise ValueError(f"{provider} cần đặt {provider.upper()}_MODEL trong .env (vd model có đuôi ':free').")
+    if provider == "claude-cli":
+        if os.getenv("RENDER") or os.getenv("AURA_SERVER"):
+            raise ValueError("Claude Code chỉ dùng khi chạy trên máy, bỏ qua trên máy chủ")
+        return [ClaudeCodeLLM(model)]
+    keys = _keys(key_env)
+    if provider == "anthropic":
+        # Claude chỉ để chạy trên máy: máy chủ (Render đặt biến RENDER) không bao giờ dùng, kể cả khi lỡ có key.
+        if os.getenv("RENDER") or os.getenv("AURA_SERVER"):
+            raise ValueError("Claude chỉ dùng khi chạy trên máy, bỏ qua trên máy chủ")
+        # Không có key trong .env: dùng đăng nhập của `ant auth login` nếu máy đã đăng nhập; chưa thì bỏ qua
+        # Claude luôn (không để câu hỏi đầu tiên phải chờ SDK dò thông tin đăng nhập rồi mới báo lỗi)
+        signed_in = [os.path.join(os.path.expanduser("~"), ".config", "anthropic", "credentials"),
+                     os.path.join(os.getenv("APPDATA") or "", "Anthropic", "credentials")]   # Windows
+        if not keys and (os.getenv("ANTHROPIC_AUTH_TOKEN") or os.getenv("ANTHROPIC_PROFILE")
+                         or any(os.path.isdir(p) for p in signed_in)):
+            keys = [None]
     out = []
-    for i, key in enumerate(_keys(key_env), 1):
+    for i, key in enumerate(keys, 1):
         if provider == "gemini":
             m = GeminiLLM(model, key)
         elif provider == "anthropic":
@@ -304,7 +402,7 @@ def _diagnose() -> None:
     """python -m Chatbot.llm : thử từng provider có key, in lỗi thật và danh sách model dùng được."""
     found = False
     for name, (key_env, default_model, base_url) in PROVIDERS.items():
-        if not os.getenv(key_env):
+        if not key_env or not os.getenv(key_env):
             continue
         found = True
         model = os.getenv(f"{name.upper()}_MODEL") or default_model
