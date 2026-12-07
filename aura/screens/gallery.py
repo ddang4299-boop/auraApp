@@ -68,8 +68,11 @@ OPEN_MS = 120                    # khung tranh phóng nhẹ khi chạm (Flutter 
 GRID_GAP = 14                    # khe giữa hai cột / hai thẻ
 TILE_MIN_ASPECT = 0.62           # tranh quá cao (vd Léal Souvenir) được cắt bớt cho lưới không lệch
 LIST_THUMB = (64, 84)            # ảnh nhỏ ở chế độ Danh sách
-PAGE_SIZE = 48                   # số tranh dựng mỗi lần ở Phòng trưng bày
-FEATURED_MAX = PAGE_SIZE         # "Tranh nổi bật": tối đa chừng này bức đầu kho (kho nhỏ thì là cả kho như trước)
+# Mỗi thẻ tranh là ~13 thành phần giao diện; Flet tốn ~0,5 ms CPU / thành phần để đóng gói gửi xuống trình duyệt,
+# máy chủ miễn phí (0,1 CPU) chậm gấp ~10 lần. 48 + 48 thẻ = mở Kho tranh mất 2-4 giây trên điện thoại (đo 12/2026),
+# nên lúc mở chỉ dựng phần nhìn thấy; cuộn gần cuối thì tự nạp thêm.
+PAGE_SIZE = 12                   # số tranh dựng mỗi lần ở Phòng trưng bày (điện thoại 2 cột: ~6 hàng)
+FEATURED_MAX = 8                 # "Tranh nổi bật": hàng trượt ngang, mỗi lần chỉ thấy 1-2 thẻ
 LOAD_AHEAD = 1400                # còn ít hơn chừng này px phía dưới thì tải trang tiếp
 SCROLL_INTERVAL = 200            # ms: trình duyệt gửi sự kiện cuộn tối đa 5 lần/giây (máy chủ yếu)
 
