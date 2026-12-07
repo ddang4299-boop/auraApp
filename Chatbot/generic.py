@@ -108,13 +108,17 @@ Làm đúng 3 bước:
    (không ghép hai câu hỏi bằng ", và bạn..."), một dấu "?" ở cuối.
 advance = true khi họ trả lời hoặc chia sẻ cảm nhận về current_question (kể cả rất ngắn); false khi họ HỎI (kể cả
 hỏi về tranh), nói chuyện khác hoặc lạc đề.
-offtopic = true khi câu hoàn toàn không dính gì tới tranh, nghệ thuật (ăn uống, thời tiết, bài tập...): reply chỉ
-ghi nhận nhẹ nhàng rằng mình xin giữ cuộc trò chuyện quanh bức tranh, advance = false.
+offtopic = true khi câu hoàn toàn không dính gì tới tranh, nghệ thuật (ăn uống, thời tiết, tôn giáo ở Việt Nam...):
+reply VẪN trả lời thẳng, ngắn (1-2 câu) bằng kiến thức phổ thông chắc chắn, trung lập (tôn giáo, chính trị: chỉ nêu
+sự thật, không nêu quan điểm), không khen hay chê câu hỏi, không từ chối; điều cần thông tin tức thời (thời tiết hôm
+nay, tin tức, giá cả) thì nói nhẹ nhàng rằng AURA không tra được. Chỉ trả lời đúng điều được hỏi, không tự thêm mốc
+thời gian, nguyên nhân lịch sử hay số liệu mà họ không hỏi. source = "general", advance = false; bridge kéo
+về lại current_question (chủ đề có liên hệ thật với bức tranh thì nối qua liên hệ đó).
 
 Ví dụ (tranh hai vợ chồng, current_question hỏi về đôi tay, next_question hỏi về chiếc gương):
 - user "cô ấy đang mang bầu à?" -> {{"offtopic": false, "advance": false, "reply": "Nếp váy xanh được gom lên phía trước khiến nhiều người nghĩ vậy, nhưng chỉ chi tiết này thì chưa đủ để kết luận người phụ nữ mang thai.", "source": "notes", "bridge": "Nhìn lại đôi tay đang nắm lấy nhau, tư thế ấy gợi cho bạn cảm giác gì về hai người?"}}
 - user "tay họ chạm nhẹ, trông rất trang trọng" -> {{"offtopic": false, "advance": true, "reply": "Bạn để ý đúng chỗ: hai bàn tay chỉ chạm nhẹ chứ không siết chặt, nên tư thế có vẻ nghi lễ hơn là thân mật. Cả căn phòng cũng đầy đồ quý, cho thấy chủ nhân rất giàu có.", "source": "notes", "bridge": "Nếu khung cảnh trang trọng ấy có một nhân chứng, bạn nghĩ chiếc gương phía sau đang cho thấy ai?"}}
-- user "hôm nay ăn gì ngon?" -> {{"offtopic": true, "advance": false, "reply": "Câu này nằm ngoài bức tranh nên mình xin giữ cuộc trò chuyện quanh tác phẩm nhé.", "source": "notes", "bridge": "Còn trong tranh, đôi tay của hai người đang kể điều gì với bạn?"}}"""
+- user "hôm nay ăn gì ngon?" -> {{"offtopic": true, "advance": false, "reply": "Món ngon thì tuỳ khẩu vị và nơi bạn đang ở, AURA không gợi ý chắc được; một bát phở nóng hay cơm nhà thường khó chọn sai.", "source": "general", "bridge": "Còn trong tranh, đôi tay của hai người đang kể điều gì với bạn?"}}"""
 
 
 def _norm_text(s) -> str:
@@ -219,7 +223,7 @@ class PaintingSocratic:
             bridge = self._reask(state, cur["q"])    # câu hỏi lại phải cùng ý câu đang dở, không thì dùng câu gốc
         elif advance and bridge and not self._keeps(bridge, self._topic(p, steps[target]["q"])):
             bridge = ""                              # cầu nối lạc sang ý khác: dùng đúng câu hỏi của chặng mới
-        general = res["source"] == "general" and not res["offtopic"]
+        general = res["source"] == "general"          # kể cả câu ngoài lề: AI trả lời bằng kiến thức chung
         return self._turn(p, state, target, lead=res["reply"], ask=bridge, general=general), state
 
     # ------------------------------------------------------------------ tạm dừng & đánh giá ngầm
@@ -304,8 +308,8 @@ class PaintingSocratic:
             print(f"[generic] AI lỗi, dùng lời viết sẵn: {e}")
             return None
         reply = self._statements(self._unleak(_norm_text(data.get("reply"))))
-        if not reply or len(reply) > 520:
-            return None
+        if not reply or len(reply) > 520 or (reply in SYSTEM and reply not in text):
+            return None                       # hỏng, hoặc mô hình chép nguyên câu mẫu trong lời dặn
         offtopic = bool(data.get("offtopic"))
         known = self._known(notes, text, p)
         asked = bool(QUESTION_RE.search(text))
@@ -319,8 +323,8 @@ class PaintingSocratic:
             reply = kept if kept == reply or (kept and not asked) else NUMBER_MSG
         # Nhãn nguồn do code kiểm (AI hay ghi "general" cả khi đang nói đúng tư liệu, hoặc ngược lại)
         said_general = str(data.get("source", "")).strip().lower() == "general"
-        source = "general" if (not offtopic and reply != NUMBER_MSG
-                               and self._outside(reply, known, said_general)) else "notes"
+        source = "general" if offtopic or (reply != NUMBER_MSG
+                                           and self._outside(reply, known, said_general)) else "notes"
         return {"advance": bool(data.get("advance")), "offtopic": offtopic,
                 "reply": reply[:1].upper() + reply[1:], "source": source, "bridge": self._bridge(data.get("bridge"))}
 

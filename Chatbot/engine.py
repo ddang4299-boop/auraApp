@@ -90,7 +90,7 @@ REASK = ["Nhìn lại bức tranh thêm một chút nhé: ", "Thử quay về v�
          "Còn trong tranh thì sao: "]
 # Hỏi đáp (xem qa.py): lời dẫn theo nguồn của câu trả lời, và theo việc có "lái" sang hướng mới không
 QA_TOPIC = {"notes": "Trả lời từ tư liệu của tranh", "general": "Ngoài tư liệu của bức tranh"}
-OFFTOPIC_LEAD = "Câu hỏi thú vị đấy! Có điều nó nằm ngoài bức tranh, nên mình xin phép không đi theo hướng này."
+OFFTOPIC_LEAD = "Câu này nằm ngoài bức tranh nên mình chưa trả lời được."   # chỉ dùng khi AI không trả lời được
 QA_STEER = "Câu hỏi của bạn khá gần với hướng “{label}”, mình cùng đi tiếp theo hướng đó nhé."
 BRIDGE_Q = "Điều vừa đọc gợi cho bạn thêm suy nghĩ gì về những gì bạn đã quan sát?"
 UNSURE_ACKS = ["Không sao, bạn cứ nói điều đầu tiên bạn nhận ra nhé.",
@@ -319,7 +319,8 @@ class Engine:
         # Câu hỏi GÕ TAY khi có AI: trả lời thẳng điều được hỏi, thẻ khớp từ khoá chỉ làm căn cứ ưu tiên.
         # Từ khoá dễ khớp nhầm ("bà này có nổi tiếng ko mà được vẽ" khớp thẻ "Danh tiếng" của BỨC TRANH).
         # Bấm chip / xin kể về một chủ đề thì vẫn hiện nguyên thẻ tư liệu của nhóm.
-        direct_qa = bool(self.llm) and not from_chip and not REQUEST_RE.search(low)
+        # Xin kể ("tôi muốn biết...") mà không có thẻ tư liệu nào khớp: cũng nhờ AI trả lời, không đáp câu viết sẵn.
+        direct_qa = bool(self.llm) and not from_chip and (not REQUEST_RE.search(low) or not contexts)
         asks_info = bool(QUESTION_RE.search(low) or sig["asks_unknown"] or sig["asks_context"])
         opening_q = (node["id"] == "OPENING" and direct_qa and asks_info
                      and not sig["detail_branch"] and not sig["emotion_letter"])
@@ -395,8 +396,11 @@ class Engine:
             return self._pack(s, BUSY_MSG, [], sig=sig)
         lead, cards, keep = self._qa_reply(res, curated)
         self._unmark(s, contexts, shown_before, keep)
-        if res.offtopic:                   # lạc đề hẳn: từ chối nhẹ, rồi câu hỏi gợi mở kéo về lại bức tranh
+        if res.offtopic:                   # chuyện ngoài tranh: AI trả lời ngắn, rồi câu hỏi gợi mở kéo về kịch bản
             self._rotate(s, node)
+            if res.answer:
+                card = {"code": "QA", "source": "general", "topic": QA_TOPIC["general"], "content": res.answer}
+                return self._pack(s, "", [card], sig=sig, ask_text=res.followup)
             return self._pack(s, OFFTOPIC_LEAD, [], sig=sig, ask_text=res.followup)
         steer = next((o for o in options if o["id"] == res.option_id), None) if is_q else None
         if steer and (steer.get("next") or {}).get("type") != "end":

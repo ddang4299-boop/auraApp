@@ -26,9 +26,10 @@ from .theme import GOLD, INK, MUTED, PRIMARY, SURFACE, TINT, WHITE
 from .ui import H, T, V, icon
 
 CAM_BG = "#0E0B0A"
-PREVIEW_W = 640          # cạnh ngang hình xem trước gửi lên cửa sổ (chỉ để ngắm)
+PREVIEW_W = 960          # cạnh ngang hình xem trước gửi lên cửa sổ (chỉ để ngắm)
+PREVIEW_Q = 85           # chất lượng JPEG hình xem trước
 PREVIEW_FPS = 20
-SHOT_MAX = 1280          # cạnh dài ảnh chụp (máy nhận diện chỉ dùng tới 800px)
+SHOT_MAX = 1600          # cạnh dài ảnh chụp (webcam laptop thường 1280px: gửi nguyên, không thu nhỏ)
 OPEN_TIMEOUT = 8.0       # mở camera quá ngần này giây thì báo lỗi
 TIPS = ["Đưa bức tranh vào trong khung", "Chụp một phần thật rõ cũng được",
         "Giữ máy thật chắc khi bấm chụp", "Tắt đèn flash để mặt kính không bị lóa"]
@@ -51,8 +52,9 @@ def _open_capture():
     for api in apis:
         cap = cv2.VideoCapture(0, api)
         if cap.isOpened():
-            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+            cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))   # nhiều webcam nét hơn ở MJPG
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)                         # xin cao nhất, máy tự hạ
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
             ok, _ = cap.read()
             if ok:
                 return cap
@@ -82,8 +84,12 @@ class DeskCamera:
         self.frame = None              # khung hình gốc mới nhất (để chụp)
         self.alive = True
         self.busy = False              # đang chụp / đang chọn ảnh: bỏ qua bấm thêm
-        self.preview = ft.Image(src=b"", fit=ft.BoxFit.COVER, gapless_playback=True, expand=True,
-                                visible=False)
+        # Hiện TRỌN khung hình camera (không cắt, không phóng to): webcam nằm ngang mà cửa sổ dựng đứng, cắt
+        # cho đầy màn thì chỉ còn một dải giữa bị phóng ~2 lần, rất mờ. Thấy gì thì chụp nấy.
+        self.preview = ft.Image(src=b"", fit=ft.BoxFit.CONTAIN, gapless_playback=True, border_radius=14)
+        self.view_box = ft.Stack([self.preview], width=360, height=203)
+        self.video = ft.Column([self.view_box, V(18), None], spacing=0, tight=True,
+                               horizontal_alignment=ft.CrossAxisAlignment.CENTER, visible=False)
         self.status = T("Đang mở camera…", 14, 600, WHITE)
         self.status_chip = ft.Container(
             ft.Row([ft.ProgressRing(width=16, height=16, stroke_width=2, color=WHITE), H(10), self.status],
@@ -100,17 +106,18 @@ class DeskCamera:
         self.err_text = T("", 14.5, 400, MUTED, align=ft.TextAlign.CENTER, lh=1.45)
         self.err_card = self._error_card()
         self.live_parts = self._live_parts()
+        # Thứ tự lớp quan trọng: lớp phủ kín màn (chữ "Đang mở camera…", thẻ lỗi) nằm DƯỚI các nút, nếu
+        # không chúng chặn mất cú bấm vào nút chụp / Thư viện.
+        self.err_layer = ft.Container(self.err_card, left=0, right=0, top=0, bottom=0,
+                                      alignment=ft.Alignment.CENTER, visible=False)
         self.root = ft.Container(
             ft.Stack([
-                ft.Container(self.preview, left=0, top=0, right=0, bottom=0),
-                *self.live_parts,
                 ft.Container(self.status_chip, left=0, right=0, top=0, bottom=0, alignment=ft.Alignment.CENTER),
-                ft.Container(self.err_card, left=0, right=0, top=0, bottom=0, alignment=ft.Alignment.CENTER,
-                             visible=False),
+                self.err_layer,
+                *self.live_parts,
                 self._top_bar(),
             ], expand=True),
             bgcolor=CAM_BG, left=0, top=0, right=0, bottom=0)
-        self.err_layer = self.root.content.controls[-2]
         self._old_key = None
 
     # ---- giao diện -----------------------------------------------------------------------------------
@@ -134,15 +141,14 @@ class DeskCamera:
 
     def _live_parts(self) -> list[ft.Control]:
         from .screens.scan import _corners
-        fw = 250
-        frame = ft.Container(ft.Stack(_corners(arm=40, th=4, color=GOLD), width=fw, height=fw * 1.25),
-                             width=fw, height=fw * 1.25)
+        self.corners = ft.Stack(_corners(arm=34, th=4, color=GOLD), width=360, height=203, left=0, top=0)
+        self.view_box.controls.append(self.corners)
+        self.video.controls[2] = self.hint
         bottom = ft.Row([ft.Container(self._gallery_button(), expand=True, alignment=ft.Alignment.CENTER_LEFT),
                          self.shutter, ft.Container(expand=True)],
                         spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER)
         return [
-            ft.Container(frame, left=0, right=0, top=0, bottom=60, alignment=ft.Alignment.CENTER),
-            ft.Container(self.hint, left=24, right=24, bottom=150, alignment=ft.Alignment.CENTER),
+            ft.Container(self.video, left=0, right=0, top=70, bottom=150, alignment=ft.Alignment.CENTER),
             ft.Container(bottom, left=28, right=28, bottom=30),
         ]
 
@@ -237,18 +243,34 @@ class DeskCamera:
                 continue
             misses = 0
             self.frame = frame
-            jpg = await asyncio.to_thread(_encode, frame, PREVIEW_W, 70, True)   # xem như soi gương
+            jpg = await asyncio.to_thread(_encode, frame, PREVIEW_W, PREVIEW_Q, True)   # xem như soi gương
             if not self.alive:
                 break
             self.preview.src = jpg
-            if not self.preview.visible:
-                self.preview.visible = True
+            if self._fit(frame):
+                self.page.update()
+            if not self.video.visible:
+                self.video.visible = True
                 self.status_chip.visible = False
                 self.shutter.disabled, self.shutter.opacity = False, 1
                 self.page.update()
             else:
                 self.preview.update()
             await asyncio.sleep(max(0.0, step - (time.monotonic() - t0)))
+
+    def _fit(self, frame) -> bool:
+        """Cỡ khung hình xem trước theo bề rộng cửa sổ và tỉ lệ camera. Đổi cỡ thì trả True."""
+        fh, fw = frame.shape[:2]
+        pw = (self.page.width or 402) - 32
+        ph = max(200.0, (self.page.height or 874) - 70 - 150 - 60)
+        w = min(pw, ph * fw / fh)
+        h = w * fh / fw
+        if abs(w - (self.view_box.width or 0)) < 1 and abs(h - (self.view_box.height or 0)) < 1:
+            return False
+        self.view_box.width, self.view_box.height = round(w), round(h)
+        self.preview.width, self.preview.height = round(w), round(h)
+        self.corners.width, self.corners.height = round(w), round(h)
+        return True
 
     def _set_starting(self) -> None:
         self.err_layer.visible = False
@@ -261,7 +283,7 @@ class DeskCamera:
     def _show_error(self, busy: bool = False) -> None:
         if not self.alive:
             return
-        self.preview.visible = False
+        self.video.visible = False
         self.status_chip.visible = False
         for c in self.live_parts:
             c.visible = False
@@ -301,7 +323,7 @@ class DeskCamera:
             return
         self.busy = True
         frame = self.frame
-        data = await asyncio.to_thread(_encode, frame, SHOT_MAX, 88)
+        data = await asyncio.to_thread(_encode, frame, SHOT_MAX, 92)
         self.close()
         if data:
             await _deliver(self.app, SimpleNamespace(id=None, name=f"aura-scan-{int(time.time())}.jpg",
