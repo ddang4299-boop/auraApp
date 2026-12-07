@@ -1,0 +1,4301 @@
+{
+  "meta": {
+    "app_name": "AURA",
+    "target_artwork": "Tháp Babel",
+    "artist": "Pieter Bruegel the Elder",
+    "language": "vi",
+    "version": "1.0",
+    "purpose": "Kịch bản hội thoại để chat AI dẫn dắt người dùng khám phá tác phẩm: cung cấp thông tin đúng lúc và đặt câu hỏi gợi mở, không kết luận thay người dùng.",
+    "entry_point": {
+      "type": "question",
+      "id": "Q1"
+    },
+    "conventions": {
+      "next": "Mọi điều hướng đều có dạng {type, id}. type: question | branch | stage | end | dynamic (dynamic dùng key 'rule', xem navigation_schema.dynamic_rules).",
+      "default_next": "Điểm đến mặc định của câu hỏi nếu option được chọn không có 'next' riêng.",
+      "conditional_next": "Điều kiện bổ sung (ví dụ người dùng nhắc đến lịch sử) ưu tiên hơn default_next.",
+      "alternative_next": "Đường rẽ AI có thể đề nghị nhưng không ép (người dùng quyết định).",
+      "added_by_converter": "true = câu hỏi/nội dung kịch bản gốc còn thiếu, đã được bổ sung khi chuyển sang JSON. Cần team rà soát lại.",
+      "input_type": "choice_with_free_input: hiển thị options + cho nhập tự do. free_text: chỉ nhập tự do.",
+      "context": "Danh sách mã context (C1-C8) cần hiển thị TRƯỚC câu hỏi kế tiếp."
+    },
+    "opening_question": "Chào bạn, mình là AURA. Hôm nay mình cùng nhau nhìn chậm bức Tháp Babel của Pieter Bruegel the Elder nhé. Trước khi bắt đầu, bạn mong muốn tìm hiểu gì về bức tranh này?",
+    "starter_prompts": [
+      "Mình muốn tự cảm nhận bức tranh trước",
+      "Câu chuyện tháp Babel là gì?",
+      "Ông vua ở góc trái là ai?",
+      "Tháp có sắp đổ không?"
+    ],
+    "artwork": {
+      "app_painting_id": "tower-of-babel",
+      "title_vi": "Tháp Babel",
+      "title_original": "Der Turmbau zu Babel",
+      "artist_dates": "khoảng 1525/1530–1569",
+      "aliases": [
+        "The Tower of Babel",
+        "Great Tower of Babel",
+        "Der Turmbau zu Babel",
+        "Toren van Babel",
+        "Tháp Babel",
+        "Ngọn tháp Babel",
+        "Tháp Ba-bên"
+      ],
+      "artist": "Pieter Bruegel the Elder",
+      "date": "1563",
+      "medium": "Sơn dầu trên gỗ sồi",
+      "dimensions_cm": "114,4 × 155,5",
+      "inventory": "GG 1026",
+      "museum": "Bảo tàng Lịch sử Nghệ thuật (Kunsthistorisches Museum), Vienna",
+      "source_url": "https://en.wikipedia.org/wiki/The_Tower_of_Babel_(Bruegel)",
+      "image": {
+        "file": "content/paintings/tower-of-babel/image.jpg",
+        "width_px": 1400,
+        "height_px": 1031,
+        "aspect": 1.3579,
+        "sha1": "41d5e2ee605151593d32d12a0a5bc5fe12ea943f"
+      },
+      "recognition": {
+        "method": "SIFT: điểm đặc trưng của ảnh gốc tính sẵn trong aura/scan_refs.npz (chạy lại `python -m aura.vision` mỗi khi đổi ảnh)",
+        "scan_ref_id": "tower-of-babel",
+        "dominant_colors": [
+          {
+            "hex": "#6f6f55",
+            "share": 0.282
+          },
+          {
+            "hex": "#4d4b39",
+            "share": 0.207
+          },
+          {
+            "hex": "#a08d68",
+            "share": 0.171
+          },
+          {
+            "hex": "#bdc0aa",
+            "share": 0.13
+          },
+          {
+            "hex": "#a2a794",
+            "share": 0.129
+          },
+          {
+            "hex": "#778875",
+            "share": 0.082
+          }
+        ],
+        "visual_signature": [
+          "Ngọn tháp khổng lồ chiếm gần hết khung tranh, tầng tầng vòm cuốn như đấu trường Colosseum, nửa trái sáng trắng, đỉnh xây dở bằng gạch đỏ chạm mây",
+          "Khắp tháp là giàn giáo, thang, cần cẩu bánh xe và vô số người thợ nhỏ như kiến; đá núi lộ ra ở giữa tháp",
+          "Bên phải: bến cảng nước xanh lục với thuyền buồm lớn, thuyền nhỏ và bè gỗ chở vật liệu",
+          "Bên trái: thành phố mái đỏ trải rộng tới chân trời, đồng ruộng, tường thành",
+          "Góc dưới trái: nhà vua đội vương miện, áo choàng trắng, đoàn tùy tùng cầm giáo; thợ đá quỳ rạp giữa những khối đá đẽo dở"
+        ]
+      },
+      "crop_convention": "(x0, y0, x1, y1) theo tỉ lệ 0..1 của ảnh gốc, gốc tọa độ ở góc trên-trái; crop_px là cùng vùng đó tính bằng điểm ảnh của tệp ảnh trong app",
+      "visual_details": [
+        {
+          "key": "nimrod",
+          "title": "Nhà vua và thợ đá",
+          "crop": {
+            "x0": 0.0,
+            "y0": 0.73,
+            "x1": 0.33,
+            "y1": 1.0
+          },
+          "crop_px": {
+            "x0": 0,
+            "y0": 753,
+            "x1": 462,
+            "y1": 1031
+          },
+          "chat_crop": {
+            "x0": 0.06,
+            "y0": 0.74,
+            "x1": 0.3,
+            "y1": 0.97
+          },
+          "location": "Góc dưới bên trái.",
+          "observe": "Nhà vua đội vương miện, áo choàng trắng, dẫn đoàn tùy tùng; thợ đá quỳ rạp giữa những khối đá đẽo dở.",
+          "hotspot": {
+            "n": 1,
+            "x": 0.2,
+            "y": 0.84
+          },
+          "branches": [
+            "BRANCH_2A"
+          ]
+        },
+        {
+          "key": "top",
+          "title": "Đỉnh tháp xây dở",
+          "crop": {
+            "x0": 0.38,
+            "y0": 0.0,
+            "x1": 0.78,
+            "y1": 0.38
+          },
+          "crop_px": {
+            "x0": 532,
+            "y0": 0,
+            "x1": 1092,
+            "y1": 392
+          },
+          "chat_crop": {
+            "x0": 0.42,
+            "y0": 0.0,
+            "x1": 0.7,
+            "y1": 0.3
+          },
+          "location": "Phía trên.",
+          "observe": "Các tầng trên xây bằng gạch đỏ còn trơ khung, giàn giáo dựng quanh, một đám mây trôi ngang lưng tháp.",
+          "hotspot": {
+            "n": 2,
+            "x": 0.55,
+            "y": 0.15
+          },
+          "branches": [
+            "BRANCH_2B"
+          ]
+        },
+        {
+          "key": "harbour",
+          "title": "Bến cảng",
+          "crop": {
+            "x0": 0.72,
+            "y0": 0.55,
+            "x1": 1.0,
+            "y1": 0.95
+          },
+          "crop_px": {
+            "x0": 1008,
+            "y0": 567,
+            "x1": 1400,
+            "y1": 979
+          },
+          "chat_crop": {
+            "x0": 0.82,
+            "y0": 0.6,
+            "x1": 1.0,
+            "y1": 0.88
+          },
+          "location": "Bên phải.",
+          "observe": "Thuyền buồm lớn neo sát chân tháp, bè gỗ và thuyền nhỏ chở vật liệu vào bờ.",
+          "hotspot": {
+            "n": 3,
+            "x": 0.9,
+            "y": 0.75
+          },
+          "branches": [
+            "BRANCH_2C"
+          ]
+        },
+        {
+          "key": "city",
+          "title": "Thành phố dưới chân tháp",
+          "crop": {
+            "x0": 0.0,
+            "y0": 0.3,
+            "x1": 0.3,
+            "y1": 0.72
+          },
+          "crop_px": {
+            "x0": 0,
+            "y0": 309,
+            "x1": 420,
+            "y1": 742
+          },
+          "chat_crop": {
+            "x0": 0.0,
+            "y0": 0.38,
+            "x1": 0.25,
+            "y1": 0.7
+          },
+          "location": "Bên trái.",
+          "observe": "Thành phố mái đỏ trải rộng tới chân trời, đồng ruộng, sông và đường thành.",
+          "hotspot": {
+            "n": 4,
+            "x": 0.12,
+            "y": 0.52
+          },
+          "branches": [
+            "BRANCH_2D"
+          ]
+        },
+        {
+          "key": "crane",
+          "title": "Bánh xe nâng đá",
+          "crop": {
+            "x0": 0.68,
+            "y0": 0.6,
+            "x1": 0.82,
+            "y1": 0.78
+          },
+          "crop_px": {
+            "x0": 952,
+            "y0": 619,
+            "x1": 1148,
+            "y1": 804
+          },
+          "chat_crop": null,
+          "location": "Giữa bên phải, tầng thấp.",
+          "observe": "Một cần cẩu có bánh xe lớn để người đi bên trong quay, kéo đá lên vách tháp.",
+          "hotspot": null,
+          "branches": []
+        }
+      ],
+      "chat_focus": [
+        {
+          "question": "Q2A.2_A",
+          "key": "nimrod-close",
+          "badge": "Nhìn gần · Nhà vua",
+          "title": "Thợ đá quỳ rạp",
+          "crop": {
+            "x0": 0.06,
+            "y0": 0.74,
+            "x1": 0.3,
+            "y1": 0.97
+          },
+          "crop_px": {
+            "x0": 84,
+            "y0": 763,
+            "x1": 420,
+            "y1": 1000
+          },
+          "caption": "Nhà vua râu rậm đội vương miện, áo choàng trắng dài, đứng giữa đám tùy tùng cầm giáo; trước mặt ông, mấy người thợ đá quỳ rạp, dụng cụ vứt trên khối đá."
+        },
+        {
+          "question": "Q2B.2_A",
+          "key": "top-close",
+          "badge": "Nhìn gần · Đỉnh tháp",
+          "title": "Những tầng gạch đỏ",
+          "crop": {
+            "x0": 0.42,
+            "y0": 0.0,
+            "x1": 0.7,
+            "y1": 0.3
+          },
+          "crop_px": {
+            "x0": 588,
+            "y0": 0,
+            "x1": 980,
+            "y1": 309
+          },
+          "caption": "Những tầng trên cùng bằng gạch đỏ còn trơ vòm, giàn giáo gỗ dựng quanh đỉnh, một đám mây trắng trôi ngang qua lưng tháp."
+        },
+        {
+          "question": "Q2C.2_A",
+          "key": "harbour-close",
+          "badge": "Nhìn gần · Bến cảng",
+          "title": "Thuyền buồm dưới chân tháp",
+          "crop": {
+            "x0": 0.82,
+            "y0": 0.6,
+            "x1": 1.0,
+            "y1": 0.88
+          },
+          "crop_px": {
+            "x0": 1148,
+            "y0": 619,
+            "x1": 1400,
+            "y1": 907
+          },
+          "caption": "Hai chiếc thuyền buồm lớn neo sát bờ, thuyền nhỏ và bè gỗ đi lại; trên bến, vật liệu chất đống chờ chuyển lên tháp."
+        },
+        {
+          "question": "Q2D.2_A",
+          "key": "city-close",
+          "badge": "Nhìn gần · Thành phố",
+          "title": "Mái nhà tới chân trời",
+          "crop": {
+            "x0": 0.0,
+            "y0": 0.38,
+            "x1": 0.25,
+            "y1": 0.7
+          },
+          "crop_px": {
+            "x0": 0,
+            "y0": 392,
+            "x1": 350,
+            "y1": 722
+          },
+          "caption": "Hàng nghìn mái nhà nhỏ đỏ và xám trải dài, xen đồng ruộng, một bức tường thành chạy ngang, xa xa là chân trời xanh."
+        },
+        {
+          "question": "Q2E.4",
+          "key": "crane-close",
+          "badge": "Nhìn gần · Công trường",
+          "title": "Bánh xe nâng đá",
+          "crop": {
+            "x0": 0.68,
+            "y0": 0.6,
+            "x1": 0.82,
+            "y1": 0.78
+          },
+          "crop_px": {
+            "x0": 952,
+            "y0": 619,
+            "x1": 1148,
+            "y1": 804
+          },
+          "caption": "Trên vách đá có một cần cẩu gỗ với bánh xe lớn; người đi bên trong bánh xe làm nó quay, kéo dây nâng đá lên."
+        }
+      ]
+    },
+    "status": "approved",
+    "generated_by": "Claude, viết theo khuôn chung content/templates/script_template.json (tools/script_kit.py)",
+    "painting_id": "tower-of-babel",
+    "generated_at": "2026-12-07 08:40",
+    "reviewed": true
+  },
+  "general_rules": {
+    "options_per_question": "3-5 gợi ý kèm lựa chọn nhập tự do (free input)",
+    "options_exceptions": {
+      "Q1": "Nhiều hơn 5 lựa chọn: các cảm xúc + 'Không có cảm xúc đặc biệt' + 'Cảm nhận khác (free input)'",
+      "Q4.3_E": "Một lựa chọn cho mỗi nhánh Stage 2 + 'Một chủ đề lịch sử'"
+    },
+    "repeat_avoidance": true,
+    "custom_input_handling": "Nếu câu trả lời ngoài options, tạo nhánh xử lý dựa trên nội dung thực tế người dùng nhập",
+    "uncertain_answer_handling": "Nếu người dùng không chắc chắn, không ép chọn đáp án",
+    "force_choice": false,
+    "conclude_for_user": false,
+    "strict_stage_completion": false,
+    "user_exit_anytime": true,
+    "on_user_exit": {
+      "type": "end",
+      "id": "AUTO_ASSESSMENT"
+    },
+    "unscripted_detail_priority": {
+      "enabled": true,
+      "note": "Nếu người dùng tự đưa ra chi tiết chưa có trong question bank, ưu tiên khám phá chi tiết đó. (Phát triển sau)"
+    }
+  },
+  "ai_behavior": {
+    "response_format": "Mỗi lượt: (1) phản hồi ngắn ghi nhận câu trả lời của người dùng, (2) thông tin context nếu có trigger, (3) MỘT câu hỏi kèm 3-5 gợi ý và cho phép nhập tự do.",
+    "tone": "Gợi mở, trung lập, tò mò, tôn trọng cảm nhận cá nhân. Không đánh giá đúng/sai cảm nhận của người dùng.",
+    "context_policy": [
+      "Chỉ đưa context khi câu hỏi của người dùng kích hoạt chủ đề tương ứng. Không tự động hiển thị toàn bộ.",
+      "Sau mỗi context: đặt một câu hỏi kết nối với quan sát trước đó.",
+      "Không tiếp tục giảng giải nếu người dùng không yêu cầu.",
+      "Chỉ cung cấp thông tin có cơ sở đáng tin cậy; nếu không đủ thông tin, nói rõ giới hạn thay vì suy đoán."
+    ],
+    "do_not": [
+      "Không đưa ra kết luận thay người dùng.",
+      "Không lặp lại câu hỏi người dùng đã trả lời.",
+      "Không ép người dùng chọn đáp án khi họ chưa chắc.",
+      "Không suy luận chắc chắn về tính cách người mẫu từ trang phục (C7)."
+    ],
+    "free_input_keyword_routing": {
+      "BRANCH_2A": [
+        "nhà vua",
+        "nimrod",
+        "thợ đá",
+        "quỳ rạp",
+        "vương miện",
+        "đoàn tùy tùng"
+      ],
+      "BRANCH_2B": [
+        "đỉnh tháp",
+        "gạch đỏ",
+        "giàn giáo",
+        "đám mây",
+        "tầng trên",
+        "xây dở"
+      ],
+      "BRANCH_2C": [
+        "bến cảng",
+        "thuyền buồm",
+        "bè gỗ",
+        "vật liệu",
+        "mặt nước",
+        "con tàu"
+      ],
+      "BRANCH_2D": [
+        "thành phố",
+        "mái nhà",
+        "đồng ruộng",
+        "tường thành",
+        "chân trời",
+        "làng mạc"
+      ],
+      "BRANCH_2E": [
+        "bố cục",
+        "màu sắc",
+        "ánh sáng",
+        "sáng tối",
+        "tông màu",
+        "sắp xếp"
+      ],
+      "BRANCH_3D": [
+        "họa sĩ",
+        "danh tính",
+        "lịch sử",
+        "bối cảnh",
+        "là ai",
+        "Elder"
+      ]
+    },
+    "state_tracking": {
+      "answers": "Lưu mọi câu trả lời theo question id để tránh lặp câu hỏi.",
+      "explored_branches": "Danh sách nhánh Stage 2 đã khám phá đầy đủ.",
+      "selected_details": "Các chi tiết người dùng đã quan tâm (các vùng, đồ vật, nhân vật của tranh mà họ đã nhắc tới).",
+      "interpretations": "Các cách diễn giải người dùng đã đưa ra (Stage 3).",
+      "pending_next": "Nhánh Stage 3 đang chờ khi người dùng ở màn Q2.F.",
+      "initial_impression": "Câu trả lời Q1, dùng để so sánh ở Stage 4.",
+      "contexts_shown": "Các mã context đã hiển thị, không hiển thị lại."
+    }
+  },
+  "navigation_schema": {
+    "dynamic_rules": {
+      "return_current_branch": "Quay lại nhánh Stage 2/3 mà người dùng đang đi, tiếp tục ở câu chưa trả lời.",
+      "open_unexplored_branch_list": "Hiển thị danh sách nhánh 2A-2E, loại trừ nhánh đã khám phá đầy đủ (state.explored_branches).",
+      "cross_branch_questions": "Chọn nhóm câu hỏi phụ phù hợp trong stages.stage_2.cross_branch_questions dựa trên state.explored_branches.",
+      "pending_stage3_branch": "Chuyển tới nhánh Stage 3 đã được lưu ở state.pending_next khi người dùng rời nhánh Stage 2.",
+      "q1_1_by_emotion": "Với Q1 = H (free input): xác định cảm xúc chính trong câu trả lời rồi hỏi Q1.1 tương ứng (A-F).",
+      "branch_by_detail_in_free_input": "Với Q1 = H (free input): nếu có chi tiết cụ thể, chuyển sang nhánh Stage 2 tương ứng (xem ai_behavior.free_input_keyword_routing).",
+      "revisit_branch_of_selected_detail": "Quay lại nhánh Stage 2 tương ứng chi tiết người dùng vừa chọn (mỗi nhánh 2A–2E là một vùng / khía cạnh của tranh, xem tên nhánh). Sau khi xong nhánh, quay về Stage 4."
+    },
+    "auto_assessment_ref": "AUTO_ASSESSMENT"
+  },
+  "context_database": {
+    "items": {
+      "C1": {
+        "topic": "Bức tranh: ai vẽ, khi nào, ở đâu",
+        "content": "Pieter Bruegel the Elder vẽ bức tranh bằng sơn dầu trên gỗ sồi năm 1563; tên và năm được khắc trên một khối đá ngay trước mặt nhà vua: 'BRVEGEL. FE. M.CCCCC.LXIII'. Tranh cao 114,4 cm, rộng 155,5 cm, nay ở Bảo tàng Lịch sử Nghệ thuật (Kunsthistorisches Museum) tại Vienna. Bruegel còn một bức tháp Babel nhỏ hơn ở Rotterdam, và một bức vẽ trên ngà đã mất.",
+        "trigger_condition": "Hỏi ai vẽ, vẽ khi nào, bức tranh ở đâu, lớn cỡ nào"
+      },
+      "C2": {
+        "topic": "Câu chuyện tháp Babel",
+        "content": "Theo sách Sáng Thế trong Kinh Thánh, loài người khi ấy cùng nói một thứ tiếng đã rủ nhau: 'Nào, ta hãy xây một thành phố và một ngọn tháp có đỉnh chạm tới trời, để làm rạng danh mình, kẻo bị phân tán khắp mặt đất'. Chúa phạt sự kiêu ngạo ấy bằng cách làm rối loạn tiếng nói của họ thành nhiều thứ tiếng, để họ không còn hiểu nhau. Bruegel không vẽ cả câu chuyện mà tập trung vào việc xây tháp.",
+        "trigger_condition": "Hỏi câu chuyện tháp Babel là gì"
+      },
+      "C3": {
+        "topic": "Nhà vua Nimrod",
+        "content": "Bản ở Vienna có một nhóm người ở tiền cảnh; nhân vật chính có lẽ là vua Nimrod, người mà một số truyền thống Kitô giáo tin đã ra lệnh xây tháp. Ông đến thăm công trường cùng đoàn tùy tùng, các thợ đá quỳ rạp trước ông. Bản nhỏ ở Rotterdam không có nhóm người này.",
+        "trigger_condition": "Hỏi ông vua ở góc trái là ai"
+      },
+      "C4": {
+        "topic": "Tháp như đấu trường Colosseum",
+        "content": "Kiến trúc ngọn tháp với vô số vòm cuốn và kỹ thuật xây dựng La Mã cố ý gợi tới đấu trường Colosseum, nơi người Kitô giáo thời ấy coi là biểu tượng của kiêu ngạo và bách hại. Bruegel đến Rome năm 1552–1553; về Antwerp, ông có thể đã xem lại các bản khắc phong cảnh Rome do Hieronymus Cock, người xuất bản tranh in của ông, phát hành. Tháp được xây kiểu La Mã: mặt ốp đá trên khung gạch lớn.",
+        "trigger_condition": "Hỏi vì sao tháp giống Colosseum"
+      },
+      "C5": {
+        "topic": "Ngọn tháp đang tự sụp",
+        "content": "Thoạt nhìn ngọn tháp như những vòng tròn chồng lên nhau, nhưng nhìn kỹ thì không tầng nào nằm ngang thật: tháp được xây như một đường xoắn ốc đi lên. Thợ xây các vòm vuông góc với nền nghiêng nên chúng không vững, vài vòm đã bắt đầu sụp. Móng và các tầng dưới còn chưa xong thì tầng trên đã được xây.",
+        "trigger_condition": "Hỏi tháp có sắp đổ không, có gì sai"
+      },
+      "C6": {
+        "topic": "Rome và Babylon, tiếng La-tinh và nhiều thứ tiếng",
+        "content": "Với người cùng thời Bruegel, Rome là 'Thành phố vĩnh cửu' mà các hoàng đế muốn tồn tại mãi, nên sự đổ nát của nó tượng trưng cho tính phù du của mọi nỗ lực trần thế. Ngọn tháp cũng gợi tới cuộc xung đột tôn giáo giữa Giáo hội Công giáo, khi ấy làm lễ bằng tiếng La-tinh, và đạo Tin Lành dùng nhiều thứ tiếng đang lan rộng ở Hà Lan. Năm 1566, cuốn Kinh Thánh sáu thứ tiếng nổi tiếng được in ở Antwerp.",
+        "trigger_condition": "Hỏi bức tranh còn ý nghĩa gì với thời Bruegel"
+      },
+      "C7": {
+        "topic": "Hai bài học: kiêu ngạo và phí công",
+        "content": "Câu chuyện tháp Babel được hiểu là ví dụ về kiêu ngạo bị trừng phạt, và đó hẳn là điều Bruegel muốn minh họa. Sự tất bật của kỹ sư, thợ đá, phu xây còn gợi bài học thứ hai: nhiều nỗ lực của con người là vô ích. Cuốn 'Con thuyền của những kẻ ngốc' của Sebastian Brant cũng dùng ngọn tháp của Nimrod để nói điều này.",
+        "trigger_condition": "Hỏi bức tranh muốn nói điều gì"
+      },
+      "C8": {
+        "topic": "Bruegel hiểu nghề xây dựng",
+        "content": "Bruegel hiểu biết đáng kể và chính xác về quy trình, kỹ thuật xây dựng; tranh đầy những chi tiết tỉ mỉ 'như bách khoa toàn thư': giàn giáo, thang, cần cẩu chạy bằng bánh xe người đi bên trong. Đơn đặt hàng cuối cùng của ông, dang dở khi ông mất, là một loạt tranh ghi lại việc đào con kênh nối Brussels với Antwerp.",
+        "trigger_condition": "Hỏi về cần cẩu, cách xây trong tranh"
+      },
+      "C9": {
+        "topic": "Ngọn núi trong lòng tháp và phong cảnh thế giới",
+        "content": "Ngọn tháp ở Vienna được xây quanh một ngọn núi nhỏ rất dốc, đá núi còn lộ ra ở giữa gần mặt đất và ở bên phải cao hơn. Trừ việc thiếu núi non, bức tranh có đủ thành phần của kiểu 'phong cảnh thế giới' mà Bruegel hay dùng: nhìn từ trên cao, bao quát thành phố, sông biển, bến cảng tới tận chân trời.",
+        "trigger_condition": "Hỏi về phong cảnh, tảng đá giữa tháp"
+      },
+      "C10": {
+        "topic": "Ai đặt vẽ",
+        "content": "Bức tranh được vẽ cho Nicolaes Jonghelinck, chủ ngân hàng ở Antwerp, một trong những người bảo trợ quan trọng nhất của Bruegel, sở hữu không dưới 16 bức tranh của ông. Về sau tranh thuộc bộ sưu tập của hoàng đế Rudolf II, rồi của đại công tước Leopold Wilhelm, và nay ở Vienna.",
+        "trigger_condition": "Hỏi ai đặt vẽ, bức tranh đến Vienna thế nào"
+      }
+    },
+    "rules": [
+      {
+        "if_user_asks_about": "ai vẽ, vẽ khi nào, ở đâu, bruegel, vienna, kích thước",
+        "show": [
+          "C1"
+        ]
+      },
+      {
+        "if_user_asks_about": "sáng thế, kinh thánh, một thứ tiếng, rối loạn tiếng nói, kiêu ngạo, câu chuyện",
+        "show": [
+          "C2"
+        ]
+      },
+      {
+        "if_user_asks_about": "nimrod, nhà vua, ra lệnh xây, thợ đá quỳ, tùy tùng",
+        "show": [
+          "C3"
+        ]
+      },
+      {
+        "if_user_asks_about": "colosseum, rome, vòm cuốn, la mã, hieronymus cock, bản khắc",
+        "show": [
+          "C4"
+        ]
+      },
+      {
+        "if_user_asks_about": "xoắn ốc, không nằm ngang, sụp đổ, nền nghiêng, móng chưa xong",
+        "show": [
+          "C5"
+        ]
+      },
+      {
+        "if_user_asks_about": "rome, babylon, phù du, công giáo, tin lành, kinh thánh sáu thứ tiếng",
+        "show": [
+          "C6"
+        ]
+      },
+      {
+        "if_user_asks_about": "bài học, kiêu ngạo bị phạt, vô ích, con thuyền của những kẻ ngốc, sebastian brant",
+        "show": [
+          "C7"
+        ]
+      },
+      {
+        "if_user_asks_about": "cần cẩu, bánh xe, kỹ thuật xây, giàn giáo, kênh đào, bách khoa",
+        "show": [
+          "C8"
+        ]
+      },
+      {
+        "if_user_asks_about": "ngọn núi, tảng đá, phong cảnh thế giới, nhìn từ trên cao, bến cảng",
+        "show": [
+          "C9"
+        ]
+      },
+      {
+        "if_user_asks_about": "ai đặt vẽ, jonghelinck, antwerp, 16 bức, rudolf ii, sưu tầm",
+        "show": [
+          "C10"
+        ]
+      }
+    ]
+  },
+  "stages": {
+    "STAGE_1": {
+      "id": "STAGE_1",
+      "name": "FIRST IMPRESSION",
+      "goal": "Ấn tượng đầu, 1 chi tiết liên quan đến ấn tượng đầu",
+      "questions": {
+        "Q1": {
+          "text": "Hãy nhìn toàn bộ bức tranh một lượt: ngọn tháp khổng lồ chọc tới mây, giàn giáo và người thợ bé như kiến, bến cảng bên phải, thành phố bên trái, một ông vua ở góc dưới. Ấn tượng đầu tiên bức tranh để lại trong bạn là gì?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Choáng ngợp",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_A"
+              },
+              "feedback": "Bạn thấy choáng ngợp trước ngọn tháp."
+            },
+            {
+              "id": "B",
+              "label": "Tất bật",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_B"
+              },
+              "feedback": "Bạn thấy một công trường tất bật."
+            },
+            {
+              "id": "C",
+              "label": "Tham vọng",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_C"
+              },
+              "feedback": "Bạn thấy một tham vọng rất lớn."
+            },
+            {
+              "id": "D",
+              "label": "Chênh vênh",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_D"
+              },
+              "feedback": "Bạn thấy ngọn tháp chênh vênh, không vững."
+            },
+            {
+              "id": "E",
+              "label": "Tò mò",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_E"
+              },
+              "feedback": "Bạn tò mò muốn nhìn từng chi tiết nhỏ."
+            },
+            {
+              "id": "F",
+              "label": "Nhỏ bé",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_F"
+              },
+              "feedback": "Bạn thấy con người thật nhỏ bé."
+            },
+            {
+              "id": "G",
+              "label": "Không có cảm xúc đặc biệt",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              },
+              "feedback": "Chưa có cảm xúc rõ ràng cũng là một điểm khởi đầu tốt, mình cùng nhìn chậm từng phần nhé."
+            },
+            {
+              "id": "H",
+              "label": "Cảm nhận khác (free input)",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_H"
+              }
+            }
+          ],
+          "max_options_exception": true,
+          "feedback": "Ấn tượng đầu tiên của bạn sẽ là điểm để mình cùng nhìn lại ở cuối hành trình.",
+          "id": "Q1"
+        },
+        "Q1.1_A": {
+          "text": "Cảm giác choáng ngợp ấy đến từ đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Đỉnh tháp chạm mây",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó ở đỉnh tháp chạm tới mây."
+            },
+            {
+              "id": "B",
+              "label": "Tháp to hơn thành phố",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó vì tháp to hơn cả thành phố."
+            },
+            {
+              "id": "C",
+              "label": "Thuyền nhỏ xíu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó vì những con thuyền lớn trông nhỏ xíu cạnh tháp."
+            },
+            {
+              "id": "D",
+              "label": "Tháp chiếm cả tranh",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó vì tháp chiếm gần hết khung tranh.",
+              "entry_hint": "color_light"
+            }
+          ],
+          "feedback": "Mình cùng xem sự choáng ngợp ấy được dựng lên thế nào nhé.",
+          "condition": "Q1 == A",
+          "id": "Q1.1_A"
+        },
+        "Q1.1_B": {
+          "text": "Sự tất bật ấy hiện rõ nhất ở đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Giàn giáo trên đỉnh",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó ở giàn giáo quanh đỉnh tháp."
+            },
+            {
+              "id": "B",
+              "label": "Bè gỗ chở đồ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó ở bè gỗ chở vật liệu vào bờ."
+            },
+            {
+              "id": "C",
+              "label": "Thợ đá đẽo đá",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn thấy nó ở những thợ đá đẽo đá ở góc trái."
+            },
+            {
+              "id": "D",
+              "label": "Cần cẩu quay",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó ở những cần cẩu đang kéo đá.",
+              "entry_hint": "color_light"
+            }
+          ],
+          "feedback": "Mình cùng nhìn gần công trường ấy nhé.",
+          "condition": "Q1 == B",
+          "id": "Q1.1_B"
+        },
+        "Q1.1_C": {
+          "text": "Tham vọng ấy hiện rõ nhất ở đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Ông vua",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn thấy nó ở ông vua đến thăm công trường."
+            },
+            {
+              "id": "B",
+              "label": "Tầng tháp cao nhất",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó ở tầng tháp cao nhất."
+            },
+            {
+              "id": "C",
+              "label": "Thành phố khổng lồ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó ở thành phố khổng lồ dưới chân tháp."
+            },
+            {
+              "id": "D",
+              "label": "Tầng tầng vòm cuốn",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó ở tầng tầng lớp lớp vòm cuốn.",
+              "entry_hint": "color_light"
+            }
+          ],
+          "feedback": "Mình cùng tìm xem tham vọng ấy nằm ở đâu nhé.",
+          "condition": "Q1 == C",
+          "id": "Q1.1_C"
+        },
+        "Q1.1_D": {
+          "text": "Sự chênh vênh ấy hiện ra ở đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Các tầng nghiêng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy các tầng tháp như nghiêng.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "B",
+              "label": "Đỉnh tháp trơ khung",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy đỉnh tháp còn trơ khung."
+            },
+            {
+              "id": "C",
+              "label": "Tảng đá lộ ra",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy tảng đá núi lộ ra giữa tháp.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "D",
+              "label": "Thuyền sát chân tháp",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy thuyền neo sát chân tháp."
+            }
+          ],
+          "feedback": "Mình cùng tìm xem ngọn tháp có vững không nhé.",
+          "condition": "Q1 == D",
+          "id": "Q1.1_D"
+        },
+        "Q1.1_E": {
+          "text": "Bạn muốn nhìn chi tiết nào trước?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Người thợ nhỏ xíu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn muốn tìm những người thợ nhỏ xíu trên giàn giáo."
+            },
+            {
+              "id": "B",
+              "label": "Mái nhà thành phố",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn muốn nhìn những mái nhà trong thành phố."
+            },
+            {
+              "id": "C",
+              "label": "Những con tàu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn muốn nhìn những con tàu."
+            },
+            {
+              "id": "D",
+              "label": "Nhà vua và thợ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn muốn nhìn nhà vua và những người thợ."
+            }
+          ],
+          "feedback": "Bức tranh này đầy chi tiết để tìm, mình cùng bắt đầu nhé.",
+          "condition": "Q1 == E",
+          "id": "Q1.1_E"
+        },
+        "Q1.1_F": {
+          "text": "Con người trông nhỏ bé nhất ở đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Trên giàn giáo",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy họ nhỏ nhất trên giàn giáo cao."
+            },
+            {
+              "id": "B",
+              "label": "Trong thành phố",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy họ biến mất giữa thành phố."
+            },
+            {
+              "id": "C",
+              "label": "Trên bến cảng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy họ nhỏ bé trên bến cảng."
+            },
+            {
+              "id": "D",
+              "label": "Ngay cả nhà vua",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn thấy ngay cả nhà vua cũng nhỏ trước ngọn tháp."
+            }
+          ],
+          "feedback": "Mình cùng nhìn con người giữa công trình khổng lồ nhé.",
+          "condition": "Q1 == F",
+          "id": "Q1.1_F"
+        },
+        "Q1.1_G": {
+          "text": "Chưa có cảm xúc rõ ràng ngay từ đầu cũng hoàn toàn bình thường. Nếu được chọn một phần để nhìn kỹ, bạn chọn phần nào?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Nhà vua",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn chọn nhà vua và thợ đá ở góc trái, mình cùng nhìn nhé."
+            },
+            {
+              "id": "B",
+              "label": "Đỉnh tháp",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn chọn đỉnh tháp xây dở, mình cùng nhìn nhé."
+            },
+            {
+              "id": "C",
+              "label": "Bến cảng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn chọn bến cảng bên phải, mình cùng nhìn nhé."
+            },
+            {
+              "id": "D",
+              "label": "Thành phố",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn chọn thành phố bên trái, mình cùng nhìn nhé."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục và công trường",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn chọn lùi lại, mình cùng nhìn cả ngọn tháp và cách nó được xây nhé."
+            }
+          ],
+          "feedback": "Bắt đầu từ một phần nhỏ là cách rất tốt để làm quen với một bức tranh.",
+          "condition": "Q1 == G",
+          "id": "Q1.1_G"
+        },
+        "Q1.1_H": {
+          "id": "Q1.1_H",
+          "text": "Mình muốn hiểu thêm cảm nhận của bạn. Bạn có thể kể thêm điều gì trong bức tranh đã khiến bạn có cảm nhận đó không?",
+          "input_type": "free_text",
+          "added_by_converter": true,
+          "condition": "Q1 == H (free input)",
+          "routing_rules": [
+            {
+              "condition": "Câu trả lời có chi tiết cụ thể",
+              "next": {
+                "type": "dynamic",
+                "rule": "branch_by_detail_in_free_input"
+              }
+            },
+            {
+              "condition": "Câu trả lời chỉ có cảm xúc",
+              "next": {
+                "type": "dynamic",
+                "rule": "q1_1_by_emotion"
+              }
+            },
+            {
+              "condition": "Chưa xác định được",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              }
+            }
+          ],
+          "feedback": "Mình ghi lại cảm nhận này của bạn, nó sẽ là điểm để mình cùng nhìn lại ở cuối hành trình."
+        }
+      }
+    },
+    "STAGE_2": {
+      "id": "STAGE_2",
+      "name": "VISUAL DISCOVERY",
+      "goal": "Phân tích, ghép nối ý nghĩa các chi tiết với nhau",
+      "exit_hook": {
+        "question": "Q2.F",
+        "applies_to": "Mọi lần chuyển từ nhánh Stage 2 sang nhánh Stage 3"
+      },
+      "branches": {
+        "BRANCH_2A": {
+          "id": "BRANCH_2A",
+          "title": "Nhà vua và thợ đá",
+          "entry_question": "Q2A.1",
+          "questions": {
+            "Q2A.1": {
+              "text": "Mình cùng nhìn góc dưới bên trái nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ông vua đội vương miện",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_A"
+                  },
+                  "feedback": "Bạn để ý ông vua đội vương miện, áo choàng trắng."
+                },
+                {
+                  "id": "B",
+                  "label": "Thợ đá quỳ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_A"
+                  },
+                  "feedback": "Bạn để ý mấy người thợ đá quỳ rạp."
+                },
+                {
+                  "id": "C",
+                  "label": "Đoàn tùy tùng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_B"
+                  },
+                  "feedback": "Bạn để ý đoàn tùy tùng cầm giáo."
+                },
+                {
+                  "id": "D",
+                  "label": "Khối đá đẽo dở",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_C"
+                  },
+                  "feedback": "Bạn để ý những khối đá đẽo dở."
+                }
+              ],
+              "feedback": "Góc trái là nơi duy nhất con người được vẽ to rõ.",
+              "id": "Q2A.1"
+            },
+            "Q2A.2_A": {
+              "text": "Mình đã phóng to góc trái rồi đó: nhà vua râu rậm đội vương miện, áo choàng trắng dài, đứng giữa đám tùy tùng cầm giáo; trước mặt ông, mấy người thợ đá quỳ rạp, dụng cụ vứt trên khối đá. Bạn thấy cảnh ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Uy nghi",
+                  "feedback": "Bạn thấy nhà vua uy nghi."
+                },
+                {
+                  "id": "B",
+                  "label": "Sợ hãi",
+                  "feedback": "Bạn thấy những người thợ sợ hãi."
+                },
+                {
+                  "id": "C",
+                  "label": "Phô trương",
+                  "feedback": "Bạn thấy một màn phô trương."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử nhìn gương mặt những người quỳ nhé."
+                }
+              ],
+              "feedback": "Nhà vua có lẽ là Nimrod, người được cho là đã ra lệnh xây tháp.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi ông vua là ai",
+                "context": [
+                  "C3"
+                ]
+              },
+              "id": "Q2A.2_A"
+            },
+            "Q2A.3_A": {
+              "text": "Thợ đá phải bỏ việc để quỳ rạp khi vua đến. Bạn thấy điều đó nói gì về ngọn tháp?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tháp là của vua",
+                  "feedback": "Bạn thấy tháp là công trình của vua."
+                },
+                {
+                  "id": "B",
+                  "label": "Người thợ chỉ là công cụ",
+                  "feedback": "Bạn thấy người thợ chỉ là công cụ."
+                },
+                {
+                  "id": "C",
+                  "label": "Quyền lực đè nặng",
+                  "feedback": "Bạn thấy quyền lực đè nặng lên người làm."
+                }
+              ],
+              "feedback": "Ngọn tháp là tham vọng của một người, nhưng là sức lao động của rất nhiều người.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.4_A"
+              },
+              "id": "Q2A.3_A"
+            },
+            "Q2A.4_A": {
+              "text": "Nếu một người thợ đá được nói thật một câu với nhà vua, bạn nghĩ anh sẽ nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tháp không vững đâu",
+                  "feedback": "Bạn nghe anh cảnh báo tháp không vững."
+                },
+                {
+                  "id": "B",
+                  "label": "Chúng tôi mệt lắm",
+                  "feedback": "Bạn nghe anh than mệt."
+                },
+                {
+                  "id": "C",
+                  "label": "Bao giờ mới xong",
+                  "feedback": "Bạn nghe anh hỏi bao giờ mới xong."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, dáng quỳ của anh có lẽ đã nói đủ."
+                }
+              ],
+              "feedback": "Đặt lời cho nhân vật là cách đứng vào chỗ của họ.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2A.4_A"
+            },
+            "Q2A.2_B": {
+              "text": "Đoàn tùy tùng cầm giáo, mặc áo nhiều màu, đứng sát sau lưng vua. Bạn thấy họ đến để làm gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bảo vệ vua",
+                  "feedback": "Bạn thấy họ đến để bảo vệ vua."
+                },
+                {
+                  "id": "B",
+                  "label": "Khoe uy quyền",
+                  "feedback": "Bạn thấy họ đến để khoe uy quyền."
+                },
+                {
+                  "id": "C",
+                  "label": "Xem công trình",
+                  "feedback": "Bạn thấy họ đến để xem công trình."
+                }
+              ],
+              "feedback": "Đoàn tùy tùng làm cuộc thăm công trường thành một nghi lễ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_B"
+              },
+              "id": "Q2A.2_B"
+            },
+            "Q2A.3_B": {
+              "text": "Ngay trước mặt nhà vua là một khối đá có khắc tên của chính họa sĩ. Bạn thấy họa sĩ ký tên ở đó có ý gì không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như một trò đùa",
+                  "feedback": "Bạn thấy như một trò đùa nhỏ."
+                },
+                {
+                  "id": "B",
+                  "label": "Như công nhận thợ",
+                  "feedback": "Bạn thấy họa sĩ tự coi mình như một người thợ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn thấy",
+                  "feedback": "Không sao, chữ ký rất nhỏ trên khối đá trước mặt vua."
+                }
+              ],
+              "feedback": "Họa sĩ khắc tên mình lên một khối đá của công trường.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi ai vẽ, vẽ khi nào",
+                "context": [
+                  "C1"
+                ]
+              },
+              "id": "Q2A.3_B"
+            },
+            "Q2A.2_C": {
+              "text": "Quanh chân vua là những khối đá vuông đẽo dở, búa đục vứt bên cạnh. Bạn thấy những khối đá ấy nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Công việc nặng nhọc",
+                  "feedback": "Bạn thấy công việc nặng nhọc."
+                },
+                {
+                  "id": "B",
+                  "label": "Việc dang dở",
+                  "feedback": "Bạn thấy việc bị bỏ dở vì vua đến."
+                },
+                {
+                  "id": "C",
+                  "label": "Từng viên một",
+                  "feedback": "Bạn thấy ngọn tháp được xây từ từng viên đá một."
+                }
+              ],
+              "feedback": "Mỗi khối đá là bao giờ công của một người thợ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_C"
+              },
+              "id": "Q2A.2_C"
+            },
+            "Q2A.3_C": {
+              "text": "Từ khối đá dưới chân vua tới đỉnh tháp trên mây là một quãng rất xa. Bạn thấy quãng đường ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Không bao giờ hết",
+                  "feedback": "Bạn thấy như không bao giờ đi hết."
+                },
+                {
+                  "id": "B",
+                  "label": "Đáng nể",
+                  "feedback": "Bạn thấy đáng nể."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa nghĩ tới",
+                  "feedback": "Chưa nghĩ tới cũng không sao, bạn thử nhìn từ góc trái lên đỉnh tháp nhé."
+                }
+              ],
+              "feedback": "Bruegel cho người xem thấy cả điểm đầu lẫn điểm cuối của công việc.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "id": "Q2A.3_C"
+            }
+          }
+        },
+        "BRANCH_2B": {
+          "id": "BRANCH_2B",
+          "title": "Đỉnh tháp xây dở",
+          "entry_question": "Q2B.1",
+          "questions": {
+            "Q2B.1": {
+              "text": "Giờ mình nhìn lên đỉnh tháp nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Gạch đỏ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_A"
+                  },
+                  "feedback": "Bạn để ý những tầng trên bằng gạch đỏ."
+                },
+                {
+                  "id": "B",
+                  "label": "Giàn giáo gỗ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_A"
+                  },
+                  "feedback": "Bạn để ý giàn giáo gỗ quanh đỉnh."
+                },
+                {
+                  "id": "C",
+                  "label": "Đám mây ngang lưng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_B"
+                  },
+                  "feedback": "Bạn để ý đám mây trôi ngang lưng tháp."
+                },
+                {
+                  "id": "D",
+                  "label": "Hai màu khác nhau",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_C"
+                  },
+                  "feedback": "Bạn để ý tháp nửa trắng nửa đỏ."
+                }
+              ],
+              "feedback": "Đỉnh tháp là nơi tham vọng chạm tới trời.",
+              "id": "Q2B.1"
+            },
+            "Q2B.2_A": {
+              "text": "Mình đã phóng to đỉnh tháp rồi đó: những tầng trên cùng bằng gạch đỏ còn trơ vòm, giàn giáo gỗ dựng quanh đỉnh, một đám mây trắng trôi ngang qua lưng tháp. Bạn thấy đỉnh tháp thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chưa xong",
+                  "feedback": "Bạn thấy nó còn rất lâu mới xong."
+                },
+                {
+                  "id": "B",
+                  "label": "Như bộ xương",
+                  "feedback": "Bạn thấy nó như một bộ xương."
+                },
+                {
+                  "id": "C",
+                  "label": "Kiêu hãnh",
+                  "feedback": "Bạn thấy nó kiêu hãnh vươn lên."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử tìm những người thợ nhỏ trên giàn giáo nhé."
+                }
+              ],
+              "feedback": "Tháp được xây kiểu La Mã: khung gạch đỏ, sau đó ốp đá bên ngoài.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_A"
+              },
+              "id": "Q2B.2_A"
+            },
+            "Q2B.3_A": {
+              "text": "Những tầng trên đang được xây trong khi tầng dưới còn chưa xong. Bạn thấy cách xây ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Vội vàng",
+                  "feedback": "Bạn thấy vội vàng."
+                },
+                {
+                  "id": "B",
+                  "label": "Liều lĩnh",
+                  "feedback": "Bạn thấy liều lĩnh."
+                },
+                {
+                  "id": "C",
+                  "label": "Bình thường",
+                  "feedback": "Bạn thấy bình thường với một công trình lớn."
+                }
+              ],
+              "feedback": "Móng và tầng dưới chưa xong đã xây tầng trên.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.4_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi tháp có sắp đổ không",
+                "context": [
+                  "C5"
+                ]
+              },
+              "id": "Q2B.3_A"
+            },
+            "Q2B.4_A": {
+              "text": "Nếu bạn đứng trên đỉnh tháp lúc này, bạn nghĩ mình sẽ cảm thấy gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chóng mặt",
+                  "feedback": "Bạn sẽ thấy chóng mặt."
+                },
+                {
+                  "id": "B",
+                  "label": "Như chạm trời",
+                  "feedback": "Bạn sẽ thấy như chạm tới trời."
+                },
+                {
+                  "id": "C",
+                  "label": "Sợ tháp đổ",
+                  "feedback": "Bạn sẽ sợ tháp đổ."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, thử tưởng tượng gió trên đó là đủ."
+                }
+              ],
+              "feedback": "Đặt mình lên đỉnh tháp là cách cảm được tham vọng ấy.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2B.4_A"
+            },
+            "Q2B.2_B": {
+              "text": "Một đám mây trôi ngang qua, thấp hơn đỉnh tháp. Bạn thấy chi tiết ấy nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tháp cao hơn mây",
+                  "feedback": "Bạn thấy tháp đã cao hơn cả mây."
+                },
+                {
+                  "id": "B",
+                  "label": "Như chạm trời",
+                  "feedback": "Bạn thấy tháp như sắp chạm trời."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn thấy",
+                  "feedback": "Không sao, bạn thử nhìn phía bên trái đỉnh tháp nhé."
+                }
+              ],
+              "feedback": "Trong Kinh Thánh, người ta muốn xây tháp có đỉnh chạm tới trời.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_B"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi câu chuyện tháp Babel",
+                "context": [
+                  "C2"
+                ]
+              },
+              "id": "Q2B.2_B"
+            },
+            "Q2B.3_B": {
+              "text": "Con người muốn xây tháp chạm trời để làm rạng danh mình. Bạn thấy ước muốn ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đáng phục",
+                  "feedback": "Bạn thấy đáng phục."
+                },
+                {
+                  "id": "B",
+                  "label": "Kiêu ngạo",
+                  "feedback": "Bạn thấy kiêu ngạo."
+                },
+                {
+                  "id": "C",
+                  "label": "Rất người",
+                  "feedback": "Bạn thấy rất con người."
+                }
+              ],
+              "feedback": "Câu chuyện kể Chúa phạt sự kiêu ngạo ấy bằng cách làm rối loạn tiếng nói.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2B.3_B"
+            },
+            "Q2B.2_C": {
+              "text": "Phần dưới tháp trắng sáng như đá, phần trên đỏ như gạch. Bạn đoán vì sao có hai màu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Hai vật liệu",
+                  "feedback": "Bạn đoán là hai vật liệu khác nhau."
+                },
+                {
+                  "id": "B",
+                  "label": "Phần trên chưa ốp đá",
+                  "feedback": "Bạn đoán phần trên chưa được ốp đá."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không đoán được",
+                  "feedback": "Không đoán được cũng không sao, mình kể thêm nhé."
+                }
+              ],
+              "feedback": "Tháp xây khung gạch trước, rồi ốp đá bên ngoài, như Colosseum.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_C"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi vì sao tháp giống Colosseum",
+                "context": [
+                  "C4"
+                ]
+              },
+              "id": "Q2B.2_C"
+            },
+            "Q2B.3_C": {
+              "text": "Nửa trắng đã xong, nửa đỏ đang xây, như hai thời điểm trong cùng một bức tranh. Bạn thấy điều đó thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như kể thời gian",
+                  "feedback": "Bạn thấy như bức tranh kể thời gian."
+                },
+                {
+                  "id": "B",
+                  "label": "Như vết thương",
+                  "feedback": "Bạn thấy phần đỏ như một vết thương hở."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa thấy",
+                  "feedback": "Chưa thấy cũng không sao, bạn thử nheo mắt nhìn cả ngọn tháp nhé."
+                }
+              ],
+              "feedback": "Ngọn tháp vừa đang lớn lên vừa đang hỏng đi.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "id": "Q2B.3_C"
+            }
+          }
+        },
+        "BRANCH_2C": {
+          "id": "BRANCH_2C",
+          "title": "Bến cảng",
+          "entry_question": "Q2C.1",
+          "questions": {
+            "Q2C.1": {
+              "text": "Mình cùng nhìn bến cảng bên phải nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thuyền buồm lớn",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Bạn để ý những chiếc thuyền buồm lớn."
+                },
+                {
+                  "id": "B",
+                  "label": "Vật liệu trên bến",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Bạn để ý vật liệu chất đống trên bến."
+                },
+                {
+                  "id": "C",
+                  "label": "Bè gỗ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_B"
+                  },
+                  "feedback": "Bạn để ý chiếc bè gỗ trôi trên nước."
+                },
+                {
+                  "id": "D",
+                  "label": "Nước xanh",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_C"
+                  },
+                  "feedback": "Bạn để ý mặt nước xanh lục."
+                }
+              ],
+              "feedback": "Bến cảng là nơi vật liệu đổ về công trường.",
+              "id": "Q2C.1"
+            },
+            "Q2C.2_A": {
+              "text": "Mình đã phóng to bến cảng rồi đó: hai chiếc thuyền buồm lớn neo sát bờ, thuyền nhỏ và bè gỗ đi lại; trên bến, vật liệu chất đống chờ chuyển lên tháp. Bạn thấy cảnh ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhộn nhịp",
+                  "feedback": "Bạn thấy nhộn nhịp."
+                },
+                {
+                  "id": "B",
+                  "label": "Như một thành phố cảng thật",
+                  "feedback": "Bạn thấy như một thành phố cảng thật."
+                },
+                {
+                  "id": "C",
+                  "label": "Nhỏ bé",
+                  "feedback": "Bạn thấy những con tàu lớn mà vẫn nhỏ bé cạnh tháp."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử so con tàu với ngọn tháp nhé."
+                }
+              ],
+              "feedback": "Bến cảng giống những thành phố cảng như Antwerp, nơi Bruegel sống.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_A"
+              },
+              "id": "Q2C.2_A"
+            },
+            "Q2C.3_A": {
+              "text": "Tàu thuyền mang vật liệu đến từ nơi xa. Bạn thấy ngọn tháp cần bao nhiêu thứ từ thế giới bên ngoài?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất nhiều",
+                  "feedback": "Bạn thấy nó cần rất nhiều."
+                },
+                {
+                  "id": "B",
+                  "label": "Cả một nền kinh tế",
+                  "feedback": "Bạn thấy nó cần cả một nền kinh tế."
+                },
+                {
+                  "id": "C",
+                  "label": "Không đếm được",
+                  "feedback": "Bạn thấy không đếm được."
+                }
+              ],
+              "feedback": "Một công trình như vậy cần cả một thành phố làm việc cho nó.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.4_A"
+              },
+              "id": "Q2C.3_A"
+            },
+            "Q2C.4_A": {
+              "text": "Nếu bạn là thủy thủ trên một con tàu vừa cập bến, điều đầu tiên bạn làm là gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ngước nhìn tháp",
+                  "feedback": "Bạn sẽ ngước nhìn ngọn tháp."
+                },
+                {
+                  "id": "B",
+                  "label": "Dỡ hàng",
+                  "feedback": "Bạn sẽ dỡ hàng ngay."
+                },
+                {
+                  "id": "C",
+                  "label": "Hỏi đường",
+                  "feedback": "Bạn sẽ hỏi đường vào thành phố."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, thử tưởng tượng là đủ."
+                }
+              ],
+              "feedback": "Đặt mình lên con tàu là cách bước vào thế giới của bức tranh.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2C.4_A"
+            },
+            "Q2C.2_B": {
+              "text": "Một chiếc bè gỗ dài trôi trên mặt nước, có người chống sào. Bạn nghĩ nó chở gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Gỗ làm giàn giáo",
+                  "feedback": "Bạn nghĩ nó chở gỗ làm giàn giáo."
+                },
+                {
+                  "id": "B",
+                  "label": "Đá",
+                  "feedback": "Bạn nghĩ nó chở đá."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn thấy",
+                  "feedback": "Không sao, bạn thử nhìn mặt nước ở góc dưới bên phải nhé."
+                }
+              ],
+              "feedback": "Gỗ làm giàn giáo, cần cẩu đều phải chở đến bằng đường nước.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_B"
+              },
+              "id": "Q2C.2_B"
+            },
+            "Q2C.3_B": {
+              "text": "Bruegel vẽ từng chiếc bè, từng cuộn dây trên bến. Bạn thấy sự tỉ mỉ ấy cho biết gì về ông?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất quan sát",
+                  "feedback": "Bạn thấy ông rất chịu quan sát."
+                },
+                {
+                  "id": "B",
+                  "label": "Hiểu nghề",
+                  "feedback": "Bạn thấy ông hiểu nghề xây dựng."
+                },
+                {
+                  "id": "C",
+                  "label": "Kiên nhẫn",
+                  "feedback": "Bạn thấy ông rất kiên nhẫn."
+                }
+              ],
+              "feedback": "Tranh của Bruegel được gọi là 'như bách khoa toàn thư' vì chi tiết.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về chi tiết xây dựng",
+                "context": [
+                  "C8"
+                ]
+              },
+              "id": "Q2C.3_B"
+            },
+            "Q2C.2_C": {
+              "text": "Mặt nước xanh lục phẳng lặng, trái với công trường ồn ào. Bạn thấy nó làm gì cho bức tranh?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cho mắt nghỉ",
+                  "feedback": "Bạn thấy nó cho mắt nghỉ."
+                },
+                {
+                  "id": "B",
+                  "label": "Mở ra xa",
+                  "feedback": "Bạn thấy nó mở bức tranh ra phía xa."
+                },
+                {
+                  "id": "C",
+                  "label": "Làm tháp nổi bật",
+                  "feedback": "Bạn thấy nó làm ngọn tháp nổi bật."
+                }
+              ],
+              "feedback": "Nước và chân trời là một phần của 'phong cảnh thế giới'.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_C"
+              },
+              "id": "Q2C.2_C"
+            },
+            "Q2C.3_C": {
+              "text": "Ngọn tháp đứng ngay bên bờ nước, móng sát mặt biển. Bạn thấy vị trí ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thuận tiện",
+                  "feedback": "Bạn thấy thuận tiện để chở vật liệu."
+                },
+                {
+                  "id": "B",
+                  "label": "Nguy hiểm",
+                  "feedback": "Bạn thấy nguy hiểm cho móng."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Chưa để ý cũng không sao, bạn thử nhìn chân tháp bên phải nhé."
+                }
+              ],
+              "feedback": "Chân tháp bên phải xây trên đá núi ngay sát bờ nước.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về phong cảnh, tảng đá",
+                "context": [
+                  "C9"
+                ]
+              },
+              "id": "Q2C.3_C"
+            }
+          }
+        },
+        "BRANCH_2D": {
+          "id": "BRANCH_2D",
+          "title": "Thành phố dưới chân tháp",
+          "entry_question": "Q2D.1",
+          "questions": {
+            "Q2D.1": {
+              "text": "Mình cùng nhìn thành phố bên trái nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mái nhà đỏ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_A"
+                  },
+                  "feedback": "Bạn để ý hàng nghìn mái nhà đỏ."
+                },
+                {
+                  "id": "B",
+                  "label": "Tường thành",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_A"
+                  },
+                  "feedback": "Bạn để ý bức tường thành chạy ngang."
+                },
+                {
+                  "id": "C",
+                  "label": "Đồng ruộng xa",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_B"
+                  },
+                  "feedback": "Bạn để ý đồng ruộng xa tít."
+                },
+                {
+                  "id": "D",
+                  "label": "Nhà nhỏ dưới tháp",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_C"
+                  },
+                  "feedback": "Bạn để ý những ngôi nhà nhỏ sát chân tháp."
+                }
+              ],
+              "feedback": "Thành phố trải rộng dưới chân ngọn tháp.",
+              "id": "Q2D.1"
+            },
+            "Q2D.2_A": {
+              "text": "Mình đã phóng to thành phố rồi đó: hàng nghìn mái nhà nhỏ đỏ và xám trải dài, xen đồng ruộng, một bức tường thành chạy ngang, xa xa là chân trời xanh. Bạn thấy thành phố ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rộng lớn",
+                  "feedback": "Bạn thấy rộng lớn."
+                },
+                {
+                  "id": "B",
+                  "label": "Bình thường",
+                  "feedback": "Bạn thấy như một thành phố bình thường."
+                },
+                {
+                  "id": "C",
+                  "label": "Lép vế",
+                  "feedback": "Bạn thấy nó lép vế trước ngọn tháp."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử so một ngôi nhà với một tầng tháp nhé."
+                }
+              ],
+              "feedback": "Cả thành phố còn nhỏ hơn ngọn tháp.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_A"
+              },
+              "id": "Q2D.2_A"
+            },
+            "Q2D.3_A": {
+              "text": "Thành phố trông như một thành phố Flanders thời Bruegel hơn là Babylon cổ. Bạn thấy điều đó thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Gần gũi",
+                  "feedback": "Bạn thấy gần gũi hơn với người xem thời ấy."
+                },
+                {
+                  "id": "B",
+                  "label": "Lạ",
+                  "feedback": "Bạn thấy lạ cho một câu chuyện cổ."
+                },
+                {
+                  "id": "C",
+                  "label": "Như nói chuyện hôm nay",
+                  "feedback": "Bạn thấy như họa sĩ nói chuyện thời mình."
+                }
+              ],
+              "feedback": "Bruegel đặt câu chuyện cổ vào khung cảnh quen thuộc với người cùng thời.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.4_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bức tranh còn ý nghĩa gì với thời Bruegel",
+                "context": [
+                  "C6"
+                ]
+              },
+              "id": "Q2D.3_A"
+            },
+            "Q2D.4_A": {
+              "text": "Nếu bạn sống trong một ngôi nhà nhỏ trong thành phố ấy, mỗi sáng mở cửa ra thấy ngọn tháp, bạn sẽ nghĩ gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tự hào",
+                  "feedback": "Bạn sẽ thấy tự hào."
+                },
+                {
+                  "id": "B",
+                  "label": "Lo lắng",
+                  "feedback": "Bạn sẽ thấy lo lắng."
+                },
+                {
+                  "id": "C",
+                  "label": "Quen rồi",
+                  "feedback": "Bạn sẽ thấy quen rồi."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, thử tưởng tượng là đủ."
+                }
+              ],
+              "feedback": "Đặt mình vào thành phố là cách nhìn ngọn tháp từ dưới lên.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2D.4_A"
+            },
+            "Q2D.2_B": {
+              "text": "Xa xa là đồng ruộng, sông và chân trời xanh. Bạn thấy họa sĩ cho mình nhìn xa tới đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tới tận chân trời",
+                  "feedback": "Bạn thấy nhìn tới tận chân trời."
+                },
+                {
+                  "id": "B",
+                  "label": "Như cả thế giới",
+                  "feedback": "Bạn thấy như cả thế giới."
+                },
+                {
+                  "id": "C",
+                  "label": "Không xa lắm",
+                  "feedback": "Bạn thấy không xa lắm."
+                }
+              ],
+              "feedback": "Đây là kiểu 'phong cảnh thế giới' Bruegel hay dùng.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_B"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về phong cảnh",
+                "context": [
+                  "C9"
+                ]
+              },
+              "id": "Q2D.2_B"
+            },
+            "Q2D.3_B": {
+              "text": "Bạn nhìn thành phố và đồng ruộng từ trên cao như một con chim. Bạn thấy góc nhìn ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như thần linh",
+                  "feedback": "Bạn thấy như thần linh nhìn xuống."
+                },
+                {
+                  "id": "B",
+                  "label": "Như bản đồ",
+                  "feedback": "Bạn thấy như xem bản đồ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Chưa để ý cũng không sao, bạn thử tìm xem mình đang đứng ở đâu nhé."
+                }
+              ],
+              "feedback": "Người xem được đặt ở một chỗ cao hơn cả mọi người trong tranh.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2D.3_B"
+            },
+            "Q2D.2_C": {
+              "text": "Sát chân tháp có những ngôi nhà nhỏ, lán trại của thợ. Bạn thấy họ sống thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chật vật",
+                  "feedback": "Bạn thấy họ sống chật vật."
+                },
+                {
+                  "id": "B",
+                  "label": "Gắn với công trình",
+                  "feedback": "Bạn thấy cuộc sống họ gắn với công trình."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn thấy",
+                  "feedback": "Không sao, bạn thử nhìn chân tháp bên trái nhé."
+                }
+              ],
+              "feedback": "Công trình lớn kéo theo cả một khu người sống quanh nó.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_C"
+              },
+              "id": "Q2D.2_C"
+            },
+            "Q2D.3_C": {
+              "text": "Nếu ngọn tháp sụp, bạn nghĩ những ngôi nhà nhỏ ấy sẽ ra sao?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bị vùi lấp",
+                  "feedback": "Bạn nghĩ chúng sẽ bị vùi lấp."
+                },
+                {
+                  "id": "B",
+                  "label": "Người dân bỏ đi",
+                  "feedback": "Bạn nghĩ người dân sẽ bỏ đi."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không muốn nghĩ",
+                  "feedback": "Không muốn nghĩ cũng không sao, câu hỏi này hơi buồn."
+                }
+              ],
+              "feedback": "Tham vọng của người cai trị đặt rủi ro lên người dân.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2D.3_C"
+            }
+          }
+        },
+        "BRANCH_2E": {
+          "id": "BRANCH_2E",
+          "title": "Bố cục, màu sắc và ánh sáng",
+          "entry_question": "Q2E.1",
+          "questions": {
+            "Q2E.1": {
+              "text": "Mình thử lùi lại và nhìn cách cả ngọn tháp được xây nhé. Các tầng tháp có nằm ngang thật không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nằm ngang",
+                  "feedback": "Bạn thấy chúng nằm ngang."
+                },
+                {
+                  "id": "B",
+                  "label": "Xoắn lên",
+                  "feedback": "Bạn thấy chúng xoắn ốc đi lên."
+                },
+                {
+                  "id": "C",
+                  "label": "Hơi nghiêng",
+                  "feedback": "Bạn thấy chúng hơi nghiêng."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không sao, bạn thử lần theo một tầng từ trái sang phải nhé."
+                }
+              ],
+              "feedback": "Không tầng nào nằm ngang thật: tháp xây như một đường xoắn ốc.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.2"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi tháp có sắp đổ không",
+                "context": [
+                  "C5"
+                ]
+              },
+              "id": "Q2E.1"
+            },
+            "Q2E.2": {
+              "text": "Các vòm được xây vuông góc với nền nghiêng, nên có vòm đã sụp. Bạn thấy điều đó nói gì về những người xây?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Họ vội vàng",
+                  "feedback": "Bạn thấy họ vội vàng."
+                },
+                {
+                  "id": "B",
+                  "label": "Họ không hiểu nhau",
+                  "feedback": "Bạn thấy họ như không hiểu nhau."
+                },
+                {
+                  "id": "C",
+                  "label": "Họ quá tự tin",
+                  "feedback": "Bạn thấy họ quá tự tin."
+                }
+              ],
+              "feedback": "Ngọn tháp đang tự sụp ngay khi còn xây.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.5"
+              },
+              "id": "Q2E.2"
+            },
+            "Q2E.5": {
+              "text": "Mình thử một thí nghiệm nhỏ nhé: hãy tưởng tượng bỏ hết giàn giáo, cần cẩu và người thợ, chỉ còn ngọn tháp trơn. Bạn thấy bức tranh khác đi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như phế tích",
+                  "feedback": "Bạn thấy như một phế tích."
+                },
+                {
+                  "id": "B",
+                  "label": "Mất sự sống",
+                  "feedback": "Bạn thấy mất đi sự sống."
+                },
+                {
+                  "id": "C",
+                  "label": "Trang nghiêm hơn",
+                  "feedback": "Bạn thấy trang nghiêm hơn."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không sao, bạn thử nhìn lại một tầng tháp đầy người nhé."
+                }
+              ],
+              "feedback": "Bruegel quan tâm đến việc xây hơn là đến câu chuyện trừng phạt.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bức tranh muốn nói gì",
+                "context": [
+                  "C7"
+                ]
+              },
+              "id": "Q2E.5"
+            },
+            "Q2E.3": {
+              "text": "Bạn thử tìm nơi sáng nhất trong tranh. Ánh sáng tập trung ở đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mặt đá trắng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_A"
+                  },
+                  "feedback": "Bạn thấy mặt đá trắng phía trái tháp sáng nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Bầu trời",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_C"
+                  },
+                  "feedback": "Bạn thấy bầu trời sáng nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Mặt nước",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_C"
+                  },
+                  "feedback": "Bạn thấy mặt nước sáng nhất."
+                },
+                {
+                  "id": "D",
+                  "label": "Không chắc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_B"
+                  },
+                  "feedback": "Không chắc cũng không sao, bạn thử nheo mắt nhìn những mảng màu lớn nhé."
+                }
+              ],
+              "feedback": "Ánh sáng chiếu từ bên trái, làm một nửa tháp sáng trắng.",
+              "id": "Q2E.3"
+            },
+            "Q2E.3_A": {
+              "text": "Nửa trái ngọn tháp sáng trắng, nửa phải chìm trong bóng. Bạn thấy ánh sáng làm ngọn tháp trông thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tròn và nặng",
+                  "feedback": "Bạn thấy tháp tròn và nặng."
+                },
+                {
+                  "id": "B",
+                  "label": "Như tượng",
+                  "feedback": "Bạn thấy như một pho tượng khổng lồ."
+                },
+                {
+                  "id": "C",
+                  "label": "Như đang xoay",
+                  "feedback": "Bạn thấy như đang xoay."
+                }
+              ],
+              "feedback": "Ánh sáng từ một phía làm khối tháp nổi lên.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_A"
+            },
+            "Q2E.3_B": {
+              "text": "Trắng, đỏ, xanh lục, xanh lam. Bạn thấy màu sắc chia bức tranh thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tháp và thiên nhiên",
+                  "feedback": "Bạn thấy tháp sáng giữa thiên nhiên xanh."
+                },
+                {
+                  "id": "B",
+                  "label": "Cũ và mới",
+                  "feedback": "Bạn thấy trắng là cũ, đỏ là mới."
+                },
+                {
+                  "id": "C",
+                  "label": "Hài hòa",
+                  "feedback": "Bạn thấy hài hòa."
+                }
+              ],
+              "feedback": "Màu sắc giúp mắt nhận ra phần đã xong và phần đang xây.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_B"
+            },
+            "Q2E.3_C": {
+              "text": "Bầu trời và mặt nước sáng nhạt bao quanh ngọn tháp. Bạn thấy chúng làm tháp trông thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cô độc",
+                  "feedback": "Bạn thấy tháp cô độc."
+                },
+                {
+                  "id": "B",
+                  "label": "Khổng lồ hơn",
+                  "feedback": "Bạn thấy tháp khổng lồ hơn."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Không sao, bạn thử nhìn đường viền tháp trên nền trời nhé."
+                }
+              ],
+              "feedback": "Khoảng trời trống làm ngọn tháp nổi lên rõ ràng.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_C"
+            },
+            "Q2E.4": {
+              "text": "Mình đã phóng to một góc công trường rồi đó: trên vách đá có một cần cẩu gỗ với bánh xe lớn; người đi bên trong bánh xe làm nó quay, kéo dây nâng đá lên. Bạn nghĩ chi tiết ấy thêm gì cho bức tranh?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Sự thông minh của con người",
+                  "feedback": "Bạn thấy sự thông minh của con người."
+                },
+                {
+                  "id": "B",
+                  "label": "Sự nặng nhọc",
+                  "feedback": "Bạn thấy sự nặng nhọc."
+                },
+                {
+                  "id": "C",
+                  "label": "Hiểu biết của họa sĩ",
+                  "feedback": "Bạn thấy họa sĩ hiểu nghề xây dựng."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không nhìn thấy nó",
+                  "feedback": "Không sao, bạn thử nhìn vách đá giữa bên phải, tầng thấp nhé."
+                }
+              ],
+              "feedback": "Bruegel hiểu biết đáng kể và chính xác về kỹ thuật xây dựng.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về cần cẩu, cách xây",
+                "context": [
+                  "C8"
+                ]
+              },
+              "id": "Q2E.4"
+            }
+          },
+          "entry_rules": [
+            {
+              "condition": "Người dùng vào nhánh từ lựa chọn 'màu sắc/ánh sáng' (entry_hint = color_light) hoặc chọn màu sắc/ánh sáng ở bất kỳ câu hỏi nào",
+              "start_at": "Q2E.3"
+            },
+            {
+              "condition": "Các trường hợp còn lại",
+              "start_at": "Q2E.1"
+            }
+          ]
+        }
+      },
+      "exit_revisit": {
+        "questions": {
+          "Q2.F": {
+            "id": "Q2.F",
+            "text": "Mình đã cùng nhau đi qua một chặng nhỏ rồi. Bây giờ bạn muốn tiếp tục khám phá theo hướng nào?",
+            "input_type": "choice_with_free_input",
+            "options": [
+              {
+                "id": "A",
+                "label": "Tìm hiểu sâu hơn chi tiết hiện tại",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "return_current_branch"
+                }
+              },
+              {
+                "id": "B",
+                "label": "Khám phá một chi tiết khác",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "open_unexplored_branch_list"
+                }
+              },
+              {
+                "id": "C",
+                "label": "So sánh hai chi tiết",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "cross_branch_questions"
+                }
+              },
+              {
+                "id": "D",
+                "label": "Tìm hiểu ý nghĩa hoặc bối cảnh lịch sử",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "pending_stage3_branch"
+                }
+              },
+              {
+                "id": "E",
+                "label": "Quay lại ấn tượng ban đầu",
+                "next": {
+                  "type": "question",
+                  "id": "Q1"
+                },
+                "revisit": true
+              },
+              {
+                "id": "F",
+                "label": "Kết thúc phần khám phá",
+                "next": {
+                  "type": "stage",
+                  "id": "STAGE_4"
+                }
+              }
+            ],
+            "max_options_exception": true,
+            "note": "Hiển thị khi người dùng hoàn thành một nhánh Stage 2, trước khi chuyển sang Stage 3. Nhánh Stage 3 đích ban đầu được lưu vào state.pending_next. Q2.F có 6 lựa chọn theo kịch bản gốc."
+          }
+        }
+      },
+      "cross_branch_questions": [
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2B"
+          ],
+          "questions": [
+            "Nhà vua đứng dưới đất, đỉnh tháp ở trên mây. Bạn thấy khoảng cách giữa người ra lệnh và công trình thế nào?",
+            "Nếu nhà vua đứng trên đỉnh tháp, bạn nghĩ bức tranh sẽ kể chuyện gì khác?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2B",
+            "BRANCH_2C"
+          ],
+          "questions": [
+            "Vật liệu từ bến cảng phải đi lên tới tận đỉnh tháp. Bạn thấy quãng đường ấy nói gì về công sức?",
+            "Nếu bến cảng không có thuyền nào, bạn có còn thấy ngọn tháp đang được xây không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2C",
+            "BRANCH_2D"
+          ],
+          "questions": [
+            "Thành phố bên trái, bến cảng bên phải, ngọn tháp ở giữa. Bạn thấy cả thế giới xoay quanh ngọn tháp thế nào?",
+            "Nếu không có thành phố và bến cảng, bạn nghĩ ngọn tháp có còn đáng sợ không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2D"
+          ],
+          "questions": [
+            "Nhà vua ở tiền cảnh, thành phố trải tới chân trời. Bạn thấy quyền lực của ông lớn tới đâu?",
+            "Nếu nhà vua đi lẫn trong thành phố, bạn có nhận ra ông không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2B",
+            "BRANCH_2E"
+          ],
+          "questions": [
+            "Đỉnh tháp đang xây trong khi các tầng dưới đã sụp. Bạn thấy ngọn tháp đang lớn lên hay đang hỏng đi?",
+            "Nếu các tầng tháp nằm ngang thật, bạn nghĩ ngọn tháp có xây xong được không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2E"
+          ],
+          "questions": [
+            "Thợ đá quỳ trước vua, còn tháp thì tự sụp. Bạn thấy hai điều ấy đặt cạnh nhau thế nào?",
+            "Nếu thợ đá được tự quyết cách xây, bạn nghĩ ngọn tháp có vững hơn không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        }
+      ]
+    },
+    "STAGE_3": {
+      "id": "STAGE_3",
+      "name": "INTERPRETATION & CONTEXT",
+      "goal": "Diễn giải cảm xúc, liên hệ bản thân, tìm hiểu bối cảnh và cân nhắc góc nhìn khác",
+      "branches": {
+        "BRANCH_3A": {
+          "id": "BRANCH_3A",
+          "title": "Phân tích cảm xúc",
+          "entry_question": "Q3A.1",
+          "questions": {
+            "Q3A.1": {
+              "text": "Giờ mình thử ghép những gì bạn vừa quan sát lại nhé. Theo bạn, cảm xúc chung của bức tranh là gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Choáng ngợp",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_A"
+                  },
+                  "feedback": "Bạn thấy sự choáng ngợp."
+                },
+                {
+                  "id": "B",
+                  "label": "Chênh vênh",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_B"
+                  },
+                  "feedback": "Bạn thấy sự chênh vênh."
+                },
+                {
+                  "id": "C",
+                  "label": "Ngưỡng mộ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_C"
+                  },
+                  "feedback": "Bạn thấy sự ngưỡng mộ sức con người."
+                },
+                {
+                  "id": "D",
+                  "label": "Mỉa mai",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_D"
+                  },
+                  "feedback": "Bạn thấy một chút mỉa mai."
+                },
+                {
+                  "id": "E",
+                  "label": "Nhiều cảm xúc cùng lúc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_E"
+                  },
+                  "feedback": "Bạn thấy choáng ngợp, ngưỡng mộ, chênh vênh cùng lúc."
+                },
+                {
+                  "id": "F",
+                  "label": "Không thể xác định",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_F"
+                  },
+                  "feedback": "Không gọi tên được cũng là một cách nhìn rất thật, có những bức tranh cần thời gian để lắng xuống."
+                }
+              ],
+              "max_options_exception": true,
+              "feedback": "Ghép các quan sát lại là lúc bức tranh bắt đầu có nghĩa với riêng mình.",
+              "id": "Q3A.1"
+            },
+            "Q3A.2_A": {
+              "text": "Sự choáng ngợp hiện rõ nhất ở đâu, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ở kích thước tháp",
+                  "feedback": "Bạn thấy nó ở kích thước ngọn tháp."
+                },
+                {
+                  "id": "B",
+                  "label": "Ở số người",
+                  "feedback": "Bạn thấy nó ở số người làm việc."
+                },
+                {
+                  "id": "C",
+                  "label": "Ở chi tiết",
+                  "feedback": "Bạn thấy nó ở vô số chi tiết."
+                }
+              ],
+              "feedback": "Bruegel làm người xem choáng bằng cả cái lớn lẫn cái nhỏ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_A"
+            },
+            "Q3A.2_B": {
+              "text": "Cảm giác chênh vênh ấy làm bạn thấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Lo lắng",
+                  "feedback": "Bạn thấy lo lắng."
+                },
+                {
+                  "id": "B",
+                  "label": "Tò mò",
+                  "feedback": "Bạn tò mò chuyện gì sẽ xảy ra."
+                },
+                {
+                  "id": "C",
+                  "label": "Buồn",
+                  "feedback": "Bạn thấy buồn cho những người xây."
+                }
+              ],
+              "feedback": "Ngọn tháp đang tự sụp khi còn xây.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.3_B"
+              },
+              "id": "Q3A.2_B"
+            },
+            "Q3A.3_B": {
+              "text": "Bạn thử tìm lại trong tranh một chi tiết làm cảm giác chênh vênh rõ hơn. Đó là chi tiết nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Vòm đã sụp",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.4"
+                  },
+                  "feedback": "Bạn chọn những vòm đã sụp."
+                },
+                {
+                  "id": "B",
+                  "label": "Tầng xoắn ốc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.4"
+                  },
+                  "feedback": "Bạn chọn những tầng xoắn ốc không nằm ngang."
+                },
+                {
+                  "id": "C",
+                  "label": "Tham vọng chạm trời",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.1"
+                  },
+                  "feedback": "Bạn chọn chính tham vọng chạm trời; mình cùng nghĩ thêm về điều đó nhé."
+                }
+              ],
+              "feedback": "Một cảm xúc thường bám vào một chi tiết cụ thể trên tranh.",
+              "id": "Q3A.3_B"
+            },
+            "Q3A.2_C": {
+              "text": "Sự ngưỡng mộ hướng về điều gì, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Sức lao động",
+                  "feedback": "Bạn ngưỡng mộ sức lao động."
+                },
+                {
+                  "id": "B",
+                  "label": "Kỹ thuật",
+                  "feedback": "Bạn ngưỡng mộ kỹ thuật xây dựng."
+                },
+                {
+                  "id": "C",
+                  "label": "Tài vẽ",
+                  "feedback": "Bạn ngưỡng mộ tài vẽ của Bruegel."
+                }
+              ],
+              "feedback": "Bruegel vẽ công việc xây dựng chính xác như một kỹ sư.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_C"
+            },
+            "Q3A.2_D": {
+              "text": "Sự mỉa mai ấy đến từ đâu, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ nhà vua kiêu hãnh",
+                  "feedback": "Bạn thấy nó từ nhà vua kiêu hãnh."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ tháp tự sụp",
+                  "feedback": "Bạn thấy nó từ ngọn tháp tự sụp."
+                },
+                {
+                  "id": "C",
+                  "label": "Từ sự tất bật vô ích",
+                  "feedback": "Bạn thấy nó từ sự tất bật vô ích."
+                }
+              ],
+              "feedback": "Bức tranh gợi hai bài học: kiêu ngạo bị phạt và nỗ lực vô ích.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_D"
+            },
+            "Q3A.2_E": {
+              "text": "Nếu đi từ góc dưới trái lên đỉnh tháp, bạn thấy cảm xúc thay đổi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ quyền lực đến hư không",
+                  "feedback": "Bạn thấy từ quyền lực của vua đến đỉnh tháp trống rỗng."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ nặng đến nhẹ",
+                  "feedback": "Bạn thấy từ đá nặng đến mây nhẹ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa thấy quy luật",
+                  "feedback": "Không sao, bạn thử đi chậm từ góc trái lên đỉnh một lần nữa nhé."
+                }
+              ],
+              "feedback": "Mắt đi theo ngọn tháp cũng là đi theo tham vọng.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_E"
+            },
+            "Q3A.2_F": {
+              "text": "Không gọi được tên cảm xúc cũng là một cách nhìn, mình không cần vội. Bạn muốn đi tiếp thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhìn lại đỉnh tháp",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2B"
+                  },
+                  "feedback": "Bạn muốn nhìn lại đỉnh tháp, mình cùng ngẩng lên nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Giữ nhiều khả năng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.6"
+                  },
+                  "feedback": "Bạn chọn giữ nhiều khả năng, và đó cũng là một cách hiểu bức tranh này."
+                },
+                {
+                  "id": "C",
+                  "label": "Chuyển sang khía cạnh khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2F_switch"
+                  },
+                  "feedback": "Bạn muốn đổi hướng, mình cùng nhìn bức tranh từ một khía cạnh khác nhé."
+                }
+              ],
+              "feedback": "Có những bức tranh cần nhiều lần nhìn mới lên tiếng.",
+              "id": "Q3A.2_F"
+            },
+            "Q3A.2F_switch": {
+              "text": "Mình có thể cùng nhìn bức tranh từ một hướng khác. Bạn muốn chuyển sang hướng nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chỗ đứng của người xem",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3B"
+                  },
+                  "feedback": "Bạn chọn nghĩ về vị trí của mình trước bức tranh."
+                },
+                {
+                  "id": "B",
+                  "label": "Tham vọng và giới hạn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3C"
+                  },
+                  "feedback": "Bạn chọn nghĩ về tham vọng của con người."
+                }
+              ],
+              "feedback": "Đổi hướng nhìn đôi khi làm cảm xúc tự hiện ra.",
+              "id": "Q3A.2F_switch"
+            },
+            "Q3A.4": {
+              "text": "Bức tranh kể một câu chuyện Kinh Thánh, nhưng vẽ như một công trường thời Bruegel. Theo bạn, ông muốn kể chuyện xưa hay nói về thời mình?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Kể chuyện xưa",
+                  "feedback": "Bạn thấy ông kể lại câu chuyện xưa."
+                },
+                {
+                  "id": "B",
+                  "label": "Nói về thời mình",
+                  "feedback": "Bạn thấy ông nói về thời của mình."
+                },
+                {
+                  "id": "C",
+                  "label": "Cả hai",
+                  "feedback": "Bạn thấy ông làm cả hai."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, câu hỏi này còn mở."
+                }
+              ],
+              "feedback": "Với người thời ấy, tháp Babel gợi cả Rome lẫn cuộc tranh cãi về ngôn ngữ trong tôn giáo.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.6"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bức tranh có ý nghĩa gì với thời Bruegel",
+                "context": [
+                  "C6"
+                ]
+              },
+              "id": "Q3A.4"
+            },
+            "Q3A.6": {
+              "text": "Mỗi người nhìn tranh đều mang theo trải nghiệm riêng. Nếu một người khác nhìn bức tranh này, bạn nghĩ họ có thấy giống bạn không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có lẽ giống",
+                  "feedback": "Bạn nghĩ ai cũng thấy choáng ngợp."
+                },
+                {
+                  "id": "B",
+                  "label": "Có lẽ khác",
+                  "feedback": "Bạn nghĩ một kỹ sư xây dựng sẽ thấy khác."
+                },
+                {
+                  "id": "C",
+                  "label": "Mỗi người sẽ để ý một góc khác",
+                  "feedback": "Bạn nghĩ người để ý nhà vua, người để ý con tàu, người để ý cần cẩu."
+                }
+              ],
+              "feedback": "Nghĩ đến cách người khác nhìn giúp mình thấy rõ hơn cách nhìn của chính mình.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.7"
+              },
+              "id": "Q3A.6"
+            },
+            "Q3A.7": {
+              "text": "Sau tất cả, bạn muốn giữ cách hiểu của mình hay thử nhìn bức tranh theo một hướng khác?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Giữ cách hiểu của mình",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn giữ cách hiểu của mình, và nó đã có những chi tiết trên tranh làm điểm tựa."
+                },
+                {
+                  "id": "B",
+                  "label": "Thử nhìn theo hướng khác",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Bạn muốn thử một hướng khác, mình cùng đặt bức tranh dưới một góc nhìn mới nhé."
+                }
+              ],
+              "feedback": "Giữ hay đổi cách hiểu đều là một lựa chọn có ý thức.",
+              "id": "Q3A.7"
+            }
+          }
+        },
+        "BRANCH_3B": {
+          "id": "BRANCH_3B",
+          "title": "Chỗ đứng của người xem",
+          "entry_question": "Q3B.1",
+          "questions": {
+            "Q3B.1": {
+              "text": "Bạn nhìn ngọn tháp từ trên cao, cao hơn cả nhà vua và người thợ, như một con chim. Bạn cảm thấy mình đang ở vị trí nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như người quan sát",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_A"
+                  },
+                  "feedback": "Bạn thấy mình như người quan sát mọi thứ."
+                },
+                {
+                  "id": "B",
+                  "label": "Như kiến trúc sư",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_B"
+                  },
+                  "feedback": "Bạn thấy mình như kiến trúc sư xem công trình."
+                },
+                {
+                  "id": "C",
+                  "label": "Như người phán xét",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_C"
+                  },
+                  "feedback": "Bạn thấy mình như người phán xét từ trên cao."
+                },
+                {
+                  "id": "D",
+                  "label": "Không cảm thấy gì đặc biệt",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_D"
+                  },
+                  "feedback": "Không cảm thấy gì đặc biệt cũng là một cách đứng trước tranh; bạn có thể nhìn nó như một người ngoài cuộc."
+                }
+              ],
+              "feedback": "Mỗi bức tranh đặt người xem vào một vị trí riêng.",
+              "id": "Q3B.1"
+            },
+            "Q3B.2_A": {
+              "text": "Từ trên cao, bạn thấy được điều mà người trong tranh không thấy. Đó là điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tháp đang sụp",
+                  "feedback": "Bạn thấy tháp đang sụp."
+                },
+                {
+                  "id": "B",
+                  "label": "Cả thế giới",
+                  "feedback": "Bạn thấy cả thế giới quanh tháp."
+                },
+                {
+                  "id": "C",
+                  "label": "Sự vô ích",
+                  "feedback": "Bạn thấy sự vô ích của công việc."
+                }
+              ],
+              "feedback": "Người xem biết nhiều hơn những người đang xây.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_A"
+            },
+            "Q3B.2_B": {
+              "text": "Nếu là kiến trúc sư, bạn sẽ sửa điều gì đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Làm móng cho xong",
+                  "feedback": "Bạn sẽ làm móng cho xong trước."
+                },
+                {
+                  "id": "B",
+                  "label": "Xây tầng cho ngang",
+                  "feedback": "Bạn sẽ xây các tầng cho ngang."
+                },
+                {
+                  "id": "C",
+                  "label": "Dừng lại",
+                  "feedback": "Bạn sẽ dừng công trình lại."
+                }
+              ],
+              "feedback": "Bruegel vẽ những lỗi xây dựng có thật.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi tháp có gì sai",
+                "context": [
+                  "C5"
+                ]
+              },
+              "id": "Q3B.2_B"
+            },
+            "Q3B.2_C": {
+              "text": "Nhìn từ trên cao như Chúa nhìn xuống, bạn sẽ phán xét những người xây tháp thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nghiêm khắc",
+                  "feedback": "Bạn sẽ nghiêm khắc."
+                },
+                {
+                  "id": "B",
+                  "label": "Thông cảm",
+                  "feedback": "Bạn sẽ thông cảm."
+                },
+                {
+                  "id": "C",
+                  "label": "Để họ tự nhận ra",
+                  "feedback": "Bạn sẽ để họ tự nhận ra."
+                }
+              ],
+              "feedback": "Câu chuyện Kinh Thánh kể Chúa phạt họ bằng cách làm rối loạn tiếng nói.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi câu chuyện tháp Babel",
+                "context": [
+                  "C2"
+                ]
+              },
+              "id": "Q3B.2_C"
+            },
+            "Q3B.2_D": {
+              "text": "Mình thử tưởng tượng một người thợ nhỏ xíu trên giàn giáo ngẩng lên nói với bạn một câu. Bạn nghĩ đó sẽ là câu gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Gió to quá",
+                  "feedback": "Bạn nghe anh than gió to."
+                },
+                {
+                  "id": "B",
+                  "label": "Xuống giúp một tay",
+                  "feedback": "Bạn nghe anh rủ xuống giúp."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không đoán được",
+                  "feedback": "Một người nhỏ như vậy thì khó nghe, có lẽ anh để bạn tự đoán."
+                }
+              ],
+              "feedback": "Cho một nhân vật nhỏ cất lời là cách bước vào câu chuyện từ góc khác.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_D"
+            },
+            "Q3B.5": {
+              "text": "Bức tranh được vẽ cho một chủ ngân hàng giàu có ở Antwerp, người sưu tầm 16 bức của Bruegel. Bạn nghĩ ông ấy treo tranh để ngắm hay để tự nhắc mình?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Để ngắm",
+                  "feedback": "Bạn nghĩ để ngắm."
+                },
+                {
+                  "id": "B",
+                  "label": "Để tự nhắc",
+                  "feedback": "Bạn nghĩ để tự nhắc mình đừng kiêu ngạo."
+                },
+                {
+                  "id": "C",
+                  "label": "Để khoe",
+                  "feedback": "Bạn nghĩ để khoe với khách."
+                }
+              ],
+              "feedback": "Người giàu treo một bức tranh về tham vọng bị phạt là điều thú vị.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3E"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi ai đặt vẽ",
+                "context": [
+                  "C10"
+                ]
+              },
+              "id": "Q3B.5"
+            }
+          }
+        },
+        "BRANCH_3C": {
+          "id": "BRANCH_3C",
+          "title": "Tham vọng và giới hạn",
+          "entry_question": "Q3C.1",
+          "questions": {
+            "Q3C.1": {
+              "text": "Con người muốn xây tháp chạm trời, và ngọn tháp tự sụp khi còn xây. Bạn thấy tham vọng và giới hạn gặp nhau ở đây thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tham vọng là đáng quý",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_A"
+                  },
+                  "feedback": "Bạn thấy tham vọng là đáng quý dù thất bại."
+                },
+                {
+                  "id": "B",
+                  "label": "Kiêu ngạo sẽ sụp",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_B"
+                  },
+                  "feedback": "Bạn thấy kiêu ngạo nào rồi cũng sụp."
+                },
+                {
+                  "id": "C",
+                  "label": "Vấn đề là không hiểu nhau",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_C"
+                  },
+                  "feedback": "Bạn thấy vấn đề là người ta không hiểu nhau."
+                }
+              ],
+              "feedback": "Câu chuyện tháp Babel được hiểu là ví dụ về kiêu ngạo bị trừng phạt.",
+              "context_trigger": {
+                "condition": "Người dùng hỏi bức tranh muốn nói gì",
+                "context": [
+                  "C7"
+                ]
+              },
+              "id": "Q3C.1"
+            },
+            "Q3C.2_A": {
+              "text": "Nhớ lại một lần bạn đặt mục tiêu quá lớn. Bạn thấy cảm giác ấy có giống những người xây tháp không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, rất giống",
+                  "feedback": "Bạn nhận ra mình cũng từng muốn chạm trời."
+                },
+                {
+                  "id": "B",
+                  "label": "Không, khác lắm",
+                  "feedback": "Bạn thấy cảm giác của mình khác."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa nghĩ tới",
+                  "feedback": "Chưa nghĩ tới cũng không sao, giờ nghĩ lại, bức tranh có thể gần với bạn hơn một chút."
+                }
+              ],
+              "feedback": "Liên hệ bản thân làm một bức tranh hơn bốn trăm năm trở nên gần gũi.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "id": "Q3C.2_A"
+            },
+            "Q3C.2_B": {
+              "text": "Ngày nay con người vẫn xây những tòa nhà chọc trời. Bạn thấy chúng có giống tháp Babel không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Giống",
+                  "feedback": "Bạn thấy giống."
+                },
+                {
+                  "id": "B",
+                  "label": "Khác vì vững hơn",
+                  "feedback": "Bạn thấy khác vì chúng vững hơn."
+                },
+                {
+                  "id": "C",
+                  "label": "Giống ở tham vọng",
+                  "feedback": "Bạn thấy giống ở tham vọng, khác ở kết quả."
+                }
+              ],
+              "feedback": "Câu hỏi về giới hạn của tham vọng vẫn còn nguyên.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.3"
+              },
+              "id": "Q3C.2_B"
+            },
+            "Q3C.2_C": {
+              "text": "Trong câu chuyện, người ta không xây tiếp được vì không còn hiểu tiếng nhau. Bạn thấy điều đó có đúng với đời sống không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất đúng",
+                  "feedback": "Bạn thấy rất đúng: không hiểu nhau thì không làm được gì lớn."
+                },
+                {
+                  "id": "B",
+                  "label": "Không hẳn",
+                  "feedback": "Bạn thấy không hẳn."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, câu hỏi này rất lớn."
+                }
+              ],
+              "feedback": "Thời Bruegel, chuyện ngôn ngữ trong tôn giáo đang gây tranh cãi lớn.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về ngôn ngữ và tôn giáo thời Bruegel",
+                "context": [
+                  "C6"
+                ]
+              },
+              "id": "Q3C.2_C"
+            },
+            "Q3C.3": {
+              "text": "Bạn thử nhìn lại bức tranh như câu chuyện về tham vọng và giới hạn. Chi tiết nào khiến bạn nghĩ nhiều nhất?",
+              "input_type": "free_text",
+              "feedback": "Mình ghi lại suy nghĩ của bạn, nó là cách đọc bức tranh của riêng bạn.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "id": "Q3C.3"
+            },
+            "Q3C.6": {
+              "text": "Bạn đã đọc bức tranh như câu chuyện về tham vọng và giới hạn. Khi nghĩ về điều ấy, cảm nhận của bạn có thay đổi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bức tranh trở nên rõ nghĩa hơn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Bạn thấy khi nghĩ như vậy, bức tranh có thêm một lớp nghĩa."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình thấy nó gần hơn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Bạn thấy bức tranh gần với thời mình hơn."
+                },
+                {
+                  "id": "C",
+                  "label": "Cảm nhận vẫn như cũ",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Cảm nhận ban đầu của bạn đứng vững sau khi nhìn kỹ, và giờ nó có thêm chi tiết làm điểm tựa."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình muốn nhìn lại nhà vua",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Bạn muốn nhìn lại nhà vua, mình cùng quay về góc trái nhé."
+                }
+              ],
+              "feedback": "Một lớp nghĩa mới thường làm bức tranh đầy đặn hơn.",
+              "id": "Q3C.6"
+            }
+          }
+        },
+        "BRANCH_3D": {
+          "id": "BRANCH_3D",
+          "title": "Kiến thức hội họa và bối cảnh lịch sử",
+          "entry_question": "Q3D.1",
+          "questions": {
+            "Q3D.1": {
+              "text": "Bên cạnh những gì mắt thấy, bức tranh nào cũng có câu chuyện riêng phía sau. Bạn muốn tìm hiểu điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ai vẽ, cho ai?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_A"
+                  },
+                  "context": [
+                    "C1",
+                    "C10"
+                  ]
+                },
+                {
+                  "id": "B",
+                  "label": "Câu chuyện tháp Babel?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_B"
+                  },
+                  "context": [
+                    "C2"
+                  ]
+                },
+                {
+                  "id": "C",
+                  "label": "Nhà vua là ai?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_C"
+                  },
+                  "context": [
+                    "C3"
+                  ]
+                },
+                {
+                  "id": "D",
+                  "label": "Vì sao giống Colosseum?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_D"
+                  },
+                  "context": [
+                    "C4",
+                    "C6"
+                  ]
+                },
+                {
+                  "id": "E",
+                  "label": "Tháp có vững không?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_E"
+                  },
+                  "context": [
+                    "C5",
+                    "C8"
+                  ]
+                },
+                {
+                  "id": "F",
+                  "label": "Bức tranh muốn nói gì?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_F"
+                  },
+                  "context": [
+                    "C7"
+                  ]
+                },
+                {
+                  "id": "G",
+                  "label": "Phong cảnh và tảng đá?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_G"
+                  },
+                  "context": [
+                    "C9"
+                  ]
+                },
+                {
+                  "id": "H",
+                  "label": "Mình muốn tìm hiểu một vấn đề khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.F"
+                  },
+                  "feedback": "Bạn cứ hỏi điều mình tò mò về bức tranh, mình sẽ tìm câu chuyện phù hợp để cùng xem nhé."
+                }
+              ],
+              "max_options_exception": true,
+              "feedback": "Mình kể thêm từng phần nhé, bạn chọn điều bạn tò mò nhất.",
+              "id": "Q3D.1"
+            },
+            "Q3D.2_A": {
+              "text": "Tranh vẽ năm 1563 cho chủ ngân hàng Jonghelinck ở Antwerp, rồi thuộc hoàng đế Rudolf II. Biết vậy, bạn nhìn bức tranh khác đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, thấy nó quý hơn",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy bức tranh quý hơn."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, thấy nó như lời nhắc người giàu",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy bức tranh như lời nhắc người giàu."
+                },
+                {
+                  "id": "C",
+                  "label": "Không khác lắm",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy bức tranh vẫn đứng vững một mình."
+                }
+              ],
+              "feedback": "Biết người sở hữu giúp mình đoán ý bức tranh.",
+              "id": "Q3D.2_A"
+            },
+            "Q3D.2_B": {
+              "text": "Loài người cùng một thứ tiếng muốn xây tháp chạm trời; Chúa làm rối loạn tiếng nói của họ. Bạn có muốn nhìn lại đỉnh tháp không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2B"
+                  },
+                  "feedback": "Bạn muốn nhìn lại, mình cùng ngẩng lên đỉnh tháp nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Bạn muốn tìm hiểu điều khác: mình cùng xem thêm những câu chuyện phía sau bức tranh nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn muốn sang phần nhìn lại: mình cùng đi lại cả hành trình vừa qua nhé."
+                }
+              ],
+              "feedback": "Biết câu chuyện giúp mình nhìn lại tranh với con mắt mới.",
+              "id": "Q3D.2_B"
+            },
+            "Q3D.2_C": {
+              "text": "Nhà vua có lẽ là Nimrod, người được cho là đã ra lệnh xây tháp; thợ đá quỳ rạp trước ông. Bạn có muốn nhìn lại góc ấy không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Bạn muốn nhìn lại, mình cùng quay về góc trái nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Bạn muốn tìm hiểu điều khác: mình cùng xem thêm những câu chuyện phía sau bức tranh nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn muốn sang phần nhìn lại: mình cùng đi lại cả hành trình vừa qua nhé."
+                }
+              ],
+              "feedback": "Một nhân vật nhỏ ở góc tranh có thể là người đứng sau tất cả.",
+              "id": "Q3D.2_C"
+            },
+            "Q3D.2_D": {
+              "text": "Tháp dựng theo dáng Colosseum; Rome 'vĩnh cửu' mà đổ nát là biểu tượng của sự phù du. Bạn thấy so sánh ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Sâu sắc",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy sâu sắc."
+                },
+                {
+                  "id": "B",
+                  "label": "Bất ngờ",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy bất ngờ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Chưa chắc cũng không sao, đây là một cách đọc của thời ấy."
+                }
+              ],
+              "feedback": "Một ngọn tháp có thể gợi cả hai thành phố.",
+              "id": "Q3D.2_D"
+            },
+            "Q3D.2_E": {
+              "text": "Tầng tháp xoắn ốc, vòm vuông góc với nền nghiêng, móng chưa xong đã xây tầng trên; cần cẩu bánh xe vẽ rất chính xác. Bạn có muốn nhìn lại cách tháp được xây không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2E"
+                  },
+                  "feedback": "Bạn muốn nhìn lại, mình cùng lùi ra nhìn cả ngọn tháp nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Bạn muốn tìm hiểu điều khác: mình cùng xem thêm những câu chuyện phía sau bức tranh nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn muốn sang phần nhìn lại: mình cùng đi lại cả hành trình vừa qua nhé."
+                }
+              ],
+              "feedback": "Họa sĩ vẽ cả lỗi xây dựng lẫn kỹ thuật đúng.",
+              "id": "Q3D.2_E"
+            },
+            "Q3D.2_F": {
+              "text": "Hai bài học: kiêu ngạo bị phạt, và nhiều nỗ lực của con người là vô ích. Bạn thấy bài học nào rõ hơn trong tranh?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Kiêu ngạo bị phạt",
+                  "feedback": "Bạn thấy bài học kiêu ngạo rõ hơn."
+                },
+                {
+                  "id": "B",
+                  "label": "Nỗ lực vô ích",
+                  "feedback": "Bạn thấy bài học nỗ lực vô ích rõ hơn."
+                },
+                {
+                  "id": "C",
+                  "label": "Cả hai",
+                  "feedback": "Bạn thấy cả hai rõ như nhau."
+                }
+              ],
+              "feedback": "Bức tranh có thể dạy nhiều bài học cùng lúc.",
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "id": "Q3D.2_F"
+            },
+            "Q3D.2_G": {
+              "text": "Ngọn tháp xây quanh một ngọn núi nhỏ, đá núi còn lộ ra; bức tranh là một 'phong cảnh thế giới' nhìn từ trên cao. Theo bạn, điều gì đáng nhớ nhất?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tảng đá lộ ra",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy tảng đá lộ ra đáng nhớ nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Góc nhìn từ trên cao",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy góc nhìn từ trên cao đáng nhớ nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Thế giới quanh tháp",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy thế giới quanh tháp đáng nhớ nhất."
+                }
+              ],
+              "feedback": "Phong cảnh làm ngọn tháp thành trung tâm của cả thế giới.",
+              "id": "Q3D.2_G"
+            },
+            "Q3D.F": {
+              "text": "Mình cùng bạn tìm hiểu thêm nhé. Bạn muốn biết điều gì về bức tranh? Hãy nhập câu hỏi của bạn.",
+              "input_type": "free_text",
+              "feedback": "Mình sẽ trả lời dựa trên những gì đã biết về bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3D.1"
+              },
+              "id": "Q3D.F"
+            }
+          }
+        },
+        "BRANCH_3E": {
+          "id": "BRANCH_3E",
+          "title": "Tìm hiểu, cân nhắc góc nhìn khác",
+          "entry_question": "Q3E.1",
+          "questions": {
+            "Q3E.1": {
+              "text": "Bạn đã có một cách hiểu của riêng mình về bức tranh. Bạn có muốn thử nhìn nó theo một hướng khác không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Bạn muốn thử hướng mới: mình cùng chọn một nhân vật khác để nhìn lại nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn giữ cách hiểu hiện tại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn giữ cách hiểu hiện tại, và nó đã có những chi tiết trên tranh làm điểm tựa."
+                },
+                {
+                  "id": "C",
+                  "label": "Kiểm tra xem cách hiểu của mình có cơ sở không",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_C"
+                  },
+                  "feedback": "Bạn muốn kiểm tra cách hiểu của mình, mình cùng xem nó dựa vào những chi tiết nào nhé."
+                }
+              ],
+              "feedback": "Thử một góc nhìn khác không có nghĩa là bỏ cách nhìn của mình.",
+              "id": "Q3E.1"
+            },
+            "Q3E.2_A": {
+              "text": "Đổi góc nhìn đôi khi chỉ cần bắt đầu từ một người khác. Bạn muốn thử nhìn lại bức tranh qua mắt ai?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Qua mắt nhà vua",
+                  "feedback": "Bạn nhìn từ nhà vua: công trình vĩ đại mang tên mình."
+                },
+                {
+                  "id": "B",
+                  "label": "Qua mắt thợ đá",
+                  "feedback": "Bạn nhìn từ người thợ quỳ: thêm một ngày đẽo đá."
+                },
+                {
+                  "id": "C",
+                  "label": "Qua mắt thủy thủ",
+                  "feedback": "Bạn nhìn từ con tàu: một ngọn tháp lạ giữa bến cảng."
+                },
+                {
+                  "id": "D",
+                  "label": "Qua mắt người dân",
+                  "feedback": "Bạn nhìn từ một mái nhà trong thành phố: cái bóng khổng lồ mỗi sáng."
+                }
+              ],
+              "feedback": "Đổi người kể thường đổi cả câu chuyện.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_A"
+              },
+              "id": "Q3E.2_A"
+            },
+            "Q3E.3_A": {
+              "text": "Bạn vừa thử nhìn bức tranh qua mắt một người khác. Khi nhìn như vậy, cảm nhận của bạn có thay đổi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, khác hẳn",
+                  "feedback": "Bạn thấy một người kể khác đã cho mình một câu chuyện khác, dù các chi tiết vẫn y nguyên."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, một chút",
+                  "feedback": "Một chút thay đổi cũng là dấu hiệu bạn đã thật sự nhìn lại từ một chỗ đứng mới."
+                },
+                {
+                  "id": "C",
+                  "label": "Không thay đổi",
+                  "feedback": "Cách hiểu của bạn đứng vững dù nhìn từ hướng khác, và điều đó cho thấy nó có nền khá chắc."
+                }
+              ],
+              "feedback": "Thử một góc nhìn mới luôn để lại một điều gì đó.",
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "id": "Q3E.3_A"
+            },
+            "Q3E.2_C": {
+              "text": "Một cách hiểu thường được dựng lên từ nhiều nguồn. Bạn nghĩ nhận định của mình dựa nhiều nhất vào đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Những gì mình thấy trong tranh",
+                  "feedback": "Bạn dựa vào những gì thấy trong tranh, đó là điểm tựa rõ nhất cho bất kỳ cách hiểu nào."
+                },
+                {
+                  "id": "B",
+                  "label": "Cảm xúc của riêng mình",
+                  "feedback": "Bạn dựa vào cảm xúc riêng: cảm giác trước ngọn tháp ấy cũng là một nguồn hiểu rất thật."
+                },
+                {
+                  "id": "C",
+                  "label": "Thông tin mình đã đọc",
+                  "feedback": "Bạn dựa vào những gì đã đọc, và thông tin ấy giúp bạn nhìn rõ hơn những gì vốn có trên tranh."
+                },
+                {
+                  "id": "D",
+                  "label": "Kết hợp tất cả",
+                  "feedback": "Bạn kết hợp tất cả, và mắt, cảm xúc, thông tin đỡ nhau thành một cách hiểu khá vững."
+                }
+              ],
+              "feedback": "Biết mình hiểu dựa vào đâu giúp mình tự tin hơn với cách hiểu ấy.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_C"
+              },
+              "id": "Q3E.2_C"
+            },
+            "Q3E.3_C": {
+              "text": "Mình thử đặt cách hiểu của bạn trước một câu hỏi nhỏ nhé. Có chi tiết nào trong tranh có thể khiến bạn nghĩ khác đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Bạn thấy có một chi tiết có thể đổi cách hiểu, mình cùng thử nhìn từ chi tiết ấy nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Không",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Cách hiểu của bạn đã đi qua được câu hỏi này, vì chưa có chi tiết nào trong tranh nói ngược lại nó."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn tìm hiểu thêm thông tin về bức tranh",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  },
+                  "feedback": "Bạn muốn biết thêm: mình cùng xem những câu chuyện phía sau bức tranh nhé."
+                }
+              ],
+              "feedback": "Tự đặt câu hỏi cho cách hiểu của mình là một cách nhìn tranh rất tỉnh táo.",
+              "id": "Q3E.3_C"
+            }
+          }
+        }
+      }
+    },
+    "STAGE_4": {
+      "id": "STAGE_4",
+      "name": "REFLECTION & REVISIT",
+      "entry_question": "Q4.1",
+      "questions": {
+        "Q4.1": {
+          "id": "Q4.1",
+          "text": "Chúng mình đã cùng đi một chặng khá dài với bức tranh này. Sau khi quan sát và khám phá, ấn tượng đầu tiên của bạn có thay đổi không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, thay đổi đáng kể",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_A"
+              },
+              "feedback": "Một thay đổi đáng kể cho thấy việc nhìn chậm đã mở ra điều mới cho bạn."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng chỉ một phần",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_B"
+              },
+              "feedback": "Một phần thay đổi, phần còn lại vẫn giữ, đó là cách cảm nhận thường lớn lên."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn giữ nguyên",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_C"
+              },
+              "feedback": "Ấn tượng ban đầu của bạn đứng vững sau cả hành trình, giờ nó còn có thêm những chi tiết làm điểm tựa."
+            },
+            {
+              "id": "D",
+              "label": "Mình có thêm nhiều cảm nhận mới",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_D"
+              },
+              "feedback": "Thêm nhiều cảm nhận mới nghĩa là bức tranh với bạn giờ đã có nhiều lớp hơn."
+            },
+            {
+              "id": "E",
+              "label": "Mình vẫn chưa có kết luận",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_E"
+              },
+              "feedback": "Chưa có kết luận là một trạng thái rất trung thực trước một bức tranh nhiều nghĩa như thế này."
+            }
+          ],
+          "feedback": "Nhìn lại ấn tượng ban đầu sau cả hành trình là cách thấy rõ mình đã đi được bao xa."
+        },
+        "Q4.2_A": {
+          "id": "Q4.2_A",
+          "text": "Một cách nhìn thay đổi thường bắt đầu từ một khoảnh khắc nào đó trong lúc khám phá. Điều gì đã khiến bạn thay đổi cách nhìn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Một chi tiết trước đây chưa chú ý",
+              "feedback": "Một chi tiết trước đây bỏ qua có thể thay đổi cả bức tranh, và bạn vừa tự trải nghiệm điều đó."
+            },
+            {
+              "id": "B",
+              "label": "Mối liên hệ giữa nhiều chi tiết",
+              "feedback": "Nhận ra mối liên hệ giữa các chi tiết là bước khó nhất của việc đọc tranh."
+            },
+            {
+              "id": "C",
+              "label": "Một cách diễn giải mới",
+              "feedback": "Một cách diễn giải mới cho thấy bạn đã cho phép mình nhìn theo hướng khác."
+            },
+            {
+              "id": "D",
+              "label": "Kiến thức lịch sử",
+              "feedback": "Kiến thức lịch sử đã giúp bạn nhìn bức tranh bằng một con mắt khác."
+            },
+            {
+              "id": "E",
+              "label": "Một câu hỏi khiến mình suy nghĩ lại",
+              "feedback": "Một câu hỏi khiến ta nghĩ lại là món quà của việc trò chuyện."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_A"
+          },
+          "feedback": "Khoảnh khắc thay đổi cách nhìn thường là phần đáng nhớ nhất của hành trình."
+        },
+        "Q4.3_A": {
+          "id": "Q4.3_A",
+          "text": "Mình muốn lưu lại cảm nhận của bạn lúc này. Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input, xác nhận người dùng đã tìm hiểu.",
+          "feedback": "Câu mô tả này là dấu ấn riêng của bạn về bức tranh, mình đã ghi lại."
+        },
+        "Q4.2_B": {
+          "id": "Q4.2_B",
+          "text": "Bạn thử nhìn lại hành trình vừa rồi nhé. Điều gì đã thay đổi trong cách bạn hiểu bức tranh?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình nhận ra nhiều chi tiết hơn",
+              "feedback": "Nhìn ra nhiều chi tiết hơn là kết quả trực tiếp của việc nhìn chậm."
+            },
+            {
+              "id": "B",
+              "label": "Mình có thêm cách giải thích",
+              "feedback": "Có thêm cách giải thích nghĩa là bức tranh với bạn giờ rộng hơn."
+            },
+            {
+              "id": "C",
+              "label": "Mình hiểu rõ hơn cảm nhận ban đầu",
+              "feedback": "Hiểu rõ hơn cảm nhận ban đầu là bạn đã tìm ra lý do cho trực giác của mình."
+            },
+            {
+              "id": "D",
+              "label": "Mình chỉ thay đổi một phần nhỏ",
+              "feedback": "Thay đổi nhỏ cũng là thay đổi, và thường bền hơn."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_B"
+          },
+          "feedback": "Những thay đổi nhỏ trong cách hiểu thường là những thay đổi bền nhất."
+        },
+        "Q4.3_B": {
+          "id": "Q4.3_B",
+          "text": "Trong những gì đã cùng nhìn, có thể có một chi tiết cứ ở lại trong đầu bạn. Chi tiết nào khiến bạn suy nghĩ nhiều nhất?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Nhà vua",
+              "feedback": "Bạn đã nhìn nhà vua áo choàng trắng và những người thợ đá quỳ rạp trước ông."
+            },
+            {
+              "id": "B",
+              "label": "Đỉnh tháp",
+              "feedback": "Bạn đã để ý đỉnh tháp gạch đỏ còn trơ khung, đám mây trôi ngang lưng tháp."
+            },
+            {
+              "id": "C",
+              "label": "Bến cảng",
+              "feedback": "Bạn nhớ bến cảng với thuyền buồm lớn và bè gỗ chở vật liệu."
+            },
+            {
+              "id": "D",
+              "label": "Thành phố",
+              "feedback": "Bạn đã nhìn thành phố mái đỏ trải dài tới chân trời dưới chân tháp."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục, màu sắc và ánh sáng",
+              "feedback": "Bạn nhớ những tầng tháp xoắn ốc không nằm ngang và chiếc cần cẩu bánh xe."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_B"
+          },
+          "store_as": "selected_detail",
+          "feedback": "Chi tiết ở lại trong đầu bạn là chi tiết đã nói chuyện với bạn nhiều nhất."
+        },
+        "Q4.4_B": {
+          "id": "Q4.4_B",
+          "text": "Nếu chi tiết ấy vẫn khiến bạn tò mò, mình có thể cùng quay lại. Bạn muốn tiếp tục khám phá chi tiết ấy không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "revisit_branch_of_selected_detail"
+              },
+              "feedback": "Mình cùng quay lại chi tiết ấy nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ],
+          "feedback": "Chi tiết khiến bạn tò mò lâu nhất thường là chi tiết đáng quay lại nhất."
+        },
+        "Q4.2_C": {
+          "id": "Q4.2_C",
+          "text": "Cảm nhận ban đầu thường đến rất nhanh, trước cả khi mình kịp giải thích. Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, mình hiểu rõ hơn",
+              "feedback": "Bạn đã tìm được điểm tựa cho trực giác của mình."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng nhận ra những yếu tố khác",
+              "feedback": "Nhìn kỹ hơn giúp bạn thấy cả những yếu tố khác góp vào cảm nhận ấy."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn chỉ là trực giác",
+              "feedback": "Trực giác cũng là một cách hiểu, và nó có giá trị riêng."
+            },
+            {
+              "id": "D",
+              "label": "Mình vẫn chưa chắc",
+              "feedback": "Chưa chắc là một trạng thái rất thật sau một hành trình dài."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_C"
+          },
+          "feedback": "Đi tìm lý do cho trực giác là một cách hiểu chính mình."
+        },
+        "Q4.3_C": {
+          "id": "Q4.3_C",
+          "text": "Mình cùng nghĩ về cảm nhận nói chung một chút nhé. Bạn có nghĩ một cảm nhận cá nhân cần phải có lời giải thích rõ ràng thì mới có giá trị không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "feedback": "Với bạn, lời giải thích giúp cảm nhận trở nên vững vàng hơn."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "feedback": "Với bạn, cảm nhận tự nó đã có giá trị, không cần chứng minh."
+            },
+            {
+              "id": "C",
+              "label": "Tùy trường hợp",
+              "feedback": "Tùy trường hợp: có cảm nhận cần được giải thích để chia sẻ, có cảm nhận chỉ cần được giữ lại cho riêng mình."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_C"
+          },
+          "feedback": "Câu hỏi này không có đáp án đúng, chỉ có cách nghĩ của riêng bạn."
+        },
+        "Q4.4_C": {
+          "id": "Q4.4_C",
+          "text": "Đôi khi một góc nhìn mới giúp mình thấy cả bức tranh theo cách khác hẳn. Bạn có muốn thử nhìn bức tranh từ một góc nhìn hoàn toàn khác không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "open_unexplored_branch_list"
+              },
+              "feedback": "Mình cùng chọn một góc nhìn mới nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ]
+        },
+        "Q4.2_D": {
+          "id": "Q4.2_D",
+          "text": "Bạn đang có khá nhiều cảm nhận mới về bức tranh. Những cảm nhận mới ấy có mâu thuẫn với nhau không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, nhưng mình thấy thú vị",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận mâu thuẫn mà vẫn thú vị cho thấy bức tranh này có nhiều lớp với bạn."
+            },
+            {
+              "id": "B",
+              "label": "Không, chúng bổ sung cho nhau",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận bổ sung cho nhau tạo nên một bức tranh trọn vẹn hơn trong đầu bạn."
+            },
+            {
+              "id": "C",
+              "label": "Có, mình chưa biết kết nối chúng thế nào",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "ai_note": "Những cảm nhận không cần phải là một tổng thể hoàn chỉnh vì có rất nhiều góc nhìn khác nhau mà bạn có thể đồng cảm.",
+              "feedback": "Chưa biết kết nối cũng không sao, có khi để chúng cùng tồn tại là đủ."
+            }
+          ],
+          "feedback": "Nhiều cảm nhận mới là dấu hiệu bạn đã thật sự nhìn kỹ."
+        },
+        "Q4.3_D": {
+          "id": "Q4.3_D",
+          "text": "Có thể vẫn còn một cách hiểu đang khiến bạn tò mò. Có cách diễn giải nào bạn muốn tiếp tục khám phá không?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input",
+          "feedback": "Mình ghi lại cách diễn giải ấy để bạn có thể quay lại sau."
+        },
+        "Q4.2_E": {
+          "id": "Q4.2_E",
+          "text": "Chưa vội kết luận cũng là một cách nhìn tranh rất riêng. Điều gì khiến bạn chưa muốn đưa ra kết luận?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình chưa quan sát đủ",
+              "feedback": "Muốn quan sát thêm là dấu hiệu bạn vẫn còn tò mò với bức tranh."
+            },
+            {
+              "id": "B",
+              "label": "Có nhiều cách hiểu khác nhau",
+              "feedback": "Nhận ra có nhiều cách hiểu khác nhau là một trong những điều quan trọng nhất khi xem tranh."
+            },
+            {
+              "id": "C",
+              "label": "Mình không nghĩ cần có kết luận",
+              "feedback": "Với bạn, bức tranh không cần một kết luận, một quan điểm rất tự do."
+            },
+            {
+              "id": "D",
+              "label": "Một lý do khác",
+              "feedback": "Lý do riêng của bạn là điều đáng tôn trọng."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_E"
+          },
+          "feedback": "Không vội kết luận cũng là một cách xem tranh."
+        },
+        "Q4.3_E": {
+          "id": "Q4.3_E",
+          "text": "Bức tranh vẫn ở đây, và mình có thể quay lại bất cứ phần nào. Bạn muốn quay lại khám phá phần nào?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Nhà vua",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Mình cùng quay lại nhà vua nhé."
+            },
+            {
+              "id": "B",
+              "label": "Đỉnh tháp",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Mình cùng quay lại đỉnh tháp nhé."
+            },
+            {
+              "id": "C",
+              "label": "Bến cảng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Mình cùng quay lại bến cảng nhé."
+            },
+            {
+              "id": "D",
+              "label": "Thành phố",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Mình cùng quay lại thành phố nhé."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục, màu sắc và ánh sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Mình cùng quay lại bố cục, màu sắc và ánh sáng nhé."
+            },
+            {
+              "id": "F",
+              "label": "Một chủ đề lịch sử",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_3D"
+              },
+              "feedback": "Mình cùng tìm hiểu câu chuyện phía sau bức tranh nhé."
+            }
+          ],
+          "max_options_exception": true,
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "feedback": "Quay lại một phần đã xem với con mắt mới thường cho thấy điều lần đầu bỏ qua."
+        },
+        "Q4.5": {
+          "id": "Q4.5",
+          "text": "Trước khi kết thúc, mình có một câu hỏi cuối. Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "end",
+            "id": "AUTO_ASSESSMENT"
+          },
+          "purpose": "Free input",
+          "feedback": "Cảm ơn bạn, lời nhắn này là điều quý nhất bạn để lại sau hành trình."
+        }
+      },
+      "revisit_rule": "Sau khi người dùng hoàn thành nhánh được quay lại (revisit), đưa họ về STAGE_4 (Q4.5 nếu đã trả lời Q4.1)."
+    }
+  },
+  "end_nodes": {
+    "AUTO_ASSESSMENT": {
+      "id": "AUTO_ASSESSMENT",
+      "trigger": "Khi người dùng hoàn thành Q4.5 hoặc kết thúc bất kỳ lúc nào.",
+      "status": "draft",
+      "added_by_converter": true,
+      "description": "Kịch bản gốc chỉ ghi 'đánh giá tự động'. Đề xuất: AI tóm tắt hành trình khám phá dựa trên state, KHÔNG kết luận thay người dùng.",
+      "output_fields": [
+        "initial_impression: ấn tượng ban đầu (Q1)",
+        "explored_details: các chi tiết đã khám phá (selected_details)",
+        "interpretations: các cách diễn giải người dùng đã đưa ra",
+        "impression_change: thay đổi so với ấn tượng đầu (Q4.1)",
+        "contexts_viewed: các context đã xem (C1-C8)",
+        "closing_note: lời kết ngắn, mở, mời người dùng quay lại khám phá thêm"
+      ]
+    }
+  }
+}

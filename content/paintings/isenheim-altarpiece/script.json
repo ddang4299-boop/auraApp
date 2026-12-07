@@ -1,0 +1,4269 @@
+{
+  "meta": {
+    "app_name": "AURA",
+    "target_artwork": "Bàn thờ Isenheim",
+    "artist": "Matthias Grünewald",
+    "language": "vi",
+    "version": "1.0",
+    "purpose": "Kịch bản hội thoại để chat AI dẫn dắt người dùng khám phá tác phẩm: cung cấp thông tin đúng lúc và đặt câu hỏi gợi mở, không kết luận thay người dùng.",
+    "entry_point": {
+      "type": "question",
+      "id": "Q1"
+    },
+    "conventions": {
+      "next": "Mọi điều hướng đều có dạng {type, id}. type: question | branch | stage | end | dynamic (dynamic dùng key 'rule', xem navigation_schema.dynamic_rules).",
+      "default_next": "Điểm đến mặc định của câu hỏi nếu option được chọn không có 'next' riêng.",
+      "conditional_next": "Điều kiện bổ sung (ví dụ người dùng nhắc đến lịch sử) ưu tiên hơn default_next.",
+      "alternative_next": "Đường rẽ AI có thể đề nghị nhưng không ép (người dùng quyết định).",
+      "added_by_converter": "true = câu hỏi/nội dung kịch bản gốc còn thiếu, đã được bổ sung khi chuyển sang JSON. Cần team rà soát lại.",
+      "input_type": "choice_with_free_input: hiển thị options + cho nhập tự do. free_text: chỉ nhập tự do.",
+      "context": "Danh sách mã context (C1-C8) cần hiển thị TRƯỚC câu hỏi kế tiếp."
+    },
+    "opening_question": "Chào bạn, mình là AURA. Hôm nay mình cùng nhau nhìn chậm bức Bàn thờ Isenheim của Matthias Grünewald nhé. Trước khi bắt đầu, bạn mong muốn tìm hiểu gì về bức tranh này?",
+    "starter_prompts": [
+      "Mình muốn tự cảm nhận bức tranh trước",
+      "Vì sao Chúa đầy vết thương?",
+      "Vì sao Thánh Gioan Tẩy Giả có mặt?",
+      "Bàn thờ mở ra thì thấy gì?"
+    ],
+    "artwork": {
+      "app_painting_id": "isenheim-altarpiece",
+      "title_vi": "Bàn thờ Isenheim",
+      "title_original": "Isenheimer Altar",
+      "artist_dates": "khoảng 1470–1528",
+      "aliases": [
+        "Isenheim Altarpiece",
+        "Isenheimer Altar",
+        "Retable d'Issenheim",
+        "Bàn thờ Isenheim",
+        "Bàn thờ Issenheim",
+        "Grünewald đóng đinh"
+      ],
+      "artist": "Matthias Grünewald",
+      "date": "1512–1516",
+      "medium": "Sơn dầu trên gỗ",
+      "dimensions_cm": "269 × 307 (tấm Đóng đinh)",
+      "inventory": "",
+      "museum": "Bảo tàng Unterlinden, Colmar",
+      "source_url": "https://en.wikipedia.org/wiki/Isenheim_Altarpiece",
+      "image": {
+        "file": "content/paintings/isenheim-altarpiece/image.jpg",
+        "width_px": 1400,
+        "height_px": 1096,
+        "aspect": 1.2774,
+        "sha1": "7e311615138ac58ee21c06f426dabfd69d575dcf"
+      },
+      "recognition": {
+        "method": "SIFT: điểm đặc trưng của ảnh gốc tính sẵn trong aura/scan_refs.npz (chạy lại `python -m aura.vision` mỗi khi đổi ảnh)",
+        "scan_ref_id": "isenheim-altarpiece",
+        "dominant_colors": [
+          {
+            "hex": "#1b1414",
+            "share": 0.213
+          },
+          {
+            "hex": "#675149",
+            "share": 0.208
+          },
+          {
+            "hex": "#342520",
+            "share": 0.183
+          },
+          {
+            "hex": "#86766f",
+            "share": 0.15
+          },
+          {
+            "hex": "#592e25",
+            "share": 0.127
+          },
+          {
+            "hex": "#b4acae",
+            "share": 0.12
+          }
+        ],
+        "visual_signature": [
+          "Bàn thờ đang đóng, đặt trong nhà thờ; tấm giữa là cảnh Chúa chịu đóng đinh trên nền trời đen, thân thể gầy guộc đầy vết thương, ngón tay co quắp",
+          "Bên trái tấm giữa: Đức Mẹ áo trắng phủ kín ngã gục trong vòng tay Thánh Gioan áo đỏ; Maria Mađalêna tóc vàng quỳ, hai tay đan giơ cao, bình dầu thơm bên cạnh",
+          "Bên phải tấm giữa: Thánh Gioan Tẩy Giả áo đỏ cầm sách, ngón trỏ dài chỉ về phía Chúa; dưới chân chú chiên trắng ôm thập giá, chén vàng",
+          "Cánh trái: Thánh Sebastian bị tên bắn, áo choàng đỏ; cánh phải: Thánh Antôn râu trắng, áo đỏ xanh, cầm gậy, con quỷ phá cửa kính phía trên",
+          "Tấm dài bên dưới: cảnh than khóc bên thi hài Chúa cạnh ngôi mộ"
+        ]
+      },
+      "crop_convention": "(x0, y0, x1, y1) theo tỉ lệ 0..1 của ảnh gốc, gốc tọa độ ở góc trên-trái; crop_px là cùng vùng đó tính bằng điểm ảnh của tệp ảnh trong app",
+      "visual_details": [
+        {
+          "key": "baptist",
+          "title": "Thánh Gioan Tẩy Giả",
+          "crop": {
+            "x0": 0.6,
+            "y0": 0.32,
+            "x1": 0.77,
+            "y1": 0.67
+          },
+          "crop_px": {
+            "x0": 840,
+            "y0": 351,
+            "x1": 1078,
+            "y1": 734
+          },
+          "chat_crop": {
+            "x0": 0.6,
+            "y0": 0.33,
+            "x1": 0.76,
+            "y1": 0.66
+          },
+          "location": "Tấm giữa, bên phải.",
+          "observe": "Thánh Gioan áo đỏ cầm sách mở, giơ ngón tay trỏ dài chỉ về phía Chúa; dưới chân là chú chiên trắng.",
+          "hotspot": {
+            "n": 1,
+            "x": 0.69,
+            "y": 0.42
+          },
+          "branches": [
+            "BRANCH_2A"
+          ]
+        },
+        {
+          "key": "mary",
+          "title": "Đức Mẹ ngã gục",
+          "crop": {
+            "x0": 0.29,
+            "y0": 0.31,
+            "x1": 0.43,
+            "y1": 0.63
+          },
+          "crop_px": {
+            "x0": 406,
+            "y0": 340,
+            "x1": 602,
+            "y1": 690
+          },
+          "chat_crop": {
+            "x0": 0.29,
+            "y0": 0.32,
+            "x1": 0.42,
+            "y1": 0.62
+          },
+          "location": "Tấm giữa, bên trái.",
+          "observe": "Đức Mẹ áo trắng phủ kín người ngã ra sau, Thánh Gioan áo đỏ ôm đỡ.",
+          "hotspot": {
+            "n": 2,
+            "x": 0.34,
+            "y": 0.42
+          },
+          "branches": [
+            "BRANCH_2B"
+          ]
+        },
+        {
+          "key": "magdalene",
+          "title": "Maria Mađalêna",
+          "crop": {
+            "x0": 0.33,
+            "y0": 0.44,
+            "x1": 0.5,
+            "y1": 0.67
+          },
+          "crop_px": {
+            "x0": 462,
+            "y0": 482,
+            "x1": 700,
+            "y1": 734
+          },
+          "chat_crop": {
+            "x0": 0.33,
+            "y0": 0.45,
+            "x1": 0.49,
+            "y1": 0.66
+          },
+          "location": "Tấm giữa, dưới chân thập giá.",
+          "observe": "Maria Mađalêna tóc vàng dài, quỳ ngước lên, hai bàn tay đan chặt giơ cao; bên cạnh là bình dầu thơm.",
+          "hotspot": {
+            "n": 3,
+            "x": 0.43,
+            "y": 0.58
+          },
+          "branches": [
+            "BRANCH_2C"
+          ]
+        },
+        {
+          "key": "anthony",
+          "title": "Thánh Antôn",
+          "crop": {
+            "x0": 0.82,
+            "y0": 0.14,
+            "x1": 0.98,
+            "y1": 0.68
+          },
+          "crop_px": {
+            "x0": 1148,
+            "y0": 153,
+            "x1": 1372,
+            "y1": 745
+          },
+          "chat_crop": {
+            "x0": 0.83,
+            "y0": 0.2,
+            "x1": 0.97,
+            "y1": 0.62
+          },
+          "location": "Cánh phải.",
+          "observe": "Thánh Antôn râu trắng, áo choàng đỏ xanh, cầm gậy, điềm tĩnh dù sau lưng có con quỷ phá cửa kính.",
+          "hotspot": {
+            "n": 4,
+            "x": 0.9,
+            "y": 0.4
+          },
+          "branches": [
+            "BRANCH_2D"
+          ]
+        },
+        {
+          "key": "lamb",
+          "title": "Chú chiên và chén vàng",
+          "crop": {
+            "x0": 0.59,
+            "y0": 0.55,
+            "x1": 0.67,
+            "y1": 0.66
+          },
+          "crop_px": {
+            "x0": 826,
+            "y0": 603,
+            "x1": 938,
+            "y1": 723
+          },
+          "chat_crop": null,
+          "location": "Dưới chân Thánh Gioan.",
+          "observe": "Chú chiên trắng ôm thập giá nhỏ, máu chảy vào chiếc chén vàng.",
+          "hotspot": null,
+          "branches": []
+        }
+      ],
+      "chat_focus": [
+        {
+          "question": "Q2A.2_A",
+          "key": "baptist-close",
+          "badge": "Nhìn gần · Thánh Gioan",
+          "title": "Ngón tay chỉ đường",
+          "crop": {
+            "x0": 0.6,
+            "y0": 0.33,
+            "x1": 0.76,
+            "y1": 0.66
+          },
+          "crop_px": {
+            "x0": 840,
+            "y0": 362,
+            "x1": 1064,
+            "y1": 723
+          },
+          "caption": "Thánh Gioan Tẩy Giả áo choàng đỏ, chân trần, một tay ôm cuốn sách mở, tay kia giơ ngón trỏ dài bất thường chỉ về phía Chúa; sau lưng là dòng chữ Latinh đỏ nhỏ, dưới chân là chú chiên trắng."
+        },
+        {
+          "question": "Q2B.2_A",
+          "key": "mary-close",
+          "badge": "Nhìn gần · Đức Mẹ",
+          "title": "Ngã vào vòng tay",
+          "crop": {
+            "x0": 0.29,
+            "y0": 0.32,
+            "x1": 0.42,
+            "y1": 0.62
+          },
+          "crop_px": {
+            "x0": 406,
+            "y0": 351,
+            "x1": 588,
+            "y1": 680
+          },
+          "caption": "Đức Mẹ khoác tấm áo trắng lớn phủ từ đầu tới chân, mắt nhắm, ngả người ra sau; Thánh Gioan áo đỏ, tóc vàng, ôm lấy Đức Mẹ, mặt cúi xuống đau đớn."
+        },
+        {
+          "question": "Q2C.2_A",
+          "key": "magdalene-close",
+          "badge": "Nhìn gần · Mađalêna",
+          "title": "Hai tay đan giơ cao",
+          "crop": {
+            "x0": 0.33,
+            "y0": 0.45,
+            "x1": 0.49,
+            "y1": 0.66
+          },
+          "crop_px": {
+            "x0": 462,
+            "y0": 493,
+            "x1": 686,
+            "y1": 723
+          },
+          "caption": "Maria Mađalêna quỳ, mái tóc vàng dài xõa xuống lưng, áo hồng cam trải rộng; hai bàn tay đan chặt giơ lên, các ngón tay vặn vào nhau; bên phải là một bình dầu thơm nhỏ."
+        },
+        {
+          "question": "Q2D.2_A",
+          "key": "anthony-close",
+          "badge": "Nhìn gần · Cánh phải",
+          "title": "Thánh Antôn điềm tĩnh",
+          "crop": {
+            "x0": 0.83,
+            "y0": 0.2,
+            "x1": 0.97,
+            "y1": 0.62
+          },
+          "crop_px": {
+            "x0": 1162,
+            "y0": 219,
+            "x1": 1358,
+            "y1": 680
+          },
+          "caption": "Thánh Antôn râu tóc bạc, đội mũ đỏ, áo choàng đỏ hồng và xanh đậm, tay cầm gậy; sau lưng, phía trên, một con quỷ nhỏ phá vỡ ô cửa kính."
+        },
+        {
+          "question": "Q2E.4",
+          "key": "lamb-close",
+          "badge": "Nhìn gần · Dưới chân Thánh Gioan",
+          "title": "Chú chiên và chén vàng",
+          "crop": {
+            "x0": 0.59,
+            "y0": 0.55,
+            "x1": 0.67,
+            "y1": 0.66
+          },
+          "crop_px": {
+            "x0": 826,
+            "y0": 603,
+            "x1": 938,
+            "y1": 723
+          },
+          "caption": "Một chú chiên trắng đứng trên mặt đất tối, ôm một cây thập giá mảnh; từ ngực chú, một dòng máu nhỏ chảy vào chiếc chén vàng."
+        }
+      ]
+    },
+    "status": "approved",
+    "generated_by": "Claude, viết theo khuôn chung content/templates/script_template.json (tools/script_kit.py)",
+    "painting_id": "isenheim-altarpiece",
+    "generated_at": "2026-12-07 09:35",
+    "reviewed": true
+  },
+  "general_rules": {
+    "options_per_question": "3-5 gợi ý kèm lựa chọn nhập tự do (free input)",
+    "options_exceptions": {
+      "Q1": "Nhiều hơn 5 lựa chọn: các cảm xúc + 'Không có cảm xúc đặc biệt' + 'Cảm nhận khác (free input)'",
+      "Q4.3_E": "Một lựa chọn cho mỗi nhánh Stage 2 + 'Một chủ đề lịch sử'"
+    },
+    "repeat_avoidance": true,
+    "custom_input_handling": "Nếu câu trả lời ngoài options, tạo nhánh xử lý dựa trên nội dung thực tế người dùng nhập",
+    "uncertain_answer_handling": "Nếu người dùng không chắc chắn, không ép chọn đáp án",
+    "force_choice": false,
+    "conclude_for_user": false,
+    "strict_stage_completion": false,
+    "user_exit_anytime": true,
+    "on_user_exit": {
+      "type": "end",
+      "id": "AUTO_ASSESSMENT"
+    },
+    "unscripted_detail_priority": {
+      "enabled": true,
+      "note": "Nếu người dùng tự đưa ra chi tiết chưa có trong question bank, ưu tiên khám phá chi tiết đó. (Phát triển sau)"
+    }
+  },
+  "ai_behavior": {
+    "response_format": "Mỗi lượt: (1) phản hồi ngắn ghi nhận câu trả lời của người dùng, (2) thông tin context nếu có trigger, (3) MỘT câu hỏi kèm 3-5 gợi ý và cho phép nhập tự do.",
+    "tone": "Gợi mở, trung lập, tò mò, tôn trọng cảm nhận cá nhân. Không đánh giá đúng/sai cảm nhận của người dùng.",
+    "context_policy": [
+      "Chỉ đưa context khi câu hỏi của người dùng kích hoạt chủ đề tương ứng. Không tự động hiển thị toàn bộ.",
+      "Sau mỗi context: đặt một câu hỏi kết nối với quan sát trước đó.",
+      "Không tiếp tục giảng giải nếu người dùng không yêu cầu.",
+      "Chỉ cung cấp thông tin có cơ sở đáng tin cậy; nếu không đủ thông tin, nói rõ giới hạn thay vì suy đoán."
+    ],
+    "do_not": [
+      "Không đưa ra kết luận thay người dùng.",
+      "Không lặp lại câu hỏi người dùng đã trả lời.",
+      "Không ép người dùng chọn đáp án khi họ chưa chắc.",
+      "Không suy luận chắc chắn về tính cách người mẫu từ trang phục (C7)."
+    ],
+    "free_input_keyword_routing": {
+      "BRANCH_2A": [
+        "gioan tẩy giả",
+        "ngón tay",
+        "cuốn sách",
+        "chú chiên",
+        "chỉ về",
+        "dòng chữ"
+      ],
+      "BRANCH_2B": [
+        "đức mẹ",
+        "áo trắng",
+        "ngã gục",
+        "thánh gioan",
+        "áo đỏ",
+        "vòng tay"
+      ],
+      "BRANCH_2C": [
+        "mađalêna",
+        "tóc vàng",
+        "quỳ",
+        "hai tay đan",
+        "bình dầu",
+        "ngước lên"
+      ],
+      "BRANCH_2D": [
+        "thánh antôn",
+        "cánh phải",
+        "con quỷ",
+        "râu trắng",
+        "điềm tĩnh",
+        "thánh sebastian"
+      ],
+      "BRANCH_2E": [
+        "bố cục",
+        "màu sắc",
+        "ánh sáng",
+        "sáng tối",
+        "tông màu",
+        "sắp xếp"
+      ],
+      "BRANCH_3D": [
+        "họa sĩ",
+        "danh tính",
+        "lịch sử",
+        "bối cảnh",
+        "là ai",
+        "Grünewald"
+      ]
+    },
+    "state_tracking": {
+      "answers": "Lưu mọi câu trả lời theo question id để tránh lặp câu hỏi.",
+      "explored_branches": "Danh sách nhánh Stage 2 đã khám phá đầy đủ.",
+      "selected_details": "Các chi tiết người dùng đã quan tâm (các vùng, đồ vật, nhân vật của tranh mà họ đã nhắc tới).",
+      "interpretations": "Các cách diễn giải người dùng đã đưa ra (Stage 3).",
+      "pending_next": "Nhánh Stage 3 đang chờ khi người dùng ở màn Q2.F.",
+      "initial_impression": "Câu trả lời Q1, dùng để so sánh ở Stage 4.",
+      "contexts_shown": "Các mã context đã hiển thị, không hiển thị lại."
+    }
+  },
+  "navigation_schema": {
+    "dynamic_rules": {
+      "return_current_branch": "Quay lại nhánh Stage 2/3 mà người dùng đang đi, tiếp tục ở câu chưa trả lời.",
+      "open_unexplored_branch_list": "Hiển thị danh sách nhánh 2A-2E, loại trừ nhánh đã khám phá đầy đủ (state.explored_branches).",
+      "cross_branch_questions": "Chọn nhóm câu hỏi phụ phù hợp trong stages.stage_2.cross_branch_questions dựa trên state.explored_branches.",
+      "pending_stage3_branch": "Chuyển tới nhánh Stage 3 đã được lưu ở state.pending_next khi người dùng rời nhánh Stage 2.",
+      "q1_1_by_emotion": "Với Q1 = H (free input): xác định cảm xúc chính trong câu trả lời rồi hỏi Q1.1 tương ứng (A-F).",
+      "branch_by_detail_in_free_input": "Với Q1 = H (free input): nếu có chi tiết cụ thể, chuyển sang nhánh Stage 2 tương ứng (xem ai_behavior.free_input_keyword_routing).",
+      "revisit_branch_of_selected_detail": "Quay lại nhánh Stage 2 tương ứng chi tiết người dùng vừa chọn (mỗi nhánh 2A–2E là một vùng / khía cạnh của tranh, xem tên nhánh). Sau khi xong nhánh, quay về Stage 4."
+    },
+    "auto_assessment_ref": "AUTO_ASSESSMENT"
+  },
+  "context_database": {
+    "items": {
+      "C1": {
+        "topic": "Bàn thờ: ai làm, khi nào, ở đâu",
+        "content": "Matthias Grünewald vẽ và Nikolaus Hagenauer chạm phần tượng gỗ của bàn thờ trong những năm 1512–1516. Đây là tác phẩm lớn nhất và được xem là kiệt tác của Grünewald. Riêng tấm Đóng đinh ở giữa, sơn dầu trên gỗ, cao 269 cm, rộng 307 cm. Bàn thờ nay ở Bảo tàng Unterlinden, Colmar, vùng Alsace, Pháp.",
+        "trigger_condition": "Hỏi ai vẽ, vẽ khi nào, bàn thờ ở đâu, lớn cỡ nào"
+      },
+      "C2": {
+        "topic": "Bàn thờ cho một bệnh viện",
+        "content": "Bàn thờ được làm cho tu viện Thánh Antôn ở Isenheim gần Colmar, nơi chuyên chăm sóc người bệnh. Các tu sĩ dòng Thánh Antôn nổi tiếng vì chăm người mắc dịch hạch và những bệnh ngoài da như ngộ độc nấm cựa gà, gọi là 'lửa Thánh Antôn'. Thân thể Chúa đầy những vết lở như dịch hạch, cho người bệnh thấy Ngài hiểu và chia sẻ nỗi đau của họ. Việc vẽ bệnh tật chân thực như vậy là điều hiếm có trong nghệ thuật châu Âu.",
+        "trigger_condition": "Hỏi bàn thờ được làm cho ai, vì sao Chúa đầy vết thương"
+      },
+      "C3": {
+        "topic": "Cảnh Đóng đinh",
+        "content": "Cảnh Đóng đinh của Grünewald là một trong những hình ảnh xúc động nhất của nghệ thuật phương Tây, vì nỗi đau được vẽ không che giấu: thân thể gầy guộc quằn quại dưới những chiếc đinh. Hình ảnh ấy hẳn khiến người bệnh sợ hãi, nhưng cũng không để họ nghi ngờ rằng Chúa đã chịu đau, và an ủi họ vì được chia sẻ nỗi đau với Ngài.",
+        "trigger_condition": "Hỏi về cảnh Chúa chịu đóng đinh"
+      },
+      "C4": {
+        "topic": "Đức Mẹ, Thánh Gioan và Mađalêna",
+        "content": "Bên phải của Chúa (bên trái người xem), Đức Mẹ khoác tấm vải trắng lớn, gục xuống vì đau đớn trong vòng tay Thánh Gioan tông đồ. Cũng ở bên ấy, Maria Mađalêna quỳ, hai tay chắp lại cầu nguyện; cạnh bà là bình dầu thơm, vật thường đi cùng hình ảnh Mađalêna.",
+        "trigger_condition": "Hỏi những người bên trái là ai"
+      },
+      "C5": {
+        "topic": "Thánh Gioan Tẩy Giả: một người không thể có mặt",
+        "content": "Bên trái Chúa (bên phải người xem), Thánh Gioan Tẩy Giả đứng cùng một chú chiên, biểu tượng sự hy sinh của Chúa. Sự có mặt của ông là 'sai thời gian': ông đã bị vua Hêrôđê xử chém trước đó, không thể chứng kiến cái chết của Chúa. Ông có mặt như một biểu tượng, vị ngôn sứ cuối cùng loan báo Đấng Cứu Thế; sau lưng ông là câu Latinh: 'Ngài phải lớn lên, còn tôi phải nhỏ lại'.",
+        "trigger_condition": "Hỏi vì sao Thánh Gioan Tẩy Giả có mặt"
+      },
+      "C6": {
+        "topic": "Hai vị thánh chữa bệnh và tấm than khóc",
+        "content": "Khi đóng, cảnh Đóng đinh có hai cánh: bên trái là Thánh Sebastian bị tên bắn, người được cầu khấn để tránh dịch hạch; bên phải là Thánh Antôn, bổn mạng của người mắc 'lửa Thánh Antôn', vẫn điềm tĩnh dù bị một con quỷ đáng sợ trêu chọc. Hai vị thánh che chở và chữa lành người bệnh. Tấm dài bên dưới vẽ cảnh than khóc: Mađalêna, Đức Mẹ và Thánh Gioan quỳ quanh thi hài Chúa bên ngôi mộ mở.",
+        "trigger_condition": "Hỏi hai cánh và tấm dưới vẽ gì"
+      },
+      "C7": {
+        "topic": "Mở lớp cánh ngoài",
+        "content": "Bàn thờ có hai lớp cánh, ba cách mở. Ngày thường để đóng. Vào các lễ lớn, nhất là lễ kính Đức Mẹ, lớp cánh ngoài được mở ra: bên trái là Truyền tin, ở giữa là Hòa nhạc của các thiên thần và cảnh Giáng Sinh, bên phải là Chúa Phục Sinh bay lên khỏi mộ, tắm trong ánh sáng, gương mặt người chịu nạn biến thành gương mặt Thiên Chúa.",
+        "trigger_condition": "Hỏi bàn thờ mở ra thì thấy gì"
+      },
+      "C8": {
+        "topic": "Mở lớp cánh trong: Thánh Antôn",
+        "content": "Mở lớp cánh trong, ta thấy các tượng gỗ của Hagenauer: Thánh Antôn ngồi ở chỗ danh dự, bên cạnh là con heo, biểu tượng của dòng tu; hai người mang lễ vật; Thánh Augustinô và Thánh Giêrônimô; người đặt làm bàn thờ, Guy Guers, quỳ dưới chân Thánh Augustinô. Hai cánh vẽ Thánh Antôn thăm ẩn sĩ Phaolô giữa sa mạc, với những cây thuốc mọc dưới chân, và Thánh Antôn bị quỷ hành hạ; một sinh vật bụng phình, chân có màng ở góc dưới như hiện thân của căn bệnh.",
+        "trigger_condition": "Hỏi lớp trong cùng có gì"
+      },
+      "C9": {
+        "topic": "Thị kiến của Thánh Bridget",
+        "content": "Nhiều chi tiết khác thường của bàn thờ bắt nguồn từ việc theo sát những ghi chép về thị kiến thần bí của Thánh Bridget xứ Thụy Điển. Các thị kiến này từ lâu đã có ảnh hưởng lớn đến nghệ thuật, nhất là tranh về Chúa Giáng Sinh.",
+        "trigger_condition": "Hỏi vì sao có những chi tiết khác thường"
+      },
+      "C10": {
+        "topic": "Giữa Đức và Pháp, và các họa sĩ hiện đại",
+        "content": "Vì Alsace đổi chủ giữa Đức và Pháp theo các cuộc chiến, bàn thờ từng bị coi là biểu tượng của tinh thần Đức, được tôn sùng ở München thời Thế chiến I. Sau chiến tranh, cảm xúc dữ dội của nó truyền cảm hứng cho các họa sĩ trường phái Biểu hiện như George Grosz, Otto Dix, và cho vở opera 'Mathis der Maler' của Paul Hindemith. Từ 2018 đến tháng 6/2022, bàn thờ được làm sạch và trùng tu lớn.",
+        "trigger_condition": "Hỏi bàn thờ ảnh hưởng ra sao"
+      }
+    },
+    "rules": [
+      {
+        "if_user_asks_about": "ai vẽ, vẽ khi nào, ở đâu, grünewald, hagenauer, kích thước",
+        "show": [
+          "C1"
+        ]
+      },
+      {
+        "if_user_asks_about": "bệnh viện, tu sĩ, thánh antôn, dịch hạch, lửa thánh antôn, vết lở",
+        "show": [
+          "C2"
+        ]
+      },
+      {
+        "if_user_asks_about": "đóng đinh, nỗi đau, gầy guộc, an ủi, trời đen, ngón tay co",
+        "show": [
+          "C3"
+        ]
+      },
+      {
+        "if_user_asks_about": "đức mẹ, thánh gioan tông đồ, áo trắng, mađalêna, chắp tay, bình dầu",
+        "show": [
+          "C4"
+        ]
+      },
+      {
+        "if_user_asks_about": "gioan tẩy giả, không thể có mặt, hêrôđê, chú chiên, ngài phải lớn lên, ngôn sứ",
+        "show": [
+          "C5"
+        ]
+      },
+      {
+        "if_user_asks_about": "thánh sebastian, thánh antôn, con quỷ, dịch hạch, than khóc, tấm dưới",
+        "show": [
+          "C6"
+        ]
+      },
+      {
+        "if_user_asks_about": "mở ra, truyền tin, hòa nhạc thiên thần, giáng sinh, phục sinh, ánh sáng",
+        "show": [
+          "C7"
+        ]
+      },
+      {
+        "if_user_asks_about": "tượng gỗ, hagenauer, con heo, guy guers, cám dỗ, thánh phaolô ẩn sĩ",
+        "show": [
+          "C8"
+        ]
+      },
+      {
+        "if_user_asks_about": "thánh bridget, thị kiến, khác thường, hình tượng",
+        "show": [
+          "C9"
+        ]
+      },
+      {
+        "if_user_asks_about": "đức, pháp, biểu hiện, otto dix, hindemith, trùng tu",
+        "show": [
+          "C10"
+        ]
+      }
+    ]
+  },
+  "stages": {
+    "STAGE_1": {
+      "id": "STAGE_1",
+      "name": "FIRST IMPRESSION",
+      "goal": "Ấn tượng đầu, 1 chi tiết liên quan đến ấn tượng đầu",
+      "questions": {
+        "Q1": {
+          "text": "Hãy nhìn toàn bộ bàn thờ một lượt: ở giữa là cảnh Chúa chịu đóng đinh trên nền trời đen, những người thân bên trái, Thánh Gioan Tẩy Giả bên phải, hai vị thánh ở hai cánh. Ấn tượng đầu tiên bức tranh để lại trong bạn là gì?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Đau đớn",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_A"
+              },
+              "feedback": "Bạn thấy nỗi đau đớn."
+            },
+            {
+              "id": "B",
+              "label": "U tối",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_B"
+              },
+              "feedback": "Bạn thấy sự u tối."
+            },
+            {
+              "id": "C",
+              "label": "Mạnh mẽ",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_C"
+              },
+              "feedback": "Bạn thấy sức mạnh dữ dội."
+            },
+            {
+              "id": "D",
+              "label": "Khó nhìn",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_D"
+              },
+              "feedback": "Bạn thấy khó nhìn lâu."
+            },
+            {
+              "id": "E",
+              "label": "Xúc động",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_E"
+              },
+              "feedback": "Bạn thấy xúc động."
+            },
+            {
+              "id": "F",
+              "label": "Tò mò",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_F"
+              },
+              "feedback": "Bạn tò mò về các nhân vật."
+            },
+            {
+              "id": "G",
+              "label": "Không có cảm xúc đặc biệt",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              },
+              "feedback": "Chưa có cảm xúc rõ ràng cũng là một điểm khởi đầu tốt, mình cùng nhìn chậm từng phần nhé."
+            },
+            {
+              "id": "H",
+              "label": "Cảm nhận khác (free input)",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_H"
+              }
+            }
+          ],
+          "max_options_exception": true,
+          "feedback": "Ấn tượng đầu tiên của bạn sẽ là điểm để mình cùng nhìn lại ở cuối hành trình.",
+          "id": "Q1"
+        },
+        "Q1.1_A": {
+          "text": "Nỗi đau đớn ấy hiện rõ nhất ở đâu ngoài nhân vật ở giữa, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Đức Mẹ ngã",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó ở Đức Mẹ ngã gục."
+            },
+            {
+              "id": "B",
+              "label": "Đôi tay đan chặt",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó ở đôi tay Mađalêna."
+            },
+            {
+              "id": "C",
+              "label": "Trời đen",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó ở bầu trời đen kịt.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "D",
+              "label": "Thánh Sebastian",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó ở Thánh Sebastian bị tên bắn bên cánh trái."
+            }
+          ],
+          "feedback": "Mình cùng nhìn nỗi đau ấy, chậm và nhẹ nhàng thôi nhé.",
+          "condition": "Q1 == A",
+          "id": "Q1.1_A"
+        },
+        "Q1.1_B": {
+          "text": "Sự u tối ấy đến từ đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Nền trời đen",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó từ nền trời đen.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "B",
+              "label": "Áo trắng nổi lên",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó rõ hơn nhờ tấm áo trắng nổi lên."
+            },
+            {
+              "id": "C",
+              "label": "Con quỷ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó ở con quỷ bên cánh phải."
+            },
+            {
+              "id": "D",
+              "label": "Ngón tay chỉ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn thấy nó ở ngón tay chỉ vào bóng tối."
+            }
+          ],
+          "feedback": "Mình cùng tìm nguồn của bóng tối ấy nhé.",
+          "condition": "Q1 == B",
+          "id": "Q1.1_B"
+        },
+        "Q1.1_C": {
+          "text": "Sức mạnh ấy hiện rõ nhất ở đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Ngón tay dài",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn thấy nó ở ngón tay dài của Thánh Gioan Tẩy Giả."
+            },
+            {
+              "id": "B",
+              "label": "Màu đỏ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó ở những mảng đỏ rực.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "C",
+              "label": "Hai tay giơ cao",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó ở đôi tay giơ cao của Mađalêna."
+            },
+            {
+              "id": "D",
+              "label": "Thánh Antôn đứng vững",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó ở Thánh Antôn đứng vững."
+            }
+          ],
+          "feedback": "Mình cùng nhìn gần sức mạnh ấy nhé.",
+          "condition": "Q1 == C",
+          "id": "Q1.1_C"
+        },
+        "Q1.1_D": {
+          "text": "Khó nhìn lâu là cảm giác rất thật. Bạn muốn nhìn phần nào trước để dễ chịu hơn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Chú chiên trắng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn chọn chú chiên trắng dưới chân Thánh Gioan."
+            },
+            {
+              "id": "B",
+              "label": "Đức Mẹ và Thánh Gioan",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn chọn Đức Mẹ và Thánh Gioan."
+            },
+            {
+              "id": "C",
+              "label": "Thánh Antôn",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn chọn Thánh Antôn bên cánh phải."
+            },
+            {
+              "id": "D",
+              "label": "Lùi lại nhìn tổng thể",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn chọn lùi lại nhìn tổng thể.",
+              "entry_hint": "color_light"
+            }
+          ],
+          "feedback": "Không cần nhìn thẳng vào nỗi đau ngay, mình đi từ bên cạnh vào nhé.",
+          "condition": "Q1 == D",
+          "id": "Q1.1_D"
+        },
+        "Q1.1_E": {
+          "text": "Chi tiết nào làm bạn xúc động nhất?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Đức Mẹ được đỡ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn xúc động trước Đức Mẹ được Thánh Gioan đỡ."
+            },
+            {
+              "id": "B",
+              "label": "Mađalêna quỳ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn xúc động trước Mađalêna quỳ."
+            },
+            {
+              "id": "C",
+              "label": "Chú chiên",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn xúc động trước chú chiên ôm thập giá."
+            },
+            {
+              "id": "D",
+              "label": "Hai vị thánh chữa bệnh",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn xúc động khi biết hai vị thánh là người che chở người bệnh."
+            }
+          ],
+          "feedback": "Mình cùng ở lại với chi tiết ấy một chút nhé.",
+          "condition": "Q1 == E",
+          "id": "Q1.1_E"
+        },
+        "Q1.1_F": {
+          "text": "Bạn tò mò về nhân vật nào trước?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Người chỉ tay",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn tò mò về người đang chỉ tay."
+            },
+            {
+              "id": "B",
+              "label": "Người áo trắng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn tò mò về người phụ nữ áo trắng."
+            },
+            {
+              "id": "C",
+              "label": "Người tóc vàng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn tò mò về người phụ nữ tóc vàng đang quỳ."
+            },
+            {
+              "id": "D",
+              "label": "Ông già râu trắng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn tò mò về ông già râu trắng bên cánh phải."
+            }
+          ],
+          "feedback": "Mỗi nhân vật đều có câu chuyện riêng, mình cùng bắt đầu nhé.",
+          "condition": "Q1 == F",
+          "id": "Q1.1_F"
+        },
+        "Q1.1_G": {
+          "text": "Chưa có cảm xúc rõ ràng ngay từ đầu cũng hoàn toàn bình thường. Nếu được chọn một nhân vật để nhìn kỹ, bạn chọn ai?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Gioan Tẩy Giả",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn chọn Thánh Gioan Tẩy Giả, mình cùng nhìn nhé."
+            },
+            {
+              "id": "B",
+              "label": "Đức Mẹ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn chọn Đức Mẹ, mình cùng nhìn nhé."
+            },
+            {
+              "id": "C",
+              "label": "Mađalêna",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn chọn Mađalêna, mình cùng nhìn nhé."
+            },
+            {
+              "id": "D",
+              "label": "Thánh Antôn",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn chọn Thánh Antôn, mình cùng nhìn nhé."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục và ánh sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn chọn lùi lại, mình cùng nhìn cả bàn thờ và cách sắp xếp nhé."
+            }
+          ],
+          "feedback": "Bắt đầu từ một nhân vật là cách rất tốt để làm quen với một bức tranh.",
+          "condition": "Q1 == G",
+          "id": "Q1.1_G"
+        },
+        "Q1.1_H": {
+          "id": "Q1.1_H",
+          "text": "Mình muốn hiểu thêm cảm nhận của bạn. Bạn có thể kể thêm điều gì trong bức tranh đã khiến bạn có cảm nhận đó không?",
+          "input_type": "free_text",
+          "added_by_converter": true,
+          "condition": "Q1 == H (free input)",
+          "routing_rules": [
+            {
+              "condition": "Câu trả lời có chi tiết cụ thể",
+              "next": {
+                "type": "dynamic",
+                "rule": "branch_by_detail_in_free_input"
+              }
+            },
+            {
+              "condition": "Câu trả lời chỉ có cảm xúc",
+              "next": {
+                "type": "dynamic",
+                "rule": "q1_1_by_emotion"
+              }
+            },
+            {
+              "condition": "Chưa xác định được",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              }
+            }
+          ],
+          "feedback": "Mình ghi lại cảm nhận này của bạn, nó sẽ là điểm để mình cùng nhìn lại ở cuối hành trình."
+        }
+      }
+    },
+    "STAGE_2": {
+      "id": "STAGE_2",
+      "name": "VISUAL DISCOVERY",
+      "goal": "Phân tích, ghép nối ý nghĩa các chi tiết với nhau",
+      "exit_hook": {
+        "question": "Q2.F",
+        "applies_to": "Mọi lần chuyển từ nhánh Stage 2 sang nhánh Stage 3"
+      },
+      "branches": {
+        "BRANCH_2A": {
+          "id": "BRANCH_2A",
+          "title": "Thánh Gioan Tẩy Giả",
+          "entry_question": "Q2A.1",
+          "questions": {
+            "Q2A.1": {
+              "text": "Mình cùng nhìn người đàn ông áo đỏ bên phải tấm giữa nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ngón trỏ dài",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_A"
+                  },
+                  "feedback": "Bạn để ý ngón tay trỏ dài."
+                },
+                {
+                  "id": "B",
+                  "label": "Cuốn sách mở",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_A"
+                  },
+                  "feedback": "Bạn để ý cuốn sách mở trong tay."
+                },
+                {
+                  "id": "C",
+                  "label": "Chú chiên",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_B"
+                  },
+                  "feedback": "Bạn để ý chú chiên dưới chân."
+                },
+                {
+                  "id": "D",
+                  "label": "Dòng chữ đỏ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_C"
+                  },
+                  "feedback": "Bạn để ý dòng chữ đỏ nhỏ sau lưng."
+                }
+              ],
+              "feedback": "Đây là Thánh Gioan Tẩy Giả.",
+              "id": "Q2A.1"
+            },
+            "Q2A.2_A": {
+              "text": "Mình đã phóng to Thánh Gioan rồi đó: Thánh Gioan Tẩy Giả áo choàng đỏ, chân trần, một tay ôm cuốn sách mở, tay kia giơ ngón trỏ dài bất thường chỉ về phía Chúa; sau lưng là dòng chữ Latinh đỏ nhỏ, dưới chân là chú chiên trắng. Bạn thấy ông thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Quả quyết",
+                  "feedback": "Bạn thấy quả quyết."
+                },
+                {
+                  "id": "B",
+                  "label": "Bình tĩnh",
+                  "feedback": "Bạn thấy bình tĩnh giữa nỗi đau."
+                },
+                {
+                  "id": "C",
+                  "label": "Như người dẫn đường",
+                  "feedback": "Bạn thấy như một người dẫn đường."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử nhìn ngón tay ông nhé."
+                }
+              ],
+              "feedback": "Ông là người duy nhất trong cảnh không khóc.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_A"
+              },
+              "id": "Q2A.2_A"
+            },
+            "Q2A.3_A": {
+              "text": "Ngón tay trỏ của ông dài hơn bình thường, chỉ thẳng về phía Chúa. Bạn nghĩ vì sao họa sĩ kéo dài nó?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Để dẫn mắt người xem",
+                  "feedback": "Bạn nghĩ để dẫn mắt người xem."
+                },
+                {
+                  "id": "B",
+                  "label": "Để nhấn mạnh lời ông",
+                  "feedback": "Bạn nghĩ để nhấn mạnh lời ông nói."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, mình cùng nhìn tiếp nhé."
+                }
+              ],
+              "feedback": "Ngón tay như một mũi tên chỉ đường cho người xem.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.4_A"
+              },
+              "id": "Q2A.3_A"
+            },
+            "Q2A.4_A": {
+              "text": "Nếu ông quay sang nói với bạn một câu, bạn nghĩ đó là câu gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Hãy nhìn Ngài",
+                  "feedback": "Bạn nghe ông bảo hãy nhìn Ngài."
+                },
+                {
+                  "id": "B",
+                  "label": "Đừng sợ",
+                  "feedback": "Bạn nghe ông bảo đừng sợ."
+                },
+                {
+                  "id": "C",
+                  "label": "Ngài vì các con",
+                  "feedback": "Bạn nghe ông nói Ngài chịu vì mọi người."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, ngón tay ông có lẽ đã nói đủ."
+                }
+              ],
+              "feedback": "Cho nhân vật một câu nói là cách giữ lại cảm nhận của chính mình.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2A.4_A"
+            },
+            "Q2A.2_B": {
+              "text": "Dưới chân ông là chú chiên trắng ôm cây thập giá nhỏ. Bạn thấy chú chiên ấy giữa cảnh tối tăm thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Hiền lành",
+                  "feedback": "Bạn thấy hiền lành."
+                },
+                {
+                  "id": "B",
+                  "label": "Nổi bật",
+                  "feedback": "Bạn thấy nổi bật nhờ màu trắng."
+                },
+                {
+                  "id": "C",
+                  "label": "Lạ",
+                  "feedback": "Bạn thấy lạ."
+                }
+              ],
+              "feedback": "Chú chiên tượng trưng cho sự hy sinh của Chúa.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_B"
+              },
+              "id": "Q2A.2_B"
+            },
+            "Q2A.3_B": {
+              "text": "Chú chiên là biểu tượng của sự hy sinh. Bạn thấy đặt một biểu tượng nhỏ cạnh hình ảnh lớn ở giữa có tác dụng gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Giải thích ý nghĩa",
+                  "feedback": "Bạn thấy nó giải thích ý nghĩa."
+                },
+                {
+                  "id": "B",
+                  "label": "Làm dịu nỗi đau",
+                  "feedback": "Bạn thấy nó làm dịu nỗi đau."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, cứ để chú chiên ấy lại đó."
+                }
+              ],
+              "feedback": "Một biểu tượng nhỏ có thể nói lên ý nghĩa của cả bức tranh.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2A.3_B"
+            },
+            "Q2A.2_C": {
+              "text": "Sau lưng ông là một dòng chữ Latinh đỏ nhỏ. Bạn đoán dòng chữ ấy là gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Lời ông đang nói",
+                  "feedback": "Bạn đoán đó là lời ông đang nói."
+                },
+                {
+                  "id": "B",
+                  "label": "Tên của ông",
+                  "feedback": "Bạn đoán đó là tên ông."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn thấy",
+                  "feedback": "Không sao, bạn thử nhìn giữa đầu ông và thập giá nhé."
+                }
+              ],
+              "feedback": "Đó là câu: 'Ngài phải lớn lên, còn tôi phải nhỏ lại'.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_C"
+              },
+              "id": "Q2A.2_C"
+            },
+            "Q2A.3_C": {
+              "text": "Câu chữ nói: 'Ngài phải lớn lên, còn tôi phải nhỏ lại'. Bạn thấy kích thước các nhân vật trong tranh có hợp với câu ấy không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, Chúa to nhất",
+                  "feedback": "Bạn thấy Chúa được vẽ to nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Không để ý",
+                  "feedback": "Bạn chưa để ý kích thước."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, bạn thử so Chúa với người đứng quanh nhé."
+                }
+              ],
+              "feedback": "Thánh Gioan Tẩy Giả là vị ngôn sứ cuối cùng loan báo Đấng Cứu Thế.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi vì sao Thánh Gioan Tẩy Giả có mặt",
+                "context": [
+                  "C5"
+                ]
+              },
+              "id": "Q2A.3_C"
+            }
+          }
+        },
+        "BRANCH_2B": {
+          "id": "BRANCH_2B",
+          "title": "Đức Mẹ ngã gục",
+          "entry_question": "Q2B.1",
+          "questions": {
+            "Q2B.1": {
+              "text": "Giờ mình nhìn hai người bên trái tấm giữa nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tấm áo trắng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_A"
+                  },
+                  "feedback": "Bạn để ý tấm áo trắng phủ kín người."
+                },
+                {
+                  "id": "B",
+                  "label": "Người ngã ra sau",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_A"
+                  },
+                  "feedback": "Bạn để ý người phụ nữ ngã ra sau."
+                },
+                {
+                  "id": "C",
+                  "label": "Người áo đỏ đỡ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_B"
+                  },
+                  "feedback": "Bạn để ý người áo đỏ đang đỡ."
+                },
+                {
+                  "id": "D",
+                  "label": "Đôi tay đan",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_C"
+                  },
+                  "feedback": "Bạn để ý đôi tay đan vào nhau."
+                }
+              ],
+              "feedback": "Đây là Đức Mẹ và Thánh Gioan tông đồ.",
+              "id": "Q2B.1"
+            },
+            "Q2B.2_A": {
+              "text": "Mình đã phóng to Đức Mẹ rồi đó: Đức Mẹ khoác tấm áo trắng lớn phủ từ đầu tới chân, mắt nhắm, ngả người ra sau; Thánh Gioan áo đỏ, tóc vàng, ôm lấy Đức Mẹ, mặt cúi xuống đau đớn. Bạn thấy cảnh ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Kiệt sức",
+                  "feedback": "Bạn thấy sự kiệt sức."
+                },
+                {
+                  "id": "B",
+                  "label": "Che chở",
+                  "feedback": "Bạn thấy sự che chở."
+                },
+                {
+                  "id": "C",
+                  "label": "Tuyệt vọng",
+                  "feedback": "Bạn thấy sự tuyệt vọng."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử nhìn gương mặt Đức Mẹ nhé."
+                }
+              ],
+              "feedback": "Đức Mẹ gục xuống vì đau đớn trong vòng tay Thánh Gioan.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi những người bên trái là ai",
+                "context": [
+                  "C4"
+                ]
+              },
+              "id": "Q2B.2_A"
+            },
+            "Q2B.3_A": {
+              "text": "Tấm áo trắng của Đức Mẹ là mảng sáng nhất bên trái, giữa nền đen. Bạn thấy màu trắng ấy gợi gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tang tóc",
+                  "feedback": "Bạn thấy nó gợi tang tóc."
+                },
+                {
+                  "id": "B",
+                  "label": "Sự thanh khiết",
+                  "feedback": "Bạn thấy nó gợi sự thanh khiết."
+                },
+                {
+                  "id": "C",
+                  "label": "Như tấm vải liệm",
+                  "feedback": "Bạn thấy nó như một tấm vải liệm."
+                }
+              ],
+              "feedback": "Tấm áo trắng lớn bao lấy Đức Mẹ như một lớp vỏ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.4_A"
+              },
+              "id": "Q2B.3_A"
+            },
+            "Q2B.4_A": {
+              "text": "Nếu bạn là Thánh Gioan, đang đỡ Đức Mẹ, bạn nghĩ mình sẽ nói gì với bà?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có con đây",
+                  "feedback": "Bạn sẽ nói có con ở đây."
+                },
+                {
+                  "id": "B",
+                  "label": "Không nói gì",
+                  "feedback": "Bạn sẽ chỉ ôm lấy bà."
+                },
+                {
+                  "id": "C",
+                  "label": "Hãy dựa vào con",
+                  "feedback": "Bạn sẽ bảo bà hãy dựa vào mình."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, thử tưởng tượng là đủ."
+                }
+              ],
+              "feedback": "Đặt mình vào nhân vật là cách cảm được nỗi đau ấy.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2B.4_A"
+            },
+            "Q2B.2_B": {
+              "text": "Thánh Gioan áo đỏ cúi đầu, vòng tay ôm Đức Mẹ. Bạn thấy ông đang làm gì nhiều hơn: khóc hay đỡ?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đỡ",
+                  "feedback": "Bạn thấy ông đang đỡ."
+                },
+                {
+                  "id": "B",
+                  "label": "Khóc",
+                  "feedback": "Bạn thấy ông đang khóc."
+                },
+                {
+                  "id": "C",
+                  "label": "Cả hai",
+                  "feedback": "Bạn thấy cả hai."
+                }
+              ],
+              "feedback": "Ông vừa đau buồn vừa phải làm chỗ dựa.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_B"
+              },
+              "id": "Q2B.2_B"
+            },
+            "Q2B.3_B": {
+              "text": "Áo đỏ của Thánh Gioan ôm lấy áo trắng của Đức Mẹ. Bạn thấy hai màu ấy đặt cạnh nhau tạo cảm giác gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ấm và lạnh",
+                  "feedback": "Bạn thấy một bên ấm, một bên lạnh."
+                },
+                {
+                  "id": "B",
+                  "label": "Sống và kiệt",
+                  "feedback": "Bạn thấy một bên còn sức, một bên kiệt sức."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Chưa để ý cũng không sao, bạn thử nhìn mép hai tấm áo nhé."
+                }
+              ],
+              "feedback": "Màu sắc cũng kể câu chuyện của hai người.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "id": "Q2B.3_B"
+            },
+            "Q2B.2_C": {
+              "text": "Đức Mẹ đan hai bàn tay vào nhau trước ngực. Bạn thấy đôi tay ấy nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cầu nguyện",
+                  "feedback": "Bạn thấy đó là cầu nguyện."
+                },
+                {
+                  "id": "B",
+                  "label": "Chịu đựng",
+                  "feedback": "Bạn thấy đó là chịu đựng."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn thấy",
+                  "feedback": "Không sao, bạn thử nhìn trước ngực Đức Mẹ nhé."
+                }
+              ],
+              "feedback": "Đôi tay ở đây nói thay lời.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_C"
+              },
+              "id": "Q2B.2_C"
+            },
+            "Q2B.3_C": {
+              "text": "Cả Đức Mẹ và Mađalêna đều đan chặt tay. Bạn thấy cử chỉ ấy giống nhau hay khác nhau ở hai người?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Giống: đều cầu nguyện",
+                  "feedback": "Bạn thấy giống: đều cầu nguyện."
+                },
+                {
+                  "id": "B",
+                  "label": "Khác: một người lặng, một người gào",
+                  "feedback": "Bạn thấy khác: một người lặng lẽ, một người như gào lên."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa so",
+                  "feedback": "Chưa so cũng không sao, bạn thử nhìn lại hai đôi tay nhé."
+                }
+              ],
+              "feedback": "Cùng một cử chỉ có thể mang hai sắc thái.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2B.3_C"
+            }
+          }
+        },
+        "BRANCH_2C": {
+          "id": "BRANCH_2C",
+          "title": "Maria Mađalêna",
+          "entry_question": "Q2C.1",
+          "questions": {
+            "Q2C.1": {
+              "text": "Mình cùng nhìn người phụ nữ quỳ dưới chân thập giá nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mái tóc vàng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Bạn để ý mái tóc vàng dài."
+                },
+                {
+                  "id": "B",
+                  "label": "Hai tay giơ cao",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Bạn để ý hai bàn tay đan chặt giơ cao."
+                },
+                {
+                  "id": "C",
+                  "label": "Bình dầu",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_B"
+                  },
+                  "feedback": "Bạn để ý chiếc bình nhỏ bên cạnh."
+                },
+                {
+                  "id": "D",
+                  "label": "Áo hồng cam",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_C"
+                  },
+                  "feedback": "Bạn để ý tấm áo hồng cam trải rộng."
+                }
+              ],
+              "feedback": "Đây là Maria Mađalêna.",
+              "id": "Q2C.1"
+            },
+            "Q2C.2_A": {
+              "text": "Mình đã phóng to Mađalêna rồi đó: bà quỳ, mái tóc vàng dài xõa xuống lưng, áo hồng cam trải rộng; hai bàn tay đan chặt giơ lên, các ngón tay vặn vào nhau; bên phải là một bình dầu thơm nhỏ. Bạn thấy bà thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tuyệt vọng",
+                  "feedback": "Bạn thấy tuyệt vọng."
+                },
+                {
+                  "id": "B",
+                  "label": "Van xin",
+                  "feedback": "Bạn thấy như đang van xin."
+                },
+                {
+                  "id": "C",
+                  "label": "Không kìm được",
+                  "feedback": "Bạn thấy bà không kìm được nỗi đau."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử nhìn các ngón tay bà nhé."
+                }
+              ],
+              "feedback": "Bà quỳ, hai tay chắp lại cầu nguyện.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_A"
+              },
+              "id": "Q2C.2_A"
+            },
+            "Q2C.3_A": {
+              "text": "Các ngón tay vặn vào nhau như không chịu nổi. Bạn thấy đôi tay ấy nói được điều gì mà gương mặt không nói?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Sự bất lực",
+                  "feedback": "Bạn thấy sự bất lực."
+                },
+                {
+                  "id": "B",
+                  "label": "Lời cầu xin",
+                  "feedback": "Bạn thấy một lời cầu xin."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa nghĩ tới",
+                  "feedback": "Chưa nghĩ tới cũng không sao, bạn thử đan tay lại như bà xem nhé."
+                }
+              ],
+              "feedback": "Đôi tay ở đây cũng biết khóc.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.4_A"
+              },
+              "id": "Q2C.3_A"
+            },
+            "Q2C.4_A": {
+              "text": "Nếu bạn quỳ cạnh Mađalêna lúc ấy, bạn nghĩ mình sẽ làm gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Quỳ cùng",
+                  "feedback": "Bạn sẽ quỳ cùng bà."
+                },
+                {
+                  "id": "B",
+                  "label": "Đặt tay lên vai bà",
+                  "feedback": "Bạn sẽ đặt tay lên vai bà."
+                },
+                {
+                  "id": "C",
+                  "label": "Nhìn lên thập giá",
+                  "feedback": "Bạn sẽ nhìn lên thập giá như bà."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, thử tưởng tượng là đủ."
+                }
+              ],
+              "feedback": "Đặt mình vào cảnh là cách bước vào bức tranh.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2C.4_A"
+            },
+            "Q2C.2_B": {
+              "text": "Cạnh Mađalêna là một bình dầu thơm nhỏ. Bạn đoán chiếc bình ấy để làm gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Xức cho Chúa",
+                  "feedback": "Bạn đoán để xức cho Chúa."
+                },
+                {
+                  "id": "B",
+                  "label": "Để nhận ra bà",
+                  "feedback": "Bạn đoán để người xem nhận ra bà."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn thấy",
+                  "feedback": "Không sao, bạn thử nhìn bên phải bà, gần chân thập giá nhé."
+                }
+              ],
+              "feedback": "Bình dầu thơm là vật thường đi cùng hình ảnh Mađalêna.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_B"
+              },
+              "id": "Q2C.2_B"
+            },
+            "Q2C.3_B": {
+              "text": "Mỗi vị thánh trong tranh có một vật riêng: Gioan Tẩy Giả có chú chiên, Mađalêna có bình dầu. Bạn thấy những vật ấy giúp gì cho người xem thời ấy?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhận ra nhân vật",
+                  "feedback": "Bạn thấy chúng giúp nhận ra nhân vật."
+                },
+                {
+                  "id": "B",
+                  "label": "Nhớ câu chuyện",
+                  "feedback": "Bạn thấy chúng giúp nhớ câu chuyện."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, đó là cách người xưa đọc tranh."
+                }
+              ],
+              "feedback": "Những vật nhỏ là chìa khóa để đọc tranh tôn giáo.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2C.3_B"
+            },
+            "Q2C.2_C": {
+              "text": "Tấm áo hồng cam của Mađalêna trải rộng trên đất. Bạn thấy màu áo ấy làm gì cho góc dưới của tranh?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Làm ấm lên",
+                  "feedback": "Bạn thấy nó làm góc ấy ấm lên."
+                },
+                {
+                  "id": "B",
+                  "label": "Kéo mắt xuống",
+                  "feedback": "Bạn thấy nó kéo mắt xuống dưới."
+                },
+                {
+                  "id": "C",
+                  "label": "Như ngọn lửa",
+                  "feedback": "Bạn thấy nó như một ngọn lửa."
+                }
+              ],
+              "feedback": "Những mảng đỏ, hồng nổi bật giữa bóng tối.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_C"
+              },
+              "id": "Q2C.2_C"
+            },
+            "Q2C.3_C": {
+              "text": "Mađalêna được vẽ nhỏ hơn nhiều so với nhân vật ở giữa. Bạn thấy sự chênh lệch ấy tạo cảm giác gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Con người nhỏ bé",
+                  "feedback": "Bạn thấy con người nhỏ bé trước nỗi đau lớn."
+                },
+                {
+                  "id": "B",
+                  "label": "Chúa lớn lao",
+                  "feedback": "Bạn thấy Chúa lớn lao hơn hết."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Chưa để ý cũng không sao, bạn thử so kích thước bàn tay hai người nhé."
+                }
+              ],
+              "feedback": "Kích thước ở đây không theo khoảng cách mà theo ý nghĩa.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "id": "Q2C.3_C"
+            }
+          }
+        },
+        "BRANCH_2D": {
+          "id": "BRANCH_2D",
+          "title": "Thánh Antôn",
+          "entry_question": "Q2D.1",
+          "questions": {
+            "Q2D.1": {
+              "text": "Mình cùng nhìn cánh phải nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Râu tóc bạc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_A"
+                  },
+                  "feedback": "Bạn để ý ông già râu tóc bạc."
+                },
+                {
+                  "id": "B",
+                  "label": "Áo choàng đỏ xanh",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_A"
+                  },
+                  "feedback": "Bạn để ý áo choàng đỏ và xanh."
+                },
+                {
+                  "id": "C",
+                  "label": "Con quỷ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_B"
+                  },
+                  "feedback": "Bạn để ý con quỷ phá cửa kính phía trên."
+                },
+                {
+                  "id": "D",
+                  "label": "Cánh trái",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_C"
+                  },
+                  "feedback": "Bạn để ý cánh trái có người bị tên bắn."
+                }
+              ],
+              "feedback": "Đây là Thánh Antôn, bổn mạng của tu viện.",
+              "id": "Q2D.1"
+            },
+            "Q2D.2_A": {
+              "text": "Mình đã phóng to cánh phải rồi đó: Thánh Antôn râu tóc bạc, đội mũ đỏ, áo choàng đỏ hồng và xanh đậm, tay cầm gậy; sau lưng, phía trên, một con quỷ nhỏ phá vỡ ô cửa kính. Bạn thấy ông thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Điềm tĩnh",
+                  "feedback": "Bạn thấy điềm tĩnh."
+                },
+                {
+                  "id": "B",
+                  "label": "Nghiêm nghị",
+                  "feedback": "Bạn thấy nghiêm nghị."
+                },
+                {
+                  "id": "C",
+                  "label": "Vững vàng",
+                  "feedback": "Bạn thấy vững vàng."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử nhìn gương mặt ông nhé."
+                }
+              ],
+              "feedback": "Thánh Antôn là bổn mạng của người mắc 'lửa Thánh Antôn'.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi hai cánh và tấm dưới vẽ gì",
+                "context": [
+                  "C6"
+                ]
+              },
+              "id": "Q2D.2_A"
+            },
+            "Q2D.3_A": {
+              "text": "Bàn thờ được làm cho tu viện mang tên ông, nơi chăm sóc người bệnh. Bạn thấy đặt ông ngay bên cạnh cảnh chịu nạn có ý gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Để che chở người bệnh",
+                  "feedback": "Bạn thấy để ông che chở người bệnh."
+                },
+                {
+                  "id": "B",
+                  "label": "Để nhắc tên tu viện",
+                  "feedback": "Bạn thấy để nhắc tên tu viện."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, mình kể thêm nhé."
+                }
+              ],
+              "feedback": "Hai vị thánh ở hai cánh là những người che chở và chữa lành.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.4_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bàn thờ được làm cho ai",
+                "context": [
+                  "C2"
+                ]
+              },
+              "id": "Q2D.3_A"
+            },
+            "Q2D.4_A": {
+              "text": "Nếu bạn là người bệnh, đứng trước Thánh Antôn điềm tĩnh như vậy, bạn nghĩ mình sẽ cảm thấy gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Được an ủi",
+                  "feedback": "Bạn sẽ thấy được an ủi."
+                },
+                {
+                  "id": "B",
+                  "label": "Có thêm sức",
+                  "feedback": "Bạn sẽ thấy có thêm sức."
+                },
+                {
+                  "id": "C",
+                  "label": "Vẫn sợ",
+                  "feedback": "Bạn vẫn sẽ thấy sợ."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, thử tưởng tượng là đủ."
+                }
+              ],
+              "feedback": "Bàn thờ được làm để người bệnh nhìn vào.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2D.4_A"
+            },
+            "Q2D.2_B": {
+              "text": "Phía trên, sau lưng Thánh Antôn, một con quỷ phá vỡ ô cửa kính. Vậy mà ông vẫn điềm tĩnh. Bạn thấy điều đó nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ông không sợ",
+                  "feedback": "Bạn thấy ông không sợ."
+                },
+                {
+                  "id": "B",
+                  "label": "Đức tin mạnh hơn",
+                  "feedback": "Bạn thấy đức tin mạnh hơn nỗi sợ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn thấy",
+                  "feedback": "Không sao, bạn thử nhìn góc trên cánh phải nhé."
+                }
+              ],
+              "feedback": "Ông vẫn bình thản dù bị con quỷ trêu chọc.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_B"
+              },
+              "id": "Q2D.2_B"
+            },
+            "Q2D.3_B": {
+              "text": "Khi bàn thờ mở hết ra, có một cánh vẽ Thánh Antôn bị cả bầy quỷ hành hạ. Bạn thấy con quỷ nhỏ ở đây như một lời báo trước không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "feedback": "Bạn thấy như một lời báo trước."
+                },
+                {
+                  "id": "B",
+                  "label": "Không",
+                  "feedback": "Bạn thấy nó chỉ là một chi tiết."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, bàn thờ có tới ba cách mở."
+                }
+              ],
+              "feedback": "Bàn thờ có hai lớp cánh, ba cách mở.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi lớp trong cùng có gì",
+                "context": [
+                  "C8"
+                ]
+              },
+              "id": "Q2D.3_B"
+            },
+            "Q2D.2_C": {
+              "text": "Cánh trái là Thánh Sebastian bị tên bắn, áo choàng đỏ, vẫn đứng thẳng. Bạn thấy ông khác Thánh Antôn thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Trẻ hơn",
+                  "feedback": "Bạn thấy ông trẻ hơn."
+                },
+                {
+                  "id": "B",
+                  "label": "Cũng chịu đau",
+                  "feedback": "Bạn thấy ông cũng đang chịu đau."
+                },
+                {
+                  "id": "C",
+                  "label": "Cũng điềm tĩnh",
+                  "feedback": "Bạn thấy ông cũng điềm tĩnh."
+                }
+              ],
+              "feedback": "Thánh Sebastian được cầu khấn để tránh dịch hạch.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_C"
+              },
+              "id": "Q2D.2_C"
+            },
+            "Q2D.3_C": {
+              "text": "Một vị chống dịch hạch, một vị chữa 'lửa Thánh Antôn': hai cánh như hai người gác cửa. Bạn thấy họ đang canh giữ điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Người bệnh",
+                  "feedback": "Bạn thấy họ canh giữ người bệnh."
+                },
+                {
+                  "id": "B",
+                  "label": "Cảnh ở giữa",
+                  "feedback": "Bạn thấy họ canh giữ cảnh ở giữa."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa nghĩ tới",
+                  "feedback": "Chưa nghĩ tới cũng không sao, bạn thử nhìn hai cánh cùng lúc nhé."
+                }
+              ],
+              "feedback": "Hai vị thánh che chở và chữa lành người bệnh.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "id": "Q2D.3_C"
+            }
+          }
+        },
+        "BRANCH_2E": {
+          "id": "BRANCH_2E",
+          "title": "Bố cục, màu sắc và ánh sáng",
+          "entry_question": "Q2E.1",
+          "questions": {
+            "Q2E.1": {
+              "text": "Mình thử lùi lại và nhìn cả bàn thờ nhé. Bạn thấy kích thước các nhân vật thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chúa to nhất",
+                  "feedback": "Bạn thấy Chúa to hơn hẳn mọi người."
+                },
+                {
+                  "id": "B",
+                  "label": "Không đều",
+                  "feedback": "Bạn thấy to nhỏ không đều."
+                },
+                {
+                  "id": "C",
+                  "label": "Mađalêna nhỏ nhất",
+                  "feedback": "Bạn thấy Mađalêna nhỏ nhất."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không sao, bạn thử so bàn tay Chúa với bàn tay Mađalêna nhé."
+                }
+              ],
+              "feedback": "Kích thước ở đây theo ý nghĩa nhiều hơn theo khoảng cách.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.2"
+              },
+              "id": "Q2E.1"
+            },
+            "Q2E.2": {
+              "text": "Bàn thờ thường để đóng như thế này; chỉ vào các lễ lớn mới mở ra những cảnh rực rỡ bên trong. Bạn thấy người bệnh ngày thường nhìn thấy gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nỗi đau giống mình",
+                  "feedback": "Bạn thấy họ nhìn thấy nỗi đau giống mình."
+                },
+                {
+                  "id": "B",
+                  "label": "Những người che chở",
+                  "feedback": "Bạn thấy họ nhìn thấy những người che chở."
+                },
+                {
+                  "id": "C",
+                  "label": "Bóng tối",
+                  "feedback": "Bạn thấy họ nhìn thấy bóng tối."
+                }
+              ],
+              "feedback": "Khi mở ra vào ngày lễ, bàn thờ cho thấy Giáng Sinh và Phục Sinh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.5"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bàn thờ mở ra thì thấy gì",
+                "context": [
+                  "C7"
+                ]
+              },
+              "id": "Q2E.2"
+            },
+            "Q2E.5": {
+              "text": "Mình thử một thí nghiệm nhỏ nhé: tưởng tượng nền trời đen được thay bằng trời xanh. Bạn thấy cảnh ở giữa sẽ khác đi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bớt nặng nề",
+                  "feedback": "Bạn thấy bớt nặng nề."
+                },
+                {
+                  "id": "B",
+                  "label": "Mất đi sức mạnh",
+                  "feedback": "Bạn thấy mất đi sức mạnh."
+                },
+                {
+                  "id": "C",
+                  "label": "Lạ lùng",
+                  "feedback": "Bạn thấy lạ lùng."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không sao, bạn thử nhìn lại nền trời nhé."
+                }
+              ],
+              "feedback": "Nền trời đen làm mọi màu sắc nổi lên dữ dội.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2E.5"
+            },
+            "Q2E.3": {
+              "text": "Bạn thử tìm nơi sáng nhất trong tranh. Ánh sáng tập trung ở đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Áo trắng Đức Mẹ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_A"
+                  },
+                  "feedback": "Bạn thấy áo trắng Đức Mẹ sáng nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Thân thể ở giữa",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_B"
+                  },
+                  "feedback": "Bạn thấy thân thể ở giữa sáng nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Chú chiên",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_C"
+                  },
+                  "feedback": "Bạn thấy chú chiên trắng sáng nhất."
+                },
+                {
+                  "id": "D",
+                  "label": "Không chắc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_B"
+                  },
+                  "feedback": "Không chắc cũng không sao, bạn thử nheo mắt nhìn những mảng màu lớn nhé."
+                }
+              ],
+              "feedback": "Ánh sáng ở đây rọi lên các nhân vật từ bóng tối.",
+              "id": "Q2E.3"
+            },
+            "Q2E.3_A": {
+              "text": "Áo trắng Đức Mẹ là mảng trắng lớn nhất. Bạn thấy nó làm mắt bạn dừng lại hay đi tiếp?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Dừng lại",
+                  "feedback": "Bạn thấy mắt dừng lại."
+                },
+                {
+                  "id": "B",
+                  "label": "Đi tiếp",
+                  "feedback": "Bạn thấy mắt đi tiếp sang giữa."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, bạn thử nhìn lại một lần nhé."
+                }
+              ],
+              "feedback": "Mảng trắng là điểm dừng đầu tiên bên trái.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_A"
+            },
+            "Q2E.3_B": {
+              "text": "Thân thể ở giữa sáng lên trên nền đen, như được rọi đèn. Bạn thấy ánh sáng ấy làm gì cho người xem?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Không thể né",
+                  "feedback": "Bạn thấy người xem không thể né nỗi đau."
+                },
+                {
+                  "id": "B",
+                  "label": "Tập trung",
+                  "feedback": "Bạn thấy người xem phải tập trung vào giữa."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, mình cùng nhìn tiếp nhé."
+                }
+              ],
+              "feedback": "Nỗi đau được vẽ không che giấu.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về cảnh Chúa chịu đóng đinh",
+                "context": [
+                  "C3"
+                ]
+              },
+              "id": "Q2E.3_B"
+            },
+            "Q2E.3_C": {
+              "text": "Chú chiên trắng sáng lên ở góc dưới bên phải. Bạn thấy nó như một điểm gì trong tranh?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Điểm dịu",
+                  "feedback": "Bạn thấy như một điểm dịu."
+                },
+                {
+                  "id": "B",
+                  "label": "Điểm hy vọng",
+                  "feedback": "Bạn thấy như một điểm hy vọng."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Chưa để ý cũng không sao, bạn thử nhìn dưới chân Thánh Gioan nhé."
+                }
+              ],
+              "feedback": "Một sinh vật nhỏ mang cả ý nghĩa hy sinh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_C"
+            },
+            "Q2E.4": {
+              "text": "Mình đã phóng to dưới chân Thánh Gioan rồi đó: một chú chiên trắng đứng trên mặt đất tối, ôm một cây thập giá mảnh; từ ngực chú, một dòng máu nhỏ chảy vào chiếc chén vàng. Bạn nghĩ chi tiết ấy thêm gì cho bức tranh?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ý nghĩa hy sinh",
+                  "feedback": "Bạn thấy nó thêm ý nghĩa hy sinh."
+                },
+                {
+                  "id": "B",
+                  "label": "Sự dịu dàng",
+                  "feedback": "Bạn thấy nó thêm sự dịu dàng."
+                },
+                {
+                  "id": "C",
+                  "label": "Một lời giải thích",
+                  "feedback": "Bạn thấy nó như một lời giải thích."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không nhìn thấy nó",
+                  "feedback": "Không sao, bạn thử nhìn góc dưới tấm giữa, bên phải nhé."
+                }
+              ],
+              "feedback": "Chú chiên tượng trưng cho sự hy sinh của Chúa.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi vì sao Thánh Gioan Tẩy Giả có mặt",
+                "context": [
+                  "C5"
+                ]
+              },
+              "id": "Q2E.4"
+            }
+          },
+          "entry_rules": [
+            {
+              "condition": "Người dùng vào nhánh từ lựa chọn 'màu sắc/ánh sáng' (entry_hint = color_light) hoặc chọn màu sắc/ánh sáng ở bất kỳ câu hỏi nào",
+              "start_at": "Q2E.3"
+            },
+            {
+              "condition": "Các trường hợp còn lại",
+              "start_at": "Q2E.1"
+            }
+          ]
+        }
+      },
+      "exit_revisit": {
+        "questions": {
+          "Q2.F": {
+            "id": "Q2.F",
+            "text": "Mình đã cùng nhau đi qua một chặng nhỏ rồi. Bây giờ bạn muốn tiếp tục khám phá theo hướng nào?",
+            "input_type": "choice_with_free_input",
+            "options": [
+              {
+                "id": "A",
+                "label": "Tìm hiểu sâu hơn chi tiết hiện tại",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "return_current_branch"
+                }
+              },
+              {
+                "id": "B",
+                "label": "Khám phá một chi tiết khác",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "open_unexplored_branch_list"
+                }
+              },
+              {
+                "id": "C",
+                "label": "So sánh hai chi tiết",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "cross_branch_questions"
+                }
+              },
+              {
+                "id": "D",
+                "label": "Tìm hiểu ý nghĩa hoặc bối cảnh lịch sử",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "pending_stage3_branch"
+                }
+              },
+              {
+                "id": "E",
+                "label": "Quay lại ấn tượng ban đầu",
+                "next": {
+                  "type": "question",
+                  "id": "Q1"
+                },
+                "revisit": true
+              },
+              {
+                "id": "F",
+                "label": "Kết thúc phần khám phá",
+                "next": {
+                  "type": "stage",
+                  "id": "STAGE_4"
+                }
+              }
+            ],
+            "max_options_exception": true,
+            "note": "Hiển thị khi người dùng hoàn thành một nhánh Stage 2, trước khi chuyển sang Stage 3. Nhánh Stage 3 đích ban đầu được lưu vào state.pending_next. Q2.F có 6 lựa chọn theo kịch bản gốc."
+          }
+        }
+      },
+      "cross_branch_questions": [
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2B"
+          ],
+          "questions": [
+            "Bên trái mọi người gục xuống, bên phải Thánh Gioan Tẩy Giả đứng thẳng chỉ tay. Bạn thấy hai bên đối nhau thế nào?",
+            "Nếu Thánh Gioan Tẩy Giả cũng khóc như những người kia, bạn nghĩ bức tranh sẽ mất đi điều gì?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2B",
+            "BRANCH_2C"
+          ],
+          "questions": [
+            "Đức Mẹ lặng đi, Mađalêna giơ tay lên. Bạn thấy hai cách đau buồn ấy khác nhau thế nào?",
+            "Nếu chỉ có một trong hai người phụ nữ, bạn nghĩ bên trái tranh sẽ ra sao?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2D"
+          ],
+          "questions": [
+            "Thánh Gioan Tẩy Giả chỉ tay, Thánh Antôn đứng điềm tĩnh. Bạn thấy họ cùng nói với người bệnh điều gì?",
+            "Nếu Thánh Antôn không có mặt ở cánh phải, bạn nghĩ người bệnh ở tu viện sẽ cảm thấy thiếu gì?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2C",
+            "BRANCH_2D"
+          ],
+          "questions": [
+            "Mađalêna quỳ vật vã, Thánh Antôn đứng yên trước con quỷ. Bạn thấy đó là hai cách đối diện nỗi khổ thế nào?",
+            "Nếu đổi chỗ hai nhân vật cho nhau, bạn nghĩ cảm giác của bàn thờ có đổi không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2B",
+            "BRANCH_2E"
+          ],
+          "questions": [
+            "Áo trắng của Đức Mẹ là mảng sáng lớn nhất bên trái. Bạn thấy nó cân với mảng sáng nào bên phải?",
+            "Nếu áo Đức Mẹ màu xanh đậm như thường thấy, bạn nghĩ bên trái tranh có còn nổi bật không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2E"
+          ],
+          "questions": [
+            "Ngón tay Thánh Gioan, chú chiên và chiếc chén cùng ở bên phải. Bạn thấy chúng như một lời giải thích cho cảnh ở giữa không?",
+            "Nếu bỏ chú chiên đi, bạn có còn hiểu ý nghĩa hy sinh không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        }
+      ]
+    },
+    "STAGE_3": {
+      "id": "STAGE_3",
+      "name": "INTERPRETATION & CONTEXT",
+      "goal": "Diễn giải cảm xúc, liên hệ bản thân, tìm hiểu bối cảnh và cân nhắc góc nhìn khác",
+      "branches": {
+        "BRANCH_3A": {
+          "id": "BRANCH_3A",
+          "title": "Phân tích cảm xúc",
+          "entry_question": "Q3A.1",
+          "questions": {
+            "Q3A.1": {
+              "text": "Giờ mình thử ghép những gì bạn vừa quan sát lại nhé. Theo bạn, cảm xúc chung của bàn thờ là gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đau thương",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_A"
+                  },
+                  "feedback": "Bạn thấy sự đau thương."
+                },
+                {
+                  "id": "B",
+                  "label": "An ủi",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_B"
+                  },
+                  "feedback": "Bạn thấy sự an ủi."
+                },
+                {
+                  "id": "C",
+                  "label": "Dữ dội",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_C"
+                  },
+                  "feedback": "Bạn thấy sự dữ dội."
+                },
+                {
+                  "id": "D",
+                  "label": "Hy vọng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_D"
+                  },
+                  "feedback": "Bạn thấy một tia hy vọng."
+                },
+                {
+                  "id": "E",
+                  "label": "Nhiều cảm xúc cùng lúc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_E"
+                  },
+                  "feedback": "Bạn thấy đau thương, an ủi, hy vọng cùng lúc."
+                },
+                {
+                  "id": "F",
+                  "label": "Không thể xác định",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_F"
+                  },
+                  "feedback": "Không gọi tên được cũng là một cách nhìn rất thật, có những bức tranh cần thời gian để lắng xuống."
+                }
+              ],
+              "max_options_exception": true,
+              "feedback": "Ghép các quan sát lại là lúc bức tranh bắt đầu có nghĩa với riêng mình.",
+              "id": "Q3A.1"
+            },
+            "Q3A.2_A": {
+              "text": "Sự đau thương hiện rõ nhất ở đâu, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ở cảnh giữa",
+                  "feedback": "Bạn thấy nó ở cảnh giữa."
+                },
+                {
+                  "id": "B",
+                  "label": "Ở những người thân",
+                  "feedback": "Bạn thấy nó ở những người thân bên trái."
+                },
+                {
+                  "id": "C",
+                  "label": "Ở tấm than khóc bên dưới",
+                  "feedback": "Bạn thấy nó ở tấm than khóc bên dưới."
+                }
+              ],
+              "feedback": "Nỗi đau ở đây được vẽ không che giấu.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_A"
+            },
+            "Q3A.2_B": {
+              "text": "Sự an ủi ấy làm bạn thấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhẹ lòng",
+                  "feedback": "Bạn thấy nhẹ lòng."
+                },
+                {
+                  "id": "B",
+                  "label": "Bất ngờ",
+                  "feedback": "Bạn thấy bất ngờ vì tìm được an ủi ở đây."
+                },
+                {
+                  "id": "C",
+                  "label": "Được chia sẻ",
+                  "feedback": "Bạn thấy như được chia sẻ."
+                }
+              ],
+              "feedback": "Bàn thờ được làm để an ủi người bệnh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.3_B"
+              },
+              "id": "Q3A.2_B"
+            },
+            "Q3A.3_B": {
+              "text": "Bạn thử tìm lại trong tranh một chi tiết làm sự an ủi rõ hơn. Đó là chi tiết nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thánh Gioan đỡ Đức Mẹ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.4"
+                  },
+                  "feedback": "Bạn chọn Thánh Gioan đỡ Đức Mẹ."
+                },
+                {
+                  "id": "B",
+                  "label": "Hai vị thánh hai bên",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.4"
+                  },
+                  "feedback": "Bạn chọn hai vị thánh chữa bệnh."
+                },
+                {
+                  "id": "C",
+                  "label": "Nỗi đau được chia sẻ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.1"
+                  },
+                  "feedback": "Bạn chọn ý nghĩ nỗi đau được chia sẻ; mình cùng nghĩ thêm về điều đó nhé."
+                }
+              ],
+              "feedback": "Một cảm xúc thường bám vào một chi tiết cụ thể trên tranh.",
+              "id": "Q3A.3_B"
+            },
+            "Q3A.2_C": {
+              "text": "Sự dữ dội đến từ đâu, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ nền đen",
+                  "feedback": "Bạn thấy nó từ nền đen."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ màu đỏ",
+                  "feedback": "Bạn thấy nó từ những mảng đỏ."
+                },
+                {
+                  "id": "C",
+                  "label": "Từ những bàn tay",
+                  "feedback": "Bạn thấy nó từ những bàn tay co, đan, chỉ."
+                }
+              ],
+              "feedback": "Cảm xúc dữ dội ấy về sau truyền cảm hứng cho nhiều họa sĩ hiện đại.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bàn thờ ảnh hưởng ra sao",
+                "context": [
+                  "C10"
+                ]
+              },
+              "id": "Q3A.2_C"
+            },
+            "Q3A.2_D": {
+              "text": "Tia hy vọng ấy đến từ đâu, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ chú chiên",
+                  "feedback": "Bạn thấy nó từ chú chiên trắng."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ ngón tay chỉ",
+                  "feedback": "Bạn thấy nó từ ngón tay chỉ của Thánh Gioan."
+                },
+                {
+                  "id": "C",
+                  "label": "Từ những gì bên trong",
+                  "feedback": "Bạn thấy nó từ những cảnh Phục Sinh bên trong bàn thờ."
+                }
+              ],
+              "feedback": "Mở bàn thờ ra là thấy Giáng Sinh và Phục Sinh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_D"
+            },
+            "Q3A.2_E": {
+              "text": "Nếu đi từ trái sang phải, bạn thấy cảm xúc thay đổi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ gục ngã đến đứng vững",
+                  "feedback": "Bạn thấy từ gục ngã đến đứng vững."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ khóc đến chỉ đường",
+                  "feedback": "Bạn thấy từ khóc đến chỉ đường."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa thấy quy luật",
+                  "feedback": "Không sao, bạn thử đi chậm từ trái sang phải nhé."
+                }
+              ],
+              "feedback": "Bên trái là nỗi đau, bên phải là ý nghĩa của nó.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_E"
+            },
+            "Q3A.2_F": {
+              "text": "Không gọi được tên cảm xúc cũng là một cách nhìn, mình không cần vội. Bạn muốn đi tiếp thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhìn lại Thánh Gioan",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Bạn muốn nhìn lại Thánh Gioan Tẩy Giả, mình cùng quay về bên phải nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Giữ nhiều khả năng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.6"
+                  },
+                  "feedback": "Bạn chọn giữ nhiều khả năng, và đó cũng là một cách hiểu bức tranh này."
+                },
+                {
+                  "id": "C",
+                  "label": "Chuyển sang khía cạnh khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2F_switch"
+                  },
+                  "feedback": "Bạn muốn đổi hướng, mình cùng nhìn bức tranh từ một khía cạnh khác nhé."
+                }
+              ],
+              "feedback": "Có những bức tranh cần nhiều lần nhìn mới lên tiếng.",
+              "id": "Q3A.2_F"
+            },
+            "Q3A.2F_switch": {
+              "text": "Mình có thể cùng nhìn bức tranh từ một hướng khác. Bạn muốn chuyển sang hướng nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chỗ đứng của người xem",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3B"
+                  },
+                  "feedback": "Bạn chọn nghĩ về người bệnh đứng trước bàn thờ."
+                },
+                {
+                  "id": "B",
+                  "label": "Nỗi đau và chữa lành",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3C"
+                  },
+                  "feedback": "Bạn chọn nghĩ về cách hình ảnh nỗi đau an ủi người đau."
+                }
+              ],
+              "feedback": "Đổi hướng nhìn đôi khi làm cảm xúc tự hiện ra.",
+              "id": "Q3A.2F_switch"
+            },
+            "Q3A.4": {
+              "text": "Hình ảnh nỗi đau ở đây vừa khiến người ta sợ, vừa an ủi người bệnh. Bạn thấy điều nào mạnh hơn với bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nỗi sợ",
+                  "feedback": "Bạn thấy nỗi sợ mạnh hơn."
+                },
+                {
+                  "id": "B",
+                  "label": "Sự an ủi",
+                  "feedback": "Bạn thấy sự an ủi mạnh hơn."
+                },
+                {
+                  "id": "C",
+                  "label": "Ngang nhau",
+                  "feedback": "Bạn thấy hai điều ngang nhau."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, có lẽ người bệnh thời ấy cũng thấy cả hai."
+                }
+              ],
+              "feedback": "Bàn thờ không che giấu nỗi đau để người đau thấy mình được hiểu.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.6"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về cảnh Chúa chịu đóng đinh",
+                "context": [
+                  "C3"
+                ]
+              },
+              "id": "Q3A.4"
+            },
+            "Q3A.6": {
+              "text": "Mỗi người nhìn tranh đều mang theo trải nghiệm riêng. Nếu một người khác nhìn bàn thờ này, bạn nghĩ họ có thấy giống bạn không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có lẽ giống",
+                  "feedback": "Bạn nghĩ ai cũng thấy nỗi đau."
+                },
+                {
+                  "id": "B",
+                  "label": "Có lẽ khác",
+                  "feedback": "Bạn nghĩ người từng ốm nặng sẽ thấy khác."
+                },
+                {
+                  "id": "C",
+                  "label": "Mỗi người sẽ để ý một góc khác",
+                  "feedback": "Bạn nghĩ người để ý Đức Mẹ, người để ý ngón tay, người để ý chú chiên."
+                }
+              ],
+              "feedback": "Nghĩ đến cách người khác nhìn giúp mình thấy rõ hơn cách nhìn của chính mình.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.7"
+              },
+              "id": "Q3A.6"
+            },
+            "Q3A.7": {
+              "text": "Sau tất cả, bạn muốn giữ cách hiểu của mình hay thử nhìn bức tranh theo một hướng khác?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Giữ cách hiểu của mình",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn giữ cách hiểu của mình, và nó đã có những chi tiết trên tranh làm điểm tựa."
+                },
+                {
+                  "id": "B",
+                  "label": "Thử nhìn theo hướng khác",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Bạn muốn thử một hướng khác, mình cùng đặt bức tranh dưới một góc nhìn mới nhé."
+                }
+              ],
+              "feedback": "Giữ hay đổi cách hiểu đều là một lựa chọn có ý thức.",
+              "id": "Q3A.7"
+            }
+          }
+        },
+        "BRANCH_3B": {
+          "id": "BRANCH_3B",
+          "title": "Chỗ đứng của người xem",
+          "entry_question": "Q3B.1",
+          "questions": {
+            "Q3B.1": {
+              "text": "Bạn là một người bệnh trong tu viện, đứng trước bàn thờ đang đóng vào một ngày thường. Bạn cảm thấy mình đang ở vị trí nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như được hiểu",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_A"
+                  },
+                  "feedback": "Bạn thấy mình như được hiểu."
+                },
+                {
+                  "id": "B",
+                  "label": "Như người cầu xin",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_B"
+                  },
+                  "feedback": "Bạn thấy mình như người đang cầu xin chữa lành."
+                },
+                {
+                  "id": "C",
+                  "label": "Như người đứng cùng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_C"
+                  },
+                  "feedback": "Bạn thấy mình như đứng cùng những người thân bên trái."
+                },
+                {
+                  "id": "D",
+                  "label": "Không cảm thấy gì đặc biệt",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_D"
+                  },
+                  "feedback": "Không cảm thấy gì đặc biệt cũng là một cách đứng trước tranh; bạn có thể nhìn nó như một người ngoài cuộc."
+                }
+              ],
+              "feedback": "Mỗi bức tranh đặt người xem vào một vị trí riêng.",
+              "id": "Q3B.1"
+            },
+            "Q3B.2_A": {
+              "text": "Nếu bạn là người bệnh, thấy những vết thương giống mình trên thân thể Chúa, bạn sẽ nghĩ gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mình không cô đơn",
+                  "feedback": "Bạn sẽ nghĩ mình không cô đơn."
+                },
+                {
+                  "id": "B",
+                  "label": "Ngài hiểu mình",
+                  "feedback": "Bạn sẽ nghĩ Ngài hiểu mình."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình sợ",
+                  "feedback": "Bạn sẽ thấy sợ."
+                }
+              ],
+              "feedback": "Bàn thờ cho người bệnh thấy Chúa hiểu và chia sẻ nỗi đau của họ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi vì sao Chúa đầy vết thương",
+                "context": [
+                  "C2"
+                ]
+              },
+              "id": "Q3B.2_A"
+            },
+            "Q3B.2_B": {
+              "text": "Nếu bạn cầu xin chữa lành, bạn sẽ hướng về vị thánh nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thánh Antôn",
+                  "feedback": "Bạn sẽ hướng về Thánh Antôn."
+                },
+                {
+                  "id": "B",
+                  "label": "Thánh Sebastian",
+                  "feedback": "Bạn sẽ hướng về Thánh Sebastian."
+                },
+                {
+                  "id": "C",
+                  "label": "Cả hai",
+                  "feedback": "Bạn sẽ hướng về cả hai."
+                }
+              ],
+              "feedback": "Mỗi vị thánh che chở cho một loại bệnh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_B"
+            },
+            "Q3B.2_C": {
+              "text": "Nếu bạn đứng cùng Đức Mẹ và Thánh Gioan, bạn sẽ làm gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đỡ Đức Mẹ",
+                  "feedback": "Bạn sẽ cùng đỡ Đức Mẹ."
+                },
+                {
+                  "id": "B",
+                  "label": "Nhìn lên",
+                  "feedback": "Bạn sẽ nhìn lên thập giá."
+                },
+                {
+                  "id": "C",
+                  "label": "Cúi đầu",
+                  "feedback": "Bạn sẽ cúi đầu."
+                }
+              ],
+              "feedback": "Bức tranh mời người xem đứng vào nỗi đau chung.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_C"
+            },
+            "Q3B.2_D": {
+              "text": "Mình thử tưởng tượng chú chiên trắng ngẩng lên nói với bạn một câu. Bạn nghĩ đó sẽ là câu gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đừng sợ",
+                  "feedback": "Bạn nghe chú bảo đừng sợ."
+                },
+                {
+                  "id": "B",
+                  "label": "Hãy nhìn lên",
+                  "feedback": "Bạn nghe chú bảo hãy nhìn lên."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không đoán được",
+                  "feedback": "Không đoán được cũng không sao, một chú chiên thì khó nói, có lẽ nó để bạn tự đoán."
+                }
+              ],
+              "feedback": "Cho một con vật cất lời là cách bước vào câu chuyện từ góc khác.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_D"
+            },
+            "Q3B.5": {
+              "text": "Vào các ngày lễ lớn, cánh bàn thờ được mở ra, lộ cảnh Giáng Sinh và Phục Sinh đầy ánh sáng. Bạn nghĩ người bệnh sẽ cảm thấy gì vào ngày ấy?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Vui mừng",
+                  "feedback": "Bạn nghĩ họ vui mừng."
+                },
+                {
+                  "id": "B",
+                  "label": "Hy vọng",
+                  "feedback": "Bạn nghĩ họ thấy hy vọng."
+                },
+                {
+                  "id": "C",
+                  "label": "Ngỡ ngàng",
+                  "feedback": "Bạn nghĩ họ ngỡ ngàng."
+                }
+              ],
+              "feedback": "Chúa Phục Sinh tắm trong ánh sáng, đối lập với bóng tối của ngày thường.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3E"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bàn thờ mở ra thì thấy gì",
+                "context": [
+                  "C7"
+                ]
+              },
+              "id": "Q3B.5"
+            }
+          }
+        },
+        "BRANCH_3C": {
+          "id": "BRANCH_3C",
+          "title": "Nỗi đau và sự chữa lành",
+          "entry_question": "Q3C.1",
+          "questions": {
+            "Q3C.1": {
+              "text": "Một hình ảnh đầy đau đớn lại được làm để an ủi người đang đau. Bạn thấy điều đó có lý không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, vì được chia sẻ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_A"
+                  },
+                  "feedback": "Bạn thấy có lý, vì nỗi đau được chia sẻ thì nhẹ đi."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, vì được hiểu",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_B"
+                  },
+                  "feedback": "Bạn thấy có lý, vì người đau cần được hiểu."
+                },
+                {
+                  "id": "C",
+                  "label": "Không hẳn",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_C"
+                  },
+                  "feedback": "Bạn thấy không hẳn, vì nó có thể làm sợ hơn."
+                }
+              ],
+              "feedback": "Bàn thờ có thể được làm để an ủi và xoa dịu người bệnh.",
+              "context_trigger": {
+                "condition": "Người dùng hỏi vì sao Chúa đầy vết thương",
+                "context": [
+                  "C2"
+                ]
+              },
+              "id": "Q3C.1"
+            },
+            "Q3C.2_A": {
+              "text": "Nhớ lại một lần bạn đang buồn và gặp một người hiểu nỗi buồn ấy. Bạn thấy cảm giác ấy có giống bức tranh không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, rất giống",
+                  "feedback": "Bạn nhận ra được hiểu là một cách được an ủi."
+                },
+                {
+                  "id": "B",
+                  "label": "Không, khác lắm",
+                  "feedback": "Bạn thấy cảm giác của mình khác."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa nghĩ tới",
+                  "feedback": "Chưa nghĩ tới cũng không sao, giờ nghĩ lại, bức tranh có thể gần với bạn hơn một chút."
+                }
+              ],
+              "feedback": "Liên hệ bản thân làm một bức tranh năm trăm năm trở nên gần gũi.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "id": "Q3C.2_A"
+            },
+            "Q3C.2_B": {
+              "text": "Ngày nay, bệnh viện vẫn treo tranh, đặt tượng để người bệnh nhìn. Bạn thấy bàn thờ có còn nói được với thời nay không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, rất hợp",
+                  "feedback": "Bạn thấy rất hợp với thời nay."
+                },
+                {
+                  "id": "B",
+                  "label": "Một phần",
+                  "feedback": "Bạn thấy hợp một phần."
+                },
+                {
+                  "id": "C",
+                  "label": "Không",
+                  "feedback": "Bạn thấy không còn hợp."
+                }
+              ],
+              "feedback": "Nghệ thuật vẫn đi cùng việc chăm sóc người bệnh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.3"
+              },
+              "id": "Q3C.2_B"
+            },
+            "Q3C.2_C": {
+              "text": "Có người nghĩ hình ảnh quá đau đớn sẽ làm người bệnh sợ thêm. Bạn thấy họa sĩ có nên vẽ nhẹ đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nên",
+                  "feedback": "Bạn thấy nên vẽ nhẹ đi."
+                },
+                {
+                  "id": "B",
+                  "label": "Không nên",
+                  "feedback": "Bạn thấy không nên, vì sự thật mới an ủi được."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, đó là một câu hỏi khó."
+                }
+              ],
+              "feedback": "Nỗi đau thật, theo nhiều người, chính là điều làm bàn thờ an ủi được người bệnh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "id": "Q3C.2_C"
+            },
+            "Q3C.3": {
+              "text": "Bạn thử nhìn lại bàn thờ như câu chuyện về nỗi đau và sự chữa lành. Chi tiết nào khiến bạn nghĩ nhiều nhất?",
+              "input_type": "free_text",
+              "feedback": "Mình ghi lại suy nghĩ của bạn, nó là cách đọc bức tranh của riêng bạn.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "id": "Q3C.3"
+            },
+            "Q3C.6": {
+              "text": "Bạn đã đọc bàn thờ như câu chuyện về nỗi đau và sự chữa lành. Khi nghĩ về điều ấy, cảm nhận của bạn có thay đổi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bức tranh trở nên rõ nghĩa hơn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Bạn thấy khi nghĩ như vậy, bàn thờ có thêm một lớp nghĩa."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình thấy nó gần hơn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Bạn thấy bàn thờ gần với đời sống hôm nay hơn."
+                },
+                {
+                  "id": "C",
+                  "label": "Cảm nhận vẫn như cũ",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Cảm nhận ban đầu của bạn đứng vững sau khi nhìn kỹ, và giờ nó có thêm chi tiết làm điểm tựa."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình muốn nhìn lại Thánh Antôn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2D"
+                  },
+                  "feedback": "Bạn muốn nhìn lại Thánh Antôn, mình cùng quay về cánh phải nhé."
+                }
+              ],
+              "feedback": "Một lớp nghĩa mới thường làm bức tranh đầy đặn hơn.",
+              "id": "Q3C.6"
+            }
+          }
+        },
+        "BRANCH_3D": {
+          "id": "BRANCH_3D",
+          "title": "Kiến thức hội họa và bối cảnh lịch sử",
+          "entry_question": "Q3D.1",
+          "questions": {
+            "Q3D.1": {
+              "text": "Bên cạnh những gì mắt thấy, bức tranh nào cũng có câu chuyện riêng phía sau. Bạn muốn tìm hiểu điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ai làm, khi nào?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_A"
+                  },
+                  "context": [
+                    "C1"
+                  ]
+                },
+                {
+                  "id": "B",
+                  "label": "Bàn thờ cho ai?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_B"
+                  },
+                  "context": [
+                    "C2",
+                    "C3"
+                  ]
+                },
+                {
+                  "id": "C",
+                  "label": "Những người quanh thập giá?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_C"
+                  },
+                  "context": [
+                    "C4",
+                    "C5"
+                  ]
+                },
+                {
+                  "id": "D",
+                  "label": "Hai vị thánh ở hai cánh?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_D"
+                  },
+                  "context": [
+                    "C6"
+                  ]
+                },
+                {
+                  "id": "E",
+                  "label": "Mở bàn thờ ra?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_E"
+                  },
+                  "context": [
+                    "C7",
+                    "C8"
+                  ]
+                },
+                {
+                  "id": "F",
+                  "label": "Những chi tiết khác thường?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_F"
+                  },
+                  "context": [
+                    "C9"
+                  ]
+                },
+                {
+                  "id": "G",
+                  "label": "Ảnh hưởng về sau?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_G"
+                  },
+                  "context": [
+                    "C10"
+                  ]
+                },
+                {
+                  "id": "H",
+                  "label": "Mình muốn tìm hiểu một vấn đề khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.F"
+                  },
+                  "feedback": "Bạn cứ hỏi điều mình tò mò về bức tranh, mình sẽ tìm câu chuyện phù hợp để cùng xem nhé."
+                }
+              ],
+              "max_options_exception": true,
+              "feedback": "Mình kể thêm từng phần nhé, bạn chọn điều bạn tò mò nhất.",
+              "id": "Q3D.1"
+            },
+            "Q3D.2_A": {
+              "text": "Grünewald vẽ, Hagenauer chạm tượng, trong những năm 1512–1516; riêng tấm giữa cao 269 cm, rộng 307 cm. Biết vậy, bạn nhìn bàn thờ khác đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, thấy nó đồ sộ",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy bàn thờ đồ sộ hơn."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, thấy hai người cùng làm",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy công sức của hai người."
+                },
+                {
+                  "id": "C",
+                  "label": "Không khác lắm",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy bàn thờ vẫn đứng vững một mình."
+                }
+              ],
+              "feedback": "Biết ai làm ra giúp mình hiểu công sức phía sau.",
+              "id": "Q3D.2_A"
+            },
+            "Q3D.2_B": {
+              "text": "Bàn thờ làm cho tu viện chăm người mắc dịch hạch và 'lửa Thánh Antôn'; Chúa mang vết lở giống bệnh của họ. Bạn có muốn nhìn lại Thánh Antôn, bổn mạng của tu viện, không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2D"
+                  },
+                  "feedback": "Bạn muốn nhìn lại, mình cùng quay về cánh phải nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Bạn muốn tìm hiểu điều khác: mình cùng xem thêm những câu chuyện phía sau bức tranh nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn muốn sang phần nhìn lại: mình cùng đi lại cả hành trình vừa qua nhé."
+                }
+              ],
+              "feedback": "Biết câu chuyện giúp mình nhìn lại tranh với con mắt mới.",
+              "id": "Q3D.2_B"
+            },
+            "Q3D.2_C": {
+              "text": "Đức Mẹ gục trong tay Thánh Gioan, Mađalêna quỳ cầu nguyện; Thánh Gioan Tẩy Giả 'không thể' có mặt nhưng vẫn đứng đó như một biểu tượng. Bạn có muốn nhìn lại Thánh Gioan Tẩy Giả không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Bạn muốn nhìn lại, mình cùng quay về Thánh Gioan Tẩy Giả nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Bạn muốn tìm hiểu điều khác: mình cùng xem thêm những câu chuyện phía sau bức tranh nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn muốn sang phần nhìn lại: mình cùng đi lại cả hành trình vừa qua nhé."
+                }
+              ],
+              "feedback": "Một nhân vật 'sai thời gian' lại mang ý nghĩa sâu nhất.",
+              "id": "Q3D.2_C"
+            },
+            "Q3D.2_D": {
+              "text": "Thánh Sebastian chống dịch hạch, Thánh Antôn chữa 'lửa Thánh Antôn'; tấm dưới là cảnh than khóc bên mộ. Bạn thấy điều gì đáng nhớ nhất?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Hai vị thánh chữa bệnh",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy hai vị thánh đáng nhớ nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Con quỷ sau cửa kính",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy con quỷ sau cửa kính đáng nhớ nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Tấm than khóc",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy tấm than khóc đáng nhớ nhất."
+                }
+              ],
+              "feedback": "Cả bàn thờ được nghĩ cho người bệnh.",
+              "id": "Q3D.2_D"
+            },
+            "Q3D.2_E": {
+              "text": "Mở lớp ngoài: Truyền tin, Hòa nhạc thiên thần, Giáng Sinh, Phục Sinh đầy ánh sáng. Mở lớp trong: tượng Thánh Antôn với con heo, và cảnh ông bị quỷ hành hạ. Bạn thấy lớp nào hấp dẫn nhất?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Lớp ngoài, ngày thường",
+                  "feedback": "Bạn thấy lớp ngày thường hấp dẫn nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Lớp giữa, Phục Sinh",
+                  "feedback": "Bạn thấy lớp Phục Sinh hấp dẫn nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Lớp trong, Thánh Antôn",
+                  "feedback": "Bạn thấy lớp Thánh Antôn hấp dẫn nhất."
+                }
+              ],
+              "feedback": "Một bàn thờ, ba khuôn mặt cho ba dịp khác nhau.",
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "id": "Q3D.2_E"
+            },
+            "Q3D.2_F": {
+              "text": "Nhiều chi tiết khác thường bắt nguồn từ thị kiến của Thánh Bridget xứ Thụy Điển. Theo bạn, điều gì đáng nhớ nhất?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ảnh hưởng của thị kiến",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy ảnh hưởng của thị kiến đáng nhớ nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Những chi tiết lạ",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy những chi tiết lạ đáng nhớ nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Cả hai",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy cả hai."
+                }
+              ],
+              "feedback": "Họa sĩ không chỉ vẽ theo Phúc Âm mà còn theo những thị kiến được kể lại.",
+              "id": "Q3D.2_F"
+            },
+            "Q3D.2_G": {
+              "text": "Bàn thờ từng bị Đức và Pháp giành nhau, truyền cảm hứng cho họa sĩ Biểu hiện và một vở opera, rồi được trùng tu đến năm 2022. Theo bạn, điều gì đáng nhớ nhất?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cuộc giành giật",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy cuộc giành giật đáng nhớ nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Họa sĩ hiện đại học theo",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy việc họa sĩ hiện đại học theo đáng nhớ nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Lần trùng tu",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy lần trùng tu đáng nhớ nhất."
+                }
+              ],
+              "feedback": "Năm trăm năm sau, bàn thờ vẫn làm người ta xúc động.",
+              "id": "Q3D.2_G"
+            },
+            "Q3D.F": {
+              "text": "Mình cùng bạn tìm hiểu thêm nhé. Bạn muốn biết điều gì về bức tranh? Hãy nhập câu hỏi của bạn.",
+              "input_type": "free_text",
+              "feedback": "Mình sẽ trả lời dựa trên những gì đã biết về bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3D.1"
+              },
+              "id": "Q3D.F"
+            }
+          }
+        },
+        "BRANCH_3E": {
+          "id": "BRANCH_3E",
+          "title": "Tìm hiểu, cân nhắc góc nhìn khác",
+          "entry_question": "Q3E.1",
+          "questions": {
+            "Q3E.1": {
+              "text": "Bạn đã có một cách hiểu của riêng mình về bàn thờ. Bạn có muốn thử nhìn nó theo một hướng khác không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Bạn muốn thử hướng mới: mình cùng chọn một người khác để nhìn lại nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn giữ cách hiểu hiện tại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn giữ cách hiểu hiện tại, và nó đã có những chi tiết trên tranh làm điểm tựa."
+                },
+                {
+                  "id": "C",
+                  "label": "Kiểm tra xem cách hiểu của mình có cơ sở không",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_C"
+                  },
+                  "feedback": "Bạn muốn kiểm tra cách hiểu của mình, mình cùng xem nó dựa vào những chi tiết nào nhé."
+                }
+              ],
+              "feedback": "Thử một góc nhìn khác không có nghĩa là bỏ cách nhìn của mình.",
+              "id": "Q3E.1"
+            },
+            "Q3E.2_A": {
+              "text": "Đổi góc nhìn đôi khi chỉ cần bắt đầu từ một người khác. Bạn muốn thử nhìn lại bàn thờ qua mắt ai?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Qua mắt một tu sĩ",
+                  "feedback": "Bạn nhìn từ một tu sĩ chăm bệnh: bàn thờ là chỗ dựa mỗi ngày."
+                },
+                {
+                  "id": "B",
+                  "label": "Qua mắt một người bệnh",
+                  "feedback": "Bạn nhìn từ người bệnh: thấy nỗi đau của mình trên tranh."
+                },
+                {
+                  "id": "C",
+                  "label": "Qua mắt Thánh Gioan Tẩy Giả",
+                  "feedback": "Bạn nhìn từ vị ngôn sứ: chỉ đường cho người xem."
+                },
+                {
+                  "id": "D",
+                  "label": "Qua mắt một họa sĩ hiện đại",
+                  "feedback": "Bạn nhìn từ một họa sĩ Biểu hiện: học cách vẽ cảm xúc dữ dội."
+                }
+              ],
+              "feedback": "Đổi người nhìn thường đổi cả câu chuyện.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_A"
+              },
+              "id": "Q3E.2_A"
+            },
+            "Q3E.3_A": {
+              "text": "Bạn vừa thử nhìn bàn thờ qua mắt một người khác. Khi nhìn như vậy, cảm nhận của bạn có thay đổi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, khác hẳn",
+                  "feedback": "Bạn thấy một người nhìn khác đã cho mình một câu chuyện khác, dù các chi tiết vẫn y nguyên."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, một chút",
+                  "feedback": "Một chút thay đổi cũng là dấu hiệu bạn đã thật sự nhìn lại từ một chỗ đứng mới."
+                },
+                {
+                  "id": "C",
+                  "label": "Không thay đổi",
+                  "feedback": "Cách hiểu của bạn đứng vững dù nhìn từ hướng khác, và điều đó cho thấy nó có nền khá chắc."
+                }
+              ],
+              "feedback": "Thử một góc nhìn mới luôn để lại một điều gì đó.",
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "id": "Q3E.3_A"
+            },
+            "Q3E.2_C": {
+              "text": "Một cách hiểu thường được dựng lên từ nhiều nguồn. Bạn nghĩ nhận định của mình dựa nhiều nhất vào đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Những gì mình thấy trong tranh",
+                  "feedback": "Bạn dựa vào những gì thấy trong tranh, đó là điểm tựa rõ nhất cho bất kỳ cách hiểu nào."
+                },
+                {
+                  "id": "B",
+                  "label": "Cảm xúc của riêng mình",
+                  "feedback": "Bạn dựa vào cảm xúc riêng: cảm giác trước nỗi đau ấy cũng là một nguồn hiểu rất thật."
+                },
+                {
+                  "id": "C",
+                  "label": "Thông tin mình đã đọc",
+                  "feedback": "Bạn dựa vào những gì đã đọc, và thông tin ấy giúp bạn nhìn rõ hơn những gì vốn có trên tranh."
+                },
+                {
+                  "id": "D",
+                  "label": "Kết hợp tất cả",
+                  "feedback": "Bạn kết hợp tất cả, và mắt, cảm xúc, thông tin đỡ nhau thành một cách hiểu khá vững."
+                }
+              ],
+              "feedback": "Biết mình hiểu dựa vào đâu giúp mình tự tin hơn với cách hiểu ấy.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_C"
+              },
+              "id": "Q3E.2_C"
+            },
+            "Q3E.3_C": {
+              "text": "Mình thử đặt cách hiểu của bạn trước một câu hỏi nhỏ nhé. Có chi tiết nào trong tranh có thể khiến bạn nghĩ khác đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Bạn thấy có một chi tiết có thể đổi cách hiểu, mình cùng thử nhìn từ chi tiết ấy nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Không",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Cách hiểu của bạn đã đi qua được câu hỏi này, vì chưa có chi tiết nào trong tranh nói ngược lại nó."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn tìm hiểu thêm thông tin về bức tranh",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  },
+                  "feedback": "Bạn muốn biết thêm: mình cùng xem những câu chuyện phía sau bức tranh nhé."
+                }
+              ],
+              "feedback": "Tự đặt câu hỏi cho cách hiểu của mình là một cách nhìn tranh rất tỉnh táo.",
+              "id": "Q3E.3_C"
+            }
+          }
+        }
+      }
+    },
+    "STAGE_4": {
+      "id": "STAGE_4",
+      "name": "REFLECTION & REVISIT",
+      "entry_question": "Q4.1",
+      "questions": {
+        "Q4.1": {
+          "id": "Q4.1",
+          "text": "Chúng mình đã cùng đi một chặng khá dài với bức tranh này. Sau khi quan sát và khám phá, ấn tượng đầu tiên của bạn có thay đổi không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, thay đổi đáng kể",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_A"
+              },
+              "feedback": "Một thay đổi đáng kể cho thấy việc nhìn chậm đã mở ra điều mới cho bạn."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng chỉ một phần",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_B"
+              },
+              "feedback": "Một phần thay đổi, phần còn lại vẫn giữ, đó là cách cảm nhận thường lớn lên."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn giữ nguyên",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_C"
+              },
+              "feedback": "Ấn tượng ban đầu của bạn đứng vững sau cả hành trình, giờ nó còn có thêm những chi tiết làm điểm tựa."
+            },
+            {
+              "id": "D",
+              "label": "Mình có thêm nhiều cảm nhận mới",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_D"
+              },
+              "feedback": "Thêm nhiều cảm nhận mới nghĩa là bức tranh với bạn giờ đã có nhiều lớp hơn."
+            },
+            {
+              "id": "E",
+              "label": "Mình vẫn chưa có kết luận",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_E"
+              },
+              "feedback": "Chưa có kết luận là một trạng thái rất trung thực trước một bức tranh nhiều nghĩa như thế này."
+            }
+          ],
+          "feedback": "Nhìn lại ấn tượng ban đầu sau cả hành trình là cách thấy rõ mình đã đi được bao xa."
+        },
+        "Q4.2_A": {
+          "id": "Q4.2_A",
+          "text": "Một cách nhìn thay đổi thường bắt đầu từ một khoảnh khắc nào đó trong lúc khám phá. Điều gì đã khiến bạn thay đổi cách nhìn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Một chi tiết trước đây chưa chú ý",
+              "feedback": "Một chi tiết trước đây bỏ qua có thể thay đổi cả bức tranh, và bạn vừa tự trải nghiệm điều đó."
+            },
+            {
+              "id": "B",
+              "label": "Mối liên hệ giữa nhiều chi tiết",
+              "feedback": "Nhận ra mối liên hệ giữa các chi tiết là bước khó nhất của việc đọc tranh."
+            },
+            {
+              "id": "C",
+              "label": "Một cách diễn giải mới",
+              "feedback": "Một cách diễn giải mới cho thấy bạn đã cho phép mình nhìn theo hướng khác."
+            },
+            {
+              "id": "D",
+              "label": "Kiến thức lịch sử",
+              "feedback": "Kiến thức lịch sử đã giúp bạn nhìn bức tranh bằng một con mắt khác."
+            },
+            {
+              "id": "E",
+              "label": "Một câu hỏi khiến mình suy nghĩ lại",
+              "feedback": "Một câu hỏi khiến ta nghĩ lại là món quà của việc trò chuyện."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_A"
+          },
+          "feedback": "Khoảnh khắc thay đổi cách nhìn thường là phần đáng nhớ nhất của hành trình."
+        },
+        "Q4.3_A": {
+          "id": "Q4.3_A",
+          "text": "Mình muốn lưu lại cảm nhận của bạn lúc này. Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input, xác nhận người dùng đã tìm hiểu.",
+          "feedback": "Câu mô tả này là dấu ấn riêng của bạn về bức tranh, mình đã ghi lại."
+        },
+        "Q4.2_B": {
+          "id": "Q4.2_B",
+          "text": "Bạn thử nhìn lại hành trình vừa rồi nhé. Điều gì đã thay đổi trong cách bạn hiểu bức tranh?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình nhận ra nhiều chi tiết hơn",
+              "feedback": "Nhìn ra nhiều chi tiết hơn là kết quả trực tiếp của việc nhìn chậm."
+            },
+            {
+              "id": "B",
+              "label": "Mình có thêm cách giải thích",
+              "feedback": "Có thêm cách giải thích nghĩa là bức tranh với bạn giờ rộng hơn."
+            },
+            {
+              "id": "C",
+              "label": "Mình hiểu rõ hơn cảm nhận ban đầu",
+              "feedback": "Hiểu rõ hơn cảm nhận ban đầu là bạn đã tìm ra lý do cho trực giác của mình."
+            },
+            {
+              "id": "D",
+              "label": "Mình chỉ thay đổi một phần nhỏ",
+              "feedback": "Thay đổi nhỏ cũng là thay đổi, và thường bền hơn."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_B"
+          },
+          "feedback": "Những thay đổi nhỏ trong cách hiểu thường là những thay đổi bền nhất."
+        },
+        "Q4.3_B": {
+          "id": "Q4.3_B",
+          "text": "Trong những gì đã cùng nhìn, có thể có một chi tiết cứ ở lại trong đầu bạn. Chi tiết nào khiến bạn suy nghĩ nhiều nhất?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Gioan Tẩy Giả",
+              "feedback": "Bạn đã nhìn Thánh Gioan Tẩy Giả với ngón tay dài chỉ về phía Chúa."
+            },
+            {
+              "id": "B",
+              "label": "Đức Mẹ",
+              "feedback": "Bạn đã để ý Đức Mẹ áo trắng ngã gục trong vòng tay Thánh Gioan áo đỏ."
+            },
+            {
+              "id": "C",
+              "label": "Mađalêna",
+              "feedback": "Bạn nhớ Mađalêna tóc vàng quỳ, hai bàn tay đan chặt giơ cao, bình dầu bên cạnh."
+            },
+            {
+              "id": "D",
+              "label": "Thánh Antôn",
+              "feedback": "Bạn đã nhìn Thánh Antôn điềm tĩnh ở cánh phải, người che chở cho người bệnh."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục, màu sắc và ánh sáng",
+              "feedback": "Bạn nhớ chú chiên trắng ôm thập giá và chiếc chén vàng dưới chân Thánh Gioan."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_B"
+          },
+          "store_as": "selected_detail",
+          "feedback": "Chi tiết ở lại trong đầu bạn là chi tiết đã nói chuyện với bạn nhiều nhất."
+        },
+        "Q4.4_B": {
+          "id": "Q4.4_B",
+          "text": "Nếu chi tiết ấy vẫn khiến bạn tò mò, mình có thể cùng quay lại. Bạn muốn tiếp tục khám phá chi tiết ấy không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "revisit_branch_of_selected_detail"
+              },
+              "feedback": "Mình cùng quay lại chi tiết ấy nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ],
+          "feedback": "Chi tiết khiến bạn tò mò lâu nhất thường là chi tiết đáng quay lại nhất."
+        },
+        "Q4.2_C": {
+          "id": "Q4.2_C",
+          "text": "Cảm nhận ban đầu thường đến rất nhanh, trước cả khi mình kịp giải thích. Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, mình hiểu rõ hơn",
+              "feedback": "Bạn đã tìm được điểm tựa cho trực giác của mình."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng nhận ra những yếu tố khác",
+              "feedback": "Nhìn kỹ hơn giúp bạn thấy cả những yếu tố khác góp vào cảm nhận ấy."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn chỉ là trực giác",
+              "feedback": "Trực giác cũng là một cách hiểu, và nó có giá trị riêng."
+            },
+            {
+              "id": "D",
+              "label": "Mình vẫn chưa chắc",
+              "feedback": "Chưa chắc là một trạng thái rất thật sau một hành trình dài."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_C"
+          },
+          "feedback": "Đi tìm lý do cho trực giác là một cách hiểu chính mình."
+        },
+        "Q4.3_C": {
+          "id": "Q4.3_C",
+          "text": "Mình cùng nghĩ về cảm nhận nói chung một chút nhé. Bạn có nghĩ một cảm nhận cá nhân cần phải có lời giải thích rõ ràng thì mới có giá trị không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "feedback": "Với bạn, lời giải thích giúp cảm nhận trở nên vững vàng hơn."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "feedback": "Với bạn, cảm nhận tự nó đã có giá trị, không cần chứng minh."
+            },
+            {
+              "id": "C",
+              "label": "Tùy trường hợp",
+              "feedback": "Tùy trường hợp: có cảm nhận cần được giải thích để chia sẻ, có cảm nhận chỉ cần được giữ lại cho riêng mình."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_C"
+          },
+          "feedback": "Câu hỏi này không có đáp án đúng, chỉ có cách nghĩ của riêng bạn."
+        },
+        "Q4.4_C": {
+          "id": "Q4.4_C",
+          "text": "Đôi khi một góc nhìn mới giúp mình thấy cả bức tranh theo cách khác hẳn. Bạn có muốn thử nhìn bức tranh từ một góc nhìn hoàn toàn khác không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "open_unexplored_branch_list"
+              },
+              "feedback": "Mình cùng chọn một góc nhìn mới nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ]
+        },
+        "Q4.2_D": {
+          "id": "Q4.2_D",
+          "text": "Bạn đang có khá nhiều cảm nhận mới về bức tranh. Những cảm nhận mới ấy có mâu thuẫn với nhau không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, nhưng mình thấy thú vị",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận mâu thuẫn mà vẫn thú vị cho thấy bức tranh này có nhiều lớp với bạn."
+            },
+            {
+              "id": "B",
+              "label": "Không, chúng bổ sung cho nhau",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận bổ sung cho nhau tạo nên một bức tranh trọn vẹn hơn trong đầu bạn."
+            },
+            {
+              "id": "C",
+              "label": "Có, mình chưa biết kết nối chúng thế nào",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "ai_note": "Những cảm nhận không cần phải là một tổng thể hoàn chỉnh vì có rất nhiều góc nhìn khác nhau mà bạn có thể đồng cảm.",
+              "feedback": "Chưa biết kết nối cũng không sao, có khi để chúng cùng tồn tại là đủ."
+            }
+          ],
+          "feedback": "Nhiều cảm nhận mới là dấu hiệu bạn đã thật sự nhìn kỹ."
+        },
+        "Q4.3_D": {
+          "id": "Q4.3_D",
+          "text": "Có thể vẫn còn một cách hiểu đang khiến bạn tò mò. Có cách diễn giải nào bạn muốn tiếp tục khám phá không?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input",
+          "feedback": "Mình ghi lại cách diễn giải ấy để bạn có thể quay lại sau."
+        },
+        "Q4.2_E": {
+          "id": "Q4.2_E",
+          "text": "Chưa vội kết luận cũng là một cách nhìn tranh rất riêng. Điều gì khiến bạn chưa muốn đưa ra kết luận?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình chưa quan sát đủ",
+              "feedback": "Muốn quan sát thêm là dấu hiệu bạn vẫn còn tò mò với bức tranh."
+            },
+            {
+              "id": "B",
+              "label": "Có nhiều cách hiểu khác nhau",
+              "feedback": "Nhận ra có nhiều cách hiểu khác nhau là một trong những điều quan trọng nhất khi xem tranh."
+            },
+            {
+              "id": "C",
+              "label": "Mình không nghĩ cần có kết luận",
+              "feedback": "Với bạn, bức tranh không cần một kết luận, một quan điểm rất tự do."
+            },
+            {
+              "id": "D",
+              "label": "Một lý do khác",
+              "feedback": "Lý do riêng của bạn là điều đáng tôn trọng."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_E"
+          },
+          "feedback": "Không vội kết luận cũng là một cách xem tranh."
+        },
+        "Q4.3_E": {
+          "id": "Q4.3_E",
+          "text": "Bức tranh vẫn ở đây, và mình có thể quay lại bất cứ phần nào. Bạn muốn quay lại khám phá phần nào?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Gioan Tẩy Giả",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Mình cùng quay lại gioan Tẩy Giả nhé."
+            },
+            {
+              "id": "B",
+              "label": "Đức Mẹ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Mình cùng quay lại đức Mẹ nhé."
+            },
+            {
+              "id": "C",
+              "label": "Mađalêna",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Mình cùng quay lại mađalêna nhé."
+            },
+            {
+              "id": "D",
+              "label": "Thánh Antôn",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Mình cùng quay lại thánh Antôn nhé."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục, màu sắc và ánh sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Mình cùng quay lại bố cục, màu sắc và ánh sáng nhé."
+            },
+            {
+              "id": "F",
+              "label": "Một chủ đề lịch sử",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_3D"
+              },
+              "feedback": "Mình cùng tìm hiểu câu chuyện phía sau bức tranh nhé."
+            }
+          ],
+          "max_options_exception": true,
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "feedback": "Quay lại một phần đã xem với con mắt mới thường cho thấy điều lần đầu bỏ qua."
+        },
+        "Q4.5": {
+          "id": "Q4.5",
+          "text": "Trước khi kết thúc, mình có một câu hỏi cuối. Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "end",
+            "id": "AUTO_ASSESSMENT"
+          },
+          "purpose": "Free input",
+          "feedback": "Cảm ơn bạn, lời nhắn này là điều quý nhất bạn để lại sau hành trình."
+        }
+      },
+      "revisit_rule": "Sau khi người dùng hoàn thành nhánh được quay lại (revisit), đưa họ về STAGE_4 (Q4.5 nếu đã trả lời Q4.1)."
+    }
+  },
+  "end_nodes": {
+    "AUTO_ASSESSMENT": {
+      "id": "AUTO_ASSESSMENT",
+      "trigger": "Khi người dùng hoàn thành Q4.5 hoặc kết thúc bất kỳ lúc nào.",
+      "status": "draft",
+      "added_by_converter": true,
+      "description": "Kịch bản gốc chỉ ghi 'đánh giá tự động'. Đề xuất: AI tóm tắt hành trình khám phá dựa trên state, KHÔNG kết luận thay người dùng.",
+      "output_fields": [
+        "initial_impression: ấn tượng ban đầu (Q1)",
+        "explored_details: các chi tiết đã khám phá (selected_details)",
+        "interpretations: các cách diễn giải người dùng đã đưa ra",
+        "impression_change: thay đổi so với ấn tượng đầu (Q4.1)",
+        "contexts_viewed: các context đã xem (C1-C8)",
+        "closing_note: lời kết ngắn, mở, mời người dùng quay lại khám phá thêm"
+      ]
+    }
+  }
+}

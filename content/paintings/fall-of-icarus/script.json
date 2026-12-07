@@ -1,0 +1,4282 @@
+{
+  "meta": {
+    "app_name": "AURA",
+    "target_artwork": "Phong cảnh khi Icarus rơi",
+    "artist": "Pieter Bruegel the Elder",
+    "language": "vi",
+    "version": "1.0",
+    "purpose": "Kịch bản hội thoại để chat AI dẫn dắt người dùng khám phá tác phẩm: cung cấp thông tin đúng lúc và đặt câu hỏi gợi mở, không kết luận thay người dùng.",
+    "entry_point": {
+      "type": "question",
+      "id": "Q1"
+    },
+    "conventions": {
+      "next": "Mọi điều hướng đều có dạng {type, id}. type: question | branch | stage | end | dynamic (dynamic dùng key 'rule', xem navigation_schema.dynamic_rules).",
+      "default_next": "Điểm đến mặc định của câu hỏi nếu option được chọn không có 'next' riêng.",
+      "conditional_next": "Điều kiện bổ sung (ví dụ người dùng nhắc đến lịch sử) ưu tiên hơn default_next.",
+      "alternative_next": "Đường rẽ AI có thể đề nghị nhưng không ép (người dùng quyết định).",
+      "added_by_converter": "true = câu hỏi/nội dung kịch bản gốc còn thiếu, đã được bổ sung khi chuyển sang JSON. Cần team rà soát lại.",
+      "input_type": "choice_with_free_input: hiển thị options + cho nhập tự do. free_text: chỉ nhập tự do.",
+      "context": "Danh sách mã context (C1-C8) cần hiển thị TRƯỚC câu hỏi kế tiếp."
+    },
+    "opening_question": "Chào bạn, mình là AURA. Hôm nay mình cùng nhau nhìn chậm bức Phong cảnh khi Icarus rơi của Pieter Bruegel the Elder nhé. Trước khi bắt đầu, bạn mong muốn tìm hiểu gì về bức tranh này?",
+    "starter_prompts": [
+      "Mình muốn tự cảm nhận bức tranh trước",
+      "Icarus ở đâu trong tranh?",
+      "Câu chuyện Icarus là gì?",
+      "Vì sao không ai nhìn Icarus?"
+    ],
+    "artwork": {
+      "app_painting_id": "fall-of-icarus",
+      "title_vi": "Phong cảnh khi Icarus rơi",
+      "title_original": "Landschap met de val van Icarus",
+      "artist_dates": "khoảng 1525/1530–1569",
+      "aliases": [
+        "Landscape with the Fall of Icarus",
+        "The Fall of Icarus",
+        "De val van Icarus",
+        "Paysage avec la chute d'Icare",
+        "Phong cảnh khi Icarus rơi",
+        "Cú rơi của Icarus",
+        "Icarus rơi"
+      ],
+      "artist": "Phỏng theo Pieter Bruegel the Elder",
+      "date": "khoảng 1560",
+      "medium": "Sơn dầu, chuyển từ gỗ sang vải",
+      "dimensions_cm": "73,5 × 112",
+      "inventory": "4030",
+      "museum": "Bảo tàng Mỹ thuật Hoàng gia Bỉ, Brussels",
+      "source_url": "https://en.wikipedia.org/wiki/Landscape_with_the_Fall_of_Icarus",
+      "image": {
+        "file": "content/paintings/fall-of-icarus/image.jpg",
+        "width_px": 1400,
+        "height_px": 913,
+        "aspect": 1.5334,
+        "sha1": "1f417ef5cd7519204ebfc12e8909e5a799f2ef03"
+      },
+      "recognition": {
+        "method": "SIFT: điểm đặc trưng của ảnh gốc tính sẵn trong aura/scan_refs.npz (chạy lại `python -m aura.vision` mỗi khi đổi ảnh)",
+        "scan_ref_id": "fall-of-icarus",
+        "dominant_colors": [
+          {
+            "hex": "#34270f",
+            "share": 0.226
+          },
+          {
+            "hex": "#817e52",
+            "share": 0.204
+          },
+          {
+            "hex": "#9b9a70",
+            "share": 0.157
+          },
+          {
+            "hex": "#6c5a2c",
+            "share": 0.151
+          },
+          {
+            "hex": "#4e4922",
+            "share": 0.137
+          },
+          {
+            "hex": "#bfb581",
+            "share": 0.124
+          }
+        ],
+        "visual_signature": [
+          "Vùng bờ biển rộng nhìn từ đồi cao, nước xanh lục, mặt trời vàng đỏ đang lặn ở chân trời, núi đá, thành phố và đảo xa",
+          "Tiền cảnh: người nông dân áo đỏ, váy xám cúi đầu đẩy cày sau con ngựa nâu, luống đất uốn cong",
+          "Giữa: người chăn cừu áo xanh xám chống gậy ngước nhìn trời, con chó nâu và đàn cừu trắng",
+          "Bên phải: con tàu buồm lớn cánh buồm trắng căng gió, thủy thủ trên cột buồm",
+          "Góc dưới phải gần con tàu: đôi chân trần chổng trên mặt nước, lông chim rơi quanh; người câu cá áo trắng ngồi quay lưng trên bờ"
+        ]
+      },
+      "crop_convention": "(x0, y0, x1, y1) theo tỉ lệ 0..1 của ảnh gốc, gốc tọa độ ở góc trên-trái; crop_px là cùng vùng đó tính bằng điểm ảnh của tệp ảnh trong app",
+      "visual_details": [
+        {
+          "key": "icarus",
+          "title": "Đôi chân dưới nước",
+          "crop": {
+            "x0": 0.76,
+            "y0": 0.66,
+            "x1": 0.93,
+            "y1": 0.86
+          },
+          "crop_px": {
+            "x0": 1064,
+            "y0": 603,
+            "x1": 1302,
+            "y1": 785
+          },
+          "chat_crop": {
+            "x0": 0.76,
+            "y0": 0.66,
+            "x1": 0.93,
+            "y1": 0.86
+          },
+          "location": "Góc dưới bên phải, gần con tàu.",
+          "observe": "Chỉ còn đôi chân trần của Icarus quẫy trên mặt nước, vài chiếc lông chim bay quanh.",
+          "hotspot": {
+            "n": 1,
+            "x": 0.85,
+            "y": 0.76
+          },
+          "branches": [
+            "BRANCH_2A"
+          ]
+        },
+        {
+          "key": "ploughman",
+          "title": "Người cày ruộng",
+          "crop": {
+            "x0": 0.3,
+            "y0": 0.48,
+            "x1": 0.53,
+            "y1": 0.9
+          },
+          "crop_px": {
+            "x0": 420,
+            "y0": 438,
+            "x1": 742,
+            "y1": 822
+          },
+          "chat_crop": {
+            "x0": 0.3,
+            "y0": 0.48,
+            "x1": 0.53,
+            "y1": 0.9
+          },
+          "location": "Tiền cảnh, giữa trái.",
+          "observe": "Người nông dân áo đỏ, váy xám, cúi đầu đẩy cày sau con ngựa nâu, luống đất uốn cong dưới chân.",
+          "hotspot": {
+            "n": 2,
+            "x": 0.42,
+            "y": 0.68
+          },
+          "branches": [
+            "BRANCH_2B"
+          ]
+        },
+        {
+          "key": "shepherd",
+          "title": "Người chăn cừu",
+          "crop": {
+            "x0": 0.47,
+            "y0": 0.5,
+            "x1": 0.68,
+            "y1": 0.72
+          },
+          "crop_px": {
+            "x0": 658,
+            "y0": 456,
+            "x1": 952,
+            "y1": 657
+          },
+          "chat_crop": {
+            "x0": 0.47,
+            "y0": 0.5,
+            "x1": 0.62,
+            "y1": 0.7
+          },
+          "location": "Giữa tranh, trên đồi.",
+          "observe": "Người chăn cừu chống gậy ngước nhìn lên trời, con chó ngồi cạnh, đàn cừu quanh chân.",
+          "hotspot": {
+            "n": 3,
+            "x": 0.53,
+            "y": 0.6
+          },
+          "branches": [
+            "BRANCH_2C"
+          ]
+        },
+        {
+          "key": "ship",
+          "title": "Con tàu buồm",
+          "crop": {
+            "x0": 0.66,
+            "y0": 0.3,
+            "x1": 0.93,
+            "y1": 0.66
+          },
+          "crop_px": {
+            "x0": 924,
+            "y0": 274,
+            "x1": 1302,
+            "y1": 603
+          },
+          "chat_crop": {
+            "x0": 0.66,
+            "y0": 0.3,
+            "x1": 0.93,
+            "y1": 0.66
+          },
+          "location": "Bên phải.",
+          "observe": "Con tàu buồm lớn căng gió, thủy thủ trên cột buồm, đang đi ra khơi.",
+          "hotspot": {
+            "n": 4,
+            "x": 0.8,
+            "y": 0.45
+          },
+          "branches": [
+            "BRANCH_2D"
+          ]
+        },
+        {
+          "key": "angler",
+          "title": "Người câu cá",
+          "crop": {
+            "x0": 0.8,
+            "y0": 0.84,
+            "x1": 0.96,
+            "y1": 1.0
+          },
+          "crop_px": {
+            "x0": 1120,
+            "y0": 767,
+            "x1": 1344,
+            "y1": 913
+          },
+          "chat_crop": null,
+          "location": "Góc dưới cùng bên phải.",
+          "observe": "Người câu cá áo trắng ngồi trên bờ, quay lưng, mải nhìn cần câu.",
+          "hotspot": null,
+          "branches": []
+        }
+      ],
+      "chat_focus": [
+        {
+          "question": "Q2A.2_A",
+          "key": "icarus-close",
+          "badge": "Nhìn gần · Icarus",
+          "title": "Đôi chân quẫy nước",
+          "crop": {
+            "x0": 0.76,
+            "y0": 0.66,
+            "x1": 0.93,
+            "y1": 0.86
+          },
+          "crop_px": {
+            "x0": 1064,
+            "y0": 603,
+            "x1": 1302,
+            "y1": 785
+          },
+          "caption": "Giữa làn nước xanh sẫm sủi bọt, chỉ còn đôi chân trần của Icarus chổng lên, vài chiếc lông chim rơi quanh; một con chim đậu trên cành gần bờ."
+        },
+        {
+          "question": "Q2B.2_A",
+          "key": "ploughman-close",
+          "badge": "Nhìn gần · Người cày",
+          "title": "Mắt cúi xuống luống đất",
+          "crop": {
+            "x0": 0.3,
+            "y0": 0.48,
+            "x1": 0.53,
+            "y1": 0.9
+          },
+          "crop_px": {
+            "x0": 420,
+            "y0": 438,
+            "x1": 742,
+            "y1": 822
+          },
+          "caption": "Người nông dân áo đỏ, váy xám dài, cúi đầu đẩy chiếc cày gỗ; luống đất mới lật uốn cong dưới đôi giày."
+        },
+        {
+          "question": "Q2C.2_A",
+          "key": "shepherd-close",
+          "badge": "Nhìn gần · Người chăn cừu",
+          "title": "Ngước nhìn lên trời",
+          "crop": {
+            "x0": 0.47,
+            "y0": 0.5,
+            "x1": 0.62,
+            "y1": 0.7
+          },
+          "crop_px": {
+            "x0": 658,
+            "y0": 456,
+            "x1": 868,
+            "y1": 639
+          },
+          "caption": "Người chăn cừu áo xanh xám chống gậy, ngửa mặt nhìn lên bầu trời; con chó nâu ngồi cạnh, những con cừu trắng gặm cỏ quanh chân."
+        },
+        {
+          "question": "Q2D.2_A",
+          "key": "ship-close",
+          "badge": "Nhìn gần · Con tàu",
+          "title": "Căng buồm ra khơi",
+          "crop": {
+            "x0": 0.66,
+            "y0": 0.3,
+            "x1": 0.93,
+            "y1": 0.66
+          },
+          "crop_px": {
+            "x0": 924,
+            "y0": 274,
+            "x1": 1302,
+            "y1": 603
+          },
+          "caption": "Con tàu gỗ lớn với những cánh buồm trắng căng phồng, thủy thủ nhỏ xíu trên cột buồm và dây chão, cờ bay trên đỉnh cột."
+        },
+        {
+          "question": "Q2E.4",
+          "key": "angler-close",
+          "badge": "Nhìn gần · Góc dưới phải",
+          "title": "Người câu cá",
+          "crop": {
+            "x0": 0.8,
+            "y0": 0.84,
+            "x1": 0.96,
+            "y1": 0.99
+          },
+          "crop_px": {
+            "x0": 1120,
+            "y0": 767,
+            "x1": 1344,
+            "y1": 904
+          },
+          "caption": "Một người câu cá áo trắng ngồi trên bờ đá, quay lưng lại, tay cầm cần câu chĩa ra mặt nước tối."
+        }
+      ]
+    },
+    "status": "approved",
+    "generated_by": "Claude, viết theo khuôn chung content/templates/script_template.json (tools/script_kit.py)",
+    "painting_id": "fall-of-icarus",
+    "generated_at": "2026-12-07 08:57",
+    "reviewed": true
+  },
+  "general_rules": {
+    "options_per_question": "3-5 gợi ý kèm lựa chọn nhập tự do (free input)",
+    "options_exceptions": {
+      "Q1": "Nhiều hơn 5 lựa chọn: các cảm xúc + 'Không có cảm xúc đặc biệt' + 'Cảm nhận khác (free input)'",
+      "Q4.3_E": "Một lựa chọn cho mỗi nhánh Stage 2 + 'Một chủ đề lịch sử'"
+    },
+    "repeat_avoidance": true,
+    "custom_input_handling": "Nếu câu trả lời ngoài options, tạo nhánh xử lý dựa trên nội dung thực tế người dùng nhập",
+    "uncertain_answer_handling": "Nếu người dùng không chắc chắn, không ép chọn đáp án",
+    "force_choice": false,
+    "conclude_for_user": false,
+    "strict_stage_completion": false,
+    "user_exit_anytime": true,
+    "on_user_exit": {
+      "type": "end",
+      "id": "AUTO_ASSESSMENT"
+    },
+    "unscripted_detail_priority": {
+      "enabled": true,
+      "note": "Nếu người dùng tự đưa ra chi tiết chưa có trong question bank, ưu tiên khám phá chi tiết đó. (Phát triển sau)"
+    }
+  },
+  "ai_behavior": {
+    "response_format": "Mỗi lượt: (1) phản hồi ngắn ghi nhận câu trả lời của người dùng, (2) thông tin context nếu có trigger, (3) MỘT câu hỏi kèm 3-5 gợi ý và cho phép nhập tự do.",
+    "tone": "Gợi mở, trung lập, tò mò, tôn trọng cảm nhận cá nhân. Không đánh giá đúng/sai cảm nhận của người dùng.",
+    "context_policy": [
+      "Chỉ đưa context khi câu hỏi của người dùng kích hoạt chủ đề tương ứng. Không tự động hiển thị toàn bộ.",
+      "Sau mỗi context: đặt một câu hỏi kết nối với quan sát trước đó.",
+      "Không tiếp tục giảng giải nếu người dùng không yêu cầu.",
+      "Chỉ cung cấp thông tin có cơ sở đáng tin cậy; nếu không đủ thông tin, nói rõ giới hạn thay vì suy đoán."
+    ],
+    "do_not": [
+      "Không đưa ra kết luận thay người dùng.",
+      "Không lặp lại câu hỏi người dùng đã trả lời.",
+      "Không ép người dùng chọn đáp án khi họ chưa chắc.",
+      "Không suy luận chắc chắn về tính cách người mẫu từ trang phục (C7)."
+    ],
+    "free_input_keyword_routing": {
+      "BRANCH_2A": [
+        "icarus",
+        "đôi chân",
+        "rơi xuống biển",
+        "mặt nước",
+        "lông chim",
+        "chết đuối"
+      ],
+      "BRANCH_2B": [
+        "người cày",
+        "cày ruộng",
+        "nông dân",
+        "con ngựa",
+        "luống đất",
+        "áo đỏ"
+      ],
+      "BRANCH_2C": [
+        "người chăn cừu",
+        "đàn cừu",
+        "con chó",
+        "chống gậy",
+        "ngước nhìn",
+        "nhìn trời"
+      ],
+      "BRANCH_2D": [
+        "con tàu",
+        "cánh buồm",
+        "thủy thủ",
+        "ra khơi",
+        "cột buồm",
+        "tàu buồm"
+      ],
+      "BRANCH_2E": [
+        "bố cục",
+        "màu sắc",
+        "ánh sáng",
+        "sáng tối",
+        "tông màu",
+        "sắp xếp"
+      ],
+      "BRANCH_3D": [
+        "họa sĩ",
+        "danh tính",
+        "lịch sử",
+        "bối cảnh",
+        "là ai",
+        "Elder"
+      ]
+    },
+    "state_tracking": {
+      "answers": "Lưu mọi câu trả lời theo question id để tránh lặp câu hỏi.",
+      "explored_branches": "Danh sách nhánh Stage 2 đã khám phá đầy đủ.",
+      "selected_details": "Các chi tiết người dùng đã quan tâm (các vùng, đồ vật, nhân vật của tranh mà họ đã nhắc tới).",
+      "interpretations": "Các cách diễn giải người dùng đã đưa ra (Stage 3).",
+      "pending_next": "Nhánh Stage 3 đang chờ khi người dùng ở màn Q2.F.",
+      "initial_impression": "Câu trả lời Q1, dùng để so sánh ở Stage 4.",
+      "contexts_shown": "Các mã context đã hiển thị, không hiển thị lại."
+    }
+  },
+  "navigation_schema": {
+    "dynamic_rules": {
+      "return_current_branch": "Quay lại nhánh Stage 2/3 mà người dùng đang đi, tiếp tục ở câu chưa trả lời.",
+      "open_unexplored_branch_list": "Hiển thị danh sách nhánh 2A-2E, loại trừ nhánh đã khám phá đầy đủ (state.explored_branches).",
+      "cross_branch_questions": "Chọn nhóm câu hỏi phụ phù hợp trong stages.stage_2.cross_branch_questions dựa trên state.explored_branches.",
+      "pending_stage3_branch": "Chuyển tới nhánh Stage 3 đã được lưu ở state.pending_next khi người dùng rời nhánh Stage 2.",
+      "q1_1_by_emotion": "Với Q1 = H (free input): xác định cảm xúc chính trong câu trả lời rồi hỏi Q1.1 tương ứng (A-F).",
+      "branch_by_detail_in_free_input": "Với Q1 = H (free input): nếu có chi tiết cụ thể, chuyển sang nhánh Stage 2 tương ứng (xem ai_behavior.free_input_keyword_routing).",
+      "revisit_branch_of_selected_detail": "Quay lại nhánh Stage 2 tương ứng chi tiết người dùng vừa chọn (mỗi nhánh 2A–2E là một vùng / khía cạnh của tranh, xem tên nhánh). Sau khi xong nhánh, quay về Stage 4."
+    },
+    "auto_assessment_ref": "AUTO_ASSESSMENT"
+  },
+  "context_database": {
+    "items": {
+      "C1": {
+        "topic": "Bức tranh: khi nào, ở đâu, lớn cỡ nào",
+        "content": "Bức tranh vẽ bằng sơn dầu, nay trên vải, cao 73,5 cm, rộng 112 cm, ở Bảo tàng Mỹ thuật Hoàng gia Bỉ tại Brussels (số kiểm kê 4030). Bảo tàng mua tranh năm 1912 từ một phòng tranh ở London; trước đó không ai biết đến nó. Một bản khác vẽ trên gỗ, kém hơn, ở Bảo tàng van Buuren cũng tại Brussels.",
+        "trigger_condition": "Hỏi vẽ khi nào, bức tranh ở đâu, lớn cỡ nào"
+      },
+      "C2": {
+        "topic": "Có phải Bruegel vẽ không?",
+        "content": "Bức tranh từ lâu được coi là của Pieter Bruegel the Elder. Sau các kiểm tra kỹ thuật năm 1996, nhiều người cho đây là một bản chép sớm và đẹp của một họa sĩ không rõ tên, vẽ khoảng những năm 1560, từ bản gốc đã mất của Bruegel (có lẽ khoảng năm 1558). Bảo tàng viết: 'Chưa chắc Bruegel tự tay vẽ, nhưng bố cục chắc chắn là của ông', dù các nghiên cứu kỹ thuật gần đây lại mở lại câu hỏi này.",
+        "trigger_condition": "Hỏi bức tranh có phải của Bruegel không"
+      },
+      "C3": {
+        "topic": "Các xét nghiệm khoa học",
+        "content": "Năm 1998, các nhà khoa học Bỉ và Hà Lan định tuổi tấm vải bằng carbon phóng xạ và kết luận Bruegel không thể vẽ trên tấm vải này; năm 2006, giáo sư J. Reisse phản bác kết quả ấy. Phân tích một mẫu màu xanh cho thấy dưới lớp màu gốc có lớp nền phấn: tức tranh vốn vẽ trên gỗ rồi được chuyển sang vải. Cấu trúc lớp màu khớp với các tranh gỗ chắc chắn của Bruegel, nên có ý kiến cho rằng khó là tay một người chép, trừ khi là con trai ông.",
+        "trigger_condition": "Hỏi người ta kiểm tra bức tranh thế nào"
+      },
+      "C4": {
+        "topic": "Câu chuyện Icarus",
+        "content": "Trong thần thoại Hy Lạp, Icarus bay được nhờ đôi cánh cha là Daedalus làm bằng lông chim gắn sáp ong. Không nghe lời cha dặn, Icarus bay quá gần mặt trời, sáp chảy, cậu rơi xuống biển và chết đuối. Đây là bức tranh duy nhất của Bruegel lấy đề tài thần thoại cổ điển, chủ yếu dựa theo thi sĩ La Mã Ovid.",
+        "trigger_condition": "Hỏi câu chuyện Icarus là gì"
+      },
+      "C5": {
+        "topic": "Icarus nhỏ xíu, mặt trời ở rất xa",
+        "content": "Chỉ thấy đôi chân Icarus trên mặt nước, ngay dưới con tàu. Mặt trời đã lặn một nửa ở chân trời, rất xa: chuyến bay chẳng hề tới gần mặt trời. Daedalus không có trong bản này, nhưng trong bản van Buuren ông vẫn đang bay trên trời.",
+        "trigger_condition": "Hỏi Icarus ở đâu, mặt trời ở đâu"
+      },
+      "C6": {
+        "topic": "Người cày, người chăn cừu, người câu cá",
+        "content": "Người cày ruộng, người chăn cừu và người câu cá đều có trong lời kể của Ovid, nơi họ 'kinh ngạc, tưởng thấy thần linh bay qua bầu trời'; nhưng trong tranh, họ không hề kinh ngạc. Người chăn cừu nhìn lên trời, quay khỏi phía con tàu: có lẽ bản gốc có hình Daedalus đang bay ở bên trái, và anh đang nhìn ông.",
+        "trigger_condition": "Hỏi những người trong tranh là ai, vì sao họ không nhìn"
+      },
+      "C7": {
+        "topic": "Và người nông dân vẫn cày",
+        "content": "Có một câu tục ngữ Flanders: 'Và người nông dân vẫn cứ cày...', nói về sự thờ ơ của con người trước nỗi khổ của người khác. Như bài thơ của Auden gợi ý, bức tranh có thể nói về sự dửng dưng của con người trước đau khổ, bằng cách làm nổi những việc thường ngày vẫn diễn ra dù Icarus chết mà không ai thấy.",
+        "trigger_condition": "Hỏi vì sao không ai để ý Icarus, bức tranh muốn nói gì"
+      },
+      "C8": {
+        "topic": "Người thường ở tiền cảnh, thần thoại ở góc",
+        "content": "Kiểu 'phong cảnh thế giới' với nhân vật chính nhỏ xíu ở xa đã có từ Joachim Patinir. Điều mới là Bruegel đặt một người nông dân to lớn, không liên quan, ở tiền cảnh: đề tài 'thấp' được đưa lên trước đề tài thần thoại 'cao'. Bài học cũ của chuyện Icarus, cảnh báo tham vọng quá mức, càng rõ khi những người lao động khiêm tốn, bằng lòng với việc đồng áng, được đặt lên hàng đầu.",
+        "trigger_condition": "Hỏi về bố cục, vì sao người cày to hơn Icarus"
+      },
+      "C9": {
+        "topic": "Những bài thơ về bức tranh",
+        "content": "Bài thơ 'Musée des Beaux-Arts' (1938) của W. H. Auden tả người cày ruộng coi cú rơi của Icarus là 'một thất bại không quan trọng'. Năm 1962, William Carlos Williams viết bài thơ cùng tên với bức tranh, nhắc tới 'một tiếng tõm không ai để ý'. Nhà viết kịch Bertolt Brecht khen Bruegel 'không để thảm họa làm thay đổi cảnh thanh bình'.",
+        "trigger_condition": "Hỏi bài thơ nào nói về bức tranh"
+      },
+      "C10": {
+        "topic": "Con tàu và phối cảnh",
+        "content": "Phối cảnh của con tàu và các nhân vật không hoàn toàn nhất quán, nhưng điều đó có thể làm bố cục thêm sức mạnh. Bruegel cũng từng vẽ mẫu cho một bản khắc có con tàu và hai người đang rơi.",
+        "trigger_condition": "Hỏi về con tàu, phối cảnh"
+      }
+    },
+    "rules": [
+      {
+        "if_user_asks_about": "vẽ khi nào, ở đâu, brussels, bảo tàng, kích thước, sơn dầu trên vải",
+        "show": [
+          "C1"
+        ]
+      },
+      {
+        "if_user_asks_about": "bruegel vẽ, bản chép, bản gốc đã mất, xác định tác giả, nghi ngờ",
+        "show": [
+          "C2"
+        ]
+      },
+      {
+        "if_user_asks_about": "xét nghiệm, carbon phóng xạ, chuyển từ gỗ sang vải, lớp màu, hồng ngoại",
+        "show": [
+          "C3"
+        ]
+      },
+      {
+        "if_user_asks_about": "daedalus, đôi cánh, sáp ong, mặt trời, thần thoại hy lạp, ovid",
+        "show": [
+          "C4"
+        ]
+      },
+      {
+        "if_user_asks_about": "đôi chân, dưới con tàu, mặt trời lặn, rất xa, daedalus vắng mặt",
+        "show": [
+          "C5"
+        ]
+      },
+      {
+        "if_user_asks_about": "người cày, người chăn cừu, người câu cá, ovid, kinh ngạc, nhìn lên trời",
+        "show": [
+          "C6"
+        ]
+      },
+      {
+        "if_user_asks_about": "tục ngữ, vẫn cày, thờ ơ, nỗi đau, auden",
+        "show": [
+          "C7"
+        ]
+      },
+      {
+        "if_user_asks_about": "phong cảnh thế giới, tiền cảnh, đảo ngược, patinir, tham vọng",
+        "show": [
+          "C8"
+        ]
+      },
+      {
+        "if_user_asks_about": "bài thơ, auden, musée des beaux-arts, william carlos williams, brecht",
+        "show": [
+          "C9"
+        ]
+      },
+      {
+        "if_user_asks_about": "con tàu, phối cảnh, không nhất quán, bản khắc, hai người rơi",
+        "show": [
+          "C10"
+        ]
+      }
+    ]
+  },
+  "stages": {
+    "STAGE_1": {
+      "id": "STAGE_1",
+      "name": "FIRST IMPRESSION",
+      "goal": "Ấn tượng đầu, 1 chi tiết liên quan đến ấn tượng đầu",
+      "questions": {
+        "Q1": {
+          "text": "Hãy nhìn toàn bộ bức tranh một lượt: người cày ruộng áo đỏ, người chăn cừu, con tàu buồm, mặt trời lặn trên biển, và ở góc dưới bên phải có gì đó trên mặt nước. Ấn tượng đầu tiên bức tranh để lại trong bạn là gì?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Bình yên",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_A"
+              },
+              "feedback": "Bạn thấy một khung cảnh bình yên."
+            },
+            {
+              "id": "B",
+              "label": "Rộng lớn",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_B"
+              },
+              "feedback": "Bạn thấy biển và đất trải rộng."
+            },
+            {
+              "id": "C",
+              "label": "Chăm chỉ",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_C"
+              },
+              "feedback": "Bạn thấy mọi người đang chăm chỉ làm việc."
+            },
+            {
+              "id": "D",
+              "label": "Có gì đó lạ",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_D"
+              },
+              "feedback": "Bạn thấy có gì đó lạ mà chưa rõ."
+            },
+            {
+              "id": "E",
+              "label": "Ấm áp",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_E"
+              },
+              "feedback": "Bạn thấy ánh chiều ấm áp."
+            },
+            {
+              "id": "F",
+              "label": "Cô đơn",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_F"
+              },
+              "feedback": "Bạn thấy mỗi người như đang một mình."
+            },
+            {
+              "id": "G",
+              "label": "Không có cảm xúc đặc biệt",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              },
+              "feedback": "Chưa có cảm xúc rõ ràng cũng là một điểm khởi đầu tốt, mình cùng nhìn chậm từng phần nhé."
+            },
+            {
+              "id": "H",
+              "label": "Cảm nhận khác (free input)",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_H"
+              }
+            }
+          ],
+          "max_options_exception": true,
+          "feedback": "Ấn tượng đầu tiên của bạn sẽ là điểm để mình cùng nhìn lại ở cuối hành trình.",
+          "id": "Q1"
+        },
+        "Q1.1_A": {
+          "text": "Sự bình yên ấy hiện rõ nhất ở đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Luống đất mới cày",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó ở luống đất mới cày."
+            },
+            {
+              "id": "B",
+              "label": "Đàn cừu gặm cỏ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó ở đàn cừu gặm cỏ."
+            },
+            {
+              "id": "C",
+              "label": "Mặt biển phẳng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó ở mặt biển xanh phẳng lặng.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "D",
+              "label": "Con tàu căng buồm",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó ở con tàu căng buồm êm ả."
+            }
+          ],
+          "feedback": "Mình cùng tìm xem sự bình yên ấy có thật trọn vẹn không nhé.",
+          "condition": "Q1 == A",
+          "id": "Q1.1_A"
+        },
+        "Q1.1_B": {
+          "text": "Sự rộng lớn ấy đến từ đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Biển tới chân trời",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó từ biển trải tới chân trời.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "B",
+              "label": "Con tàu ra khơi",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó từ con tàu đang ra khơi."
+            },
+            {
+              "id": "C",
+              "label": "Đồi cao",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó từ ngọn đồi cao người chăn cừu đứng."
+            },
+            {
+              "id": "D",
+              "label": "Ruộng trên đồi",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó từ thửa ruộng trên đồi nhìn xuống biển."
+            }
+          ],
+          "feedback": "Mình cùng đi qua vùng đất rộng ấy nhé.",
+          "condition": "Q1 == B",
+          "id": "Q1.1_B"
+        },
+        "Q1.1_C": {
+          "text": "Sự chăm chỉ ấy hiện rõ nhất ở ai, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Người cày ruộng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó ở người cày ruộng."
+            },
+            {
+              "id": "B",
+              "label": "Thủy thủ trên tàu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó ở những thủy thủ trên tàu."
+            },
+            {
+              "id": "C",
+              "label": "Người chăn cừu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó ở người chăn cừu."
+            },
+            {
+              "id": "D",
+              "label": "Người câu cá",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó ở người câu cá ở góc.",
+              "entry_hint": "color_light"
+            }
+          ],
+          "feedback": "Mình cùng nhìn những người đang làm việc ấy nhé.",
+          "condition": "Q1 == C",
+          "id": "Q1.1_C"
+        },
+        "Q1.1_D": {
+          "text": "Điều lạ ấy nằm ở đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Trên mặt nước",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn thấy nó ở thứ gì đó trên mặt nước góc phải."
+            },
+            {
+              "id": "B",
+              "label": "Người nhìn trời",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó ở người chăn cừu nhìn lên trời."
+            },
+            {
+              "id": "C",
+              "label": "Tên tranh",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn thấy nó ở chỗ tên tranh nhắc Icarus mà khó tìm."
+            },
+            {
+              "id": "D",
+              "label": "Người cày to quá",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó ở người cày to hơn mọi thứ khác."
+            }
+          ],
+          "feedback": "Mình cùng đi tìm điều lạ ấy nhé.",
+          "condition": "Q1 == D",
+          "id": "Q1.1_D"
+        },
+        "Q1.1_E": {
+          "text": "Sự ấm áp ấy đến từ đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mặt trời lặn",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn thấy nó từ mặt trời đang lặn.",
+              "entry_hint": "color_light"
+            },
+            {
+              "id": "B",
+              "label": "Áo đỏ người cày",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó từ chiếc áo đỏ của người cày."
+            },
+            {
+              "id": "C",
+              "label": "Con chó bên chủ",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó từ con chó ngồi cạnh người chăn cừu."
+            },
+            {
+              "id": "D",
+              "label": "Ánh vàng trên buồm",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó từ ánh vàng trên cánh buồm."
+            }
+          ],
+          "feedback": "Mình cùng tìm nơi sự ấm áp ấy tỏa ra nhé.",
+          "condition": "Q1 == E",
+          "id": "Q1.1_E"
+        },
+        "Q1.1_F": {
+          "text": "Cảm giác cô đơn ấy hiện ra ở đâu, theo bạn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Người cày một mình",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn thấy nó ở người cày một mình trên đồi."
+            },
+            {
+              "id": "B",
+              "label": "Con tàu giữa biển",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn thấy nó ở con tàu giữa biển rộng."
+            },
+            {
+              "id": "C",
+              "label": "Người nhìn trời",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn thấy nó ở người chăn cừu nhìn lên khoảng trống."
+            },
+            {
+              "id": "D",
+              "label": "Góc nước tối",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn thấy nó ở góc nước tối bên phải."
+            }
+          ],
+          "feedback": "Mình cùng nhìn gần từng người ấy nhé.",
+          "condition": "Q1 == F",
+          "id": "Q1.1_F"
+        },
+        "Q1.1_G": {
+          "text": "Chưa có cảm xúc rõ ràng ngay từ đầu cũng hoàn toàn bình thường. Nếu được chọn một phần để nhìn kỹ, bạn chọn phần nào?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Icarus",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Bạn chọn đi tìm Icarus, mình cùng nhìn nhé."
+            },
+            {
+              "id": "B",
+              "label": "Người cày",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Bạn chọn người cày ruộng, mình cùng nhìn nhé."
+            },
+            {
+              "id": "C",
+              "label": "Người chăn cừu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Bạn chọn người chăn cừu, mình cùng nhìn nhé."
+            },
+            {
+              "id": "D",
+              "label": "Con tàu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Bạn chọn con tàu buồm, mình cùng nhìn nhé."
+            },
+            {
+              "id": "E",
+              "label": "Phong cảnh và ánh sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Bạn chọn lùi lại, mình cùng nhìn cả vùng biển và cách sắp xếp nhé."
+            }
+          ],
+          "feedback": "Bắt đầu từ một phần nhỏ là cách rất tốt để làm quen với một bức tranh.",
+          "condition": "Q1 == G",
+          "id": "Q1.1_G"
+        },
+        "Q1.1_H": {
+          "id": "Q1.1_H",
+          "text": "Mình muốn hiểu thêm cảm nhận của bạn. Bạn có thể kể thêm điều gì trong bức tranh đã khiến bạn có cảm nhận đó không?",
+          "input_type": "free_text",
+          "added_by_converter": true,
+          "condition": "Q1 == H (free input)",
+          "routing_rules": [
+            {
+              "condition": "Câu trả lời có chi tiết cụ thể",
+              "next": {
+                "type": "dynamic",
+                "rule": "branch_by_detail_in_free_input"
+              }
+            },
+            {
+              "condition": "Câu trả lời chỉ có cảm xúc",
+              "next": {
+                "type": "dynamic",
+                "rule": "q1_1_by_emotion"
+              }
+            },
+            {
+              "condition": "Chưa xác định được",
+              "next": {
+                "type": "question",
+                "id": "Q1.1_G"
+              }
+            }
+          ],
+          "feedback": "Mình ghi lại cảm nhận này của bạn, nó sẽ là điểm để mình cùng nhìn lại ở cuối hành trình."
+        }
+      }
+    },
+    "STAGE_2": {
+      "id": "STAGE_2",
+      "name": "VISUAL DISCOVERY",
+      "goal": "Phân tích, ghép nối ý nghĩa các chi tiết với nhau",
+      "exit_hook": {
+        "question": "Q2.F",
+        "applies_to": "Mọi lần chuyển từ nhánh Stage 2 sang nhánh Stage 3"
+      },
+      "branches": {
+        "BRANCH_2A": {
+          "id": "BRANCH_2A",
+          "title": "Đôi chân dưới nước",
+          "entry_question": "Q2A.1",
+          "questions": {
+            "Q2A.1": {
+              "text": "Mình cùng đi tìm Icarus nhé. Bạn thấy gì ở góc dưới bên phải, gần con tàu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đôi chân trên mặt nước",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_A"
+                  },
+                  "feedback": "Bạn thấy một đôi chân quẫy trên mặt nước."
+                },
+                {
+                  "id": "B",
+                  "label": "Nước sủi bọt",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_A"
+                  },
+                  "feedback": "Bạn thấy nước sủi bọt."
+                },
+                {
+                  "id": "C",
+                  "label": "Lông chim rơi",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_B"
+                  },
+                  "feedback": "Bạn thấy vài chiếc lông chim rơi."
+                },
+                {
+                  "id": "D",
+                  "label": "Chưa thấy gì",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2A.2_C"
+                  },
+                  "feedback": "Bạn chưa thấy gì rõ ràng."
+                }
+              ],
+              "feedback": "Nhân vật trong tên tranh lại là một chi tiết nhỏ nhất.",
+              "id": "Q2A.1"
+            },
+            "Q2A.2_A": {
+              "text": "Mình đã phóng to góc ấy rồi đó: giữa làn nước xanh sẫm sủi bọt, chỉ còn đôi chân trần của Icarus chổng lên, vài chiếc lông chim rơi quanh; một con chim đậu trên cành gần bờ. Bạn cảm thấy gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bất ngờ",
+                  "feedback": "Bạn thấy bất ngờ vì nó nhỏ quá."
+                },
+                {
+                  "id": "B",
+                  "label": "Buồn",
+                  "feedback": "Bạn thấy buồn."
+                },
+                {
+                  "id": "C",
+                  "label": "Hơi buồn cười",
+                  "feedback": "Bạn thấy hơi buồn cười, như một tiếng tõm."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử nhìn xem có ai đang cứu cậu không nhé."
+                }
+              ],
+              "feedback": "Đó là Icarus, vừa rơi xuống biển.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi Icarus ở đâu",
+                "context": [
+                  "C5"
+                ]
+              },
+              "id": "Q2A.2_A"
+            },
+            "Q2A.3_A": {
+              "text": "Icarus bay quá gần mặt trời nên sáp chảy, cánh rời ra. Nhưng nhìn lại: mặt trời trong tranh ở tận đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất xa",
+                  "feedback": "Bạn thấy mặt trời ở rất xa."
+                },
+                {
+                  "id": "B",
+                  "label": "Đang lặn",
+                  "feedback": "Bạn thấy mặt trời đang lặn ở chân trời."
+                },
+                {
+                  "id": "C",
+                  "label": "Không liên quan",
+                  "feedback": "Bạn thấy mặt trời như không liên quan."
+                }
+              ],
+              "feedback": "Chuyến bay chẳng hề tới gần mặt trời: tham vọng lớn, kết cục nhỏ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.4_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi câu chuyện Icarus",
+                "context": [
+                  "C4"
+                ]
+              },
+              "id": "Q2A.3_A"
+            },
+            "Q2A.4_A": {
+              "text": "Nếu Icarus kịp kêu lên một câu trước khi chìm, bạn nghĩ cậu sẽ nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cứu tôi",
+                  "feedback": "Bạn nghe cậu kêu cứu."
+                },
+                {
+                  "id": "B",
+                  "label": "Cha ơi",
+                  "feedback": "Bạn nghe cậu gọi cha."
+                },
+                {
+                  "id": "C",
+                  "label": "Lẽ ra tôi phải nghe lời",
+                  "feedback": "Bạn nghe cậu hối hận."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, có lẽ không ai nghe thấy dù cậu nói gì."
+                }
+              ],
+              "feedback": "Cho nhân vật một câu nói là cách giữ lại cảm nhận của chính mình.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2A.4_A"
+            },
+            "Q2A.2_B": {
+              "text": "Vài chiếc lông chim bay quanh chỗ Icarus rơi. Bạn thấy chi tiết ấy nhắc gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đôi cánh đã rã",
+                  "feedback": "Bạn thấy nó nhắc đôi cánh đã rã ra."
+                },
+                {
+                  "id": "B",
+                  "label": "Giấc mơ bay",
+                  "feedback": "Bạn thấy nó nhắc giấc mơ bay đã vỡ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không nhìn thấy",
+                  "feedback": "Không sao, lông rất nhỏ, bạn thử nhìn quanh đôi chân nhé."
+                }
+              ],
+              "feedback": "Đôi cánh bằng lông chim gắn sáp ong đã tan.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_B"
+              },
+              "id": "Q2A.2_B"
+            },
+            "Q2A.3_B": {
+              "text": "Đôi cánh do chính cha cậu làm. Bạn nghĩ Daedalus đang ở đâu lúc này?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Vẫn bay trên trời",
+                  "feedback": "Bạn nghĩ ông vẫn đang bay."
+                },
+                {
+                  "id": "B",
+                  "label": "Đã bay đi xa",
+                  "feedback": "Bạn nghĩ ông đã bay đi xa."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không biết",
+                  "feedback": "Không biết cũng không sao, ông không có trong bản tranh này."
+                }
+              ],
+              "feedback": "Bản tranh khác ở Brussels vẫn có Daedalus đang bay.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi Daedalus ở đâu",
+                "context": [
+                  "C5"
+                ]
+              },
+              "id": "Q2A.3_B"
+            },
+            "Q2A.2_C": {
+              "text": "Chưa thấy cũng không sao. Bạn thử nhìn ngay dưới con tàu lớn, sát mép nước bên phải. Giờ bạn thấy gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đôi chân",
+                  "feedback": "Bạn thấy một đôi chân."
+                },
+                {
+                  "id": "B",
+                  "label": "Một con chim",
+                  "feedback": "Bạn thấy một con chim."
+                },
+                {
+                  "id": "C",
+                  "label": "Vẫn chưa thấy",
+                  "feedback": "Vẫn chưa thấy cũng không sao, rất nhiều người cũng mất một lúc mới tìm ra."
+                }
+              ],
+              "feedback": "Icarus nhỏ đến mức người xem cũng dễ bỏ qua.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2A.3_C"
+              },
+              "id": "Q2A.2_C"
+            },
+            "Q2A.3_C": {
+              "text": "Người xem cũng khó tìm Icarus, như những người trong tranh. Bạn thấy họa sĩ đang làm gì với mình?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thử mắt mình",
+                  "feedback": "Bạn thấy họa sĩ đang thử mắt mình."
+                },
+                {
+                  "id": "B",
+                  "label": "Làm mình giống người trong tranh",
+                  "feedback": "Bạn thấy mình cũng thờ ơ như người trong tranh."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, cứ để câu hỏi ấy lại đó."
+                }
+              ],
+              "feedback": "Bức tranh đặt người xem vào chỗ của những người không nhìn thấy.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2A.3_C"
+            }
+          }
+        },
+        "BRANCH_2B": {
+          "id": "BRANCH_2B",
+          "title": "Người cày ruộng",
+          "entry_question": "Q2B.1",
+          "questions": {
+            "Q2B.1": {
+              "text": "Giờ mình nhìn người cày ruộng ở tiền cảnh nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Áo đỏ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_A"
+                  },
+                  "feedback": "Bạn để ý chiếc áo đỏ nổi bật."
+                },
+                {
+                  "id": "B",
+                  "label": "Mắt cúi xuống",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_A"
+                  },
+                  "feedback": "Bạn để ý anh cúi nhìn luống đất."
+                },
+                {
+                  "id": "C",
+                  "label": "Con ngựa nâu",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_B"
+                  },
+                  "feedback": "Bạn để ý con ngựa nâu kéo cày."
+                },
+                {
+                  "id": "D",
+                  "label": "Luống đất cong",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2B.2_C"
+                  },
+                  "feedback": "Bạn để ý những luống đất uốn cong."
+                }
+              ],
+              "feedback": "Người cày ruộng là nhân vật lớn nhất trong tranh.",
+              "id": "Q2B.1"
+            },
+            "Q2B.2_A": {
+              "text": "Mình đã phóng to người cày rồi đó: người nông dân áo đỏ, váy xám dài, cúi đầu đẩy chiếc cày gỗ; luống đất mới lật uốn cong dưới đôi giày. Bạn thấy anh thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chăm chú",
+                  "feedback": "Bạn thấy anh chăm chú."
+                },
+                {
+                  "id": "B",
+                  "label": "Không hay biết",
+                  "feedback": "Bạn thấy anh không hay biết gì."
+                },
+                {
+                  "id": "C",
+                  "label": "Bình thản",
+                  "feedback": "Bạn thấy anh bình thản."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử nhìn anh đang nhìn đâu nhé."
+                }
+              ],
+              "feedback": "Anh cúi nhìn luống đất, quay lưng với biển.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_A"
+              },
+              "id": "Q2B.2_A"
+            },
+            "Q2B.3_A": {
+              "text": "Có một câu tục ngữ cổ: 'Và người nông dân vẫn cứ cày...'. Bạn thấy câu ấy nói gì về anh?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Anh thờ ơ",
+                  "feedback": "Bạn thấy anh thờ ơ."
+                },
+                {
+                  "id": "B",
+                  "label": "Anh phải sống",
+                  "feedback": "Bạn thấy anh phải lo cho cuộc sống của mình."
+                },
+                {
+                  "id": "C",
+                  "label": "Anh không biết",
+                  "feedback": "Bạn thấy anh chỉ là không biết."
+                }
+              ],
+              "feedback": "Câu tục ngữ nói về sự thờ ơ của con người trước nỗi khổ của người khác.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.4_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi vì sao không ai để ý Icarus",
+                "context": [
+                  "C7"
+                ]
+              },
+              "id": "Q2B.3_A"
+            },
+            "Q2B.4_A": {
+              "text": "Nếu người cày biết có người vừa rơi xuống biển, bạn nghĩ anh sẽ làm gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chạy xuống cứu",
+                  "feedback": "Bạn nghĩ anh sẽ chạy xuống cứu."
+                },
+                {
+                  "id": "B",
+                  "label": "Vẫn cày tiếp",
+                  "feedback": "Bạn nghĩ anh vẫn cày tiếp."
+                },
+                {
+                  "id": "C",
+                  "label": "Gọi người khác",
+                  "feedback": "Bạn nghĩ anh sẽ gọi người khác."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, câu hỏi này khó."
+                }
+              ],
+              "feedback": "Đặt mình vào chỗ người cày là cách nghĩ về chính mình.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2B.4_A"
+            },
+            "Q2B.2_B": {
+              "text": "Con ngựa nâu kéo cày, đầu cúi xuống, gần như bị cành cây che. Bạn thấy con ngựa thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhẫn nại",
+                  "feedback": "Bạn thấy nó nhẫn nại."
+                },
+                {
+                  "id": "B",
+                  "label": "Mệt",
+                  "feedback": "Bạn thấy nó mệt."
+                },
+                {
+                  "id": "C",
+                  "label": "Như người cày",
+                  "feedback": "Bạn thấy nó cũng chỉ nhìn đất như người cày."
+                }
+              ],
+              "feedback": "Người và ngựa cùng cúi xuống công việc.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_B"
+              },
+              "id": "Q2B.2_B"
+            },
+            "Q2B.3_B": {
+              "text": "Người cày to hơn mọi thứ trong tranh, còn Icarus thì nhỏ xíu. Bạn nghĩ vì sao họa sĩ làm vậy?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đời thường quan trọng hơn",
+                  "feedback": "Bạn nghĩ đời thường quan trọng hơn thần thoại."
+                },
+                {
+                  "id": "B",
+                  "label": "Để giấu Icarus",
+                  "feedback": "Bạn nghĩ để giấu Icarus đi."
+                },
+                {
+                  "id": "C",
+                  "label": "Để mình nhìn người cày trước",
+                  "feedback": "Bạn nghĩ để mình nhìn người cày trước."
+                }
+              ],
+              "feedback": "Bruegel đặt đề tài 'thấp' lên trước đề tài thần thoại 'cao'.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi vì sao người cày to hơn Icarus",
+                "context": [
+                  "C8"
+                ]
+              },
+              "id": "Q2B.3_B"
+            },
+            "Q2B.2_C": {
+              "text": "Những luống đất mới lật uốn cong như những gợn sóng. Bạn thấy chúng giống gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như sóng biển",
+                  "feedback": "Bạn thấy như sóng biển."
+                },
+                {
+                  "id": "B",
+                  "label": "Như vải",
+                  "feedback": "Bạn thấy như nếp vải."
+                },
+                {
+                  "id": "C",
+                  "label": "Như dấu vết thời gian",
+                  "feedback": "Bạn thấy như dấu vết thời gian."
+                }
+              ],
+              "feedback": "Đất được cày cũng gợn như mặt nước bên dưới.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2B.3_C"
+              },
+              "id": "Q2B.2_C"
+            },
+            "Q2B.3_C": {
+              "text": "Một bên là đất được cày, một bên là biển nuốt Icarus. Bạn thấy hai mặt ấy nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đất nuôi người, biển lấy người",
+                  "feedback": "Bạn thấy đất nuôi người, biển lấy người."
+                },
+                {
+                  "id": "B",
+                  "label": "Làm việc và mơ mộng",
+                  "feedback": "Bạn thấy một bên làm việc, một bên mơ bay."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa thấy",
+                  "feedback": "Chưa thấy cũng không sao, bạn thử nhìn từ luống đất ra biển nhé."
+                }
+              ],
+              "feedback": "Bài học cũ: hãy bằng lòng với công việc của mình, đừng tham vọng quá mức.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2B.3_C"
+            }
+          }
+        },
+        "BRANCH_2C": {
+          "id": "BRANCH_2C",
+          "title": "Người chăn cừu",
+          "entry_question": "Q2C.1",
+          "questions": {
+            "Q2C.1": {
+              "text": "Mình cùng nhìn người chăn cừu trên đồi nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ngước nhìn trời",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Bạn để ý anh ngước nhìn lên trời."
+                },
+                {
+                  "id": "B",
+                  "label": "Con chó nâu",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_A"
+                  },
+                  "feedback": "Bạn để ý con chó nâu ngồi cạnh."
+                },
+                {
+                  "id": "C",
+                  "label": "Đàn cừu",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_B"
+                  },
+                  "feedback": "Bạn để ý đàn cừu trắng."
+                },
+                {
+                  "id": "D",
+                  "label": "Cây gậy",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2C.2_C"
+                  },
+                  "feedback": "Bạn để ý cây gậy anh chống."
+                }
+              ],
+              "feedback": "Người chăn cừu là người duy nhất ngẩng lên.",
+              "id": "Q2C.1"
+            },
+            "Q2C.2_A": {
+              "text": "Mình đã phóng to người chăn cừu rồi đó: người chăn cừu áo xanh xám chống gậy, ngửa mặt nhìn lên bầu trời; con chó nâu ngồi cạnh, những con cừu trắng gặm cỏ quanh chân. Bạn nghĩ anh đang nhìn gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một con chim",
+                  "feedback": "Bạn nghĩ anh nhìn một con chim."
+                },
+                {
+                  "id": "B",
+                  "label": "Một người đang bay",
+                  "feedback": "Bạn nghĩ anh nhìn thấy ai đang bay."
+                },
+                {
+                  "id": "C",
+                  "label": "Chỉ ngắm trời",
+                  "feedback": "Bạn nghĩ anh chỉ ngắm trời."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử nhìn hướng mặt anh nhé."
+                }
+              ],
+              "feedback": "Anh nhìn lên trời, quay khỏi phía Icarus.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi người chăn cừu nhìn gì",
+                "context": [
+                  "C6"
+                ]
+              },
+              "id": "Q2C.2_A"
+            },
+            "Q2C.3_A": {
+              "text": "Có lẽ trong bản gốc, Daedalus đang bay ở phía trái và anh đang nhìn ông. Biết vậy, bạn thấy cảnh ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Trớ trêu",
+                  "feedback": "Bạn thấy trớ trêu: nhìn người bay, không thấy người rơi."
+                },
+                {
+                  "id": "B",
+                  "label": "Dễ hiểu hơn",
+                  "feedback": "Bạn thấy dễ hiểu hơn."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, đó chỉ là một giả thuyết."
+                }
+              ],
+              "feedback": "Bản tranh van Buuren có Daedalus, và người chăn cừu nhìn đúng về phía ông.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.4_A"
+              },
+              "id": "Q2C.3_A"
+            },
+            "Q2C.4_A": {
+              "text": "Nếu người chăn cừu quay lại nói với bạn một câu, bạn nghĩ đó sẽ là câu gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có người đang bay",
+                  "feedback": "Bạn nghe anh kể có người đang bay."
+                },
+                {
+                  "id": "B",
+                  "label": "Trời hôm nay đẹp",
+                  "feedback": "Bạn nghe anh khen trời đẹp."
+                },
+                {
+                  "id": "C",
+                  "label": "Tôi có thấy gì đâu",
+                  "feedback": "Bạn nghe anh nói mình chẳng thấy gì."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, ánh mắt anh cứ để nó nói."
+                }
+              ],
+              "feedback": "Đặt lời cho nhân vật là cách đứng vào chỗ của họ.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "id": "Q2C.4_A"
+            },
+            "Q2C.2_B": {
+              "text": "Đàn cừu trắng gặm cỏ quanh chân, không con nào ngẩng lên. Bạn thấy đàn cừu thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bình yên",
+                  "feedback": "Bạn thấy bình yên."
+                },
+                {
+                  "id": "B",
+                  "label": "Như người cày",
+                  "feedback": "Bạn thấy chúng cũng cúi xuống như người cày."
+                },
+                {
+                  "id": "C",
+                  "label": "Vô tư",
+                  "feedback": "Bạn thấy chúng vô tư."
+                }
+              ],
+              "feedback": "Đàn cừu tiếp tục gặm cỏ, như mọi ngày.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_B"
+              },
+              "id": "Q2C.2_B"
+            },
+            "Q2C.3_B": {
+              "text": "Người, ngựa, cừu, chó: ai cũng làm việc của mình. Bạn thấy điều đó làm bức tranh thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Yên ả",
+                  "feedback": "Bạn thấy yên ả."
+                },
+                {
+                  "id": "B",
+                  "label": "Lạnh lùng",
+                  "feedback": "Bạn thấy lạnh lùng."
+                },
+                {
+                  "id": "C",
+                  "label": "Rất thật",
+                  "feedback": "Bạn thấy rất thật."
+                }
+              ],
+              "feedback": "Cuộc sống thường ngày vẫn tiếp diễn, như chưa có gì xảy ra.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "id": "Q2C.3_B"
+            },
+            "Q2C.2_C": {
+              "text": "Người chăn cừu chống gậy, đứng trên đồi cao. Bạn thấy anh đứng ở chỗ tốt nhất để thấy gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thấy cả biển",
+                  "feedback": "Bạn thấy anh đứng chỗ thấy được cả biển."
+                },
+                {
+                  "id": "B",
+                  "label": "Thấy Icarus",
+                  "feedback": "Bạn thấy anh lẽ ra phải thấy Icarus."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Chưa để ý cũng không sao, bạn thử nhìn từ chỗ anh đứng xuống biển nhé."
+                }
+              ],
+              "feedback": "Người có chỗ đứng tốt nhất lại nhìn sai hướng.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2C.3_C"
+              },
+              "id": "Q2C.2_C"
+            },
+            "Q2C.3_C": {
+              "text": "Trong thơ cổ của Ovid, người chăn cừu kinh ngạc tưởng thấy thần linh bay qua. Trong tranh anh có kinh ngạc không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có một chút",
+                  "feedback": "Bạn thấy anh có chút ngạc nhiên."
+                },
+                {
+                  "id": "B",
+                  "label": "Không",
+                  "feedback": "Bạn thấy anh không kinh ngạc."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, bạn thử nhìn lại gương mặt anh nhé."
+                }
+              ],
+              "feedback": "Tranh khác với lời thơ: người trong tranh không mấy bận tâm.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi những người trong tranh là ai",
+                "context": [
+                  "C6"
+                ]
+              },
+              "id": "Q2C.3_C"
+            }
+          }
+        },
+        "BRANCH_2D": {
+          "id": "BRANCH_2D",
+          "title": "Con tàu buồm",
+          "entry_question": "Q2D.1",
+          "questions": {
+            "Q2D.1": {
+              "text": "Mình cùng nhìn con tàu buồm bên phải nhé. Điều gì thu hút bạn đầu tiên?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cánh buồm căng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_A"
+                  },
+                  "feedback": "Bạn để ý những cánh buồm căng gió."
+                },
+                {
+                  "id": "B",
+                  "label": "Thủy thủ nhỏ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_A"
+                  },
+                  "feedback": "Bạn để ý những thủy thủ nhỏ xíu trên cột buồm."
+                },
+                {
+                  "id": "C",
+                  "label": "Gần chỗ Icarus",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_B"
+                  },
+                  "feedback": "Bạn để ý con tàu ở rất gần chỗ Icarus."
+                },
+                {
+                  "id": "D",
+                  "label": "Con tàu xa hơn",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2D.2_C"
+                  },
+                  "feedback": "Bạn để ý con tàu nhỏ hơn ở xa."
+                }
+              ],
+              "feedback": "Con tàu là thứ gần Icarus nhất.",
+              "id": "Q2D.1"
+            },
+            "Q2D.2_A": {
+              "text": "Mình đã phóng to con tàu rồi đó: con tàu gỗ lớn với những cánh buồm trắng căng phồng, thủy thủ nhỏ xíu trên cột buồm và dây chão, cờ bay trên đỉnh cột. Bạn thấy con tàu thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mạnh mẽ",
+                  "feedback": "Bạn thấy mạnh mẽ."
+                },
+                {
+                  "id": "B",
+                  "label": "Vội vã",
+                  "feedback": "Bạn thấy vội vã."
+                },
+                {
+                  "id": "C",
+                  "label": "Đẹp",
+                  "feedback": "Bạn thấy rất đẹp."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử nhìn hướng con tàu đang đi nhé."
+                }
+              ],
+              "feedback": "Con tàu căng buồm đi ra khơi, không dừng lại.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_A"
+              },
+              "id": "Q2D.2_A"
+            },
+            "Q2D.3_A": {
+              "text": "Con tàu đi ngay cạnh chỗ Icarus rơi mà không dừng. Bạn nghĩ thủy thủ có thấy không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Không thấy",
+                  "feedback": "Bạn nghĩ họ không thấy."
+                },
+                {
+                  "id": "B",
+                  "label": "Thấy mà không dừng",
+                  "feedback": "Bạn nghĩ họ thấy mà vẫn đi."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, đó là điều Auden cũng tự hỏi."
+                }
+              ],
+              "feedback": "Bài thơ của Auden nói con tàu 'có nơi phải đến', và cứ thế đi tiếp.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.4_A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bài thơ nào nói về bức tranh",
+                "context": [
+                  "C9"
+                ]
+              },
+              "id": "Q2D.3_A"
+            },
+            "Q2D.4_A": {
+              "text": "Nếu bạn là thủy thủ trên cột buồm, nhìn xuống thấy đôi chân trên mặt nước, bạn sẽ làm gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Hô lên",
+                  "feedback": "Bạn sẽ hô lên báo mọi người."
+                },
+                {
+                  "id": "B",
+                  "label": "Nhảy xuống cứu",
+                  "feedback": "Bạn sẽ nhảy xuống cứu."
+                },
+                {
+                  "id": "C",
+                  "label": "Không kịp làm gì",
+                  "feedback": "Bạn nghĩ mình không kịp làm gì."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa nghĩ ra",
+                  "feedback": "Chưa nghĩ ra cũng không sao, câu hỏi này đáng nghĩ."
+                }
+              ],
+              "feedback": "Đặt mình lên con tàu là cách nghĩ về trách nhiệm.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2D.4_A"
+            },
+            "Q2D.2_B": {
+              "text": "Con tàu ở ngay trên chỗ Icarus rơi, to lớn và rực rỡ. Bạn thấy hai hình ảnh ấy đặt cạnh nhau thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Trớ trêu",
+                  "feedback": "Bạn thấy trớ trêu."
+                },
+                {
+                  "id": "B",
+                  "label": "Như che mất Icarus",
+                  "feedback": "Bạn thấy con tàu như che mất Icarus."
+                },
+                {
+                  "id": "C",
+                  "label": "Như dẫn mắt tới Icarus",
+                  "feedback": "Bạn thấy con tàu dẫn mắt mình tới Icarus."
+                }
+              ],
+              "feedback": "Con tàu vừa che vừa chỉ: ai nhìn kỹ mới thấy.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_B"
+              },
+              "id": "Q2D.2_B"
+            },
+            "Q2D.3_B": {
+              "text": "Phối cảnh của con tàu và các nhân vật không hoàn toàn khớp nhau. Bạn có thấy gì lạ không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, tàu như to quá",
+                  "feedback": "Bạn thấy con tàu như to quá."
+                },
+                {
+                  "id": "B",
+                  "label": "Không thấy gì",
+                  "feedback": "Bạn không thấy gì lạ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không chắc",
+                  "feedback": "Không chắc cũng không sao, bạn thử so con tàu với con tàu ở xa nhé."
+                }
+              ],
+              "feedback": "Sự lệch phối cảnh có thể lại làm bố cục mạnh hơn.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3A"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về con tàu, phối cảnh",
+                "context": [
+                  "C10"
+                ]
+              },
+              "id": "Q2D.3_B"
+            },
+            "Q2D.2_C": {
+              "text": "Xa hơn có những con tàu nhỏ khác, hướng về thành phố và hòn đảo. Bạn thấy biển ấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhộn nhịp",
+                  "feedback": "Bạn thấy nhộn nhịp."
+                },
+                {
+                  "id": "B",
+                  "label": "Rộng lớn",
+                  "feedback": "Bạn thấy rộng lớn."
+                },
+                {
+                  "id": "C",
+                  "label": "Bình thường",
+                  "feedback": "Bạn thấy như một ngày bình thường."
+                }
+              ],
+              "feedback": "Biển đầy tàu bè, như mọi ngày.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2D.3_C"
+              },
+              "id": "Q2D.2_C"
+            },
+            "Q2D.3_C": {
+              "text": "Giữa bao nhiêu con tàu, không chiếc nào quay lại chỗ Icarus. Bạn thấy điều đó nói gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ai cũng có việc riêng",
+                  "feedback": "Bạn thấy ai cũng có việc riêng."
+                },
+                {
+                  "id": "B",
+                  "label": "Không ai để ý",
+                  "feedback": "Bạn thấy không ai để ý."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, cứ để câu hỏi ấy lại đó."
+                }
+              ],
+              "feedback": "Cuộc sống vẫn đi tiếp quanh một bi kịch nhỏ.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2D.3_C"
+            }
+          }
+        },
+        "BRANCH_2E": {
+          "id": "BRANCH_2E",
+          "title": "Bố cục, màu sắc và ánh sáng",
+          "entry_question": "Q2E.1",
+          "questions": {
+            "Q2E.1": {
+              "text": "Mình thử lùi lại và nhìn cách cả bức tranh được sắp xếp nhé. Bạn thấy mắt mình đi theo đường nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ người cày ra biển",
+                  "feedback": "Bạn thấy mắt đi từ người cày ra biển."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ đồi xuống nước",
+                  "feedback": "Bạn thấy mắt đi từ đồi xuống mặt nước."
+                },
+                {
+                  "id": "C",
+                  "label": "Thẳng ra chân trời",
+                  "feedback": "Bạn thấy mắt đi thẳng ra chân trời."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không sao, bạn thử bắt đầu từ chiếc áo đỏ nhé."
+                }
+              ],
+              "feedback": "Mắt đi từ người cày, qua người chăn cừu, ra con tàu, rồi mới gặp Icarus.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.2"
+              },
+              "id": "Q2E.1"
+            },
+            "Q2E.2": {
+              "text": "Kiểu tranh này gọi là 'phong cảnh thế giới': nhìn từ trên cao, nhân vật chính nhỏ xíu. Bạn thấy kiểu nhìn ấy làm câu chuyện thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhỏ lại",
+                  "feedback": "Bạn thấy câu chuyện nhỏ lại."
+                },
+                {
+                  "id": "B",
+                  "label": "Xa cách",
+                  "feedback": "Bạn thấy câu chuyện xa cách."
+                },
+                {
+                  "id": "C",
+                  "label": "Như một phần của thế giới",
+                  "feedback": "Bạn thấy câu chuyện chỉ là một phần của thế giới."
+                }
+              ],
+              "feedback": "Bruegel đặt người thường to lớn ở tiền cảnh, đó là điều mới mẻ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.5"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về bố cục",
+                "context": [
+                  "C8"
+                ]
+              },
+              "id": "Q2E.2"
+            },
+            "Q2E.5": {
+              "text": "Mình thử một thí nghiệm nhỏ nhé: hãy tưởng tượng Icarus to bằng người cày, rơi ngay giữa tranh. Bạn thấy bức tranh khác đi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Kịch tính hơn",
+                  "feedback": "Bạn thấy kịch tính hơn."
+                },
+                {
+                  "id": "B",
+                  "label": "Mất ý nghĩa",
+                  "feedback": "Bạn thấy mất đi ý nghĩa sâu."
+                },
+                {
+                  "id": "C",
+                  "label": "Bình thường hơn",
+                  "feedback": "Bạn thấy bình thường hơn."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không chắc",
+                  "feedback": "Không sao, bạn thử nhìn lại góc nhỏ bên phải nhé."
+                }
+              ],
+              "feedback": "Chính sự nhỏ bé của Icarus làm bức tranh đáng nhớ.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3C"
+              },
+              "id": "Q2E.5"
+            },
+            "Q2E.3": {
+              "text": "Bạn thử tìm nơi sáng nhất trong tranh. Ánh sáng tập trung ở đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mặt trời lặn",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_A"
+                  },
+                  "feedback": "Bạn thấy mặt trời lặn sáng nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Mặt biển xanh",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_C"
+                  },
+                  "feedback": "Bạn thấy mặt biển xanh sáng nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Áo đỏ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_B"
+                  },
+                  "feedback": "Bạn thấy chiếc áo đỏ nổi nhất."
+                },
+                {
+                  "id": "D",
+                  "label": "Không chắc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q2E.3_B"
+                  },
+                  "feedback": "Không chắc cũng không sao, bạn thử nheo mắt nhìn những mảng màu lớn nhé."
+                }
+              ],
+              "feedback": "Ánh chiều tà trải trên cả vùng biển.",
+              "id": "Q2E.3"
+            },
+            "Q2E.3_A": {
+              "text": "Mặt trời đang lặn ở chân trời, ánh vàng trải trên mặt biển. Bạn thấy ánh chiều tà gợi gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Một ngày sắp hết",
+                  "feedback": "Bạn thấy một ngày sắp hết."
+                },
+                {
+                  "id": "B",
+                  "label": "Một kết thúc",
+                  "feedback": "Bạn thấy như một kết thúc."
+                },
+                {
+                  "id": "C",
+                  "label": "Bình yên",
+                  "feedback": "Bạn thấy bình yên."
+                }
+              ],
+              "feedback": "Mặt trời Icarus muốn bay tới lại đang lặn ở tận chân trời.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_A"
+            },
+            "Q2E.3_B": {
+              "text": "Áo đỏ nổi bật giữa xanh lá và xanh biển. Bạn thấy màu đỏ ấy kéo mắt mình đến đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Đến người cày",
+                  "feedback": "Bạn thấy nó kéo mắt đến người cày."
+                },
+                {
+                  "id": "B",
+                  "label": "Khỏi Icarus",
+                  "feedback": "Bạn thấy nó kéo mắt khỏi Icarus."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Chưa để ý cũng không sao, bạn thử tìm màu đỏ đầu tiên mắt mình gặp nhé."
+                }
+              ],
+              "feedback": "Màu đỏ đặt người cày làm điểm nhìn đầu tiên.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_B"
+            },
+            "Q2E.3_C": {
+              "text": "Mặt biển xanh lục trong và yên. Bạn thấy mặt nước ấy có biết chuyện gì vừa xảy ra không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Không, vẫn yên",
+                  "feedback": "Bạn thấy nó vẫn yên như không có gì."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, ở một góc",
+                  "feedback": "Bạn thấy chỉ một góc nước sủi bọt."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa để ý",
+                  "feedback": "Không sao, bạn thử tìm chỗ nước gợn sóng nhé."
+                }
+              ],
+              "feedback": "Biển lặng lẽ nuốt Icarus, chỉ để lại vài gợn sóng.",
+              "default_next": {
+                "type": "question",
+                "id": "Q2E.4"
+              },
+              "id": "Q2E.3_C"
+            },
+            "Q2E.4": {
+              "text": "Mình đã phóng to góc dưới bên phải rồi đó: một người câu cá áo trắng ngồi trên bờ đá, quay lưng lại, tay cầm cần câu chĩa ra mặt nước tối. Bạn nghĩ chi tiết ấy thêm gì cho bức tranh?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Người gần nhất cũng không thấy",
+                  "feedback": "Bạn thấy ngay người gần nhất cũng không thấy Icarus."
+                },
+                {
+                  "id": "B",
+                  "label": "Sự kiên nhẫn",
+                  "feedback": "Bạn thấy sự kiên nhẫn của người câu cá."
+                },
+                {
+                  "id": "C",
+                  "label": "Một người nữa thờ ơ",
+                  "feedback": "Bạn thấy thêm một người nữa thờ ơ."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình không nhìn thấy nó",
+                  "feedback": "Không sao, bạn thử nhìn góc dưới cùng bên phải nhé."
+                }
+              ],
+              "feedback": "Người câu cá ngồi ngay gần, mải nhìn cần câu.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3B"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi về người câu cá",
+                "context": [
+                  "C6"
+                ]
+              },
+              "id": "Q2E.4"
+            }
+          },
+          "entry_rules": [
+            {
+              "condition": "Người dùng vào nhánh từ lựa chọn 'màu sắc/ánh sáng' (entry_hint = color_light) hoặc chọn màu sắc/ánh sáng ở bất kỳ câu hỏi nào",
+              "start_at": "Q2E.3"
+            },
+            {
+              "condition": "Các trường hợp còn lại",
+              "start_at": "Q2E.1"
+            }
+          ]
+        }
+      },
+      "exit_revisit": {
+        "questions": {
+          "Q2.F": {
+            "id": "Q2.F",
+            "text": "Mình đã cùng nhau đi qua một chặng nhỏ rồi. Bây giờ bạn muốn tiếp tục khám phá theo hướng nào?",
+            "input_type": "choice_with_free_input",
+            "options": [
+              {
+                "id": "A",
+                "label": "Tìm hiểu sâu hơn chi tiết hiện tại",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "return_current_branch"
+                }
+              },
+              {
+                "id": "B",
+                "label": "Khám phá một chi tiết khác",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "open_unexplored_branch_list"
+                }
+              },
+              {
+                "id": "C",
+                "label": "So sánh hai chi tiết",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "cross_branch_questions"
+                }
+              },
+              {
+                "id": "D",
+                "label": "Tìm hiểu ý nghĩa hoặc bối cảnh lịch sử",
+                "next": {
+                  "type": "dynamic",
+                  "rule": "pending_stage3_branch"
+                }
+              },
+              {
+                "id": "E",
+                "label": "Quay lại ấn tượng ban đầu",
+                "next": {
+                  "type": "question",
+                  "id": "Q1"
+                },
+                "revisit": true
+              },
+              {
+                "id": "F",
+                "label": "Kết thúc phần khám phá",
+                "next": {
+                  "type": "stage",
+                  "id": "STAGE_4"
+                }
+              }
+            ],
+            "max_options_exception": true,
+            "note": "Hiển thị khi người dùng hoàn thành một nhánh Stage 2, trước khi chuyển sang Stage 3. Nhánh Stage 3 đích ban đầu được lưu vào state.pending_next. Q2.F có 6 lựa chọn theo kịch bản gốc."
+          }
+        }
+      },
+      "cross_branch_questions": [
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2B"
+          ],
+          "questions": [
+            "Người cày to nhất tranh, Icarus nhỏ nhất. Bạn thấy họa sĩ cân hai người ấy thế nào?",
+            "Nếu người cày quay mặt ra biển, bạn nghĩ câu chuyện có khác đi không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2C"
+          ],
+          "questions": [
+            "Người chăn cừu nhìn lên trời, Icarus đã ở dưới nước. Bạn thấy hai hướng nhìn ấy nói gì?",
+            "Nếu người chăn cừu nhìn xuống biển, bạn nghĩ anh sẽ làm gì?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2A",
+            "BRANCH_2D"
+          ],
+          "questions": [
+            "Con tàu đi ngay cạnh chỗ Icarus rơi. Bạn thấy sự gần mà xa ấy thế nào?",
+            "Nếu con tàu dừng lại, bạn nghĩ bức tranh có còn nói về sự thờ ơ không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2B",
+            "BRANCH_2C"
+          ],
+          "questions": [
+            "Người cày cúi xuống, người chăn cừu ngẩng lên, nhưng không ai thấy Icarus. Bạn thấy điều đó trớ trêu thế nào?",
+            "Nếu cả hai cùng nhìn ra biển, bạn nghĩ họ có thấy không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2B",
+            "BRANCH_2E"
+          ],
+          "questions": [
+            "Áo đỏ của người cày là điểm mắt dừng đầu tiên. Bạn thấy màu sắc đã dẫn mắt mình xa khỏi Icarus thế nào?",
+            "Nếu người cày mặc áo xám, bạn có tìm ra Icarus nhanh hơn không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        },
+        {
+          "if_explored": [
+            "BRANCH_2D",
+            "BRANCH_2E"
+          ],
+          "questions": [
+            "Con tàu căng buồm hướng ra chân trời có mặt trời lặn. Bạn thấy bố cục kéo mọi thứ đi về đâu?",
+            "Nếu không có mặt trời lặn, bạn nghĩ bức tranh có còn nhắc tới tham vọng của Icarus không?"
+          ],
+          "input_type": "free_text_or_options",
+          "next_after_answer": {
+            "type": "dynamic",
+            "rule": "return_current_branch"
+          }
+        }
+      ]
+    },
+    "STAGE_3": {
+      "id": "STAGE_3",
+      "name": "INTERPRETATION & CONTEXT",
+      "goal": "Diễn giải cảm xúc, liên hệ bản thân, tìm hiểu bối cảnh và cân nhắc góc nhìn khác",
+      "branches": {
+        "BRANCH_3A": {
+          "id": "BRANCH_3A",
+          "title": "Phân tích cảm xúc",
+          "entry_question": "Q3A.1",
+          "questions": {
+            "Q3A.1": {
+              "text": "Giờ mình thử ghép những gì bạn vừa quan sát lại nhé. Theo bạn, cảm xúc chung của bức tranh là gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bình yên",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_A"
+                  },
+                  "feedback": "Bạn thấy sự bình yên."
+                },
+                {
+                  "id": "B",
+                  "label": "Trớ trêu",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_B"
+                  },
+                  "feedback": "Bạn thấy sự trớ trêu."
+                },
+                {
+                  "id": "C",
+                  "label": "Buồn lặng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_C"
+                  },
+                  "feedback": "Bạn thấy một nỗi buồn lặng."
+                },
+                {
+                  "id": "D",
+                  "label": "Thờ ơ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_D"
+                  },
+                  "feedback": "Bạn thấy sự thờ ơ."
+                },
+                {
+                  "id": "E",
+                  "label": "Nhiều cảm xúc cùng lúc",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_E"
+                  },
+                  "feedback": "Bạn thấy bình yên, trớ trêu, buồn lặng cùng lúc."
+                },
+                {
+                  "id": "F",
+                  "label": "Không thể xác định",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2_F"
+                  },
+                  "feedback": "Không gọi tên được cũng là một cách nhìn rất thật, có những bức tranh cần thời gian để lắng xuống."
+                }
+              ],
+              "max_options_exception": true,
+              "feedback": "Ghép các quan sát lại là lúc bức tranh bắt đầu có nghĩa với riêng mình.",
+              "id": "Q3A.1"
+            },
+            "Q3A.2_A": {
+              "text": "Sự bình yên hiện rõ nhất ở đâu, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ở người cày",
+                  "feedback": "Bạn thấy nó ở người cày."
+                },
+                {
+                  "id": "B",
+                  "label": "Ở mặt biển",
+                  "feedback": "Bạn thấy nó ở mặt biển."
+                },
+                {
+                  "id": "C",
+                  "label": "Ở ánh chiều",
+                  "feedback": "Bạn thấy nó ở ánh chiều."
+                }
+              ],
+              "feedback": "Brecht khen Bruegel 'không để thảm họa làm thay đổi cảnh thanh bình'.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_A"
+            },
+            "Q3A.2_B": {
+              "text": "Sự trớ trêu ấy làm bạn cảm thấy thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Muốn cười",
+                  "feedback": "Bạn thấy muốn cười."
+                },
+                {
+                  "id": "B",
+                  "label": "Chua xót",
+                  "feedback": "Bạn thấy chua xót."
+                },
+                {
+                  "id": "C",
+                  "label": "Tò mò",
+                  "feedback": "Bạn tò mò họa sĩ muốn nói gì."
+                }
+              ],
+              "feedback": "Bi kịch lớn được kể bằng một chi tiết nhỏ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.3_B"
+              },
+              "id": "Q3A.2_B"
+            },
+            "Q3A.3_B": {
+              "text": "Bạn thử tìm lại trong tranh một chi tiết làm sự trớ trêu rõ hơn. Đó là chi tiết nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Mặt trời ở xa",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.4"
+                  },
+                  "feedback": "Bạn chọn mặt trời ở tận chân trời."
+                },
+                {
+                  "id": "B",
+                  "label": "Người chăn cừu nhìn sai hướng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.4"
+                  },
+                  "feedback": "Bạn chọn người chăn cừu nhìn sai hướng."
+                },
+                {
+                  "id": "C",
+                  "label": "Không ai thấy Icarus",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.1"
+                  },
+                  "feedback": "Bạn chọn việc không ai thấy Icarus; mình cùng nghĩ thêm về điều đó nhé."
+                }
+              ],
+              "feedback": "Một cảm xúc thường bám vào một chi tiết cụ thể trên tranh.",
+              "id": "Q3A.3_B"
+            },
+            "Q3A.2_C": {
+              "text": "Nỗi buồn lặng hiện rõ nhất ở đâu, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Ở đôi chân trên nước",
+                  "feedback": "Bạn thấy nó ở đôi chân trên nước."
+                },
+                {
+                  "id": "B",
+                  "label": "Ở lông chim rơi",
+                  "feedback": "Bạn thấy nó ở những chiếc lông chim rơi."
+                },
+                {
+                  "id": "C",
+                  "label": "Ở mặt trời lặn",
+                  "feedback": "Bạn thấy nó ở mặt trời lặn."
+                }
+              ],
+              "feedback": "Nỗi buồn ở đây không ồn ào, chỉ lặng lẽ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_C"
+            },
+            "Q3A.2_D": {
+              "text": "Sự thờ ơ ấy đến từ đâu, theo bạn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ người cày",
+                  "feedback": "Bạn thấy nó từ người cày."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ con tàu",
+                  "feedback": "Bạn thấy nó từ con tàu đi tiếp."
+                },
+                {
+                  "id": "C",
+                  "label": "Từ cả thế giới",
+                  "feedback": "Bạn thấy nó từ cả thế giới trong tranh."
+                }
+              ],
+              "feedback": "Câu tục ngữ cổ nói: 'Và người nông dân vẫn cứ cày...'.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_D"
+            },
+            "Q3A.2_E": {
+              "text": "Nếu đi từ người cày tới Icarus, bạn thấy cảm xúc thay đổi thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Từ yên ả đến bi kịch",
+                  "feedback": "Bạn thấy từ yên ả đến bi kịch."
+                },
+                {
+                  "id": "B",
+                  "label": "Từ lớn đến nhỏ",
+                  "feedback": "Bạn thấy từ cái lớn đến cái nhỏ."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa thấy quy luật",
+                  "feedback": "Không sao, bạn thử đi chậm từ áo đỏ tới đôi chân nhé."
+                }
+              ],
+              "feedback": "Đường đi của mắt cũng là đường đi của câu chuyện.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.4"
+              },
+              "id": "Q3A.2_E"
+            },
+            "Q3A.2_F": {
+              "text": "Không gọi được tên cảm xúc cũng là một cách nhìn, mình không cần vội. Bạn muốn đi tiếp thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Nhìn lại Icarus",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Bạn muốn nhìn lại Icarus, mình cùng quay về góc nước nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Giữ nhiều khả năng",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.6"
+                  },
+                  "feedback": "Bạn chọn giữ nhiều khả năng, và đó cũng là một cách hiểu bức tranh này."
+                },
+                {
+                  "id": "C",
+                  "label": "Chuyển sang khía cạnh khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3A.2F_switch"
+                  },
+                  "feedback": "Bạn muốn đổi hướng, mình cùng nhìn bức tranh từ một khía cạnh khác nhé."
+                }
+              ],
+              "feedback": "Có những bức tranh cần nhiều lần nhìn mới lên tiếng.",
+              "id": "Q3A.2_F"
+            },
+            "Q3A.2F_switch": {
+              "text": "Mình có thể cùng nhìn bức tranh từ một hướng khác. Bạn muốn chuyển sang hướng nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Chỗ đứng của người xem",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3B"
+                  },
+                  "feedback": "Bạn chọn nghĩ về vị trí của mình trước bức tranh."
+                },
+                {
+                  "id": "B",
+                  "label": "Đau khổ không ai hay",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3C"
+                  },
+                  "feedback": "Bạn chọn nghĩ về cuộc sống vẫn tiếp diễn quanh một bi kịch."
+                }
+              ],
+              "feedback": "Đổi hướng nhìn đôi khi làm cảm xúc tự hiện ra.",
+              "id": "Q3A.2F_switch"
+            },
+            "Q3A.4": {
+              "text": "Chuyện Icarus thường được kể để cảnh báo tham vọng quá mức. Theo bạn, bức tranh này nhấn vào điều gì hơn?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Tham vọng bị phạt",
+                  "feedback": "Bạn thấy nó nhấn vào tham vọng bị phạt."
+                },
+                {
+                  "id": "B",
+                  "label": "Sự thờ ơ của mọi người",
+                  "feedback": "Bạn thấy nó nhấn vào sự thờ ơ của mọi người."
+                },
+                {
+                  "id": "C",
+                  "label": "Cả hai",
+                  "feedback": "Bạn thấy nó nhấn vào cả hai."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, câu hỏi này còn mở."
+                }
+              ],
+              "feedback": "Người lao động khiêm tốn ở tiền cảnh làm bài học về tham vọng càng rõ.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.6"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bức tranh muốn nói gì",
+                "context": [
+                  "C7"
+                ]
+              },
+              "id": "Q3A.4"
+            },
+            "Q3A.6": {
+              "text": "Mỗi người nhìn tranh đều mang theo trải nghiệm riêng. Nếu một người khác nhìn bức tranh này, bạn nghĩ họ có thấy giống bạn không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có lẽ giống",
+                  "feedback": "Bạn nghĩ ai cũng sẽ đi tìm Icarus."
+                },
+                {
+                  "id": "B",
+                  "label": "Có lẽ khác",
+                  "feedback": "Bạn nghĩ người từng gặp nạn mà không ai giúp sẽ thấy khác."
+                },
+                {
+                  "id": "C",
+                  "label": "Mỗi người sẽ để ý một góc khác",
+                  "feedback": "Bạn nghĩ người để ý người cày, người để ý con tàu, người để ý mặt trời."
+                }
+              ],
+              "feedback": "Nghĩ đến cách người khác nhìn giúp mình thấy rõ hơn cách nhìn của chính mình.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3A.7"
+              },
+              "id": "Q3A.6"
+            },
+            "Q3A.7": {
+              "text": "Sau tất cả, bạn muốn giữ cách hiểu của mình hay thử nhìn bức tranh theo một hướng khác?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Giữ cách hiểu của mình",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn giữ cách hiểu của mình, và nó đã có những chi tiết trên tranh làm điểm tựa."
+                },
+                {
+                  "id": "B",
+                  "label": "Thử nhìn theo hướng khác",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Bạn muốn thử một hướng khác, mình cùng đặt bức tranh dưới một góc nhìn mới nhé."
+                }
+              ],
+              "feedback": "Giữ hay đổi cách hiểu đều là một lựa chọn có ý thức.",
+              "id": "Q3A.7"
+            }
+          }
+        },
+        "BRANCH_3B": {
+          "id": "BRANCH_3B",
+          "title": "Chỗ đứng của người xem",
+          "entry_question": "Q3B.1",
+          "questions": {
+            "Q3B.1": {
+              "text": "Trong cả bức tranh, có lẽ chỉ người xem là thấy được Icarus. Bạn cảm thấy mình đang ở vị trí nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Như nhân chứng duy nhất",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_A"
+                  },
+                  "feedback": "Bạn thấy mình như nhân chứng duy nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Như người cũng bỏ lỡ",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_B"
+                  },
+                  "feedback": "Bạn thấy mình cũng suýt bỏ lỡ."
+                },
+                {
+                  "id": "C",
+                  "label": "Như người đứng trên đồi",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_C"
+                  },
+                  "feedback": "Bạn thấy mình như đứng trên đồi cùng người chăn cừu."
+                },
+                {
+                  "id": "D",
+                  "label": "Không cảm thấy gì đặc biệt",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3B.2_D"
+                  },
+                  "feedback": "Không cảm thấy gì đặc biệt cũng là một cách đứng trước tranh; bạn có thể nhìn nó như một người ngoài cuộc."
+                }
+              ],
+              "feedback": "Mỗi bức tranh đặt người xem vào một vị trí riêng.",
+              "id": "Q3B.1"
+            },
+            "Q3B.2_A": {
+              "text": "Là nhân chứng duy nhất, bạn thấy mình có trách nhiệm gì không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, phải nhớ",
+                  "feedback": "Bạn thấy mình phải nhớ đến Icarus."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, phải kể lại",
+                  "feedback": "Bạn thấy mình phải kể lại."
+                },
+                {
+                  "id": "C",
+                  "label": "Không làm được gì",
+                  "feedback": "Bạn thấy mình không làm được gì."
+                }
+              ],
+              "feedback": "Người xem là người duy nhất có thể nhớ đến cú rơi ấy.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_A"
+            },
+            "Q3B.2_B": {
+              "text": "Lần đầu nhìn, bạn có thấy Icarus ngay không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, thấy ngay",
+                  "feedback": "Bạn thấy ngay."
+                },
+                {
+                  "id": "B",
+                  "label": "Không, mất một lúc",
+                  "feedback": "Bạn mất một lúc mới thấy."
+                },
+                {
+                  "id": "C",
+                  "label": "Chỉ thấy khi được chỉ",
+                  "feedback": "Bạn chỉ thấy khi được chỉ."
+                }
+              ],
+              "feedback": "Bức tranh thử xem người xem có giống những người trong tranh không.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_B"
+            },
+            "Q3B.2_C": {
+              "text": "Từ trên đồi, bạn thấy cả biển, cả thành phố, cả con tàu. Bạn thấy chỗ đứng ấy cho mình điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thấy hết mọi thứ",
+                  "feedback": "Bạn thấy mình nhìn được hết mọi thứ."
+                },
+                {
+                  "id": "B",
+                  "label": "Xa mọi thứ",
+                  "feedback": "Bạn thấy mình xa mọi thứ."
+                },
+                {
+                  "id": "C",
+                  "label": "Bình thản",
+                  "feedback": "Bạn thấy mình bình thản."
+                }
+              ],
+              "feedback": "Nhìn từ trên cao, người xem thấy được điều người trong tranh không thấy.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_C"
+            },
+            "Q3B.2_D": {
+              "text": "Mình thử tưởng tượng con chim đậu trên cành gần Icarus quay sang nói với bạn một câu. Bạn nghĩ đó sẽ là câu gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cậu ấy bay giỏi lắm",
+                  "feedback": "Bạn nghe nó khen Icarus bay giỏi."
+                },
+                {
+                  "id": "B",
+                  "label": "Lẽ ra phải hỏi chim",
+                  "feedback": "Bạn nghe nó trêu: lẽ ra phải hỏi chim cách bay."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình không đoán được",
+                  "feedback": "Một con chim thì khó nói, có lẽ nó để bạn tự đoán."
+                }
+              ],
+              "feedback": "Cho một nhân vật nhỏ cất lời là cách bước vào câu chuyện từ góc khác.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3B.5"
+              },
+              "id": "Q3B.2_D"
+            },
+            "Q3B.5": {
+              "text": "Hai nhà thơ nổi tiếng đã viết thơ về bức tranh: một người gọi cú rơi là 'thất bại không quan trọng', một người nhắc tới 'tiếng tõm không ai để ý'. Bạn thấy họ hiểu bức tranh thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Rất đúng",
+                  "feedback": "Bạn thấy họ hiểu rất đúng."
+                },
+                {
+                  "id": "B",
+                  "label": "Hơi buồn",
+                  "feedback": "Bạn thấy cách hiểu ấy hơi buồn."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình hiểu khác",
+                  "feedback": "Bạn hiểu bức tranh khác họ."
+                }
+              ],
+              "feedback": "Bức tranh đã trở thành một bài thơ cho nhiều thế hệ.",
+              "default_next": {
+                "type": "branch",
+                "id": "BRANCH_3E"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi bài thơ nào nói về bức tranh",
+                "context": [
+                  "C9"
+                ]
+              },
+              "id": "Q3B.5"
+            }
+          }
+        },
+        "BRANCH_3C": {
+          "id": "BRANCH_3C",
+          "title": "Nỗi đau và sự thờ ơ",
+          "entry_question": "Q3C.1",
+          "questions": {
+            "Q3C.1": {
+              "text": "Một người rơi xuống biển, còn cả thế giới vẫn cày ruộng, chăn cừu, ra khơi. Bạn thấy nỗi đau và sự thờ ơ gặp nhau ở đây thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Cuộc sống phải tiếp diễn",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_A"
+                  },
+                  "feedback": "Bạn thấy cuộc sống phải tiếp diễn."
+                },
+                {
+                  "id": "B",
+                  "label": "Con người vô tâm",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_B"
+                  },
+                  "feedback": "Bạn thấy con người vô tâm."
+                },
+                {
+                  "id": "C",
+                  "label": "Họ không biết thôi",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3C.2_C"
+                  },
+                  "feedback": "Bạn thấy họ chỉ không biết."
+                }
+              ],
+              "feedback": "Bức tranh có thể nói về sự dửng dưng của con người trước đau khổ.",
+              "context_trigger": {
+                "condition": "Người dùng hỏi vì sao không ai để ý Icarus",
+                "context": [
+                  "C7"
+                ]
+              },
+              "id": "Q3C.1"
+            },
+            "Q3C.2_A": {
+              "text": "Nhớ lại một lần bạn gặp chuyện buồn mà mọi người quanh mình vẫn sống bình thường. Bạn thấy cảm giác ấy có giống bức tranh không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, rất giống",
+                  "feedback": "Bạn nhận ra mình cũng từng là Icarus."
+                },
+                {
+                  "id": "B",
+                  "label": "Không, khác lắm",
+                  "feedback": "Bạn thấy cảm giác của mình khác."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa nghĩ tới",
+                  "feedback": "Chưa nghĩ tới cũng không sao, giờ nghĩ lại, bức tranh có thể gần với bạn hơn một chút."
+                }
+              ],
+              "feedback": "Liên hệ bản thân làm một bức tranh hơn bốn trăm năm trở nên gần gũi.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "id": "Q3C.2_A"
+            },
+            "Q3C.2_B": {
+              "text": "Ngày nay, mỗi ngày mình lướt qua bao nhiêu tin buồn mà vẫn tiếp tục việc của mình. Bạn thấy mình có giống người cày không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "feedback": "Bạn thấy mình có giống."
+                },
+                {
+                  "id": "B",
+                  "label": "Đôi khi",
+                  "feedback": "Bạn thấy đôi khi giống."
+                },
+                {
+                  "id": "C",
+                  "label": "Không",
+                  "feedback": "Bạn thấy mình không giống."
+                }
+              ],
+              "feedback": "Câu hỏi về sự thờ ơ vẫn còn nguyên với thời mình.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.3"
+              },
+              "id": "Q3C.2_B"
+            },
+            "Q3C.2_C": {
+              "text": "Có thể người trong tranh không vô tâm, chỉ là không thấy. Bạn thấy không thấy và không muốn thấy khác nhau thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Khác nhiều",
+                  "feedback": "Bạn thấy khác nhiều."
+                },
+                {
+                  "id": "B",
+                  "label": "Gần giống nhau",
+                  "feedback": "Bạn thấy gần giống nhau."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "feedback": "Chưa chắc cũng không sao, đây là câu hỏi khó."
+                }
+              ],
+              "feedback": "Trong thơ Ovid họ kinh ngạc; trong tranh, họ không nhìn.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "context_trigger": {
+                "condition": "Người dùng hỏi những người trong tranh là ai",
+                "context": [
+                  "C6"
+                ]
+              },
+              "id": "Q3C.2_C"
+            },
+            "Q3C.3": {
+              "text": "Bạn thử nhìn lại bức tranh như câu chuyện về nỗi đau và sự thờ ơ. Chi tiết nào khiến bạn nghĩ nhiều nhất?",
+              "input_type": "free_text",
+              "feedback": "Mình ghi lại suy nghĩ của bạn, nó là cách đọc bức tranh của riêng bạn.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3C.6"
+              },
+              "id": "Q3C.3"
+            },
+            "Q3C.6": {
+              "text": "Bạn đã đọc bức tranh như câu chuyện về nỗi đau và sự thờ ơ. Khi nghĩ về điều ấy, cảm nhận của bạn có thay đổi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bức tranh trở nên rõ nghĩa hơn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Bạn thấy khi nghĩ như vậy, bức tranh có thêm một lớp nghĩa."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình thấy nó buồn hơn",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Bạn thấy bức tranh buồn hơn vẻ bình yên bên ngoài."
+                },
+                {
+                  "id": "C",
+                  "label": "Cảm nhận vẫn như cũ",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3E"
+                  },
+                  "feedback": "Cảm nhận ban đầu của bạn đứng vững sau khi nhìn kỹ, và giờ nó có thêm chi tiết làm điểm tựa."
+                },
+                {
+                  "id": "D",
+                  "label": "Mình muốn nhìn lại người cày",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2B"
+                  },
+                  "feedback": "Bạn muốn nhìn lại người cày, mình cùng quay về tiền cảnh nhé."
+                }
+              ],
+              "feedback": "Một lớp nghĩa mới thường làm bức tranh đầy đặn hơn.",
+              "id": "Q3C.6"
+            }
+          }
+        },
+        "BRANCH_3D": {
+          "id": "BRANCH_3D",
+          "title": "Kiến thức hội họa và bối cảnh lịch sử",
+          "entry_question": "Q3D.1",
+          "questions": {
+            "Q3D.1": {
+              "text": "Bên cạnh những gì mắt thấy, bức tranh nào cũng có câu chuyện riêng phía sau. Bạn muốn tìm hiểu điều gì?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Bức tranh ở đâu, lớn cỡ nào?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_A"
+                  },
+                  "context": [
+                    "C1"
+                  ]
+                },
+                {
+                  "id": "B",
+                  "label": "Có phải Bruegel vẽ?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_B"
+                  },
+                  "context": [
+                    "C2",
+                    "C3"
+                  ]
+                },
+                {
+                  "id": "C",
+                  "label": "Câu chuyện Icarus?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_C"
+                  },
+                  "context": [
+                    "C4",
+                    "C5"
+                  ]
+                },
+                {
+                  "id": "D",
+                  "label": "Vì sao không ai nhìn?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_D"
+                  },
+                  "context": [
+                    "C6",
+                    "C7"
+                  ]
+                },
+                {
+                  "id": "E",
+                  "label": "Vì sao người cày to vậy?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_E"
+                  },
+                  "context": [
+                    "C8"
+                  ]
+                },
+                {
+                  "id": "F",
+                  "label": "Những bài thơ?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_F"
+                  },
+                  "context": [
+                    "C9"
+                  ]
+                },
+                {
+                  "id": "G",
+                  "label": "Con tàu và phối cảnh?",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.2_G"
+                  },
+                  "context": [
+                    "C10"
+                  ]
+                },
+                {
+                  "id": "H",
+                  "label": "Mình muốn tìm hiểu một vấn đề khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.F"
+                  },
+                  "feedback": "Bạn cứ hỏi điều mình tò mò về bức tranh, mình sẽ tìm câu chuyện phù hợp để cùng xem nhé."
+                }
+              ],
+              "max_options_exception": true,
+              "feedback": "Mình kể thêm từng phần nhé, bạn chọn điều bạn tò mò nhất.",
+              "id": "Q3D.1"
+            },
+            "Q3D.2_A": {
+              "text": "Tranh ở Brussels, bảo tàng mua năm 1912; một bản khác trên gỗ ở Bảo tàng van Buuren, vẫn còn Daedalus đang bay. Biết vậy, bạn nhìn bức tranh khác đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, muốn so hai bản",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn muốn so hai bản tranh."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, thấy nó bí ẩn hơn",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy bức tranh bí ẩn hơn."
+                },
+                {
+                  "id": "C",
+                  "label": "Không khác lắm",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy bức tranh vẫn đứng vững một mình."
+                }
+              ],
+              "feedback": "Một bức tranh có hai phiên bản kể hai câu chuyện hơi khác.",
+              "id": "Q3D.2_A"
+            },
+            "Q3D.2_B": {
+              "text": "Có thể đây là bản chép từ bản gốc đã mất; xét nghiệm carbon và phân tích lớp màu cho kết quả trái ngược. Bạn thấy bức tranh có kém đi nếu không phải Bruegel tự vẽ không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Không, vẫn hay",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy bức tranh vẫn hay."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, một chút",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy kém đi một chút."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình chưa chắc",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Chưa chắc cũng không sao, đây là câu hỏi các chuyên gia vẫn tranh luận."
+                }
+              ],
+              "feedback": "Bố cục chắc chắn là của Bruegel, người vẽ thì chưa chắc.",
+              "id": "Q3D.2_B"
+            },
+            "Q3D.2_C": {
+              "text": "Icarus bay bằng cánh lông chim gắn sáp, bay quá gần mặt trời và rơi; nhưng mặt trời trong tranh ở tận chân trời. Bạn có muốn nhìn lại Icarus không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2A"
+                  },
+                  "feedback": "Bạn muốn nhìn lại, mình cùng quay về góc nước nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Bạn muốn tìm hiểu điều khác: mình cùng xem thêm những câu chuyện phía sau bức tranh nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn muốn sang phần nhìn lại: mình cùng đi lại cả hành trình vừa qua nhé."
+                }
+              ],
+              "feedback": "Biết câu chuyện giúp mình nhìn lại tranh với con mắt mới.",
+              "id": "Q3D.2_C"
+            },
+            "Q3D.2_D": {
+              "text": "Trong thơ Ovid, người cày, người chăn cừu, người câu cá kinh ngạc; trong tranh thì không. Tục ngữ nói: 'Và người nông dân vẫn cứ cày...'. Bạn có muốn nhìn lại người cày không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2B"
+                  },
+                  "feedback": "Bạn muốn nhìn lại, mình cùng quay về người cày nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Bạn muốn tìm hiểu điều khác: mình cùng xem thêm những câu chuyện phía sau bức tranh nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn muốn sang phần nhìn lại: mình cùng đi lại cả hành trình vừa qua nhé."
+                }
+              ],
+              "feedback": "Bức tranh đổi lời thơ thành một câu hỏi về sự thờ ơ.",
+              "id": "Q3D.2_D"
+            },
+            "Q3D.2_E": {
+              "text": "Đặt người nông dân to lớn ở tiền cảnh, thần thoại ở góc: một sự đảo ngược táo bạo thời ấy. Bạn thấy điều đó thế nào?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Táo bạo",
+                  "feedback": "Bạn thấy rất táo bạo."
+                },
+                {
+                  "id": "B",
+                  "label": "Hiện đại",
+                  "feedback": "Bạn thấy rất hiện đại."
+                },
+                {
+                  "id": "C",
+                  "label": "Tự nhiên",
+                  "feedback": "Bạn thấy tự nhiên, đời thường quan trọng hơn."
+                }
+              ],
+              "feedback": "Đề tài 'thấp' được đặt lên trước đề tài 'cao'.",
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "id": "Q3D.2_E"
+            },
+            "Q3D.2_F": {
+              "text": "Auden, William Carlos Williams đều viết thơ về bức tranh; Brecht khen nó không để thảm họa phá cảnh thanh bình. Bạn thấy lời nào hay nhất?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Thất bại không quan trọng",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy 'thất bại không quan trọng' hay nhất."
+                },
+                {
+                  "id": "B",
+                  "label": "Tiếng tõm không ai để ý",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy 'tiếng tõm không ai để ý' hay nhất."
+                },
+                {
+                  "id": "C",
+                  "label": "Cảnh thanh bình không đổi",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn thấy lời của Brecht hay nhất."
+                }
+              ],
+              "feedback": "Bức tranh sống tiếp trong thơ.",
+              "id": "Q3D.2_F"
+            },
+            "Q3D.2_G": {
+              "text": "Phối cảnh con tàu và các nhân vật không hoàn toàn khớp, nhưng có thể làm bố cục mạnh hơn. Bạn có muốn nhìn lại con tàu không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_2D"
+                  },
+                  "feedback": "Bạn muốn nhìn lại, mình cùng quay về con tàu nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn tìm hiểu điều khác",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3D.1"
+                  },
+                  "feedback": "Bạn muốn tìm hiểu điều khác: mình cùng xem thêm những câu chuyện phía sau bức tranh nhé."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn sang phần nhìn lại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn muốn sang phần nhìn lại: mình cùng đi lại cả hành trình vừa qua nhé."
+                }
+              ],
+              "feedback": "Một chút lệch có thể làm bức tranh đáng nhớ hơn.",
+              "id": "Q3D.2_G"
+            },
+            "Q3D.F": {
+              "text": "Mình cùng bạn tìm hiểu thêm nhé. Bạn muốn biết điều gì về bức tranh? Hãy nhập câu hỏi của bạn.",
+              "input_type": "free_text",
+              "feedback": "Mình sẽ trả lời dựa trên những gì đã biết về bức tranh.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3D.1"
+              },
+              "id": "Q3D.F"
+            }
+          }
+        },
+        "BRANCH_3E": {
+          "id": "BRANCH_3E",
+          "title": "Tìm hiểu, cân nhắc góc nhìn khác",
+          "entry_question": "Q3E.1",
+          "questions": {
+            "Q3E.1": {
+              "text": "Bạn đã có một cách hiểu của riêng mình về bức tranh. Bạn có muốn thử nhìn nó theo một hướng khác không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Bạn muốn thử hướng mới: mình cùng chọn một nhân vật khác để nhìn lại nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Mình muốn giữ cách hiểu hiện tại",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Bạn giữ cách hiểu hiện tại, và nó đã có những chi tiết trên tranh làm điểm tựa."
+                },
+                {
+                  "id": "C",
+                  "label": "Kiểm tra xem cách hiểu của mình có cơ sở không",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_C"
+                  },
+                  "feedback": "Bạn muốn kiểm tra cách hiểu của mình, mình cùng xem nó dựa vào những chi tiết nào nhé."
+                }
+              ],
+              "feedback": "Thử một góc nhìn khác không có nghĩa là bỏ cách nhìn của mình.",
+              "id": "Q3E.1"
+            },
+            "Q3E.2_A": {
+              "text": "Đổi góc nhìn đôi khi chỉ cần bắt đầu từ một người khác. Bạn muốn thử nhìn lại bức tranh qua mắt ai?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Qua mắt Icarus",
+                  "feedback": "Bạn nhìn từ dưới nước: cả thế giới quay lưng."
+                },
+                {
+                  "id": "B",
+                  "label": "Qua mắt Daedalus",
+                  "feedback": "Bạn nhìn từ trên trời: tìm con giữa biển rộng."
+                },
+                {
+                  "id": "C",
+                  "label": "Qua mắt người cày",
+                  "feedback": "Bạn nhìn từ luống đất: một ngày làm việc như mọi ngày."
+                },
+                {
+                  "id": "D",
+                  "label": "Qua mắt thủy thủ",
+                  "feedback": "Bạn nhìn từ cột buồm: gió đẹp, đường xa."
+                }
+              ],
+              "feedback": "Đổi người kể thường đổi cả câu chuyện.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_A"
+              },
+              "id": "Q3E.2_A"
+            },
+            "Q3E.3_A": {
+              "text": "Bạn vừa thử nhìn bức tranh qua mắt một người khác. Khi nhìn như vậy, cảm nhận của bạn có thay đổi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có, khác hẳn",
+                  "feedback": "Bạn thấy một người kể khác đã cho mình một câu chuyện khác, dù các chi tiết vẫn y nguyên."
+                },
+                {
+                  "id": "B",
+                  "label": "Có, một chút",
+                  "feedback": "Một chút thay đổi cũng là dấu hiệu bạn đã thật sự nhìn lại từ một chỗ đứng mới."
+                },
+                {
+                  "id": "C",
+                  "label": "Không thay đổi",
+                  "feedback": "Cách hiểu của bạn đứng vững dù nhìn từ hướng khác, và điều đó cho thấy nó có nền khá chắc."
+                }
+              ],
+              "feedback": "Thử một góc nhìn mới luôn để lại một điều gì đó.",
+              "default_next": {
+                "type": "stage",
+                "id": "STAGE_4"
+              },
+              "id": "Q3E.3_A"
+            },
+            "Q3E.2_C": {
+              "text": "Một cách hiểu thường được dựng lên từ nhiều nguồn. Bạn nghĩ nhận định của mình dựa nhiều nhất vào đâu?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Những gì mình thấy trong tranh",
+                  "feedback": "Bạn dựa vào những gì thấy trong tranh, đó là điểm tựa rõ nhất cho bất kỳ cách hiểu nào."
+                },
+                {
+                  "id": "B",
+                  "label": "Cảm xúc của riêng mình",
+                  "feedback": "Bạn dựa vào cảm xúc riêng: cảm giác trước đôi chân nhỏ bé ấy cũng là một nguồn hiểu rất thật."
+                },
+                {
+                  "id": "C",
+                  "label": "Thông tin mình đã đọc",
+                  "feedback": "Bạn dựa vào những gì đã đọc, và thông tin ấy giúp bạn nhìn rõ hơn những gì vốn có trên tranh."
+                },
+                {
+                  "id": "D",
+                  "label": "Kết hợp tất cả",
+                  "feedback": "Bạn kết hợp tất cả, và mắt, cảm xúc, thông tin đỡ nhau thành một cách hiểu khá vững."
+                }
+              ],
+              "feedback": "Biết mình hiểu dựa vào đâu giúp mình tự tin hơn với cách hiểu ấy.",
+              "default_next": {
+                "type": "question",
+                "id": "Q3E.3_C"
+              },
+              "id": "Q3E.2_C"
+            },
+            "Q3E.3_C": {
+              "text": "Mình thử đặt cách hiểu của bạn trước một câu hỏi nhỏ nhé. Có chi tiết nào trong tranh có thể khiến bạn nghĩ khác đi không?",
+              "input_type": "choice_with_free_input",
+              "options": [
+                {
+                  "id": "A",
+                  "label": "Có",
+                  "next": {
+                    "type": "question",
+                    "id": "Q3E.2_A"
+                  },
+                  "feedback": "Bạn thấy có một chi tiết có thể đổi cách hiểu, mình cùng thử nhìn từ chi tiết ấy nhé."
+                },
+                {
+                  "id": "B",
+                  "label": "Không",
+                  "next": {
+                    "type": "stage",
+                    "id": "STAGE_4"
+                  },
+                  "feedback": "Cách hiểu của bạn đã đi qua được câu hỏi này, vì chưa có chi tiết nào trong tranh nói ngược lại nó."
+                },
+                {
+                  "id": "C",
+                  "label": "Mình muốn tìm hiểu thêm thông tin về bức tranh",
+                  "next": {
+                    "type": "branch",
+                    "id": "BRANCH_3D"
+                  },
+                  "feedback": "Bạn muốn biết thêm: mình cùng xem những câu chuyện phía sau bức tranh nhé."
+                }
+              ],
+              "feedback": "Tự đặt câu hỏi cho cách hiểu của mình là một cách nhìn tranh rất tỉnh táo.",
+              "id": "Q3E.3_C"
+            }
+          }
+        }
+      }
+    },
+    "STAGE_4": {
+      "id": "STAGE_4",
+      "name": "REFLECTION & REVISIT",
+      "entry_question": "Q4.1",
+      "questions": {
+        "Q4.1": {
+          "id": "Q4.1",
+          "text": "Chúng mình đã cùng đi một chặng khá dài với bức tranh này. Sau khi quan sát và khám phá, ấn tượng đầu tiên của bạn có thay đổi không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, thay đổi đáng kể",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_A"
+              },
+              "feedback": "Một thay đổi đáng kể cho thấy việc nhìn chậm đã mở ra điều mới cho bạn."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng chỉ một phần",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_B"
+              },
+              "feedback": "Một phần thay đổi, phần còn lại vẫn giữ, đó là cách cảm nhận thường lớn lên."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn giữ nguyên",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_C"
+              },
+              "feedback": "Ấn tượng ban đầu của bạn đứng vững sau cả hành trình, giờ nó còn có thêm những chi tiết làm điểm tựa."
+            },
+            {
+              "id": "D",
+              "label": "Mình có thêm nhiều cảm nhận mới",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_D"
+              },
+              "feedback": "Thêm nhiều cảm nhận mới nghĩa là bức tranh với bạn giờ đã có nhiều lớp hơn."
+            },
+            {
+              "id": "E",
+              "label": "Mình vẫn chưa có kết luận",
+              "next": {
+                "type": "question",
+                "id": "Q4.2_E"
+              },
+              "feedback": "Chưa có kết luận là một trạng thái rất trung thực trước một bức tranh nhiều nghĩa như thế này."
+            }
+          ],
+          "feedback": "Nhìn lại ấn tượng ban đầu sau cả hành trình là cách thấy rõ mình đã đi được bao xa."
+        },
+        "Q4.2_A": {
+          "id": "Q4.2_A",
+          "text": "Một cách nhìn thay đổi thường bắt đầu từ một khoảnh khắc nào đó trong lúc khám phá. Điều gì đã khiến bạn thay đổi cách nhìn?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Một chi tiết trước đây chưa chú ý",
+              "feedback": "Một chi tiết trước đây bỏ qua có thể thay đổi cả bức tranh, và bạn vừa tự trải nghiệm điều đó."
+            },
+            {
+              "id": "B",
+              "label": "Mối liên hệ giữa nhiều chi tiết",
+              "feedback": "Nhận ra mối liên hệ giữa các chi tiết là bước khó nhất của việc đọc tranh."
+            },
+            {
+              "id": "C",
+              "label": "Một cách diễn giải mới",
+              "feedback": "Một cách diễn giải mới cho thấy bạn đã cho phép mình nhìn theo hướng khác."
+            },
+            {
+              "id": "D",
+              "label": "Kiến thức lịch sử",
+              "feedback": "Kiến thức lịch sử đã giúp bạn nhìn bức tranh bằng một con mắt khác."
+            },
+            {
+              "id": "E",
+              "label": "Một câu hỏi khiến mình suy nghĩ lại",
+              "feedback": "Một câu hỏi khiến ta nghĩ lại là món quà của việc trò chuyện."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_A"
+          },
+          "feedback": "Khoảnh khắc thay đổi cách nhìn thường là phần đáng nhớ nhất của hành trình."
+        },
+        "Q4.3_A": {
+          "id": "Q4.3_A",
+          "text": "Mình muốn lưu lại cảm nhận của bạn lúc này. Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input, xác nhận người dùng đã tìm hiểu.",
+          "feedback": "Câu mô tả này là dấu ấn riêng của bạn về bức tranh, mình đã ghi lại."
+        },
+        "Q4.2_B": {
+          "id": "Q4.2_B",
+          "text": "Bạn thử nhìn lại hành trình vừa rồi nhé. Điều gì đã thay đổi trong cách bạn hiểu bức tranh?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình nhận ra nhiều chi tiết hơn",
+              "feedback": "Nhìn ra nhiều chi tiết hơn là kết quả trực tiếp của việc nhìn chậm."
+            },
+            {
+              "id": "B",
+              "label": "Mình có thêm cách giải thích",
+              "feedback": "Có thêm cách giải thích nghĩa là bức tranh với bạn giờ rộng hơn."
+            },
+            {
+              "id": "C",
+              "label": "Mình hiểu rõ hơn cảm nhận ban đầu",
+              "feedback": "Hiểu rõ hơn cảm nhận ban đầu là bạn đã tìm ra lý do cho trực giác của mình."
+            },
+            {
+              "id": "D",
+              "label": "Mình chỉ thay đổi một phần nhỏ",
+              "feedback": "Thay đổi nhỏ cũng là thay đổi, và thường bền hơn."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_B"
+          },
+          "feedback": "Những thay đổi nhỏ trong cách hiểu thường là những thay đổi bền nhất."
+        },
+        "Q4.3_B": {
+          "id": "Q4.3_B",
+          "text": "Trong những gì đã cùng nhìn, có thể có một chi tiết cứ ở lại trong đầu bạn. Chi tiết nào khiến bạn suy nghĩ nhiều nhất?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Icarus",
+              "feedback": "Bạn đã tìm ra Icarus: chỉ còn đôi chân quẫy trên mặt nước, vài chiếc lông chim rơi quanh."
+            },
+            {
+              "id": "B",
+              "label": "Người cày",
+              "feedback": "Bạn đã để ý người cày áo đỏ cúi nhìn luống đất, quay lưng với biển."
+            },
+            {
+              "id": "C",
+              "label": "Người chăn cừu",
+              "feedback": "Bạn nhớ người chăn cừu ngước nhìn trời, đàn cừu và con chó quanh chân."
+            },
+            {
+              "id": "D",
+              "label": "Con tàu",
+              "feedback": "Bạn đã nhìn con tàu căng buồm đi ngay cạnh chỗ Icarus rơi mà không dừng."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục, màu sắc và ánh sáng",
+              "feedback": "Bạn nhớ mặt trời lặn ở tận chân trời và người câu cá ngồi quay lưng ở góc."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_B"
+          },
+          "store_as": "selected_detail",
+          "feedback": "Chi tiết ở lại trong đầu bạn là chi tiết đã nói chuyện với bạn nhiều nhất."
+        },
+        "Q4.4_B": {
+          "id": "Q4.4_B",
+          "text": "Nếu chi tiết ấy vẫn khiến bạn tò mò, mình có thể cùng quay lại. Bạn muốn tiếp tục khám phá chi tiết ấy không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "revisit_branch_of_selected_detail"
+              },
+              "feedback": "Mình cùng quay lại chi tiết ấy nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ],
+          "feedback": "Chi tiết khiến bạn tò mò lâu nhất thường là chi tiết đáng quay lại nhất."
+        },
+        "Q4.2_C": {
+          "id": "Q4.2_C",
+          "text": "Cảm nhận ban đầu thường đến rất nhanh, trước cả khi mình kịp giải thích. Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, mình hiểu rõ hơn",
+              "feedback": "Bạn đã tìm được điểm tựa cho trực giác của mình."
+            },
+            {
+              "id": "B",
+              "label": "Có, nhưng nhận ra những yếu tố khác",
+              "feedback": "Nhìn kỹ hơn giúp bạn thấy cả những yếu tố khác góp vào cảm nhận ấy."
+            },
+            {
+              "id": "C",
+              "label": "Không, vẫn chỉ là trực giác",
+              "feedback": "Trực giác cũng là một cách hiểu, và nó có giá trị riêng."
+            },
+            {
+              "id": "D",
+              "label": "Mình vẫn chưa chắc",
+              "feedback": "Chưa chắc là một trạng thái rất thật sau một hành trình dài."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_C"
+          },
+          "feedback": "Đi tìm lý do cho trực giác là một cách hiểu chính mình."
+        },
+        "Q4.3_C": {
+          "id": "Q4.3_C",
+          "text": "Mình cùng nghĩ về cảm nhận nói chung một chút nhé. Bạn có nghĩ một cảm nhận cá nhân cần phải có lời giải thích rõ ràng thì mới có giá trị không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "feedback": "Với bạn, lời giải thích giúp cảm nhận trở nên vững vàng hơn."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "feedback": "Với bạn, cảm nhận tự nó đã có giá trị, không cần chứng minh."
+            },
+            {
+              "id": "C",
+              "label": "Tùy trường hợp",
+              "feedback": "Tùy trường hợp: có cảm nhận cần được giải thích để chia sẻ, có cảm nhận chỉ cần được giữ lại cho riêng mình."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.4_C"
+          },
+          "feedback": "Câu hỏi này không có đáp án đúng, chỉ có cách nghĩ của riêng bạn."
+        },
+        "Q4.4_C": {
+          "id": "Q4.4_C",
+          "text": "Đôi khi một góc nhìn mới giúp mình thấy cả bức tranh theo cách khác hẳn. Bạn có muốn thử nhìn bức tranh từ một góc nhìn hoàn toàn khác không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có",
+              "next": {
+                "type": "dynamic",
+                "rule": "open_unexplored_branch_list"
+              },
+              "feedback": "Mình cùng chọn một góc nhìn mới nhé."
+            },
+            {
+              "id": "B",
+              "label": "Không",
+              "next": {
+                "type": "question",
+                "id": "Q4.5"
+              },
+              "feedback": "Được, mình cùng sang câu cuối nhé."
+            }
+          ]
+        },
+        "Q4.2_D": {
+          "id": "Q4.2_D",
+          "text": "Bạn đang có khá nhiều cảm nhận mới về bức tranh. Những cảm nhận mới ấy có mâu thuẫn với nhau không?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Có, nhưng mình thấy thú vị",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận mâu thuẫn mà vẫn thú vị cho thấy bức tranh này có nhiều lớp với bạn."
+            },
+            {
+              "id": "B",
+              "label": "Không, chúng bổ sung cho nhau",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "feedback": "Những cảm nhận bổ sung cho nhau tạo nên một bức tranh trọn vẹn hơn trong đầu bạn."
+            },
+            {
+              "id": "C",
+              "label": "Có, mình chưa biết kết nối chúng thế nào",
+              "next": {
+                "type": "question",
+                "id": "Q4.3_D"
+              },
+              "ai_note": "Những cảm nhận không cần phải là một tổng thể hoàn chỉnh vì có rất nhiều góc nhìn khác nhau mà bạn có thể đồng cảm.",
+              "feedback": "Chưa biết kết nối cũng không sao, có khi để chúng cùng tồn tại là đủ."
+            }
+          ],
+          "feedback": "Nhiều cảm nhận mới là dấu hiệu bạn đã thật sự nhìn kỹ."
+        },
+        "Q4.3_D": {
+          "id": "Q4.3_D",
+          "text": "Có thể vẫn còn một cách hiểu đang khiến bạn tò mò. Có cách diễn giải nào bạn muốn tiếp tục khám phá không?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "purpose": "Free input",
+          "feedback": "Mình ghi lại cách diễn giải ấy để bạn có thể quay lại sau."
+        },
+        "Q4.2_E": {
+          "id": "Q4.2_E",
+          "text": "Chưa vội kết luận cũng là một cách nhìn tranh rất riêng. Điều gì khiến bạn chưa muốn đưa ra kết luận?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Mình chưa quan sát đủ",
+              "feedback": "Muốn quan sát thêm là dấu hiệu bạn vẫn còn tò mò với bức tranh."
+            },
+            {
+              "id": "B",
+              "label": "Có nhiều cách hiểu khác nhau",
+              "feedback": "Nhận ra có nhiều cách hiểu khác nhau là một trong những điều quan trọng nhất khi xem tranh."
+            },
+            {
+              "id": "C",
+              "label": "Mình không nghĩ cần có kết luận",
+              "feedback": "Với bạn, bức tranh không cần một kết luận, một quan điểm rất tự do."
+            },
+            {
+              "id": "D",
+              "label": "Một lý do khác",
+              "feedback": "Lý do riêng của bạn là điều đáng tôn trọng."
+            }
+          ],
+          "default_next": {
+            "type": "question",
+            "id": "Q4.3_E"
+          },
+          "feedback": "Không vội kết luận cũng là một cách xem tranh."
+        },
+        "Q4.3_E": {
+          "id": "Q4.3_E",
+          "text": "Bức tranh vẫn ở đây, và mình có thể quay lại bất cứ phần nào. Bạn muốn quay lại khám phá phần nào?",
+          "input_type": "choice_with_free_input",
+          "options": [
+            {
+              "id": "A",
+              "label": "Icarus",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2A"
+              },
+              "feedback": "Mình cùng quay lại icarus nhé."
+            },
+            {
+              "id": "B",
+              "label": "Người cày",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2B"
+              },
+              "feedback": "Mình cùng quay lại người cày nhé."
+            },
+            {
+              "id": "C",
+              "label": "Người chăn cừu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2C"
+              },
+              "feedback": "Mình cùng quay lại người chăn cừu nhé."
+            },
+            {
+              "id": "D",
+              "label": "Con tàu",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2D"
+              },
+              "feedback": "Mình cùng quay lại con tàu nhé."
+            },
+            {
+              "id": "E",
+              "label": "Bố cục, màu sắc và ánh sáng",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_2E"
+              },
+              "feedback": "Mình cùng quay lại bố cục, màu sắc và ánh sáng nhé."
+            },
+            {
+              "id": "F",
+              "label": "Một chủ đề lịch sử",
+              "next": {
+                "type": "branch",
+                "id": "BRANCH_3D"
+              },
+              "feedback": "Mình cùng tìm hiểu câu chuyện phía sau bức tranh nhé."
+            }
+          ],
+          "max_options_exception": true,
+          "default_next": {
+            "type": "question",
+            "id": "Q4.5"
+          },
+          "feedback": "Quay lại một phần đã xem với con mắt mới thường cho thấy điều lần đầu bỏ qua."
+        },
+        "Q4.5": {
+          "id": "Q4.5",
+          "text": "Trước khi kết thúc, mình có một câu hỏi cuối. Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?",
+          "input_type": "free_text",
+          "default_next": {
+            "type": "end",
+            "id": "AUTO_ASSESSMENT"
+          },
+          "purpose": "Free input",
+          "feedback": "Cảm ơn bạn, lời nhắn này là điều quý nhất bạn để lại sau hành trình."
+        }
+      },
+      "revisit_rule": "Sau khi người dùng hoàn thành nhánh được quay lại (revisit), đưa họ về STAGE_4 (Q4.5 nếu đã trả lời Q4.1)."
+    }
+  },
+  "end_nodes": {
+    "AUTO_ASSESSMENT": {
+      "id": "AUTO_ASSESSMENT",
+      "trigger": "Khi người dùng hoàn thành Q4.5 hoặc kết thúc bất kỳ lúc nào.",
+      "status": "draft",
+      "added_by_converter": true,
+      "description": "Kịch bản gốc chỉ ghi 'đánh giá tự động'. Đề xuất: AI tóm tắt hành trình khám phá dựa trên state, KHÔNG kết luận thay người dùng.",
+      "output_fields": [
+        "initial_impression: ấn tượng ban đầu (Q1)",
+        "explored_details: các chi tiết đã khám phá (selected_details)",
+        "interpretations: các cách diễn giải người dùng đã đưa ra",
+        "impression_change: thay đổi so với ấn tượng đầu (Q4.1)",
+        "contexts_viewed: các context đã xem (C1-C8)",
+        "closing_note: lời kết ngắn, mở, mời người dùng quay lại khám phá thêm"
+      ]
+    }
+  }
+}
