@@ -39,8 +39,11 @@ from typing import Optional, Union
 from .journey import (PAUSE_AGAIN, PAUSE_LEAD, REST_CHIP, RESUME_CHIP, RESUME_LEAD, RESUME_QUESTION, join_vi,
                       report, sentence, wants_continue, wants_exit)
 from .library import EXIT_Q, PaintingLibrary, painting_settings
+from . import stream
 from .llm import LLMFn
 from .qa import ScriptQA
+
+ANSWERS_RE = re.compile(r'"answers_current"\s*:\s*true')   # JSON đang sinh dở: AI coi đây là câu trả lời
 
 FORBIDDEN = re.compile(
     r"^\s*(đúng|chính xác|sai|không phải|thực ra|thật ra|hay quá|tuyệt vời|giỏi|bạn nói đúng|ý kiến hay|đó là)",
@@ -371,6 +374,23 @@ class Engine:
         s["node"] = new_node
         return self._pack(s, "", contexts, sig=sig, feedback=feedback)
 
+    def ask(self, state: dict, text: str) -> dict:
+        """Một câu CHẮC CHẮN là câu hỏi (vd người xem cắt một vùng tranh ra để hỏi): trả lời thẳng bằng tư liệu / AI
+        rồi hỏi lại câu đang dở, không qua bước phân loại. Bước đó dễ coi câu có tên chi tiết ("phong cảnh, núi,
+        nước...") là câu TRẢ LỜI cho câu đang hỏi, đáp bằng lời đệm rồi chuyển nhánh mà không trả lời điều được hỏi.
+        Không trả lời được (không có AI, tư liệu không khớp...) thì xử lý như một câu gõ thường (step)."""
+        s = copy.deepcopy(state)
+        if s["ended"] or s.get("paused") or not self.llm:
+            return self.step(state, text)
+        node = s["node"]
+        qn = self._view(node)
+        s["turn"] += 1
+        s["history"].append({"role": "user", "content": text})
+        sig = self._blank_sig()
+        sig["answers_current"] = False
+        packed = self._answer_question(s, node, qn, text, sig, [], set(s["contexts_shown"]), steer=False)
+        return packed or self.step(state, text)
+
     def _pause(self, s: dict, again: bool = False) -> dict:
         """Tạm dừng: giữ nguyên câu đang dở. App hiện thẻ tổng kết hành trình (assessment()["criteria"]) kèm
         câu hỏi có muốn tiếp tục không; lần sau người xem nói gì thì step() gỡ tạm dừng."""
@@ -380,8 +400,10 @@ class Engine:
         s["last_asked"] = None             # tiếp tục: hỏi lại nguyên văn câu đang dở, không đổi lời dẫn
         return r
 
-    def _answer_question(self, s, node, qn, text, sig, contexts, shown_before, curated=()) -> Optional[dict]:
-        """Trả lời câu hỏi bằng tư liệu tra được (hoặc kiến thức chung về nghệ thuật) và lái hội thoại."""
+    def _answer_question(self, s, node, qn, text, sig, contexts, shown_before, curated=(),
+                         steer: bool = True) -> Optional[dict]:
+        """Trả lời câu hỏi bằng tư liệu tra được (hoặc kiến thức chung về nghệ thuật) và lái hội thoại.
+        steer=False: chỉ trả lời rồi hỏi lại câu đang dở, không coi câu hỏi là đã chọn một gợi ý trả lời."""
         is_q = node["type"] == "question" and node["id"] not in NO_UNSURE
         options = [o for o in qn.get("options", []) if "free input" not in o["label"].lower()]
         res = self.qa.ask(text, node["id"] if is_q else None, options if is_q else [], self.llm,
@@ -402,7 +424,7 @@ class Engine:
                 card = {"code": "QA", "source": "general", "topic": QA_TOPIC["general"], "content": res.answer}
                 return self._pack(s, "", [card], sig=sig, ask_text=res.followup)
             return self._pack(s, OFFTOPIC_LEAD, [], sig=sig, ask_text=res.followup)
-        steer = next((o for o in options if o["id"] == res.option_id), None) if is_q else None
+        steer = next((o for o in options if o["id"] == res.option_id), None) if is_q and steer else None
         if steer and (steer.get("next") or {}).get("type") != "end":
             # câu hỏi nghiêng về một gợi ý trả lời: coi như chọn gợi ý đó và đi tiếp theo hướng ấy
             sig["nearest_option_id"], sig["answers_current"] = steer["id"], True
@@ -433,11 +455,14 @@ class Engine:
     @staticmethod
     def _qa_reply(res, curated) -> tuple:
         """(lời nói, thẻ, mã tư liệu dùng) cho một câu trả lời của AI:
-        - khớp mục tư liệu của nhóm: hiện nguyên văn mục đó (thẻ), không cần lời đệm;
+        - khớp mục tư liệu của nhóm: AURA trả lời THẲNG câu hỏi trước (lời AI viết), rồi mới tới thẻ nguyên văn mục
+          đó làm thông tin thêm. Trước đây chỉ hiện thẻ, ý chính (vd "Bà không mang thai") lọt thỏm giữa đoạn;
         - kiến thức ngoài tư liệu: thẻ ghi rõ "AI trả lời · kiến thức chung";
         - còn lại (dựa trên tư liệu): AURA nói thẳng câu trả lời như lời trò chuyện, không thêm thẻ."""
         cards, keep = Engine._qa_cards(res, curated)
-        if keep or res.source == "general":
+        if keep:
+            return res.answer, cards, keep
+        if res.source == "general":
             return "", cards, keep
         return res.answer, [], None
 
@@ -757,9 +782,12 @@ class Engine:
             "extra_tasks": extra,
         }
         user = json.dumps(payload, ensure_ascii=False)
+        # Lời phản hồi (trường cuối của JSON) hiện dần trên màn hình, nhưng chỉ khi AI coi đây là câu trả lời:
+        # câu hỏi ngược thì lời đáp do bước hỏi đáp (qa.py) viết, phản hồi ở đây không được dùng
+        on_text = stream.watch("feedback", gate=lambda raw: bool(ANSWERS_RE.search(raw)))
         for _ in range(2):
             try:
-                raw = self.llm(SYSTEM, user, 500)
+                raw = stream.call(self.llm, SYSTEM, user, 500, on_text)
                 data = json.loads(re.search(r"\{.*\}", raw, re.S).group(0))
                 return self._clean(data, qn)
             except Exception:

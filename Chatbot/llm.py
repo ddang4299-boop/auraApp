@@ -1,5 +1,7 @@
 """
 Adapter LLM. Engine chỉ cần 1 hàm: llm(system, user, max_tokens) -> str
+Stream: llm(system, user, max_tokens, on_text=f) gọi f(chữ đã nhận tới lúc này) mỗi khi AI viết thêm, để màn hình
+hiện câu trả lời tới đâu ra tới đó (xem stream.py). Kết quả trả về vẫn là toàn bộ chữ, như khi không stream.
 Chọn nhà cung cấp bằng .env:  LLM_PROVIDER = gemini | groq | openrouter | anthropic | claude-cli
 make_llm() trả None nếu thiếu key -> Engine tự chạy chế độ keyword offline.
 """
@@ -19,6 +21,7 @@ except ImportError:
     pass
 
 LLMFn = Callable[[str, str, int], str]
+OnText = Optional[Callable[[str], None]]
 TIMEOUT = float(os.getenv("LLM_TIMEOUT", "30"))   # giây; quá hạn thì báo lỗi (để chuyển provider dự phòng), không treo
 
 
@@ -67,16 +70,20 @@ class CircuitBreaker:
     trong lúc nghỉ, mọi lần gọi báo lỗi NGAY (0 giây) để engine dùng chế độ từ khoá offline,
     thay vì lượt nào người dùng cũng phải chờ hết LLM_TIMEOUT rồi mới được trả lời."""
 
+    streams = True
+
     def __init__(self, llm, cooldown: float = 30.0):
         self.llm, self.cooldown = llm, cooldown
         self.label = getattr(llm, "label", type(llm).__name__)
         self.until = 0.0                      # thời điểm hết nghỉ
 
-    def __call__(self, system: str, user: str, max_tokens: int = 450) -> str:
+    def __call__(self, system: str, user: str, max_tokens: int = 450, on_text: OnText = None) -> str:
         wait = self.until - time.time()
         if wait > 0:
             raise RuntimeError(f"{self.label} đang tạm nghỉ {wait:.0f}s sau lỗi quá tải")
         try:
+            if on_text is not None and getattr(self.llm, "streams", False):
+                return self.llm(system, user, max_tokens, on_text=on_text)
             return self.llm(system, user, max_tokens)
         except Exception as e:
             if not _is_bad_config(e):
@@ -111,6 +118,7 @@ class CircuitBreaker:
 
 class GeminiLLM(_LazyClient):
     """Google AI Studio (free tier). pip install google-genai"""
+    streams = True
 
     def __init__(self, model: str, api_key: str, temperature: float = 0.2):
         _need("google.genai", "google-genai")
@@ -129,7 +137,7 @@ class GeminiLLM(_LazyClient):
         except Exception:  # SDK cũ không có http_options
             return genai.Client(api_key=self._key)
 
-    def __call__(self, system: str, user: str, max_tokens: int = 450) -> str:
+    def __call__(self, system: str, user: str, max_tokens: int = 450, on_text: OnText = None) -> str:
         from google.genai import types
         base = dict(system_instruction=system, temperature=self.temperature,
                     max_output_tokens=max_tokens + 1500)   # model "suy nghĩ" tính vào hạn mức: luôn chừa chỗ dư
@@ -144,10 +152,19 @@ class GeminiLLM(_LazyClient):
         for i in range(self._variant, len(variants)):
             try:
                 cfg = types.GenerateContentConfig(**variants[i]())
-                r = self.client.models.generate_content(model=self.model, contents=user, config=cfg)
-                if (r.text or "").strip():
+                if on_text is None:
+                    text = self.client.models.generate_content(model=self.model, contents=user, config=cfg).text
+                else:
+                    text = ""
+                    for chunk in self.client.models.generate_content_stream(model=self.model, contents=user,
+                                                                            config=cfg):
+                        piece = chunk.text or ""
+                        if piece:
+                            text += piece
+                            on_text(text)
+                if (text or "").strip():
                     self._variant = i
-                    return r.text
+                    return text
                 last = RuntimeError("Gemini trả về chuỗi rỗng (hết token suy nghĩ hoặc bị bộ lọc chặn)")
             except Exception as e:
                 last = e
@@ -158,6 +175,7 @@ class GeminiLLM(_LazyClient):
 
 class OpenAICompatLLM(_LazyClient):
     """Groq / OpenRouter / bất kỳ API tương thích OpenAI. pip install openai"""
+    streams = True
 
     def __init__(self, model: str, api_key: str, base_url: str, temperature: float = 0.2):
         _need("openai", "openai")
@@ -171,7 +189,7 @@ class OpenAICompatLLM(_LazyClient):
         # tự ngồi chờ 10-20 giây rồi thử lại trong khi người dùng nhìn màn hình đứng.
         return OpenAI(api_key=self._key, base_url=self._base_url, timeout=TIMEOUT, max_retries=0)
 
-    def __call__(self, system: str, user: str, max_tokens: int = 450) -> str:
+    def __call__(self, system: str, user: str, max_tokens: int = 450, on_text: OnText = None) -> str:
         msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         reasoning = any(k in self.model.lower() for k in ("gpt-oss", "qwen3", "deepseek-r1"))
         tries = [dict(max_tokens=max_tokens + 1500, extra_body={"reasoning_effort": "low"})] if reasoning else []
@@ -179,9 +197,12 @@ class OpenAICompatLLM(_LazyClient):
         last = None
         for kw in tries:
             try:
-                r = self.client.chat.completions.create(model=self.model, temperature=self.temperature,
-                                                        messages=msgs, **kw)
-                out = r.choices[0].message.content or ""
+                if on_text is None:
+                    r = self.client.chat.completions.create(model=self.model, temperature=self.temperature,
+                                                            messages=msgs, **kw)
+                    out = r.choices[0].message.content or ""
+                else:
+                    out = self._stream(msgs, kw, on_text)
                 if out.strip():
                     return out
                 last = RuntimeError("Model trả về chuỗi rỗng")
@@ -190,6 +211,17 @@ class OpenAICompatLLM(_LazyClient):
                 if not _is_bad_config(e):
                     break
         raise last
+
+    def _stream(self, msgs: list, kw: dict, on_text) -> str:
+        """Nhận câu trả lời từng mẩu; phần "suy nghĩ" của model (delta.reasoning) không tính vào chữ trả về."""
+        out = ""
+        for chunk in self.client.chat.completions.create(model=self.model, temperature=self.temperature,
+                                                         messages=msgs, stream=True, **kw):
+            piece = (chunk.choices[0].delta.content or "") if chunk.choices else ""
+            if piece:
+                out += piece
+                on_text(out)
+        return out
 
 
 class AnthropicLLM(_LazyClient):
@@ -201,6 +233,8 @@ class AnthropicLLM(_LazyClient):
       chat ngắn đỡ chậm, đỡ tốn. Phần suy nghĩ tính vào max_tokens nên chừa thêm chỗ.
     - Bị bộ lọc an toàn từ chối (stop_reason "refusal"): máy chủ Anthropic tự chạy lại bằng model dự phòng
       (fallbacks="default"); vẫn từ chối thì báo lỗi để chuỗi LLM chuyển sang nhà cung cấp kế tiếp."""
+
+    streams = True
 
     def __init__(self, model: str, api_key: Optional[str] = None):
         _need("anthropic", "anthropic")
@@ -215,8 +249,8 @@ class AnthropicLLM(_LazyClient):
         # Model suy nghĩ nên chậm hơn Groq: không dùng LLM_TIMEOUT ngắn (vd 5 giây) của các nhà cung cấp miễn phí.
         return anthropic.Anthropic(api_key=self._key, timeout=max(TIMEOUT, 30.0), max_retries=1)
 
-    def __call__(self, system: str, user: str, max_tokens: int = 450) -> str:
-        r = self.client.beta.messages.create(
+    def __call__(self, system: str, user: str, max_tokens: int = 450, on_text: OnText = None) -> str:
+        params = dict(
             model=self.model,
             max_tokens=max_tokens + 4000,                 # chừa chỗ cho phần suy nghĩ
             output_config={"effort": self.effort},
@@ -225,6 +259,16 @@ class AnthropicLLM(_LazyClient):
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
         )
+        if on_text is None:
+            r = self.client.beta.messages.create(**params)
+        else:
+            # Stream: bị từ chối giữa chừng thì model dự phòng viết tiếp ngay trên luồng này (chữ đã nhận vẫn giữ)
+            with self.client.beta.messages.stream(**params) as s:
+                text = ""
+                for piece in s.text_stream:
+                    text += piece
+                    on_text(text)
+                r = s.get_final_message()
         if r.stop_reason == "refusal":
             raise RuntimeError(f"Claude từ chối trả lời ({getattr(r.stop_details, 'category', None)})")
         out = "".join(b.text for b in r.content if b.type == "text")
@@ -241,6 +285,8 @@ class ClaudeCodeLLM:
     - Câu hỏi đi qua stdin, chạy thẳng claude.exe (không qua claude.cmd) để ký tự đặc biệt không bị cmd làm hỏng.
     - Bỏ ANTHROPIC_API_KEY khỏi môi trường của lệnh con: nếu không, Claude Code dùng key đó (tính tiền API)
       thay vì gói Pro."""
+
+    streams = True
 
     def __init__(self, model: str):
         self.exe = self._find()
@@ -262,27 +308,73 @@ class ClaudeCodeLLM:
                 return exe
         return path
 
-    def __call__(self, system: str, user: str, max_tokens: int = 450) -> str:
+    def __call__(self, system: str, user: str, max_tokens: int = 450, on_text: OnText = None) -> str:
         import json
         import subprocess
         env = {k: v for k, v in os.environ.items()
                if not k.startswith(("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "ANTHROPIC_API_KEY",
                                     "ANTHROPIC_AUTH_TOKEN"))}
         cmd = [self.exe, "-p", "--model", self.model, "--effort", self.effort, "--system-prompt", system,
-               "--tools", "", "--strict-mcp-config", "--no-session-persistence", "--output-format", "json"]
-        r = subprocess.run(cmd, input=user, capture_output=True, text=True, encoding="utf-8", env=env,
-                           timeout=max(TIMEOUT, 60.0), cwd=os.path.expanduser("~"),
-                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))   # Windows: không bật cửa sổ đen
-        try:
-            data = json.loads(r.stdout)
-        except ValueError:
-            raise RuntimeError(f"Claude Code lỗi (mã {r.returncode}): {(r.stderr or r.stdout).strip()[:200]}")
+               "--tools", "", "--strict-mcp-config", "--no-session-persistence"]
+        kw = dict(text=True, encoding="utf-8", env=env, cwd=os.path.expanduser("~"),
+                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))   # Windows: không bật cửa sổ đen
+        if on_text is None:
+            r = subprocess.run(cmd + ["--output-format", "json"], input=user, capture_output=True,
+                               timeout=max(TIMEOUT, 60.0), **kw)
+            code, err = r.returncode, r.stderr
+            try:
+                data = json.loads(r.stdout)
+            except ValueError:
+                raise RuntimeError(f"Claude Code lỗi (mã {code}): {(err or r.stdout).strip()[:200]}")
+        else:
+            code, err, data = self._stream(cmd, user, kw, on_text)
         out = str(data.get("result") or "")
-        if data.get("is_error") or r.returncode != 0:
+        if data.get("is_error") or code != 0:
             raise RuntimeError(f"Claude Code lỗi: {out[:200] or data.get('subtype')}")
         if not out.strip():
             raise RuntimeError("Claude Code trả về chuỗi rỗng")
         return out
+
+    @staticmethod
+    def _stream(cmd: list, user: str, kw: dict, on_text) -> tuple:
+        """Chạy `claude -p` kiểu stream-json: mỗi dòng là một sự kiện; chữ mới nằm trong text_delta,
+        dòng cuối (type "result") giống hệt kết quả của kiểu json. Trả về (mã thoát, stderr, dòng result)."""
+        import json
+        import subprocess
+        p = subprocess.Popen(cmd + ["--output-format", "stream-json", "--include-partial-messages", "--verbose"],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kw)
+        err: list = []
+        drain = threading.Thread(target=lambda: err.append(p.stderr.read()), daemon=True)
+        drain.start()
+        timer = threading.Timer(max(TIMEOUT, 60.0), p.kill)          # quá giờ: dừng hẳn, báo lỗi như kiểu json
+        timer.start()
+        text, data, lines = "", None, []
+        try:
+            p.stdin.write(user)
+            p.stdin.close()
+            for line in p.stdout:
+                try:
+                    ev = json.loads(line)
+                except ValueError:
+                    lines.append(line)
+                    continue
+                if ev.get("type") == "result":
+                    data = ev
+                    continue
+                d = (ev.get("event") or {}).get("delta") or {} if ev.get("type") == "stream_event" else {}
+                if d.get("type") == "text_delta" and d.get("text"):
+                    text += d["text"]
+                    on_text(text)
+            code = p.wait()
+        finally:
+            timer.cancel()
+            if p.poll() is None:
+                p.kill()
+        drain.join(1)
+        if data is None:
+            msg = ((err[0] if err else "") or "".join(lines)).strip()[:200] or "quá giờ hoặc không có kết quả"
+            raise RuntimeError(f"Claude Code lỗi (mã {code}): {msg}")
+        return code, (err[0] if err else ""), data
 
 
 # provider -> (biến env chứa key, model mặc định, base_url nếu dùng OpenAI-compat)
@@ -305,13 +397,18 @@ KEY_ALIASES = {"OPENAI_API_KEY": ["CHAT_GPT_KEY", "CHATGPT_API_KEY"]}
 class FallbackLLM:
     """Gọi lần lượt các LLM; cái trước lỗi (hết quota, rate limit, mạng...) thì thử cái sau."""
 
+    streams = True
+
     def __init__(self, chain: list):
         self.chain = chain
 
-    def __call__(self, system: str, user: str, max_tokens: int = 450) -> str:
+    def __call__(self, system: str, user: str, max_tokens: int = 450, on_text: OnText = None) -> str:
         errors = []
         for llm in self.chain:
             try:
+                # provider sau viết lại từ đầu: on_text nhận chữ của nó từ đầu, màn hình thay bản nháp cũ
+                if on_text is not None and getattr(llm, "streams", False):
+                    return llm(system, user, max_tokens, on_text=on_text)
                 return llm(system, user, max_tokens)
             except Exception as e:  # thử provider kế tiếp, nhưng nhớ lại lỗi để báo
                 errors.append(f"[{getattr(llm, 'label', type(llm).__name__)}] {str(e)[:300]}")

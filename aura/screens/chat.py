@@ -14,11 +14,12 @@ from ..socratic import STAGES, AuraTurn, Choice, Info, Message
 from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MUTED, PRIMARY, SHADOW_INK,
                      SURFACE, TINT, WHITE, WIDE_W, WINE_LIGHT)
 from ..highlight import plain, rich, set_rich
-from ..ui import (H, NAV_PAINTING, T, V, body, bottom_sheet, compact, cropped_image, glass,
+from ..ui import (H, NAV_PAINTING, T, V, body, title_lines, bottom_sheet, compact, cropped_image, glass,
                   hide_nav_while_typing, icon, logo, nav_bar, screen, source_line, surface_field, top_bar,
                   zoom_badge)
 from ..ui import push as ui_push
-from .viewer import gallery_wall, open_viewer, open_zoom
+from .region_ask import open_region_ask
+from .viewer import gallery_wall, open_zoom
 
 INFO_BG = "#F3EADB,0.86"     # thẻ tư liệu: be ấm, hơi đậm hơn bong bóng AURA
 
@@ -27,19 +28,18 @@ ABOUT = ("AURA không đưa ra đáp án ngay. Theo phương pháp Socrates, AUR
          "Cuộc trò chuyện đi qua bốn chặng: Ấn tượng đầu → Tách chi tiết → Đối thoại → Mở rộng.")
 
 
-def _painting_button(app, p: Painting) -> ft.Control:
-    """Ảnh tranh nhỏ cạnh ô nhập: chạm để xem tranh (phóng to được) mà không phải cuộn lên đầu."""
+def _painting_button(app, p: Painting, on_click) -> ft.Control:
+    """Ảnh tranh nhỏ cạnh ô nhập: chạm để xem tranh (phóng to được) và chọn một vùng để hỏi, không phải cuộn lên."""
     thumb = ft.Container(
         ft.Image(src=p.image, width=28, height=36, fit=ft.BoxFit.COVER),
         width=28, height=36, border_radius=4, clip_behavior=ft.ClipBehavior.HARD_EDGE,
         border=ft.Border.all(1, BORDER), left=0, top=0)
     # kính lúp nhỏ ở góc: báo ảnh này mở ra phóng to được
     return ft.Container(ft.Stack([thumb, zoom_badge(17, right=0, bottom=0)], width=35, height=43),
-                        width=35, height=43, tooltip="Xem tranh (phóng to được)",
-                        on_click=lambda e: open_viewer(app, p))
+                        width=35, height=43, tooltip="Xem tranh, chọn một vùng để hỏi", on_click=on_click)
 
 
-def _context_card(app, p: Painting) -> ft.Control:
+def _context_card(app, p: Painting, on_click) -> ft.Control:
     """Thẻ kính "Đang cùng khám phá": ảnh tranh có khung + tên tranh (chữ có chân)."""
     return glass(ft.Row([
         ft.Container(ft.Image(src=p.image, width=40, height=54, fit=ft.BoxFit.COVER),
@@ -51,14 +51,13 @@ def _context_card(app, p: Painting) -> ft.Control:
         ft.Column([
             T("ĐANG CÙNG KHÁM PHÁ", 9, 600, PRIMARY, ls=1.0),
             V(3),
-            T(p.title, 18, 400, INK, serif=True, max_lines=1),
+            *title_lines(p, 18, sub=11, max_lines=1),
             V(2),
             T(f"{p.artist} · {p.year} · {p.museum}", 10, 400, MUTED, max_lines=1),
         ], spacing=0, tight=True, expand=True),
         H(8), zoom_badge(30),
     ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-        radius=14, padding=ft.Padding.only(left=14, right=14, top=10, bottom=10),
-        on_click=lambda e: open_viewer(app, p))
+        radius=14, padding=ft.Padding.only(left=14, right=14, top=10, bottom=10), on_click=on_click)
 
 
 def _stage_chips(stage: int) -> ft.Row:
@@ -88,14 +87,19 @@ def _aura_header() -> ft.Control:
                   spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER)
 
 
-def _user_bubble(text: str, max_w: float) -> ft.Control:
+def _user_bubble(text: str, max_w: float, pic=None) -> ft.Control:
     """Bong bóng người dùng: nền đỏ rượu chuyển sắc, bên phải. Bề rộng ước theo độ dài chữ
-    để câu ngắn ("Có") không bị kéo thành bong bóng to."""
+    để câu ngắn ("Có") không bị kéo thành bong bóng to.
+    pic(bề rộng ảnh) -> control: ảnh vùng tranh người xem cắt ra để hỏi, nằm trên câu hỏi."""
     longest = max((len(x) for x in text.splitlines()), default=0)
     w = max(64.0, min(max_w, 34 + longest * 7.4))
+    if pic is not None:
+        w = max(w, min(max_w, 230.0))
+    content = T(text, 14, 400, WHITE) if pic is None else ft.Column(
+        [pic(w - 28), V(8), T(text, 14, 400, WHITE)], spacing=0, tight=True)
     return ft.Row([
         ft.Container(
-            T(text, 14, 400, WHITE), width=w,
+            content, width=w,
             gradient=ft.LinearGradient(begin=ft.Alignment.TOP_LEFT, end=ft.Alignment.BOTTOM_RIGHT,
                                        colors=[WINE_LIGHT, PRIMARY]),
             padding=ft.Padding.only(left=15, right=13, top=11, bottom=12),
@@ -227,16 +231,20 @@ def _progress_card(data: dict, kicker: str, **kw) -> ft.Control:
     return glass(col, radius=14, padding=ft.Padding.only(left=14, right=14, top=13, bottom=14), shadow=True)
 
 
-def _detail_card(app, p: Painting, att) -> ft.Control:
+def _detail_card(app, p: Painting, att, on_ask=None) -> ft.Control:
+    """Ảnh chi tiết AURA đính kèm. Bấm ảnh: cắt riêng vùng này ra để hỏi ngay (on_ask(key)); nút dưới ảnh mở màn
+    chi tiết đầy đủ như trước."""
     w = app.content_width - 18
     if att.badge:                            # ảnh chuyên biệt của câu hỏi (thí nghiệm thị giác...)
         return _focus_card(app, p, att, w)
+    ask = on_ask is not None and att.detail_key in p.details
     return glass(ft.Column([
         T(att.label.upper(), 9, 600, PRIMARY, ls=0.9),
         V(7),
         cropped_image(p.image, p.aspect, w - 2, 180, att.crop, radius=6, center_y=True,
                       overlays=[zoom_badge(28, right=8, top=8)],
-                      on_click=lambda e: app.go(f"/detail/{p.id}/{att.detail_key}")),
+                      on_click=(lambda e: on_ask(att.detail_key)) if ask
+                      else (lambda e: app.go(f"/detail/{p.id}/{att.detail_key}"))),
         V(8),
         ft.Container(ft.Row([T("Xem toàn bộ chi tiết", 11, 600, PRIMARY), H(12),
                              icon("arrow-up-right", 16, PRIMARY)], spacing=0, tight=True),
@@ -296,6 +304,54 @@ def _thinking() -> tuple[ft.Control, ft.Text]:
     return ft.Row([box], spacing=0), label
 
 
+STREAM_TICK = 0.15       # giây giữa hai lần vẽ thêm chữ AI đang viết (mỗi lần là một lượt gửi xuống trình duyệt)
+STREAM_TICK_MS = 140     # cuộn theo chữ mới trong chừng ấy mili giây (vừa kịp trước lần vẽ kế)
+
+
+def _draft(gap: float = 14, pad_top: float = 13, head: ft.Control | None = None) -> tuple[ft.Container, object]:
+    """Bong bóng nháp của AURA: lời đáp AI đang viết dở, hiện tới đâu ra tới đó (Chatbot/stream.py).
+    gap, pad_top, head: khoảng cách và phần đầu y như khối tin AURA chính thức của màn đó, để lúc thay bản nháp
+    bằng tin chính thức chữ không bị xô lệch. Trả về (khối, show): show({"lead": lời đáp}) đổi chữ (chưa gửi)."""
+    lead = rich("", 14)
+    bubble = glass(ft.Column([lead], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+                   radius=18, padding=ft.Padding.only(left=15, right=15, top=pad_top, bottom=14),
+                   margin=ft.Margin.only(right=18))
+    bubble.border_radius = ft.BorderRadius.only(top_left=4, top_right=18, bottom_left=18, bottom_right=18)
+    box = ft.Container(ft.Column([V(gap), *([head] if head is not None else []), bubble], spacing=0, tight=True,
+                                 horizontal_alignment=ft.CrossAxisAlignment.STRETCH), visible=False)
+
+    def show(d: dict) -> None:
+        text = (d.get("lead") or "").strip()
+        set_rich(lead, text, 14)
+        box.visible = bool(text)
+
+    return box, show
+
+
+async def follow_draft(live: dict, show, box: ft.Container, on_open, scroll_end) -> None:
+    """Chạy song song lúc chờ AI: mỗi STREAM_TICK giây, AI viết thêm thì vẽ lại bản nháp và cuộn theo cuối bản nháp
+    (lời đáp dài thì chữ mới không nằm khuất dưới ô nhập). Lần đầu có chữ thì on_open() (ẩn "đang suy nghĩ"), sau
+    đó mỗi lần chỉ gửi riêng khối nháp. Dừng khi live["done"]. live["v"] do luồng chạy engine ghi vào (xem
+    Chatbot/stream.py), ở đây chỉ đọc."""
+    shown, opened = None, False
+    while not live.get("done"):
+        cur = live.get("v")
+        if cur and cur != shown:
+            shown = cur
+            show(cur)
+            try:
+                if box.visible and not opened:
+                    opened = True
+                    await on_open()
+                elif opened:
+                    box.update()
+                if opened:
+                    await scroll_end()
+            except Exception:              # màn đã đóng
+                return
+        await asyncio.sleep(STREAM_TICK)
+
+
 def _appear(c: ft.Container) -> ft.Container:
     """Đặt trạng thái ban đầu (mờ, lệch xuống) để khi hiện ra có hiệu ứng trượt nhẹ lên."""
     c.opacity = 0
@@ -319,8 +375,9 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
     cw = app.content_width
     think_box = ft.Container(ft.Column([V(16), think_row], spacing=0, tight=True),
                              visible=st.thinking)
+    draft_box, show_draft = _draft()       # câu trả lời AI đang viết dở
     # Mỗi tin nhắn là một khối riêng: tin mới chỉ THÊM khối mới, không vẽ lại cả cuộc trò chuyện.
-    thread = ft.Column([think_box], spacing=0, tight=True,
+    thread = ft.Column([draft_box, think_box], spacing=0, tight=True,
                        horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
     blocks: dict[int, ft.Container] = {}
     # Hiệu ứng gõ chữ: tin AURA mới hiện từng cụm từ; thẻ tư liệu hiện khi gõ tới chỗ của nó;
@@ -336,7 +393,15 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         m = st.messages[i]
         prev = st.messages[i - 1].role if i else None
         if m.role == "user":
-            items = [V(14 if prev == "aura" else 9), _user_bubble(m.text, cw * 0.82)]
+            pic = None
+            if m.crop:                     # câu hỏi về một vùng tranh: ảnh vùng đã cắt nằm trong bong bóng
+                ra = (m.crop[2] - m.crop[0]) * p.aspect / max(1e-6, m.crop[3] - m.crop[1])
+                pic = lambda iw, c=m.crop, ra=ra, lab=m.crop_label: ft.Column([   # noqa: E731
+                    cropped_image(p.image, p.aspect, iw, min(150.0, iw / ra), c, radius=10, center_y=True,
+                                  on_click=lambda e: open_zoom(app, p, c, lab or p.title, "Vùng bạn hỏi")),
+                    *([V(6), T(lab.upper(), 9, 600, "#FFFFFF,0.78", ls=0.8)] if lab else [])],
+                    spacing=0, tight=True)
+            items = [V(14 if prev == "aura" else 9), _user_bubble(m.text, cw * 0.82, pic)]
         else:
             first = next(j for j, x in enumerate(st.messages) if x.role == "aura")
             items = [V(17.8 if prev is None else 14),
@@ -354,7 +419,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                 continue
             c = ft.Container(block_controls(i), key=ft.ScrollKey(f"m{i}"))
             blocks[i] = _appear(c) if animate else c
-            thread.controls.insert(len(thread.controls) - 1, c)   # luôn đứng trước think_box
+            thread.controls.insert(len(thread.controls) - 2, c)   # luôn đứng trước bản nháp và think_box
             new.append(c)
         stage_holder.content = _stage_chips(st.stage)
         restart.visible = len(st.messages) > 1
@@ -560,7 +625,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
     def _aura_extras(i: int, t: AuraTurn, interactive: bool) -> list[ft.Control]:
         out: list[ft.Control] = []
         if t.attachment:
-            out += [V(9.5), _detail_card(app, p, t.attachment)]
+            out += [V(9.5), _detail_card(app, p, t.attachment, on_ask=open_regions)]
         if t.choices:
             out.append(V(10))
             for k, c in enumerate(t.choices):
@@ -585,7 +650,12 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
             out += [V(10.5), source_line(t.source, lambda e: app.open_url(p.url))]
         return out
 
-    async def send(text: str, msg_index: int | None = None, choice: int | None = None):
+    def open_regions(key: str | None = None) -> None:
+        """Bấm ảnh trong chat: bảng chọn một vùng tranh để cắt ra và hỏi AURA ngay (screens/region_ask.py)."""
+        open_region_ask(app, p, lambda d, q: app.page.run_task(send, q, None, None, d), selected=key)
+
+    async def send(text: str, msg_index: int | None = None, choice: int | None = None, region=None):
+        """region: chi tiết tranh (Painting.details) người xem vừa cắt ra để hỏi; câu gửi cho AURA kèm tên vùng."""
         text = (text or "").strip()
         if not text:
             return
@@ -605,7 +675,16 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         if msg_index is not None:
             st.picked[msg_index] = choice
         prev_aura = last_aura()
-        st.messages.append(Message("user", text))
+        kw = {}
+        if region is not None:
+            # bong bóng hiện câu người xem hỏi + ảnh vùng cắt; AURA nhận thêm tên vùng để biết đang hỏi chỗ nào
+            st.messages.append(Message("user", text, crop=region.chat_crop or region.crop, crop_label=region.title))
+            ask = f"Về “{region.title}” trong tranh ({region.location.rstrip('.')}): {text}"
+            if getattr(engine, "streams", False):
+                kw["question"] = True      # chắc chắn là câu hỏi: AURA trả lời thẳng (Engine.ask)
+        else:
+            st.messages.append(Message("user", text))
+            ask = text
 
         # 1) Tin của người dùng trượt lên, nút gợi ý cũ khoá lại, AURA bắt đầu "suy nghĩ"
         set_thinking(True)
@@ -617,16 +696,29 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         await scroll()
         app.page.run_task(pulse)
 
-        # 2) Chờ câu trả lời (tối thiểu MIN_THINK giây cho tự nhiên)
+        # 2) Chờ câu trả lời (tối thiểu MIN_THINK giây cho tự nhiên). AI viết tới đâu thì bản nháp hiện tới đó.
         t0 = time.monotonic()
+        live: dict = {}
+        if getattr(engine, "streams", False):
+            kw["on_text"] = lambda d: live.__setitem__("v", d)      # gọi từ luồng chạy engine: chỉ ghi lại
+
+            async def open_draft():
+                think_box.visible = False
+                push(think_box, draft_box)
+
+            app.page.run_task(follow_draft, live, show_draft, draft_box, open_draft,
+                              lambda: scroll(duration=STREAM_TICK_MS))
         try:
-            turn = await engine.reply(p, st.messages, text)
+            turn = await engine.reply(p, st.messages, ask, **kw)
         except Exception as ex:            # engine lỗi: báo nhẹ, không treo màn chat
             print(f"[chat] engine.reply lỗi: {ex}")
             turn = AuraTurn(["Xin lỗi, mình vừa gặp trục trặc nhỏ. Bạn thử gửi lại nhé."],
                             stage=st.stage)
+        finally:
+            live["done"] = True
+        streamed = draft_box.visible
         wait = MIN_THINK - (time.monotonic() - t0)
-        if wait > 0:
+        if wait > 0 and not streamed:
             await asyncio.sleep(wait)
 
         # 3) Câu trả lời hiện ra như đang gõ; cuộn để thấy cả tin vừa gửi lẫn đầu câu trả lời.
@@ -635,9 +727,33 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         st.messages.append(Message("aura", turn.paragraphs[0], turn))
         st.stage = max(st.stage, turn.stage)
         app.save_chats()                   # cất ngay: lỡ tải lại trang giữa lúc đang gõ vẫn không mất lượt này
-        await show_typed(len(st.messages) - 1, scroll_key=f"m{len(st.messages) - 2}")
+        if streamed:                       # người xem đã đọc dần bản nháp: thay ngay bằng lượt chính thức
+            await show_final(len(st.messages) - 1)
+        else:
+            await show_typed(len(st.messages) - 1, scroll_key=f"m{len(st.messages) - 2}")
         refresh_prompts()
         push(prompts_box)
+
+    async def show_final(i: int) -> None:
+        """Thay bản nháp bằng tin AURA thứ i trong cùng một lượt gửi (chữ không chạy hiệu ứng lại);
+        phần phụ (ảnh chi tiết, nút gợi ý...) mờ -> rõ như sau khi gõ xong."""
+        st.thinking = False                # nút gợi ý của lượt mới bấm được
+        fade_in.add(i)
+        try:
+            draft_box.visible = False
+            sync(animate=False)
+            push(thread, header, stage_holder)
+            await asyncio.sleep(0.03)
+            fade_in.discard(i)
+            if i in blocks:
+                extras = blocks[i].content.controls[-1]
+                extras.opacity = 1
+                push(extras)
+            # Đưa đầu tin AURA lên đầu màn hình: thấy trọn lời đáp lẫn câu hỏi vừa thêm (cuộn tới cuối thì ảnh chi
+            # tiết + nút gợi ý, vốn cao, đẩy cả hai khuất lên trên)
+            await scroll(f"m{i}")
+        finally:
+            fade_in.discard(i)
 
     async def show_typed(i: int, scroll_key: str | None = None) -> None:
         typing[i] = ([], ft.Container(), None)
@@ -759,7 +875,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                 V(16),
                 T("Tạm dừng một chút nhé" if leaving else "Hành trình của bạn đến lúc này", 23, 400, INK, serif=True),
                 V(6),
-                T(f"Cùng “{p.title}” · mọi điều bạn chia sẻ vẫn được giữ nguyên.", 12, 400, MUTED),
+                T(f"Cùng “{p.name}” · mọi điều bạn chia sẻ vẫn được giữ nguyên.", 12, 400, MUTED),
                 V(16),
                 *_progress_items(data, "Tổng kết hành trình tạm dừng", ask=True, on_continue=keep_going,
                                  on_rest=lambda e2: app.page.run_task(rest)),
@@ -776,6 +892,8 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         was_open = sheet["open"] is not None
         close_journey()
         app.save_chats()
+        # "Lưu lại" lưu cả bức tranh vào Kho tranh › Đã lưu, để tìm lại và trò chuyện tiếp từ đúng câu đang dở
+        app.keep_saved(p.id, "Đã lưu tranh và cuộc trò chuyện. Xem lại trong Kho tranh › Đã lưu.")
         if was_open:
             await asyncio.sleep(0.35)      # chờ bảng trượt đóng hẳn rồi mới đổi màn (đổi cùng lúc thì bảng bị kẹt)
         if app.page.views and app.page.views[-1].route == f"/chat/{p.id}":
@@ -827,7 +945,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
 
     field.on_submit = submit
     composer = glass(ft.Row([
-        _painting_button(app, p), H(10),
+        _painting_button(app, p, lambda e: open_regions()), H(10),
         field, H(10),
         ft.Container(icon("arrow-up", 16, WHITE), width=32, height=32, border_radius=16,
                      gradient=ft.LinearGradient(begin=ft.Alignment.TOP_LEFT, end=ft.Alignment.BOTTOM_RIGHT,
@@ -839,7 +957,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
 
     content = body([
         V(14),
-        _context_card(app, p),
+        _context_card(app, p, lambda e: open_regions()),
         V(18.2),
         header,
         V(6),

@@ -140,7 +140,7 @@ def build(app, q) -> ft.View:
         V(8.5),
         ft.Container(T(day.teaser, 24, serif=True), on_click=lambda e: app.go(f"/chat/{day.id}")),
         V(7.5),
-        T(f"{day.artist} · Chi tiết từ {day.title}", 11, 400, MUTED),
+        T(f"{day.artist} · Chi tiết từ {day.name}", 11, 400, MUTED),
         V(25.5),
         divider(),
     ]

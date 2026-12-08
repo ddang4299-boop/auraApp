@@ -428,6 +428,14 @@ class AuraApp:
         self.page.run_task(self._write_pref, SAVED_KEY, json.dumps(sorted(saved)))
         return pid in saved
 
+    def keep_saved(self, pid: str, message: str) -> None:
+        """Thêm tranh vào Đã lưu (đã có thì giữ nguyên, không bỏ ra như toggle_saved) rồi báo `message`."""
+        if pid not in self.state.saved:
+            self.state.saved.add(pid)
+            self.touch()
+            self.page.run_task(self._write_pref, SAVED_KEY, json.dumps(sorted(self.state.saved)))
+        snack(self.page, message)
+
     # ---- tài khoản ----------------------------------------------------------------
     @property
     def profile(self) -> Profile:

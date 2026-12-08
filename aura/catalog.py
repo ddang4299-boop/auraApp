@@ -62,7 +62,7 @@ def _matches(p: Painting, flt: str | None, q: str) -> bool:
     """Luật lọc / tìm của Kho tranh (giống gallery.visible()): q đã fold()."""
     if flt and flt != ALL and flt not in p.filters:
         return False
-    return not q or q in fold(p.title + " " + p.artist)
+    return not q or q in fold(f"{p.title} {p.title_en} {p.artist}")
 
 
 def load_paintings(content_dir: Path = CONTENT_DIR, show_drafts: bool = SHOW_DRAFTS,

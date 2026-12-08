@@ -5,7 +5,7 @@ import flet as ft
 
 from ..data import DEFAULT_ID, PAINTINGS
 from ..theme import GLASS_EDGE, GLASS_STRONG, INK, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE
-from ..ui import (H, T, V, body, NAV_PAINTING, nav_bar, cropped_image, divider, glass, icon,
+from ..ui import (H, title_lines, T, V, body, NAV_PAINTING, nav_bar, cropped_image, divider, glass, icon,
                   primary_button, screen, source_line, top_bar)
 from ..highlight import rich
 from .viewer import framed, open_viewer
@@ -78,7 +78,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         V(23.5),
         T(f"Nhìn chậm một chút · {p.read_time}".upper(), 10, 600, PRIMARY),
         V(5.5),
-        T(p.title, 29, serif=True),
+        *title_lines(p, 29, sub=15, gap=4),
         V(10),
         T(f"{p.artist} · {p.year}", 12, 400, MUTED),
         V(27),

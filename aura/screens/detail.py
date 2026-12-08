@@ -85,7 +85,7 @@ def build(app, q, pid: str = DEFAULT_ID, key: str = "") -> ft.View:
         V(23),
         rich(d.note, 14, color=MUTED),
         V(12.5),
-        T(f"{p.title} · {p.artist} · {p.year}", 11, 500, INK),
+        T(f"{p.name} · {p.artist} · {p.year}", 11, 500, INK),
         V(12),
         T(f"Ảnh: {p.museum}", 11, 400, MUTED),
     ], bottom=25)

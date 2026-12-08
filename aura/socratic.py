@@ -78,12 +78,19 @@ class Message:
     role: str                        # "aura" | "user"
     text: str
     turn: AuraTurn | None = None
+    # Câu hỏi về MỘT vùng tranh (bấm ảnh trong chat -> chọn vùng -> hỏi): vùng cắt (x0, y0, x1, y1 theo tỉ lệ 0..1
+    # của ảnh gốc) hiện trong bong bóng của người xem, kèm tên vùng
+    crop: tuple[float, float, float, float] | None = None
+    crop_label: str | None = None
 
 
 # ---- Lưu / đọc lại cuộc trò chuyện (dạng JSON, cất trong bộ nhớ của trình duyệt) ----------------
 
 def message_to_dict(m: Message) -> dict:
-    return {"role": m.role, "text": m.text, "turn": asdict(m.turn) if m.turn is not None else None}
+    d = {"role": m.role, "text": m.text, "turn": asdict(m.turn) if m.turn is not None else None}
+    if m.crop:
+        d["crop"], d["crop_label"] = list(m.crop), m.crop_label
+    return d
 
 
 def message_from_dict(d: dict) -> Message:
@@ -106,7 +113,9 @@ def message_from_dict(d: dict) -> Message:
             progress=t.get("progress") if isinstance(t.get("progress"), dict) else None,
             paused=bool(t.get("paused")),
         )
-    return Message(str(d["role"]), str(d.get("text") or ""), turn)
+    crop = d.get("crop")
+    crop = tuple(float(x) for x in crop) if isinstance(crop, list) and len(crop) == 4 else None
+    return Message(str(d["role"]), str(d.get("text") or ""), turn, crop, d.get("crop_label") if crop else None)
 
 
 class SocraticEngine(Protocol):

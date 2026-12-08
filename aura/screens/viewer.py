@@ -5,7 +5,7 @@ import flet as ft
 
 from ..data import Painting
 from ..theme import BG, INK, MUTED, PRIMARY, TINT
-from ..ui import V, T, cropped_image, glass, icon, zoom_hint
+from ..ui import V, title_lines, T, cropped_image, glass, icon, zoom_hint
 
 ZOOM_HINT = "Chụm 2 ngón tay hoặc cuộn chuột để phóng to, kéo để di chuyển"
 
@@ -43,7 +43,7 @@ def open_viewer(app, p: Painting, *, show_details: bool = True) -> None:
 
     items: list[ft.Control] = [
         ft.Row([
-            ft.Column([T(p.title, 21, 400, INK, serif=True, max_lines=1), V(3),
+            ft.Column([*title_lines(p, 21, max_lines=1), V(3),
                        T(f"{p.artist} · {p.year}", 11, 400, MUTED, max_lines=1)],
                       spacing=0, tight=True, expand=True),
             ft.Container(icon("x", 22, INK), on_click=close, padding=4),
@@ -115,7 +115,7 @@ def gallery_wall(app, p: Painting) -> ft.Control:
     return ft.Container(ft.Column([
         framed(zoomable(p, w, h), mat=12),
         V(16),
-        T(p.title, 24, 400, INK, serif=True, align=ft.TextAlign.CENTER),
+        *title_lines(p, 24, align=ft.TextAlign.CENTER, gap=3),
         V(4),
         T(f"{p.artist} · {p.year} · {p.museum}", 11, 400, MUTED, align=ft.TextAlign.CENTER),
         V(8),

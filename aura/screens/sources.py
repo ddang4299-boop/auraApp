@@ -9,7 +9,7 @@ import flet as ft
 from ..data import DEFAULT_ID, PAINTINGS
 from ..socratic import Info
 from ..theme import INK, MUTED, PRIMARY, TINT
-from ..ui import (H, NAV_PAINTING, T, V, body, glass, icon, kicker, nav_bar, primary_button, screen,
+from ..ui import (H, title_lines, NAV_PAINTING, T, V, body, glass, icon, kicker, nav_bar, primary_button, screen,
                   source_line, top_bar)
 
 
@@ -44,7 +44,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         V(20),
         kicker("Kho tư liệu của AURA", ls=1.0),
         V(6),
-        T(p.title, 29, serif=True),
+        *title_lines(p, 29, sub=15, gap=4),
         V(8),
         T(f"{len(infos)} thẻ tư liệu AURA tra cứu trước khi trả lời bạn về bức tranh này.", 14, 400, MUTED),
         V(16),

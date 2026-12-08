@@ -19,7 +19,7 @@ import flet as ft
 from ..data import CATALOG, FILTERS, PAINTINGS, Painting
 from ..theme import (BORDER, GLASS_EDGE, GLASS_STRONG, INK, MAT_BG, MUTED, PRIMARY, SHADOW_INK, SURFACE,
                      TINT)
-from ..ui import (H, NAV_GALLERY, T, V, body, cropped_image, icon, kicker, nav_bar, primary_button, push, screen,
+from ..ui import (H, title_lines, NAV_GALLERY, T, V, body, cropped_image, icon, kicker, nav_bar, primary_button, push, screen,
                   surface_field, top_bar)
 
 FRAME_WOOD = "#6B4F3A"          # nẹp khung tranh: nâu gỗ ấm (cùng họ màu nâu của AURA)
@@ -116,7 +116,7 @@ def featured_card(app, p: Painting) -> ft.Control:
     return ft.Container(ft.Column([
         frame,
         V(12),
-        T(p.title, 16, serif=True, ls=0, max_lines=2, align=ft.TextAlign.CENTER),
+        *title_lines(p, 16, ls=0, max_lines=2, align=ft.TextAlign.CENTER),
         V(4),
         T(f"{p.artist} · {p.year}", 11, 400, MUTED, max_lines=1, align=ft.TextAlign.CENTER),
     ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER), width=FEATURED_W)
@@ -154,7 +154,7 @@ def tile(app, p: Painting, w: float, on_change=None) -> ft.Control:
     label = ft.Container(ft.Column([
         kicker(group, 8.5, 0.9) if group else V(0),
         V(4) if group else V(0),
-        T(p.title, 15, serif=True, max_lines=2, lh=1.25),
+        *title_lines(p, 15, max_lines=2, lh=1.25),
         V(4),
         T(f"{p.artist} · {p.year}", 10.5, 400, MUTED, max_lines=1),
     ], spacing=0, tight=True), padding=ft.Padding.only(left=11, right=10, top=10, bottom=12))
@@ -213,7 +213,7 @@ def list_row(app, p: Painting, on_change=None) -> ft.Control:
     row = ft.Container(ft.Row([
         thumb, H(13),
         ft.Column([
-            T(p.title, 15, serif=True, max_lines=1),
+            *title_lines(p, 15, max_lines=1),
             V(3),
             T(f"{p.artist} · {p.year}", 11, 400, MUTED, max_lines=1),
             V(5),

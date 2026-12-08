@@ -22,7 +22,8 @@ from typing import Callable, Optional
 
 from .journey import (PAUSE_AGAIN, PAUSE_LEAD, REST_CHIP, RESUME_CHIP, RESUME_LEAD, RESUME_QUESTION, depth_of,
                       join_vi, report, sentence, wants_continue, wants_exit)
-from .qa import _terms, _words, ask_vi
+from . import stream
+from .qa import _terms, _words, ask_vi, unquote
 
 LLMFn = Callable[[str, str, int], str]
 
@@ -87,8 +88,10 @@ VIẾT HOÀN TOÀN BẰNG TIẾNG VIỆT: không dùng chữ Trung, Nhật, Hàn
 Làm đúng 3 bước:
 1. Công nhận và phân tích: gọi tên ý chính người xem vừa nói và bàn TRỰC TIẾP vào ý đó (vì sao họ có thể thấy vậy,
    chi tiết nào trong tranh gợi ra điều đó). Không khen chung chung, không mở đầu bằng "Mình hiểu rồi", "Cảm ơn bạn".
-   Chỉ nhắc lại điều họ THỰC SỰ nói: họ HỎI thì đi thẳng vào câu hỏi (vd "Về tuổi của ông, ..."), không viết "Bạn
-   nhận thấy...", "Bạn chú ý..." khi họ chưa hề nói điều đó.
+   Chỉ nhắc lại điều họ THỰC SỰ nói: họ HỎI thì câu ĐẦU TIÊN của reply trả lời TRỰC TIẾP đúng điều được hỏi (có hay
+   không, là ai, vì sao...), thông tin thêm để sau; câu hỏi dựa trên điều không đúng (vd hỏi vì sao bà mang bầu khi
+   notes nói không phải) thì nói ngay là không phải rồi mới giải thích. Không viết "Bạn nhận thấy...", "Bạn chú
+   ý..." khi họ chưa hề nói điều đó.
 2. Kết nối tư liệu: thêm MỘT thông tin thật, ngắn, lấy từ notes, liên quan tới ý đó; giữ đúng sắc thái của notes
    (notes nói "chưa đủ để kết luận", "chưa được xác nhận", "thường được liên hệ" thì nói đúng như vậy). Họ hỏi điều
    notes không có (đời tư, chuyện ngoài lề) thì nói "chưa có ghi chép lịch sử nào cho biết..." rồi đưa điều có thật
@@ -123,7 +126,7 @@ Ví dụ (tranh hai vợ chồng, current_question hỏi về đôi tay, next_qu
 
 
 def _norm_text(s) -> str:
-    return re.sub(r"\s+", " ", str(s or "")).strip().strip('"“”')
+    return unquote(s)
 
 
 class PaintingSocratic:
@@ -303,7 +306,7 @@ class PaintingSocratic:
                    "notes": notes}
         try:
             raw = ask_vi(self.llm, SYSTEM.format(title=p.title, artist=p.artist, year=p.year, museum=p.museum),
-                         json.dumps(payload, ensure_ascii=False), 420)
+                         json.dumps(payload, ensure_ascii=False), 420, on_text=stream.watch("reply"))
             data = json.loads(re.search(r"\{.*\}", raw or "", re.S).group(0))
         except Exception as e:
             print(f"[generic] AI lỗi, dùng lời viết sẵn: {e}")

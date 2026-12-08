@@ -18,9 +18,9 @@ from ..data import ALL_PAINTINGS, PAINTINGS
 from ..theme import BG, GLASS, GLASS_EDGE, INK, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE, WINE_LIGHT
 from ..topics import ALL as TOPICS
 from ..highlight import rich
-from ..ui import (H, NAV_ASK, T, V, body, compact, glass, hide_nav_while_typing, icon, kicker, logo, nav_bar,
+from ..ui import (H, title_lines, NAV_ASK, T, V, body, compact, glass, hide_nav_while_typing, icon, kicker, logo, nav_bar,
                   push, screen, surface_field, top_bar)
-from .chat import _appear, _prompt_chip, _user_bubble
+from .chat import STREAM_TICK_MS, _appear, _draft, _prompt_chip, _user_bubble, follow_draft
 
 STARTERS = [
     "Bức tranh có người phụ nữ nở nụ cười bí ẩn, hai tay đặt lên nhau",
@@ -65,7 +65,7 @@ def _painting_card(app, pid: str, confidence: str) -> ft.Control:
     return glass(ft.Column([
         ft.Row([thumb, H(14), ft.Column([
             T(head, 9, 600, PRIMARY, ls=1.0), V(4),
-            T(p.title, 17, serif=True, max_lines=2), V(3),
+            *title_lines(p, 17, max_lines=2), V(3),
             T(f"{p.artist} · {p.year}", 11, 400, MUTED, max_lines=1),
         ], spacing=0, tight=True, expand=True)], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
         V(12),
@@ -140,7 +140,11 @@ def build(app, q) -> ft.View:
         ft.Container(ft.ProgressBar(bar_height=2.5, color=PRIMARY, bgcolor=TINT, border_radius=2), width=210),
     ], spacing=0, tight=True), radius=14, padding=ft.Padding.only(left=14, right=16, top=11, bottom=12))],
         spacing=0)], spacing=0, tight=True), visible=st.thinking)
-    thread = ft.Column([think_box], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+    # câu trả lời AI đang viết dở, hiện tới đâu ra tới đó; câu trả lời đầu tiên có dòng "AURA" ở trên như tin thật
+    draft_head = ft.Column(_aura_block(app, {"text": ""}, True)[:2], spacing=0, tight=True)
+    draft_box, show_draft = _draft(gap=16, pad_top=12, head=draft_head)
+    thread = ft.Column([draft_box, think_box], spacing=0, tight=True,
+                       horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
     prompts_row = ft.Row([], spacing=8, scroll=ft.ScrollMode.AUTO)
     prompts_box = ft.Container(ft.Column([prompts_row, V(8)], spacing=0, tight=True), visible=False)
 
@@ -163,7 +167,7 @@ def build(app, q) -> ft.View:
                 continue
             c = ft.Container(block(i), key=ft.ScrollKey(f"a{i}"))
             blocks[i] = _appear(c) if animate else c
-            thread.controls.insert(len(thread.controls) - 1, c)      # luôn đứng trước think_box
+            thread.controls.insert(len(thread.controls) - 2, c)      # luôn đứng trước bản nháp và think_box
             new.append(c)
         intro.visible = not st.messages
         head.visible = bool(st.messages)
@@ -221,26 +225,45 @@ def build(app, q) -> ft.View:
         await scroll()
         app.page.run_task(pulse)
         t0 = time.monotonic()
+        live: dict = {}
         try:
             guide = _guide(app)
             if guide is None:
-                res = await app.engine.ask_general(text, history)
+                kw = {}
+                if getattr(app.engine, "streams", False):
+                    kw["on_text"] = lambda d: live.__setitem__("v", d)   # gọi từ luồng chạy engine: chỉ ghi lại
+
+                    async def open_draft():
+                        draft_head.visible = not any(m["role"] == "aura" for m in st.messages)
+                        think_box.visible = False
+                        push(app, think_box, draft_box)
+
+                    app.page.run_task(follow_draft, live, show_draft, draft_box, open_draft,
+                                      lambda: scroll(duration=STREAM_TICK_MS))
+                res = await app.engine.ask_general(text, history, **kw)
             else:
                 res = await asyncio.to_thread(guide.reply, text, history)
         except Exception as ex:                # lỗi bất ngờ: báo nhẹ, không treo màn
             print(f"[ask] lỗi: {ex}")
             res = {"text": "Xin lỗi, mình vừa gặp trục trặc nhỏ. Bạn thử gửi lại nhé.", "source": "offline"}
+        finally:
+            live["done"] = True
+        streamed = draft_box.visible
         wait = MIN_THINK - (time.monotonic() - t0)
-        if wait > 0:
+        if wait > 0 and not streamed:
             await asyncio.sleep(wait)
         st.messages.append({"role": "aura", **{k: res.get(k) for k in
                                                 ("text", "painting", "identified", "topic", "source", "confidence")}})
-        st.thinking = think_box.visible = False
+        st.thinking = think_box.visible = draft_box.visible = False
         app.save_ask()
-        new = sync(animate=True)
+        # đã đọc dần bản nháp: thay ngay tại chỗ (không trượt lên lại); chưa có bản nháp thì hiện như cũ
+        new = sync(animate=not streamed)
         push(app, thread, prompts_box)
         await reveal(new)
-        await scroll(f"a{len(st.messages) - 2}")   # thấy cả câu hỏi lẫn đầu câu trả lời
+        if streamed:
+            await scroll()                             # thẻ tranh / nút "Đọc thêm" vừa hiện ở cuối
+        else:
+            await scroll(f"a{len(st.messages) - 2}")   # thấy cả câu hỏi lẫn đầu câu trả lời
 
     async def start() -> None:
         await app.wait_chats()                 # đọc xong cuộc hỏi đáp cất từ lần trước (nếu có)

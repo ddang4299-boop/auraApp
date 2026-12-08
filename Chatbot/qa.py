@@ -23,6 +23,7 @@ import re
 from dataclasses import dataclass
 from typing import Optional, Sequence
 
+from . import stream
 from .llm import LLMFn
 
 # Từ không mang nghĩa tra cứu (câu hỏi + đại từ + từ chung về bức tranh)
@@ -68,7 +69,10 @@ Chỉ trả về MỘT JSON: {{"offtopic": "", "answer": "...", "source": "notes
   tranh: nói "không có ghi chép nào cho biết...", không bịa; rồi chỉ ra MỘT chi tiết vẽ cụ thể trong tranh khiến
   người xem có cảm giác đó, ưu tiên lấy từ note của options. Hỏi về đời tư mà không có ghi chép (vd đã đi nước nào)
   thì thêm một điều có thật, chắc chắn và liên quan lấy từ facts (vd người mẫu sống ở đâu, bức tranh đang ở đâu).
-- answer: 1-2 câu tiếng Việt, vui vẻ, nhẹ nhàng, gọi người xem là "bạn", người trong tranh là "cô ấy"; nói thẳng thông
+- answer: CÂU ĐẦU TIÊN trả lời TRỰC TIẾP đúng điều được hỏi (có hay không, là ai, ở đâu, vì sao...), thông tin thêm
+  để sau. Câu hỏi dựa trên điều không đúng (vd hỏi vì sao cô ấy mang bầu trong khi tư liệu nói không phải) thì câu
+  đầu nói ngay là không phải, rồi mới giải thích vì sao trông như vậy.
+  1-2 câu tiếng Việt, vui vẻ, nhẹ nhàng, gọi người xem là "bạn", người trong tranh là "cô ấy"; nói thẳng thông
   tin (không mở đầu bằng "Mình thấy"), không có dấu "?". Không nhắc tới notes, ghi chú, gợi ý, lựa chọn, option.
   Ghi chú đã trả lời được thì nói thẳng câu trả lời (vd "Lông mày của cô ấy gần như không thấy..."); chỉ mở đầu
   bằng "Không có ghi chép nào cho biết..." khi ghi chú thật sự không nói tới điều được hỏi.
@@ -113,15 +117,25 @@ class QAResult:
 CJK_RE = re.compile("[" + "\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef" + "]")
 
 
-def ask_vi(llm, system: str, user: str, max_tokens: int) -> str:
-    """Gọi AI; câu trả lời lẫn chữ Trung/Nhật/Hàn thì gọi lại một lần, nhắc chỉ viết tiếng Việt."""
-    raw = llm(system, user, max_tokens) or ""
+def ask_vi(llm, system: str, user: str, max_tokens: int, on_text=None) -> str:
+    """Gọi AI; câu trả lời lẫn chữ Trung/Nhật/Hàn thì gọi lại một lần, nhắc chỉ viết tiếng Việt.
+    on_text: nhận chữ đang viết dở để màn hình hiện dần (stream.watch); None thì gọi như thường."""
+    raw = stream.call(llm, system, user, max_tokens, on_text) or ""
     if CJK_RE.search(raw):
-        raw = llm(system + "\nNHẮC LẠI: chỉ viết tiếng Việt, tuyệt đối không dùng chữ Trung, Nhật, Hàn.",
-                  user, max_tokens) or ""
+        raw = stream.call(llm, system + "\nNHẮC LẠI: chỉ viết tiếng Việt, tuyệt đối không dùng chữ Trung, Nhật, Hàn.",
+                          user, max_tokens, on_text) or ""
         if CJK_RE.search(raw):
             raise ValueError("AI trả lời lẫn chữ không phải tiếng Việt")
     return raw
+
+
+def unquote(s) -> str:
+    """Gộp khoảng trắng; bỏ cặp ngoặc kép bao TRỌN cả câu (AI đôi khi trả "..."), nhưng giữ ngoặc của tên riêng
+    ở đầu/cuối câu (“Bữa tối cuối cùng” là bức tranh tường...): trước đây cắt mọi dấu ngoặc ở hai đầu."""
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    if len(s) >= 2 and s[0] in '"“' and s[-1] in '"”' and not re.search('["“”]', s[1:-1]):
+        s = s[1:-1].strip()
+    return s
 
 
 def _words(s: str) -> list:
@@ -241,7 +255,8 @@ class ScriptQA:
                                     "text": p["content"]} for p in priority]}
             try:
                 raw = ask_vi(llm, QA_SYSTEM.format(title=self.title, artist=self.artist),
-                             json.dumps(payload, ensure_ascii=False), 300)
+                             json.dumps(payload, ensure_ascii=False), 300,
+                             on_text=stream.watch("answer"))
                 data = json.loads(re.search(r"\{.*\}", raw or "", re.S).group(0))
                 ans = re.sub(r"\s+", " ", str(data.get("answer") or "")).strip()
                 src = str(data.get("source") or "general")
@@ -331,7 +346,7 @@ class ScriptQA:
     @staticmethod
     def _followup(raw) -> str:
         """Câu hỏi gợi mở do AI viết: chỉ nhận đúng MỘT câu hỏi ngắn, gọn, không lộ chuyện nội bộ."""
-        f = re.sub(r"\s+", " ", str(raw or "")).strip().strip('"“”')
+        f = unquote(raw)
         if not (15 <= len(f) <= 240) or not f.endswith("?") or f.count("?") != 1:
             return ""
         if re.search(r"ghi chú|\bnote|option|lựa chọn|gợi ý|current_question", f, re.I):

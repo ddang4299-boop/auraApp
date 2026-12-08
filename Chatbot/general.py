@@ -22,7 +22,8 @@ import unicodedata
 from collections import Counter
 from typing import Callable, Optional, Sequence
 
-from .qa import QA_STOP, ask_vi
+from . import stream
+from .qa import QA_STOP, ask_vi, unquote
 
 LLMFn = Callable[[str, str, int], str]
 
@@ -103,7 +104,7 @@ def _has_phrase(folded_text: str, phrase: str) -> bool:
 
 
 def _norm_text(s) -> str:
-    return re.sub(r"\s+", " ", str(s or "")).strip().strip('"“”')
+    return unquote(s)
 
 
 class Catalog:
@@ -236,7 +237,8 @@ class GeneralGuide:
             "aura_notes": [re.sub(r"\s*\[\d+\]", "", n)[:900] for n in notes],
         }
         try:
-            raw = ask_vi(self.llm, SYSTEM, json.dumps(payload, ensure_ascii=False), 700)
+            raw = ask_vi(self.llm, SYSTEM, json.dumps(payload, ensure_ascii=False), 700,
+                         on_text=stream.watch("answer"))
             data = json.loads(re.search(r"\{.*\}", raw or "", re.S).group(0))
         except Exception as e:
             print(f"[general] AI lỗi, trả lời bằng tư liệu có sẵn: {e}")

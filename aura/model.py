@@ -33,6 +33,18 @@ class ChatFocus:
 
 
 @dataclass
+class Region:
+    """Một vùng tranh người xem có thể cắt ra để hỏi AURA ngay trong chat (bấm ảnh trong chat, screens/region_ask.py).
+    Thêm vào các chi tiết (Detail) đã có: những chỗ người xem hay thắc mắc (biểu tượng, đồ vật lạ, nhân vật phụ,
+    chữ viết, phong cảnh...). crop = (x0, y0, x1, y1) theo tỉ lệ 0..1 của ảnh gốc."""
+    key: str
+    title: str
+    crop: tuple[float, float, float, float]
+    location: str = ""                        # vùng nằm ở đâu, trong đó thấy gì (chỉ điều nhìn thấy được)
+    questions: list[str] = field(default_factory=list)   # câu hỏi nhanh người xem hay thắc mắc về vùng này
+
+
+@dataclass
 class Hotspot:
     n: int
     x: float          # tâm điểm, tỉ lệ 0..1 theo ảnh
@@ -96,6 +108,19 @@ class Painting:
     # Ảnh nhỏ cho thẻ ở Kho tranh (WebP rộng 400 px, tools/check_content.py tạo); rỗng / chưa có = dùng image.
     # Chỉ dùng cho thẻ: xem lớn, phóng chi tiết, quiz, Scan vẫn dùng image.
     card: str = ""
+    title_en: str = ""                 # tên gốc / tên tiếng Anh phổ biến (vd "The Last Supper"); hiện to, tên Việt ở dưới
+    # Vùng hỏi thêm trong chat (ngoài details): xem Region
+    regions: list[Region] = field(default_factory=list)
+
+    @property
+    def title_sub(self) -> str:
+        """Tên tiếng Việt hiện dưới tên gốc; rỗng khi hai tên như nhau (vd "Mona Lisa")."""
+        return self.title if self.title_en and self.title_en.casefold() != self.title.casefold() else ""
+
+    @property
+    def name(self) -> str:
+        """Tên chính để hiện: tên gốc tiếng Anh nếu có, không thì tên tiếng Việt."""
+        return self.title_en or self.title
 
     def crop_for(self, place: str, default=(0.0, 0.0, 1.0, 1.0)) -> tuple[float, float, float, float]:
         if place in self.crops:
@@ -175,6 +200,10 @@ def painting_from_dict(d: dict, folder: Path, image_for=_image_for) -> Painting:
         image_source=src.relative_to(ROOT).as_posix() if src.is_relative_to(ROOT) else str(src),
         chatbot=d.get("chatbot") if isinstance(d.get("chatbot"), dict) else {},
         card=card_image(image),
+        title_en=str(d.get("title_en") or "").strip(),
+        regions=[Region(key=str(r["key"]), title=r["title"], crop=_tup(r["crop"], 4), location=r.get("location", ""),
+                        questions=[str(q) for q in r.get("questions") or []])
+                 for r in d.get("regions") or []],
     )
 
 

@@ -28,6 +28,7 @@ from typing import Optional
 
 from aura.data import Painting
 
+from . import stream
 from .general import GeneralGuide
 from .generic import FOOTNOTE_RE, PaintingSocratic
 from .journey import PAUSE_LEAD, REST_CHIP, RESUME_CHIP, RESUME_QUESTION
@@ -124,6 +125,8 @@ def _make_hub():
 
 
 class AuraChatbotEngine:
+    streams = True          # reply / ask_general nhận on_text: chữ AI hiện dần trên màn hình (xem stream.py)
+
     def __init__(self, hub=None, fallback: Optional[SocraticEngine] = None):
         """hub: Chatbot.Hub đã tạo sẵn (để test). Mặc định tự tạo khi cần, kèm LLM nếu có key."""
         self._hub = hub
@@ -135,9 +138,10 @@ class AuraChatbotEngine:
         self._general: Optional[GeneralGuide] = None
 
     # ------------------------------------------------------------------ Hỏi Aura (tab chung)
-    async def ask_general(self, text: str, history: list[dict]) -> dict:
-        """Hỏi đáp mở về Phục Hưng / mọi bức tranh, kèm nhận diện tranh trong Kho tranh (Chatbot/general.py)."""
-        return await self._run(self.general.reply, text, history)
+    async def ask_general(self, text: str, history: list[dict], on_text=None) -> dict:
+        """Hỏi đáp mở về Phục Hưng / mọi bức tranh, kèm nhận diện tranh trong Kho tranh (Chatbot/general.py).
+        on_text({"lead": ...}): nhận lời đáp AI đang viết dở (gọi từ luồng khác) để hiện dần."""
+        return await self._run(self.general.reply, text, history, on_text=on_text)
 
     @property
     def general(self) -> GeneralGuide:
@@ -166,13 +170,17 @@ class AuraChatbotEngine:
         self._sessions[painting.id] = session
         return self._to_turn(painting, session, r)
 
-    async def reply(self, painting: Painting, history: list[Message], user_text: str) -> AuraTurn:
+    async def reply(self, painting: Painting, history: list[Message], user_text: str, on_text=None,
+                    question: bool = False) -> AuraTurn:
+        """on_text: như ask_general; lượt trả lời chính thức vẫn là AuraTurn trả về.
+        question=True: chắc chắn là câu hỏi (hỏi về một vùng tranh vừa cắt ra): trả lời thẳng, không phân loại."""
         session = self._sessions.get(painting.id)
         if session is None:
             await self.start(painting)                # phiên bị mất (vd app khởi động lại)
             session = self._sessions[painting.id]
         if session.script_id == GENERIC:
-            desc, session.state = await self._run(self.generic.reply, painting, session.state, user_text)
+            desc, session.state = await self._run(self.generic.reply, painting, session.state, user_text,
+                                                  on_text=on_text)
             session.replies += 1
             return self._generic_turn(painting, desc, self.progress(painting))
         user_input = self._as_input(session, user_text)
@@ -180,7 +188,10 @@ class AuraChatbotEngine:
         at_menu = (session.state.get("node") or {}).get("id") in (EXIT_Q, "BRANCH_LIST", "BRIDGE")
         nav = at_menu or any(c.get("kind") == "nav" and c["text"].strip() == (user_text or "").strip()
                              for c in session.chips)
-        r = await self._run(self.hub.step, session.state, user_input)
+        if question and isinstance(user_input, str):
+            r = await self._run(self.hub.ask, session.state, user_input, on_text=on_text)
+        else:
+            r = await self._run(self.hub.step, session.state, user_input, on_text=on_text)
         session.replies += 1
         typed = isinstance(user_input, str)          # gõ tự do (không phải bấm nút gợi ý)
         return self._to_turn(painting, session, r, ack=self._ack(session, r, nav, typed))
@@ -338,12 +349,20 @@ class AuraChatbotEngine:
         return info.id
 
     @staticmethod
-    async def _run(fn, *args):
+    async def _run(fn, *args, on_text=None):
         # Engine/LLM chạy đồng bộ: đưa sang thread để giao diện không đứng.
         # Bản web (Pyodide) không có thread nên gọi thẳng.
+        # on_text: đặt làm "nơi nhận chữ" (stream.SINK) ngay trong luồng chạy engine, chỉ cho lượt này.
+        def call():
+            token = stream.SINK.set(on_text)
+            try:
+                return fn(*args)
+            finally:
+                stream.SINK.reset(token)
+
         if sys.platform == "emscripten":
-            return fn(*args)
-        return await asyncio.to_thread(fn, *args)
+            return call()
+        return await asyncio.to_thread(call)
 
     @staticmethod
     def _as_input(session: _Session, user_text: str):

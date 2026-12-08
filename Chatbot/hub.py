@@ -55,3 +55,6 @@ class Hub:
 
     def step(self, state: dict, user_input) -> dict:
         return self.engine(state["painting_id"]).step(state, user_input)
+
+    def ask(self, state: dict, text: str) -> dict:
+        return self.engine(state["painting_id"]).ask(state, text)

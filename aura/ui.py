@@ -27,6 +27,18 @@ Handler = Optional[Callable]
 
 # ---- Chữ ---------------------------------------------------------------------
 
+def title_lines(p, size: float, *, sub: float | None = None, max_lines: int | None = None,
+                align: ft.TextAlign | None = None, lh: float | None = None, ls: float | None = None,
+                gap: float = 2) -> list:
+    """Tên tranh: tên gốc tiếng Anh (chữ có chân, cỡ `size`) và tên tiếng Việt nhỏ ở dưới (bỏ khi hai tên như nhau).
+    Trả về danh sách control để rải vào Column: [*title_lines(p, 21), V(4), ...]."""
+    out = [T(p.name, size, serif=True, max_lines=max_lines, align=align, lh=lh, ls=ls)]
+    if p.title_sub:
+        out += [V(gap), T(p.title_sub, sub or max(10.5, min(14.0, round(size * 0.52, 1))), 400, MUTED,
+                          max_lines=1 if max_lines else None, align=align)]
+    return out
+
+
 def T(value: str = "", size: float = 14, weight: int = 400, color: str = INK, *,
       serif: bool = False, logo: bool = False, italic: bool = False,
       lh: float | None = None, ls: float | None = None, align: ft.TextAlign | None = None,
@@ -230,7 +242,7 @@ def painting_strip(painting, *, on_click: Handler = None) -> ft.Container:
                          border_radius=2, clip_behavior=ft.ClipBehavior.ANTI_ALIAS),
             H(12.5),
             ft.Column([
-                T(painting.title, 13, 600, INK),
+                T(painting.name, 13, 600, INK),
                 V(4.5),
                 T(f"{painting.artist} · {painting.year}", 11, 400, MUTED),
             ], spacing=0, tight=True, expand=True),

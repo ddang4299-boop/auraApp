@@ -1,0 +1,190 @@
+"""Bấm ảnh trong màn chat -> chọn một vùng tranh để cắt ra -> hỏi AURA ngay về vùng đó.
+
+Bảng trượt từ dưới lên, hai bước, đổi tại chỗ (không mở bảng mới):
+  1. Chọn vùng: cả bức tranh (phóng to / kéo được như bảng xem tranh), số thứ tự của từng vùng gợi ý đặt ngay giữa
+     vùng đó trên tranh, bên dưới là danh sách vùng (ảnh nhỏ đã cắt + tên + vị trí). Vùng gợi ý = các chi tiết đã
+     biên soạn (Painting.details, 4-6 vùng) + các vùng hỏi thêm (Painting.regions: biểu tượng, đồ vật, nhân vật phụ,
+     chữ viết... những chỗ người xem hay thắc mắc), tổng khoảng 10-16 vùng mỗi tranh.
+  2. Hỏi: vùng đã cắt hiện lớn, vài câu hỏi nhanh bấm là gửi (vùng hỏi thêm có câu hỏi riêng), hoặc tự gõ.
+Gửi thì đóng bảng và gọi on_ask(vùng, câu hỏi): màn chat gửi câu hỏi kèm ảnh vùng cắt (xem chat.send).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import flet as ft
+
+from ..data import Painting
+from ..theme import BG, BORDER, GLASS_EDGE, INK, MUTED, PRIMARY, TINT, WHITE, WINE_LIGHT
+from ..ui import H, T, V, cropped_image, icon, surface_field, zoom_hint
+from .viewer import ZOOM_HINT, framed
+
+# Câu hỏi nhanh cho một vùng (đã có tên vùng đi kèm khi gửi, xem chat.region_question)
+QUICK = ["Chi tiết này có gì đặc biệt?", "Họa sĩ vẽ chỗ này thế nào?", "Vì sao nó lại nằm ở đây?"]
+
+
+@dataclass
+class Spot:
+    """Một vùng có thể hỏi: từ một chi tiết (Detail) hoặc một vùng hỏi thêm (Region)."""
+    key: str
+    title: str
+    crop: tuple
+    location: str = ""
+    questions: list = field(default_factory=list)
+    chat_crop: tuple | None = None         # khung hiện trong bong bóng chat (chi tiết có khung ngang riêng)
+
+
+def spots(p: Painting) -> list[Spot]:
+    out = [Spot(d.key, d.title, d.crop, d.location, list(QUICK), d.chat_crop) for d in p.details.values()]
+    out += [Spot(r.key, r.title, r.crop, r.location, list(r.questions) or list(QUICK)) for r in p.regions]
+    return out
+
+
+def _region_aspect(p: Painting, crop) -> float:
+    x0, y0, x1, y1 = crop
+    return (x1 - x0) * p.aspect / max(1e-6, y1 - y0)
+
+
+def _badge(n: int, size: float = 20) -> ft.Container:
+    return ft.Container(T(str(n), 10, 700, WHITE, lh=1.0), width=size, height=size, border_radius=size / 2,
+                        bgcolor=PRIMARY, alignment=ft.Alignment.CENTER, border=ft.Border.all(1.5, WHITE))
+
+
+def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> None:
+    """Mở bảng. selected = key một chi tiết để vào thẳng bước hỏi (vd bấm ảnh chi tiết AURA vừa đính kèm)."""
+    details = spots(p)
+    by_key = {s.key: s for s in details}
+    page_h = app.page.height or 874
+    cw = app.content_width
+    body = ft.Container()
+    sheet = ft.BottomSheet(ft.Container(body, padding=ft.Padding.only(left=24, right=24, top=18, bottom=24)),
+                           bgcolor=BG, scrollable=True, draggable=False, show_drag_handle=False)
+
+    def close(e=None):
+        app.page.pop_dialog()
+
+    def refresh():
+        try:
+            sheet.update()
+        except Exception:                  # bảng đã đóng
+            pass
+
+    def header(kicker: str, title: str, back=None) -> ft.Control:
+        left = [ft.Container(icon("arrow-left", 20, INK), on_click=back, padding=ft.Padding.only(right=10, top=2))] \
+            if back else []
+        return ft.Row([*left, ft.Column([T(kicker, 9, 600, PRIMARY, ls=1.0), V(4),
+                                         T(title, 21, 400, INK, serif=True, max_lines=2)],
+                                        spacing=0, tight=True, expand=True),
+                       ft.Container(icon("x", 22, INK), on_click=close, padding=4)],
+                      spacing=0, vertical_alignment=ft.CrossAxisAlignment.START)
+
+    # ---- bước 1: chọn vùng -------------------------------------------------------------------------------------
+    def pick_view() -> ft.Control:
+        w = min(cw - 16, page_h * 0.5 * p.aspect)
+        h = w / p.aspect
+        marks: list[ft.Control] = []
+        size = 22
+        placed: list[tuple[float, float]] = []
+        for n, d in enumerate(details, 1):
+            x0, y0, x1, y1 = d.crop
+            cx, cy = (x0 + x1) / 2 * w, (y0 + y1) / 2 * h
+            # hai vùng có tâm quá gần nhau: đẩy số sau lệch xuống một chút cho khỏi đè lên nhau
+            while any(abs(cx - a) < size and abs(cy - b) < size for a, b in placed):
+                cy += size * 0.9
+            cy = min(cy, h - size / 2)
+            placed.append((cx, cy))
+            marks.append(ft.Container(_badge(n, size), left=cx - size / 2, top=cy - size / 2,
+                                      on_click=lambda e, k=d.key: select(k)))
+        # số nằm TRONG vùng phóng to: phóng tranh lên thì số đi theo, vẫn bấm được
+        painting = ft.Container(ft.InteractiveViewer(
+            ft.Stack([ft.Image(src=p.image, width=w, height=h, fit=ft.BoxFit.FILL,
+                               filter_quality=ft.FilterQuality.HIGH), *marks], width=w, height=h),
+            min_scale=1, max_scale=6, boundary_margin=0),
+            width=w, height=h, border_radius=4, clip_behavior=ft.ClipBehavior.HARD_EDGE)
+        rows: list[ft.Control] = []
+        for n, d in enumerate(details, 1):
+            tw = 64.0
+            th = min(48.0, tw / _region_aspect(p, d.crop))
+            rows += [V(8) if rows else V(0), ft.Container(ft.Row([
+                ft.Stack([cropped_image(p.image, p.aspect, tw, th, d.crop, radius=6, center_y=True),
+                          ft.Container(_badge(n, 18), left=-2, top=-2)], width=tw, height=th),
+                H(12),
+                ft.Column([T(d.title, 13, 600, INK, max_lines=1), V(2),
+                           T(d.location, 11, 400, MUTED, max_lines=2, lh=1.35)], spacing=0, tight=True, expand=True),
+                H(8), icon("message-circle", 16, PRIMARY),
+            ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                bgcolor="#FFFFFF,0.55", border=ft.Border.all(1, GLASS_EDGE), border_radius=12, ink=True,
+                padding=ft.Padding.only(left=8, right=12, top=8, bottom=8),
+                on_click=lambda e, k=d.key: select(k))]
+        return ft.Column([
+            header("HỎI VỀ MỘT VÙNG TRANH", p.name),
+            V(14),
+            ft.Row([framed(painting, mat=8)], alignment=ft.MainAxisAlignment.CENTER),
+            V(10),
+            zoom_hint(ZOOM_HINT),
+            V(16),
+            T("Chạm một số trên tranh, hoặc chọn một vùng bên dưới, để cắt riêng vùng đó ra và hỏi AURA.",
+              12, 400, MUTED, lh=1.4),
+            V(10),
+            *rows,
+        ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+
+    # ---- bước 2: hỏi về vùng đã cắt ----------------------------------------------------------------------------
+    def ask_view(d) -> ft.Control:
+        ra = _region_aspect(p, d.crop)
+        w = cw - 16
+        h = min(w / ra, page_h * 0.36)
+        w = min(w, h * ra)
+        field = ft.TextField(hint_text=f"Hỏi về {d.title[:1].lower() + d.title[1:]}…", expand=True,
+                             text_style=ft.TextStyle(size=13, color=INK, font_family="Inter", letter_spacing=0),
+                             hint_style=ft.TextStyle(size=13, color=MUTED, font_family="Inter", letter_spacing=0),
+                             shift_enter=True, min_lines=1, max_lines=3, autofocus=False, **surface_field())
+
+        def send(text: str):
+            text = (text or "").strip()
+            if not text:
+                return
+            close()
+            on_ask(d, text)
+
+        field.on_submit = lambda e: send(field.value)
+        chips = [ft.Container(T(q, 12, 500, PRIMARY, lh=1.25), bgcolor=TINT, border_radius=16, ink=True,
+                              padding=ft.Padding.symmetric(horizontal=12, vertical=8),
+                              on_click=lambda e, q=q: send(q)) for q in d.questions]
+        region = ft.Container(ft.InteractiveViewer(cropped_image(p.image, p.aspect, w, h, d.crop, radius=0),
+                                                   min_scale=1, max_scale=3, boundary_margin=0),
+                              width=w, height=h, border_radius=4, clip_behavior=ft.ClipBehavior.HARD_EDGE)
+        return ft.Column([
+            header("VÙNG ĐÃ CẮT", d.title, back=(lambda e: select(None)) if len(details) > 1 else None),
+            V(14),
+            ft.Row([framed(region, mat=8)], alignment=ft.MainAxisAlignment.CENTER),
+            V(10),
+            T(d.location, 12, 400, MUTED, lh=1.4),
+            V(16),
+            T("HỎI NGAY", 9, 600, PRIMARY, ls=1.0),
+            V(8),
+            ft.Row(chips, spacing=6, run_spacing=6, wrap=True),
+            V(12),
+            ft.Container(ft.Row([
+                field, H(8),
+                ft.Container(icon("arrow-up", 16, WHITE), width=32, height=32, border_radius=16,
+                             gradient=ft.LinearGradient(begin=ft.Alignment.TOP_LEFT, end=ft.Alignment.BOTTOM_RIGHT,
+                                                        colors=[WINE_LIGHT, PRIMARY]),
+                             alignment=ft.Alignment.CENTER, on_click=lambda e: send(field.value)),
+            ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                border=ft.Border.all(1, BORDER), border_radius=24, bgcolor=WHITE,
+                padding=ft.Padding.only(left=12, right=8, top=6, bottom=6)),
+        ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+
+    def select(key: str | None, first: bool = False):
+        d = by_key.get(key) if key else None
+        body.content = ask_view(d) if d else pick_view()
+        if not first:
+            refresh()
+
+    if not details:                        # tranh chưa có vùng gợi ý nào: chỉ xem tranh như trước
+        from .viewer import open_viewer
+        open_viewer(app, p)
+        return
+    select(selected if selected in by_key else None, first=True)
+    app.page.show_dialog(sheet)

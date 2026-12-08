@@ -26,7 +26,7 @@ from ..app import SCAN_MAX_BYTES
 from ..data import ALL_PAINTINGS, DEFAULT_PAINTING, PAINTINGS
 from ..theme import BORDER, GOLD, INK, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE
 from ..topics import FACTS
-from ..ui import (H, NAV_SCAN, T, V, body, compact, glass, icon, kicker, nav_bar, outline_button,
+from ..ui import (H, title_lines, NAV_SCAN, T, V, body, compact, glass, icon, kicker, nav_bar, outline_button,
                   primary_button, screen, text_link, top_bar)
 
 TIPS = [
@@ -461,7 +461,7 @@ class _Screen:
                 V(18),
                 self._hero(p, self._hero_h(232)),
                 V(18),
-                T(p.title, 24, serif=True, align=ft.TextAlign.CENTER, lh=1.2),
+                *title_lines(p, 24, align=ft.TextAlign.CENTER, lh=1.2, gap=3),
                 V(6),
                 T(f"{p.artist} · {p.year}", 13, 400, MUTED, align=ft.TextAlign.CENTER),
                 *museum,
@@ -490,7 +490,7 @@ class _Screen:
                 V(16),
                 self._hero(p, self._hero_h(200)),
                 V(16),
-                T(p.title, 22, serif=True, align=ft.TextAlign.CENTER, lh=1.2),
+                *title_lines(p, 22, align=ft.TextAlign.CENTER, lh=1.2, gap=3),
                 V(4),
                 T(f"{p.artist} · {p.year}", 13, 400, MUTED, align=ft.TextAlign.CENTER),
                 V(18),

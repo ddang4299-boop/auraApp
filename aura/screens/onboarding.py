@@ -34,7 +34,7 @@ def _ill_welcome() -> ft.Control:
     face = ft.Container(cropped_image(p.image, p.aspect, 84, 104, p.crop_for("onboarding"), radius=1), padding=5,
                         bgcolor=MAT_BG, border=ft.Border.all(2, "#6B4F3A"),
                         shadow=[ft.BoxShadow(blur_radius=10, offset=ft.Offset(0, 4), color=f"{SHADOW_INK},0.22")])
-    return _wall(ft.Column([face, V(8), T(f"{p.title} · {p.artist}", 9, 500, MUTED)], spacing=0,
+    return _wall(ft.Column([face, V(8), T(f"{p.name} · {p.artist}", 9, 500, MUTED)], spacing=0,
                            tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER))
 
 
@@ -70,7 +70,7 @@ def _ill_ask() -> ft.Control:
         ft.Container(cropped_image(p.image, p.aspect, 22, 30, (0, 0, 1, 1), radius=1),
                      border=ft.Border.all(1.5, "#6B4F3A")),
         H(8),
-        ft.Column([T("CÓ TRONG KHO TRANH", 7, 600, PRIMARY, ls=0.8), T(p.title, 12, serif=True, max_lines=1)],
+        ft.Column([T("CÓ TRONG KHO TRANH", 7, 600, PRIMARY, ls=0.8), T(p.name, 12, serif=True, max_lines=1)],
                   spacing=1, tight=True),
         H(10),
         ft.Container(T("Xem tranh", 8.5, 600, WHITE), bgcolor=PRIMARY, border_radius=9,
@@ -143,14 +143,16 @@ def show(app) -> None:
             dots,
         ], spacing=0, tight=True), width=ILL_W)
         last = i == len(STEPS) - 1
-        nxt = ft.Container(T("Bắt đầu khám phá" if last else "Tiếp theo", 13, 600, WHITE),
+        nxt = ft.Container(T("Bắt đầu khám phá" if last else "Tiếp theo", 13, 600, WHITE, no_wrap=True),
                            bgcolor=PRIMARY, border_radius=18, height=36,
                            padding=ft.Padding.symmetric(horizontal=16), alignment=ft.Alignment.CENTER,
                            on_click=close if last else (lambda e: go(1)))
-        back = ft.TextButton(content=T("Quay lại", 13, 600, PRIMARY), on_click=lambda e: go(-1),
+        back = ft.TextButton(content=T("Quay lại", 13, 600, PRIMARY, no_wrap=True), on_click=lambda e: go(-1),
                              visible=i > 0)
+        # Bước cuối: "Bỏ qua" làm đúng việc của "Bắt đầu khám phá" (đóng hướng dẫn) nên ẩn đi; để cả ba nút thì
+        # hàng rộng hơn hộp thoại và nút "Bắt đầu khám phá" tràn ra ngoài khung
         dlg.actions = [ft.Row([
-            ft.TextButton(content=T("Bỏ qua", 13, 600, MUTED), on_click=close),
+            ft.TextButton(content=T("Bỏ qua", 13, 600, MUTED, no_wrap=True), on_click=close, visible=not last),
             ft.Container(expand=True), back, H(4), nxt,
         ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER)]
 
