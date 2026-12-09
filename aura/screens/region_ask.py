@@ -10,6 +10,7 @@ Gửi thì đóng bảng và gọi on_ask(vùng, câu hỏi): màn chat gửi c�
 """
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
 
 import flet as ft
@@ -17,7 +18,8 @@ import flet as ft
 from ..data import Painting
 from ..theme import (BG, BORDER, GLASS_EDGE, GLASS_STRONG, INK, MUTED, PRIMARY, SHADOW_INK, SURFACE, TINT,
                      WHITE, WINE_LIGHT)
-from ..ui import MARK_SHADOW, H, T, V, cropped_image, icon, number_mark, surface_field, zoom_hint
+from ..ui import (MARK_SHADOW, H, T, V, add_hover, cropped_image, enter_column, icon, number_mark, pop_layer,
+                  pop_prepare, surface_field, zoom_hint)
 from .viewer import framed
 
 # Câu hỏi nhanh cho một vùng (đã có tên vùng đi kèm khi gửi, xem chat.region_question)
@@ -103,6 +105,7 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
         w = min(cw - 16, page_h * 0.5 * p.aspect)
         h = w / p.aspect
         marks: list[ft.Control] = []
+        popped: list[ft.Control] = []       # các ô số "bật" ra lần lượt khi bảng vừa mở (chạy trên máy)
         size = MARK_SIZE + 3                # khoảng cách tối thiểu giữa hai ô số
         placed: list[tuple[float, float]] = []
         for n, d in enumerate(details, 1):
@@ -114,23 +117,46 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
             cy = min(cy, h - size / 2)
             placed.append((cx, cy))
             # vùng bấm rộng hơn ô số một chút cho dễ chạm bằng ngón tay
-            marks.append(ft.Container(_badge(n), width=size + 6, height=size + 6, alignment=ft.Alignment.CENTER,
+            badge = pop_prepare(_badge(n))
+            popped.append(badge)
+            marks.append(ft.Container(badge, width=size + 6, height=size + 6, alignment=ft.Alignment.CENTER,
                                       left=cx - (size + 6) / 2, top=cy - (size + 6) / 2,
                                       on_click=lambda e, k=d.key: select(k)))
         # số nằm TRONG vùng phóng to: phóng tranh lên thì số đi theo, vẫn bấm được.
         # Cả lớp số bật / tắt được bằng nút góc trên (nhớ lựa chọn cho lần mở sau).
-        layer = ft.Stack(marks, width=w, height=h, visible=marks_on["v"])
+        layer = pop_layer(marks, popped, width=w, height=h, visible=marks_on["v"],
+                          animate_opacity=ft.Animation(220, ft.AnimationCurve.EASE_OUT))
         toggle_box = ft.Container(_marks_toggle(marks_on["v"], None))
 
+        async def fade(show: bool):
+            """Ẩn / hiện cả lớp số bằng hiệu ứng mờ dần (ẩn hẳn sau khi mờ xong để không bấm nhầm ô vô hình)."""
+            try:
+                if show:
+                    layer.opacity, layer.visible = 0, True
+                    layer.update()
+                    await asyncio.sleep(0.03)
+                    layer.opacity = 1
+                    layer.update()
+                else:
+                    layer.opacity = 0
+                    layer.update()
+                    await asyncio.sleep(0.23)
+                    if not marks_on["v"]:
+                        layer.visible = False
+                        layer.update()
+            except Exception:
+                pass
+
         def flip(e=None):
-            marks_on["v"] = layer.visible = not layer.visible
+            marks_on["v"] = not marks_on["v"]
             app.region_marks = marks_on["v"]
             toggle_box.content = _marks_toggle(marks_on["v"], flip)
+            add_hover(toggle_box)
             try:
-                layer.update()
                 toggle_box.update()
             except Exception:
                 pass
+            app.page.run_task(fade, marks_on["v"])
 
         toggle_box.content.on_click = flip
         painting = ft.Container(ft.InteractiveViewer(
@@ -166,7 +192,8 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
               "Muốn ngắm trọn bức tranh thì bấm “Ẩn gợi ý”.",
               12, 400, MUTED, lh=1.4),
             V(10),
-            *rows,
+            # danh sách vùng hiện dần từng hàng khi bảng mở (chạy trên máy)
+            enter_column(rows, spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
         ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
 
     # ---- bước 2: hỏi về vùng đã cắt ----------------------------------------------------------------------------
@@ -219,6 +246,7 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
     def select(key: str | None, first: bool = False):
         d = by_key.get(key) if key else None
         body.content = ask_view(d) if d else pick_view()
+        add_hover(body.content)            # chạy trên máy: ô số, hàng vùng, câu hỏi nhanh nhích nhẹ khi rê chuột
         if not first:
             refresh()
 

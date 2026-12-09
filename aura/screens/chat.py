@@ -11,12 +11,12 @@ import flet as ft
 
 from ..data import DEFAULT_ID, PAINTINGS, Painting
 from ..socratic import STAGES, AuraTurn, Choice, Info, Message
-from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MUTED, PRIMARY, SHADOW_INK,
+from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MUTED, PRIMARY, RICH_MOTION, SHADOW_INK,
                      SURFACE, TINT, WHITE, WIDE_W, WINE_LIGHT)
 from ..highlight import plain, rich, set_rich
-from ..ui import (H, NAV_PAINTING, T, V, body, title_lines, bottom_sheet, compact, cropped_image, glass,
-                  hide_nav_while_typing, icon, logo, nav_bar, screen, source_line, surface_field, top_bar,
-                  zoom_badge)
+from ..ui import (H, NAV_PAINTING, T, V, add_hover, body, title_lines, bottom_sheet, compact, cropped_image, glass,
+                  grow_bar, hide_nav_while_typing, icon, logo, nav_bar, screen, source_line, surface_field,
+                  top_bar, zoom_badge)
 from ..ui import push as ui_push
 from .region_ask import open_region_ask
 from .viewer import gallery_wall, open_zoom
@@ -169,95 +169,172 @@ def _focus_card(app, p: Painting, att, w: float) -> ft.Control:
         radius=14, padding=ft.Padding.only(left=8, right=8, top=8, bottom=10))
 
 
-def _criteria_bar(c: dict) -> ft.Control:
-    """Một tiêu chí của bảng tổng kết: icon + tên + %, thanh tiến trình mảnh, lời nhận xét cụ thể."""
-    pct = max(0, min(100, int(c.get("pct") or 0)))
-    return ft.Column([
-        ft.Row([icon(c.get("icon") or "sparkles", 15, PRIMARY), H(8),
-                T(c.get("label") or "", 12, 600, INK, expand=True), T(f"{pct}%", 12, 600, PRIMARY)],
-               spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-        V(6),
-        ft.ProgressBar(value=pct / 100, bar_height=5, color=PRIMARY, bgcolor=TINT, border_radius=3),
-        V(5),
-        T(c.get("note") or "", 11, 400, MUTED, lh=1.4),
-    ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+LEVEL_STEPS = ["Khởi đầu ấn tượng", "Đang cảm thụ sâu dần", "Khám phá sắc sảo", "Thấu cảm trọn vẹn"]
+LEVEL_FLOORS = [0, 25, 50, 75]           # % tổng để đạt từng nấc (Chatbot/journey.py LEVELS)
+HERO_GOLD = "#F3CF86"                    # vàng ấm trên nền đỏ rượu: vòng %, các nấc đã đạt
+BEST_BG, BEST_INK = "#F6E7C8", "#8A5A14"  # nhãn "Nổi bật" của tiêu chí mạnh nhất
+RING = 84                                # đường kính vòng % tổng
 
 
-def _criteria_brief(c: dict) -> ft.Control:
-    """Một tiêu chí ở dạng gọn: icon + tên + % trên một dòng."""
-    pct = max(0, min(100, int(c.get("pct") or 0)))
-    return ft.Row([icon(c.get("icon") or "sparkles", 14, PRIMARY), H(8),
-                   T(c.get("label") or "", 12, 500, INK, expand=True, max_lines=1), T(f"{pct}%", 12, 600, PRIMARY)],
-                  spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+class _CountUp(ft.Stack):
+    """Vòng % tổng: vừa lên màn hình thì vòng chạy từ 0 tới đích, con số đếm lên cùng lúc, rồi các nấc cấp độ đã đạt
+    sáng lần lượt. data = (đích %, vòng, số, các nấc, số nấc đã đạt). Bản nhẹ (máy chủ): hiện đúng kết quả ngay."""
 
+    def did_mount(self):
+        super().did_mount()
+        if not RICH_MOTION:
+            return
+        overall, ring, num, segs, k = self.data
 
-def _criteria_section(crit: list[dict]) -> ft.Control:
-    """Các tiêu chí của bảng tổng kết: mặc định chỉ hiện đề mục chính (tên + %), bấm "Xem chi tiết" mới mở thanh
-    tiến trình và lời nhận xét của từng tiêu chí (bấm "Thu gọn" để đóng lại). Đổi tại chỗ, chỉ gửi khối này."""
-    brief = ft.Container(ft.Column([_criteria_brief(c) for c in crit], spacing=9, tight=True),
-                         padding=ft.Padding.only(left=12, right=12, top=11, bottom=11),
-                         bgcolor="#FFFFFF,0.5", border=ft.Border.all(1, GLASS_LINE), border_radius=10)
-    full_items: list[ft.Control] = []
-    for i, c in enumerate(crit):
-        full_items += [V(14) if i else V(0), _criteria_bar(c)]
-    full = ft.Column(full_items, spacing=0, tight=True, visible=False,
-                     horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-    label = T("Xem chi tiết", 12, 600, PRIMARY)
-    chev = ft.Container(icon("chevron-right", 14, PRIMARY), rotate=ft.Rotate(0),
-                        animate_rotation=ft.Animation(200, ft.AnimationCurve.EASE_OUT))
-    section = ft.Column(spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-
-    def flip(e=None):
-        full.visible = not full.visible
-        brief.visible = not full.visible
-        label.value = "Thu gọn" if full.visible else "Xem chi tiết"
-        chev.rotate = ft.Rotate(-1.5708 if full.visible else 1.5708)
+        async def run():
+            await asyncio.sleep(0.65)      # chờ thẻ hiện rõ (thẻ trong chat mờ -> rõ sau lời đáp)
+            n = 28
+            for i in range(1, n + 1):
+                e = 1 - (1 - i / n) ** 3          # chậm dần về cuối
+                ring.value = overall * e / 100
+                num.value = f"{round(overall * e)}%"
+                try:
+                    ring.update()
+                    num.update()
+                except Exception:
+                    return
+                await asyncio.sleep(0.028)
+            for j in range(k + 1):
+                segs[j].bgcolor = HERO_GOLD
+                try:
+                    segs[j].update()
+                except Exception:
+                    return
+                await asyncio.sleep(0.11)
         try:
-            section.update()
+            self.page.run_task(run)
         except Exception:
             pass
 
-    chev.rotate = ft.Rotate(1.5708)        # mũi tên chỉ xuống: còn nội dung bên dưới
-    toggle = ft.Container(ft.Row([label, H(4), chev], spacing=0, tight=True,
-                                 vertical_alignment=ft.CrossAxisAlignment.CENTER),
-                          padding=ft.Padding.symmetric(vertical=6), on_click=flip, ink=False)
-    section.controls = [brief, full, V(6), ft.Row([toggle], alignment=ft.MainAxisAlignment.CENTER)]
-    return section
 
-
-LEVEL_STEPS = ["Khởi đầu ấn tượng", "Đang cảm thụ sâu dần", "Khám phá sắc sảo", "Thấu cảm trọn vẹn"]
-
-
-def _progress_items(data: dict, kicker: str, *, ask: bool, on_continue=None, on_rest=None) -> list[ft.Control]:
-    """Nội dung bảng tổng kết hành trình (dùng chung cho thẻ trong chat và bảng trượt khi tạm dừng)."""
+def _hero(data: dict, kicker: str) -> ft.Control:
+    """Phần đầu thẻ tổng kết: nền đỏ rượu chuyển sắc, vòng % tổng, mức độ tiếp cận, bốn nấc cấp độ và còn bao
+    nhiêu % nữa để lên nấc kế."""
     overall = max(0, min(100, int(data.get("overall") or 0)))
     level = data.get("level") or LEVEL_STEPS[0]
     k = LEVEL_STEPS.index(level) if level in LEVEL_STEPS else 0
-    # bốn nấc cấp độ cảm thụ: nấc đã tới tô đỏ rượu
-    steps = ft.Row([ft.Container(height=4, border_radius=2, expand=True, bgcolor=PRIMARY if i <= k else TINT)
-                    for i in range(len(LEVEL_STEPS))], spacing=4)
-    items: list[ft.Control] = [
-        T(kicker.upper(), 9, 600, PRIMARY, ls=1.0),
-        V(10),
-        ft.Row([T(f"{overall}%", 30, 400, PRIMARY, serif=True, lh=1.0), H(12),
-                ft.Column([T("MỨC ĐỘ TIẾP CẬN", 9, 600, MUTED, ls=0.9), V(3), T(level, 16, 400, INK, serif=True)],
-                          spacing=0, tight=True, expand=True)],
+    start = 0 if RICH_MOTION else overall
+    ring = ft.ProgressRing(value=start / 100, width=RING, height=RING, stroke_width=7, color=HERO_GOLD,
+                           bgcolor="#FFFFFF,0.16", stroke_cap=ft.StrokeCap.ROUND)
+    num = T(f"{start}%", 23, 400, WHITE, serif=True, lh=1.0)
+    centre = ft.Container(ft.Column([num, V(3), T("tiếp cận", 8.5, 500, "#FFFFFF,0.75", lh=1.0)], spacing=0,
+                                    tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+                          width=RING, height=RING, alignment=ft.Alignment.CENTER)
+    segs = [ft.Container(height=5, border_radius=3, expand=True,
+                         bgcolor=HERO_GOLD if (i <= k and not RICH_MOTION) else "#FFFFFF,0.2",
+                         animate=ft.Animation(320, ft.AnimationCurve.EASE_OUT)) for i in range(len(LEVEL_STEPS))]
+    gauge = _CountUp([ring, centre], width=RING, height=RING, data=(overall, ring, num, segs, k))
+    if k + 1 < len(LEVEL_STEPS):
+        nxt = f"Còn {max(1, LEVEL_FLOORS[k + 1] - overall)}% nữa để tới “{LEVEL_STEPS[k + 1]}”"
+    else:
+        nxt = "Bạn đã chạm nấc cao nhất của hành trình"
+    content = ft.Column([
+        ft.Row([icon("sparkles", 13, HERO_GOLD), H(6), T(kicker.upper(), 9, 600, "#FFFFFF,0.85", ls=1.0)],
                spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-        V(10), steps, V(16),
-    ]
+        V(14),
+        ft.Row([
+            gauge, H(16),
+            ft.Column([
+                T("MỨC ĐỘ TIẾP CẬN", 9, 600, "#FFFFFF,0.7", ls=0.9), V(4),
+                T(level, 19, 400, WHITE, serif=True, max_lines=2), V(10),
+                ft.Row(segs, spacing=4), V(7),
+                T(nxt, 10.5, 400, "#FFFFFF,0.82", lh=1.35),
+            ], spacing=0, tight=True, expand=True),
+        ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+    ], spacing=0, tight=True)
+    # hai vầng sáng mờ ở góc cho nền đỡ phẳng
+    return ft.Container(ft.Stack([
+        ft.Container(width=150, height=150, border_radius=75, bgcolor="#FFFFFF,0.06", right=-46, top=-62),
+        ft.Container(width=96, height=96, border_radius=48, bgcolor="#FFFFFF,0.05", left=-34, bottom=-44),
+        ft.Container(content, padding=ft.Padding.only(left=16, right=16, top=15, bottom=16)),
+    ]), gradient=ft.LinearGradient(begin=ft.Alignment.TOP_LEFT, end=ft.Alignment.BOTTOM_RIGHT,
+                                   colors=[WINE_LIGHT, PRIMARY, "#5C2230"]),
+        clip_behavior=ft.ClipBehavior.HARD_EDGE)
+
+
+def _criterion(c: dict, i: int, bar_w: float, best: bool) -> tuple[ft.Control, ft.Control]:
+    """Một tiêu chí: icon trong vòng hồng, tên, % (tiêu chí mạnh nhất có nhãn "Nổi bật"), thanh % mọc dần.
+    Trả về (khối, dòng nhận xét đang ẩn) để nút "Xem nhận xét" bật / tắt nhận xét."""
+    pct = max(0, min(100, int(c.get("pct") or 0)))
+    tag = [ft.Container(ft.Row([icon("award", 11, BEST_INK), H(3), T("Nổi bật", 9, 600, BEST_INK, lh=1.0)],
+                               spacing=0, tight=True, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                        bgcolor=BEST_BG, border_radius=8, padding=ft.Padding.symmetric(horizontal=6, vertical=3)),
+           H(8)] if best else []
+    note = ft.Container(T(c.get("note") or "", 11, 400, MUTED, lh=1.4), visible=False,
+                        padding=ft.Padding.only(left=40, top=7))
+    return ft.Column([
+        ft.Row([
+            ft.Container(icon(c.get("icon") or "sparkles", 15, PRIMARY), width=30, height=30, border_radius=15,
+                         bgcolor=TINT, alignment=ft.Alignment.CENTER),
+            H(10),
+            T(c.get("label") or "", 12.5, 600, INK, expand=True, max_lines=1),
+            *tag,
+            T(f"{pct}%", 12.5, 700, PRIMARY),
+        ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        ft.Container(grow_bar(bar_w, pct / 100, height=7, delay=0.75 + 0.12 * i), padding=ft.Padding.only(left=40)),
+        note,
+    ], spacing=0, tight=True), note
+
+
+def _progress_card(data: dict, kicker: str, *, width: float, ask: bool, on_continue=None,
+                   on_rest=None) -> ft.Control:
+    """Thẻ tổng kết hành trình (trong chat và trong bảng trượt khi tạm dừng): phần đầu đỏ rượu có vòng % tổng,
+    bên dưới là 5 tiêu chí với thanh % mọc dần; nhận xét từng tiêu chí ẩn sau nút "Xem nhận xét" cho đỡ rối.
+    width: bề rộng thẻ (để tính bề rộng thanh %)."""
     crit = data.get("criteria") or []
-    if crit:
-        items.append(_criteria_section(crit))
+    pcts = [int(c.get("pct") or 0) for c in crit]
+    best = pcts.index(max(pcts)) if pcts and max(pcts) > 0 else -1
+    bar_w = max(60.0, width - 2 - 28 - 40)          # viền thẻ, lề thẻ, icon + khe
+    rows, notes = [], []
+    for i, c in enumerate(crit):
+        row, note = _criterion(c, i, bar_w, i == best)
+        rows += [V(14) if i else V(0), row]
+        notes.append(note)
+    label = T("Xem nhận xét từng tiêu chí", 12, 600, PRIMARY)
+    chev = ft.Container(icon("chevron-right", 14, PRIMARY), rotate=ft.Rotate(1.5708),
+                        animate_rotation=ft.Animation(240, ft.AnimationCurve.EASE_OUT))
+    # nhận xét mở / đóng: khung tự co giãn mượt (animate_size) thay vì nhảy cao thấp tức thì
+    crit_box = ft.Container(ft.Column(rows, spacing=0, tight=True,
+                                      horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+                            animate_size=ft.Animation(300, ft.AnimationCurve.EASE_OUT_CUBIC))
+
+    def flip(e=None):
+        show = not notes[0].visible if notes else False
+        for n in notes:
+            n.visible = show
+        label.value = "Thu gọn nhận xét" if show else "Xem nhận xét từng tiêu chí"
+        chev.rotate = ft.Rotate(-1.5708 if show else 1.5708)
+        try:
+            crit_box.update()
+            toggle.update()
+        except Exception:
+            pass
+
+    toggle = ft.Container(ft.Row([label, H(4), chev], spacing=0, tight=True,
+                                 vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                          padding=ft.Padding.symmetric(horizontal=12, vertical=7), border_radius=16,
+                          bgcolor=TINT, on_click=flip)
+    body_items: list[ft.Control] = [crit_box]
+    if notes:
+        body_items += [V(12), ft.Row([toggle], alignment=ft.MainAxisAlignment.CENTER)]
     if ask:
         cont, rest = (data.get("actions") or ["Tiếp tục hoàn thành", "Tạm nghỉ & Lưu lại"])[:2]
-        items += [
-            V(18), T(data.get("question") or "", 14, 500, PRIMARY, lh=1.4), V(12),
+        body_items += [
+            V(16), ft.Container(height=1, bgcolor=GLASS_LINE), V(14),
+            T(data.get("question") or "", 14, 500, PRIMARY, lh=1.4), V(12),
             ft.Container(ft.Row([T(cont, 13, 600, WHITE), H(8), icon("arrow-up-right", 16, WHITE)], spacing=0,
                                 tight=True, alignment=ft.MainAxisAlignment.CENTER,
                                 vertical_alignment=ft.CrossAxisAlignment.CENTER),
                          height=44, border_radius=22, alignment=ft.Alignment.CENTER, ink=True, on_click=on_continue,
                          gradient=ft.LinearGradient(begin=ft.Alignment.TOP_LEFT, end=ft.Alignment.BOTTOM_RIGHT,
-                                                    colors=[WINE_LIGHT, PRIMARY])),
+                                                    colors=[WINE_LIGHT, PRIMARY]),
+                         shadow=[ft.BoxShadow(blur_radius=12, spread_radius=-4, offset=ft.Offset(0, 5),
+                                              color=f"{PRIMARY},0.35")]),
             V(8),
             ft.Container(ft.Row([icon("bookmark", 15, PRIMARY), H(8), T(rest, 13, 600, PRIMARY)], spacing=0,
                                 tight=True, alignment=ft.MainAxisAlignment.CENTER,
@@ -265,13 +342,14 @@ def _progress_items(data: dict, kicker: str, *, ask: bool, on_continue=None, on_
                          height=44, border_radius=22, bgcolor=SURFACE, border=ft.Border.all(1, BORDER),
                          alignment=ft.Alignment.CENTER, ink=True, on_click=on_rest),
         ]
-    return items
-
-
-def _progress_card(data: dict, kicker: str, **kw) -> ft.Control:
-    col = ft.Column(_progress_items(data, kicker, **kw), spacing=0, tight=True,
-                    horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-    return glass(col, radius=14, padding=ft.Padding.only(left=14, right=14, top=13, bottom=14), shadow=True)
+    return ft.Container(ft.Column([
+        _hero(data, kicker),
+        ft.Container(ft.Column(body_items, spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+                     padding=ft.Padding.only(left=14, right=14, top=16, bottom=16)),
+    ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+        width=width, bgcolor=SURFACE, border=ft.Border.all(1, GLASS_LINE), border_radius=18,
+        clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+        shadow=[ft.BoxShadow(blur_radius=22, spread_radius=-8, offset=ft.Offset(0, 10), color=f"{SHADOW_INK},0.22")])
 
 
 def _detail_card(app, p: Painting, att, on_ask=None) -> ft.Control:
@@ -322,8 +400,8 @@ DOT = 6
 TYPEWRITER = False
 PARA_FADE_MS = 260       # thời gian một đoạn hiện ra
 PARA_GAP = 0.2           # nghỉ giữa hai đoạn (giây)
-LAYOUT_WAIT = 0.06       # giây chờ trình duyệt dựng xong khối vừa đổi trước khi cuộn theo
-FOLLOW_EVERY = 0.3       # lúc chữ đang hiện dần: cuộn theo cuối tin tối đa ~3 lần/giây
+LAYOUT_WAIT = 0.03 if RICH_MOTION else 0.06   # giây chờ màn hình dựng xong khối vừa đổi trước khi cuộn theo
+FOLLOW_EVERY = 0.15 if RICH_MOTION else 0.3    # lúc chữ đang hiện dần: khoảng cách tối thiểu giữa hai lần cuộn theo
 TYPE_TICK = 0.12         # giây giữa hai lần hiện thêm chữ (mỗi lần là một lượt gửi xuống trình duyệt)
 TYPE_PARA_MAX = 0.72     # một đoạn dài cỡ nào cũng gõ xong trong khoảng chừng này giây
 WORD_RE = re.compile(r"\S+\s*")
@@ -349,8 +427,10 @@ def _thinking() -> tuple[ft.Control, ft.Text]:
     return ft.Row([box], spacing=0), label
 
 
-STREAM_TICK = 0.15       # giây giữa hai lần vẽ thêm chữ AI đang viết (mỗi lần là một lượt gửi xuống trình duyệt)
-STREAM_TICK_MS = 140     # cuộn theo chữ mới trong chừng ấy mili giây (vừa kịp trước lần vẽ kế)
+# Giây giữa hai lần vẽ thêm chữ AI đang viết (mỗi lần là một lượt gửi xuống màn hình). Chạy trên máy: vẽ dày gấp
+# ~2,5 lần, chữ mọc đều như đang gõ thay vì nhảy từng cụm.
+STREAM_TICK = 0.06 if RICH_MOTION else 0.15
+STREAM_TICK_MS = 110 if RICH_MOTION else 140   # cuộn theo chữ mới trong chừng ấy mili giây (vừa kịp trước lần vẽ kế)
 
 
 def _draft(gap: float = 14, pad_top: float = 13, head: ft.Control | None = None) -> tuple[ft.Container, object]:
@@ -466,6 +546,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
             if i in blocks:
                 continue
             c = ft.Container(block_controls(i), key=ft.ScrollKey(f"m{i}"))
+            add_hover(c)                   # chạy trên máy: nút gợi ý, ảnh chi tiết nhích nhẹ khi rê chuột
             blocks[i] = _appear(c) if animate else c
             thread.controls.insert(len(thread.controls) - 2, c)   # luôn đứng trước bản nháp và think_box
             new.append(c)
@@ -499,6 +580,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         """Vẽ lại riêng một khối (vd khoá các nút gợi ý của lượt vừa trả lời)."""
         if i in blocks:
             blocks[i].content = block_controls(i)
+            add_hover(blocks[i].content)
 
     def push(*controls: ft.Control) -> None:
         ui_push(app, *controls)            # chỉ gửi phần vừa đổi (xem ui.push)
@@ -707,7 +789,8 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
             ask = t.paused and interactive and not st.thinking
             cont = (t.progress.get("actions") or ["Tiếp tục hoàn thành"])[0]
             out += [V(10), _progress_card(
-                t.progress, "Tổng kết hành trình tạm dừng" if t.paused else "Hành trình của bạn", ask=ask,
+                t.progress, "Tổng kết hành trình tạm dừng" if t.paused else "Hành trình của bạn",
+                width=app.content_width, ask=ask,
                 on_continue=lambda e, x=cont: app.page.run_task(send, x),
                 on_rest=lambda e: app.page.run_task(rest))]
         if t.summary:
@@ -948,8 +1031,8 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                 V(6),
                 T(f"Cùng “{p.name}” · mọi điều bạn chia sẻ vẫn được giữ nguyên.", 12, 400, MUTED),
                 V(16),
-                *_progress_items(data, "Tổng kết hành trình tạm dừng", ask=True, on_continue=keep_going,
-                                 on_rest=lambda e2: app.page.run_task(rest)),
+                _progress_card(data, "Tổng kết hành trình tạm dừng", width=app.content_width, ask=True,
+                               on_continue=keep_going, on_rest=lambda e2: app.page.run_task(rest)),
             ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
                 padding=ft.Padding.only(left=24, right=24, top=12, bottom=24)),
             bgcolor=BG, show_drag_handle=False, scrollable=True,

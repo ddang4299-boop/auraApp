@@ -17,10 +17,10 @@ import asyncio
 import flet as ft
 
 from ..data import CATALOG, FILTERS, PAINTINGS, Painting
-from ..theme import (BORDER, GLASS_EDGE, GLASS_STRONG, INK, MAT_BG, MUTED, PRIMARY, SHADOW_INK, SURFACE,
-                     TINT)
-from ..ui import (H, title_lines, NAV_GALLERY, T, V, body, cropped_image, icon, kicker, nav_bar, primary_button, push, screen,
-                  surface_field, top_bar)
+from ..theme import (BORDER, GLASS_EDGE, GLASS_STRONG, INK, MAT_BG, MUTED, PRIMARY, RICH_MOTION, SHADOW_INK,
+                     SURFACE, TINT)
+from ..ui import (H, title_lines, NAV_GALLERY, T, V, body, cropped_image, icon, kicker, nav_bar, prepare_items,
+                  primary_button, push, run_entrance, screen, surface_field, top_bar)
 
 FRAME_WOOD = "#6B4F3A"          # nẹp khung tranh: nâu gỗ ấm (cùng họ màu nâu của AURA)
 WALL_SHADOW = [ft.BoxShadow(blur_radius=18, spread_radius=-6, offset=ft.Offset(0, 10),
@@ -214,6 +214,7 @@ class _Wall:
     def __init__(self, app, width: float, mode: str = "grid", on_change=None):
         self.app, self.mode, self.on_change = app, mode, on_change
         self.n = 0
+        self.items: list[ft.Control] = []      # các thẻ theo thứ tự đặt vào (để cho hiện dần khi đổi trang)
         if mode == "grid":
             cols_n = 2 if width < 640 else 3
             self.w = (width - GRID_GAP * (cols_n - 1)) / cols_n
@@ -231,12 +232,16 @@ class _Wall:
                 col = self.cols[k].controls
                 if col:
                     col.append(V(GRID_GAP))
-                col.append(tile(self.app, p, self.w, self.on_change))
+                t = tile(self.app, p, self.w, self.on_change)
+                col.append(t)
+                self.items.append(t)
                 self.heights[k] += _tile_h(p, self.w) + 78 + GRID_GAP
             else:
                 if self.n:
                     self.control.controls.append(V(10))
-                self.control.controls.append(list_row(self.app, p, self.on_change))
+                r = list_row(self.app, p, self.on_change)
+                self.control.controls.append(r)
+                self.items.append(r)
             self.n += 1
 
 
@@ -263,7 +268,7 @@ def list_row(app, p: Painting, on_change=None) -> ft.Control:
     ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
         padding=ft.Padding.only(left=8, right=4, top=8, bottom=8), border_radius=10,
         bgcolor=SURFACE, border=ft.Border.all(1, BORDER))
-    return _zoomable(app, row, p, hover=False)
+    return _zoomable(app, row, p, hover=RICH_MOTION)
 
 
 def painting_list(app, items: list[Painting], width: float, mode: str = "grid", on_change=None) -> ft.Control:
@@ -367,8 +372,10 @@ def build(app, q, tab: str | None = None) -> ft.View:
         if k == state["page"]:
             return
         state["page"] = app.state.gallery_page = k
-        render_wall()
+        enter = render_wall(animate=True)
         push(app, list_holder, pager_box, count)
+        if enter:                          # chạy trên máy: thẻ của trang mới hiện dần lần lượt
+            app.page.run_task(run_entrance, enter)
 
         async def to_top():
             try:
@@ -377,8 +384,9 @@ def build(app, q, tab: str | None = None) -> ft.View:
                 pass
         app.page.run_task(to_top)
 
-    def render_wall() -> None:
-        """Dựng lưới / danh sách của trang đang chọn + thanh chia trang (chỉ hiện khi có hơn một trang)."""
+    def render_wall(animate: bool = False) -> list:
+        """Dựng lưới / danh sách của trang đang chọn + thanh chia trang (chỉ hiện khi có hơn một trang).
+        animate: đặt các thẻ ở trạng thái chờ hiện dần; trả về danh sách thẻ đó cho run_entrance."""
         page = CATALOG.list_paintings(state["filter"], state["query"], (state["page"] - 1) * PAGE_SIZE, PAGE_SIZE)
         state["total"] = page.total
         if not page.items and state["page"] > 1:   # kho vừa đổi / trang nhớ từ lần trước không còn: về trang 1
@@ -392,13 +400,15 @@ def build(app, q, tab: str | None = None) -> ft.View:
         pager_box.content = _pager(state["page"], n, go_page) if n > 1 else None
         count.value = f"{page.total} tác phẩm" + (f" · trang {state['page']}/{n}" if n > 1 else "")
         empty.value = "" if page.total else "Không tìm thấy tranh phù hợp. Thử từ khoá hoặc tab khác nhé."
+        return prepare_items(wall.items, PAGE_SIZE) if animate else []
 
     def render_saved() -> None:
         items = [PAINTINGS[i] for i in PAINTINGS if i in app.state.saved]
         saved_box.content = (painting_list(app, items, cw, state["mode"], on_change=lambda: refresh()) if items
                              else _saved_empty(app, lambda: switch("all")))
 
-    def refresh(update: bool = True):
+    def refresh(update: bool = True, animate: bool = False):
+        enter: list = []
         is_all = state["tab"] == "all"
         n = len(app.state.saved)
         seg_holder.content = _segment(state["tab"], n, switch)
@@ -409,7 +419,7 @@ def build(app, q, tab: str | None = None) -> ft.View:
         all_head.visible = all_list.visible = is_all
         saved_box.visible = not is_all
         if is_all:
-            render_wall()
+            enter = render_wall(animate=animate and update)
             tabs_holder.content = _tabs(state["filter"], select)
             show_feats = state["filter"] == "Tất cả" and not state["query"]
             feats = CATALOG.list_paintings(None, "", 0, FEATURED_MAX).items if show_feats else []
@@ -425,6 +435,8 @@ def build(app, q, tab: str | None = None) -> ft.View:
             render_saved()
         if update:                         # gõ tìm / đổi tab: chỉ gửi phần thân Kho tranh, không diff cả trang
             push(app, seg_holder, head_kicker, head_title, head_sub, all_head, featured_box, all_list, saved_box)
+            if enter:                      # đổi tab lọc / kiểu xem: thẻ hiện dần lần lượt (không áp dụng khi gõ tìm)
+                app.page.run_task(run_entrance, enter)
 
     def switch(t: str):
         state["tab"] = app.state.gallery_tab = t
@@ -434,12 +446,12 @@ def build(app, q, tab: str | None = None) -> ft.View:
         if m == state["mode"]:
             return
         state["mode"] = app.state.gallery_mode = m     # nhớ lựa chọn khi quay lại Kho tranh
-        refresh()
+        refresh(animate=True)
 
     def select(f: str):
         state["filter"] = f
         state["page"] = app.state.gallery_page = 1
-        refresh()
+        refresh(animate=True)
 
     def on_search(e):
         state["query"] = e.control.value or ""

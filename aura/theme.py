@@ -66,3 +66,14 @@ NAV_ACTIVE_BG = "#EEDFC2"      # nút đang chọn: vàng ấm (chữ/icon đỏ
 NAV_PILL_H = 54                # chiều cao thanh nổi
 NAV_GAP = 12                   # khoảng hở giữa thanh nổi và mép màn hình
 NAV_CLEAR = NAV_PILL_H + NAV_GAP + 6   # chừa chỗ cuối trang để nội dung không bị thanh che
+
+
+# ---- Chuyển động -----------------------------------------------------------
+# Chạy trên máy (cửa sổ app / web localhost): máy chủ và màn hình cùng một máy, mỗi lần cập nhật gần như không tốn gì
+# -> bật đủ hiệu ứng: các phần của màn hiện dần lần lượt khi mở, thẻ nhích lên khi rê chuột, thanh % mọc dần, số đếm
+# lên, chữ AI vẽ thêm dày hơn. Trên máy chủ (Render: có biến PORT, 0,1 CPU) mỗi cập nhật đắt gấp ~10 lần -> giữ bản
+# nhẹ như trước. Ép bản nhẹ trên máy: AURA_MOTION=lite.
+import os as _os
+
+RICH_MOTION = (not (_os.environ.get("PORT") or _os.environ.get("RENDER") or _os.environ.get("AURA_SERVER"))
+               and _os.environ.get("AURA_MOTION", "").lower() != "lite")

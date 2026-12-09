@@ -19,8 +19,9 @@ from .data import DEFAULT_ID, PAINTINGS
 from .socratic import (Message, ScriptedSocraticEngine, SocraticEngine, message_from_dict,
                        message_to_dict)
 from .theme import BG, FONTS, GUTTER, INK, MAX_W, MUTED, PRIMARY
-from .ui import FRAME_W, T, compact, snack
+from .ui import BODIES, FRAME_W, T, add_hover, compact, prepare_entrance, run_entrance, snack
 
+NO_ENTRANCE = ("/chat/", "/ask", "/scan")      # màn tự lo hiệu ứng hiện tin nhắn: không cho hiện dần cả màn
 PREFS_KEY = "aura.profile"
 # Cuộc trò chuyện được cất trong bộ nhớ của trình duyệt (localStorage, qua SharedPreferences):
 # lỡ tải lại trang (F5), máy chủ khởi động lại hay mở lại app thì vẫn nói tiếp được đúng chỗ cũ.
@@ -197,6 +198,7 @@ class AuraApp:
         # nhưng ẩn), True = hiện, False = người dùng đã tắt. _hints: các bong bóng đang nằm trên màn.
         self.scan_hint: bool | None = None
         self._hints: list[ft.Control] = []
+        self._last_bodies: list = []          # cột nội dung của màn vừa dựng (xem _framed / _show)
         # Điều hướng nhanh (xem go / _on_route_change):
         #   _epoch  tăng khi dữ liệu dùng chung đổi (hồ sơ, tranh đã lưu) -> màn cũ trong stack dựng lại
         #   _url    đường dẫn trình duyệt đang hiện (mình đã đẩy hoặc trình duyệt báo về)
@@ -316,11 +318,16 @@ class AuraApp:
     def _framed(self, builder, query, *args) -> ft.View:
         """Dựng màn với bề rộng cột đúng khổ màn hình (ui.screen đọc FRAME_W)."""
         token = FRAME_W.set(self.width if self.wide else None)
+        bodies: list = []
+        token_b = BODIES.set(bodies)   # ui.body() ghi lại cột nội dung của màn: để cho các phần hiện dần (_show)
         try:
             view = builder(self, query, *args)
         finally:
             FRAME_W.reset(token)
+            BODIES.reset(token_b)
         compact(view)                  # bỏ các control khoảng trống trước khi gửi đi (giảm RAM, xem ui.compact)
+        add_hover(view)                # chạy trên máy: thứ bấm được nhích nhẹ khi rê chuột (ui.add_hover)
+        self._last_bodies = bodies
         return view
 
     def rebuild(self) -> None:
@@ -399,8 +406,14 @@ class AuraApp:
             views.clear()
             if home is not None:
                 views.append(home)
-        views.append(self._build(route))
+        view = self._build(route)
+        # Màn mới mở (không phải quay lại màn cũ): các phần đầu màn hiện dần lần lượt (chỉ khi chạy trên máy, xem
+        # ui.prepare_entrance). Chat / Hỏi Aura / Scan có hiệu ứng riêng cho từng tin nhắn nên không áp dụng.
+        enter = [] if path.startswith(NO_ENTRANCE) else prepare_entrance(self._last_bodies)
+        views.append(view)
         self.page.update()
+        if enter:
+            self.page.run_task(run_entrance, enter)
 
     async def _on_connect(self, e) -> None:
         hook = self.on_reconnect

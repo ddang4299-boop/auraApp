@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import os
 import weakref
 from contextvars import ContextVar
@@ -10,11 +11,13 @@ import flet as ft
 from .theme import (BEIGE, BG, BLOB_GOLD, BLOB_ROSE, BORDER, BUTTON_H, GLASS, GLASS_EDGE,
                     GLASS_STRONG, GUTTER, INK, INTER_BY_WEIGHT, MUTED, NAV_ACTIVE_BG, NAV_BG,
                     NAV_CLEAR, NAV_GAP, NAV_PILL_H, PRIMARY, RADIUS, SANS_LINE_HEIGHT,
-                    SERIF_LINE_HEIGHT, SHADOW_INK, SURFACE, TINT, TOP_BAR_H, WHITE)
+                    RICH_MOTION, SERIF_LINE_HEIGHT, SHADOW_INK, SURFACE, TINT, TOP_BAR_H, WHITE, WINE_LIGHT)
 
 # Bề rộng cột nội dung khi màn hình rộng hơn MAX_W (máy tính, iPad ngang). App đặt giá trị này
 # ngay trước khi dựng một màn (xem AuraApp._build); None = điện thoại, cột chiếm hết bề ngang.
 FRAME_W: ContextVar[Optional[float]] = ContextVar("aura_frame_w", default=None)
+# Các cột nội dung (body) của màn đang dựng: app gom lại để cho chúng hiện dần lần lượt khi màn mở (xem entrance)
+BODIES: ContextVar[Optional[list]] = ContextVar("aura_bodies", default=None)
 
 # Khi chụp màn hình để so với bản mẫu, vẽ thêm thanh trạng thái iOS giả
 # (trên điện thoại thật hệ điều hành tự vẽ, SafeArea lo phần lề).
@@ -578,10 +581,205 @@ def body(controls: Sequence[ft.Control], *, scroll: bool = True, bottom: float =
     wrapped = [c if getattr(c, "data", None) in ("bleed", SPACE) else _side_margin(c, GUTTER) for c in controls]
     if bottom:
         wrapped.append(V(bottom))
-    return ft.Column(wrapped, spacing=0, expand=True, ref=ref,
-                     scroll=ft.ScrollMode.HIDDEN if scroll else None,
-                     auto_scroll=auto_scroll,
-                     horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+    col = ft.Column(wrapped, spacing=0, expand=True, ref=ref,
+                    scroll=ft.ScrollMode.HIDDEN if scroll else None,
+                    auto_scroll=auto_scroll,
+                    horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+    bodies = BODIES.get()
+    if bodies is not None:
+        bodies.append(col)
+    return col
+
+
+# ---- Chuyển động (chỉ bật khi RICH_MOTION: chạy trên máy) ---------------------------------------------------------
+# Mọi hiệu ứng dưới đây là hiệu ứng ngầm của Flutter (animate_*): Python chỉ đổi giá trị đích một lần, khung hình do
+# máy người xem vẽ (60-120 hình/giây) nên mượt dù máy chủ chỉ gửi vài cập nhật.
+ENTER_MAX = 10          # số phần đầu màn được hiện dần (phần dưới màn hình hiện ngay, không ai thấy)
+ENTER_STAGGER = 0.05    # giây giữa hai phần kế nhau
+ENTER_FADE = ft.Animation(420, ft.AnimationCurve.EASE_OUT)
+ENTER_SLIDE = ft.Animation(620, ft.AnimationCurve.EASE_OUT_CUBIC)
+HOVER_ANIM = ft.Animation(180, ft.AnimationCurve.EASE_OUT)
+
+
+def prepare_items(controls, limit: int = ENTER_MAX) -> list[ft.Control]:
+    """Đặt tối đa `limit` phần (trong controls) ở trạng thái mờ, lệch xuống một chút, chờ run_entrance đưa về chỗ.
+    Bỏ qua khoảng trống, phần đang ẩn và phần đã tự có hiệu ứng riêng (vd bong bóng gợi ý)."""
+    items: list[ft.Control] = []
+    if not RICH_MOTION:
+        return items
+    for c in controls:
+        if len(items) >= limit:
+            break
+        if (not isinstance(c, ft.Control) or c.visible is False or getattr(c, "data", None) == SPACE
+                or not hasattr(c, "animate_offset") or c.opacity is not None or c.offset is not None
+                or c.animate_opacity is not None or c.animate_offset is not None):
+            continue
+        c.opacity = 0
+        # offset tính theo chiều cao chính phần đó: dòng chữ thấp cần tỉ lệ lớn hơn khối ảnh cao để cùng nhích ~6px
+        c.offset = ft.Offset(0, 0.3 if isinstance(c, ft.Text) else 0.05)
+        c.animate_opacity = ENTER_FADE
+        c.animate_offset = ENTER_SLIDE
+        items.append(c)
+    return items
+
+
+def prepare_entrance(cols: list) -> list[ft.Control]:
+    """Màn vừa dựng (chưa gửi đi): đặt các phần đầu của (các) cột nội dung ở trạng thái chờ hiện dần.
+    Trả về danh sách phần đó để run_entrance lần lượt đưa về chỗ."""
+    items: list[ft.Control] = []
+    for col in cols:
+        items += prepare_items(getattr(col, "controls", None) or [], ENTER_MAX - len(items))
+    return items
+
+
+async def run_entrance(items: list[ft.Control]) -> None:
+    """Đưa từng phần về chỗ, cách nhau ENTER_STAGGER giây (mỗi phần một cập nhật nhỏ)."""
+    await asyncio.sleep(0.04)              # để khung hình "mờ" kịp vẽ trước
+    for c in items:
+        c.opacity = 1
+        c.offset = ft.Offset(0, 0)
+        try:
+            c.update()
+        except Exception:                  # màn đã bị thay
+            return
+        await asyncio.sleep(ENTER_STAGGER)
+
+
+def _hover_handler(box: ft.Container, lift: float):
+    def on_hover(e):
+        on = e.data in (True, "true")
+        box.scale = lift if on else 1
+        try:
+            box.update()
+        except Exception:
+            pass
+    return on_hover
+
+
+def add_hover(root: ft.Control) -> int:
+    """Rê chuột lên thứ bấm được (thẻ, nút, hàng...): nhích to lên rất nhẹ, rời chuột thì về cũ. Chỉ gắn cho
+    Container có on_click mà chưa có hiệu ứng rê / phóng riêng. Nút nhỏ (≤ 64px) nhích rõ hơn thẻ to."""
+    if not RICH_MOTION:
+        return 0
+    n, todo, seen = 0, [root], set()
+    while todo:
+        c = todo.pop()
+        if id(c) in seen:
+            continue
+        seen.add(id(c))
+        if (isinstance(c, ft.Container) and c.on_click is not None and c.on_hover is None
+                and c.animate_scale is None and c.scale is None and not c.disabled):
+            w = c.width if isinstance(c.width, (int, float)) else None
+            c.scale = 1
+            c.animate_scale = HOVER_ANIM
+            c.on_hover = _hover_handler(c, 1.06 if w is not None and w <= 64 else 1.015)
+            n += 1
+        kids = getattr(c, "controls", None)
+        if isinstance(kids, list):
+            todo.extend(k for k in kids if isinstance(k, ft.Control))
+        content = getattr(c, "content", None)
+        if isinstance(content, ft.Control):
+            todo.append(content)
+    return n
+
+
+class _EnterColumn(ft.Column):
+    """Cột tự cho các phần của mình hiện dần lần lượt khi vừa lên màn hình (dùng trong bảng trượt, nơi app không
+    biết lúc nào bảng mở xong). data = danh sách phần đã đặt trạng thái ban đầu (prepare_entrance)."""
+
+    def did_mount(self):
+        super().did_mount()
+        items = self.data or []
+        if items:
+            try:
+                self.page.run_task(run_entrance, items)
+            except Exception:
+                pass
+
+
+def enter_column(controls: list, **kw) -> ft.Column:
+    """ft.Column mà các phần đầu hiện dần lần lượt khi cột vừa lên màn hình (chỉ khi chạy trên máy)."""
+    col = _EnterColumn(controls, **kw)
+    col.data = prepare_entrance([col])
+    return col
+
+
+class _PopIn(ft.Stack):
+    """Lớp các ô số trên tranh: vừa lên màn hình thì từng ô "bật" ra (to dần + rõ dần) lần lượt.
+    data = các ô (đã đặt nhỏ & mờ sẵn, xem pop_prepare)."""
+
+    def did_mount(self):
+        super().did_mount()
+        items = self.data or []
+        if not items:
+            return
+
+        async def run():
+            await asyncio.sleep(0.25)
+            for c in items:
+                c.scale, c.opacity = 1, 1
+                try:
+                    c.update()
+                except Exception:
+                    return
+                await asyncio.sleep(0.03)
+        try:
+            self.page.run_task(run)
+        except Exception:
+            pass
+
+
+def pop_prepare(c: ft.Control) -> ft.Control:
+    """Đặt một ô số ở trạng thái chờ "bật" ra (nhỏ, trong suốt) cho _PopIn."""
+    if RICH_MOTION:
+        c.scale, c.opacity = 0.3, 0
+        c.animate_scale = ft.Animation(420, ft.AnimationCurve.EASE_OUT_BACK)
+        c.animate_opacity = ft.Animation(220, ft.AnimationCurve.EASE_OUT)
+    return c
+
+
+def pop_layer(marks: list, popped: list, **kw) -> ft.Stack:
+    """Stack các ô số; popped = các ô (con của marks) sẽ bật ra lần lượt khi lớp vừa lên màn hình."""
+    layer = _PopIn(marks, **kw)
+    layer.data = popped if RICH_MOTION else []
+    return layer
+
+
+class GrowBar(ft.Container):
+    """Phần tô màu của một thanh %: hiện ra rộng 0 rồi mọc dần tới bề rộng đích (data) khi vừa lên màn hình.
+    delay: chờ thêm (giây) trước khi mọc, để nhiều thanh mọc so le. Bản nhẹ (máy chủ): rộng đúng đích ngay."""
+
+    def did_mount(self):
+        super().did_mount()
+        target = float(self.data or 0)
+        if not RICH_MOTION or self.width == target:
+            return
+        delay = getattr(self, "_delay", 0.0)
+
+        async def grow():
+            await asyncio.sleep(0.18 + delay)
+            self.width = target
+            try:
+                self.update()
+            except Exception:
+                pass
+        try:
+            self.page.run_task(grow)
+        except Exception:
+            self.width = target
+
+
+def grow_bar(width: float, pct: float, *, height: float = 8, delay: float = 0.0, colors=None,
+             track: str = TINT, ms: int = 900) -> ft.Container:
+    """Thanh % bo tròn: rãnh nhạt + phần tô chuyển sắc mọc dần (GrowBar). width: bề rộng thật của rãnh."""
+    target = max(0.0, min(1.0, pct)) * width
+    fill = GrowBar(width=0 if RICH_MOTION else target, height=height, border_radius=height / 2, data=target,
+                   gradient=ft.LinearGradient(begin=ft.Alignment.CENTER_LEFT, end=ft.Alignment.CENTER_RIGHT,
+                                              colors=colors or [WINE_LIGHT, PRIMARY]),
+                   animate=ft.Animation(ms, ft.AnimationCurve.EASE_OUT_CUBIC))
+    fill._delay = delay
+    return ft.Container(ft.Row([fill], spacing=0), width=width, height=height, border_radius=height / 2,
+                        bgcolor=track, clip_behavior=ft.ClipBehavior.HARD_EDGE)
 
 
 def backdrop(content: ft.Control) -> ft.Container:
