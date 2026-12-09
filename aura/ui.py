@@ -293,6 +293,7 @@ def top_bar(title: str, *, on_back: Handler = None, leading: str = "arrow-left",
 NAV_HOME, NAV_GALLERY, NAV_ASK, NAV_SETTINGS = range(4)
 NAV_SCAN = 10                 # màn Scan: không mục nào sáng, nút Scan có vòng sáng
 HINT_EDGE = "#E2CDB4"         # viền bong bóng "Quét tranh ngay"
+HINT_CLEAR = 58               # bong bóng (~52px kể cả khe trên thanh) đứng trên thanh nổi: chừa thêm cuối trang
 # Màn của một bức tranh (tổng quan, chi tiết, trò chuyện, tư liệu, quiz...) thuộc mục Kho tranh
 NAV_PAINTING = NAV_GALLERY
 
@@ -420,7 +421,12 @@ def scan_hint(app) -> ft.Container:
         on_click=app.dismiss_scan_hint, tooltip="Bấm để ẩn gợi ý", visible=app.scan_hint is True,
         animate_opacity=ft.Animation(320, ft.AnimationCurve.EASE_OUT),
         animate_offset=ft.Animation(320, ft.AnimationCurve.EASE_OUT))
+    # Khoảng trống cuối trang cao bằng bong bóng: cuộn hết trang thì dòng cuối (vd nguồn ảnh ở Kho tranh) nằm trên
+    # bong bóng chứ không bị nó che. Ẩn / hiện cùng lúc với bong bóng (app._reveal_hints, dismiss_scan_hint).
+    clear = ft.Container(height=HINT_CLEAR, visible=bubble.visible)
+    bubble.data = {"clear": clear}
     app.keep_hint(bubble)
+    app.keep_hint(clear)
     return bubble
 
 
@@ -610,8 +616,11 @@ def screen(route: str, content: ft.Control, *, top: ft.Control | None = None,
     (ô chat) thì thanh nằm ngay dưới footer, không đè lên ô nhập."""
     fw = FRAME_W.get()
     floating = nav is not None and not fw and footer is None
+    hint = nav.data.get("hint") if floating and isinstance(nav.data, dict) else None
     if floating and isinstance(content, ft.Column) and content.scroll:
         content.controls.append(V(NAV_CLEAR))     # cuộn hết trang thì mục cuối vẫn nằm trên thanh nổi
+        if hint is not None and isinstance(hint.data, dict) and hint.data.get("clear") is not None:
+            content.controls.append(hint.data["clear"])   # ... và trên cả bong bóng "Quét tranh ngay"
     parts: list[ft.Control] = []
     if MOCK_DEVICE:
         parts.append(_status_bar())
@@ -646,7 +655,6 @@ def screen(route: str, content: ft.Control, *, top: ft.Control | None = None,
         layout = col
     if floating:
         # Thanh nổi đè lên nội dung; phần trống hai bên thanh vẫn chạm xuyên xuống nội dung bên dưới.
-        hint = nav.data.get("hint") if isinstance(nav.data, dict) else None
         bar: ft.Control = nav if hint is None else ft.Column(
             [hint, V(4), nav], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
         dock = ft.Container(ft.Row([bar], alignment=ft.MainAxisAlignment.CENTER),
