@@ -117,6 +117,18 @@ def zoom_badge(size: float = 26, **pos) -> ft.Container:
                         **pos)
 
 
+MARK_SHADOW = [ft.BoxShadow(blur_radius=6, offset=ft.Offset(0, 1), color=f"{SHADOW_INK},0.28")]
+
+
+def number_mark(n: int, size: float = 19) -> ft.Container:
+    """Ô số đánh dấu một chi tiết trên tranh: đĩa kem trong mờ, viền đỏ rượu mảnh, số đỏ rượu, bóng mềm. Nhẹ hơn đĩa
+    đỏ đặc viền trắng dày (trông thô và lấn át tranh); dùng chung cho trang tranh và bảng chọn vùng để hỏi."""
+    fs = size * (0.5 if n < 10 else 0.45)
+    return ft.Container(T(str(n), round(fs, 1), 600, PRIMARY, lh=1.0), width=size, height=size,
+                        border_radius=size / 2, bgcolor=f"{SURFACE},0.9", alignment=ft.Alignment.CENTER,
+                        border=ft.Border.all(1, f"{PRIMARY},0.55"), shadow=MARK_SHADOW)
+
+
 def zoom_hint(text: str) -> ft.Row:
     """Dòng hướng dẫn phóng to có kính lúp phía trước."""
     # wrap=True: màn hẹp thì chữ tự xuống dòng thay vì tràn ra ngoài
@@ -666,9 +678,18 @@ def surface_field(**kw) -> dict:
                 cursor_color=PRIMARY, content_padding=ft.Padding.all(0), **kw)
 
 
-def snack(page: ft.Page, message: str) -> None:
-    page.show_dialog(ft.SnackBar(T(message, 13, 500, WHITE), bgcolor=INK,
-                                 behavior=ft.SnackBarBehavior.FLOATING))
+def snack(page: ft.Page, message: str, ic: str = "check") -> None:
+    """Thông báo nổi cùng tông AURA: thẻ kem sáng, viền be, biểu tượng đỏ rượu trong vòng hồng nhạt
+    (không dùng khối đen mặc định của Flutter)."""
+    page.show_dialog(ft.SnackBar(
+        ft.Row([ft.Container(icon(ic, 15, PRIMARY), width=30, height=30, border_radius=15, bgcolor=TINT,
+                             alignment=ft.Alignment.CENTER),
+                H(12), T(message, 13, 500, INK, expand=True, lh=1.4)],
+               spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        bgcolor=SURFACE, behavior=ft.SnackBarBehavior.FLOATING, elevation=3,
+        shape=ft.RoundedRectangleBorder(radius=16, side=ft.BorderSide(1, BORDER)),
+        padding=ft.Padding.only(left=12, right=16, top=10, bottom=10),
+        margin=ft.Margin.only(left=16, right=16, bottom=NAV_CLEAR)))
 
 
 def bottom_sheet(page: ft.Page, title: str, text: str) -> None:

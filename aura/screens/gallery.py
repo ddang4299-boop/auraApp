@@ -5,14 +5,14 @@
 - "Phòng trưng bày": lưới hai cột kiểu tường tranh (masonry), mỗi tranh giữ tỉ lệ thật, biển tên gọn,
   dấu trang nổi trên ảnh. Có thể đổi sang Danh sách (hàng gọn: ảnh nhỏ + tên + câu dẫn) để lướt nhanh.
 - Chạm vào tranh: khung phóng nhẹ lên rồi mới mở trang tác phẩm (hiệu ứng chạy trên máy người xem).
-- Kho lớn: mỗi lần chỉ dựng PAGE_SIZE bức; cuộn gần cuối (hoặc bấm "Xem thêm") thì nối thêm trang sau vào lưới /
-  danh sách đang có. Lọc và tìm chạy qua aura/catalog.py (SQL khi có catalog.db).
+- Phòng trưng bày chia trang, mỗi trang PAGE_SIZE bức; thanh số trang ở cuối (‹ 1 2 3 … ›), đổi trang thì dựng
+  lại lưới của trang đó và cuộn về đầu Phòng trưng bày. Lọc và tìm chạy qua aura/catalog.py (SQL khi có
+  catalog.db), về lại trang 1.
 Không dùng làm mờ nền hay hiệu ứng chạy liên tục: chỉ khung, viền và một lớp bóng tĩnh.
 """
 from __future__ import annotations
 
 import asyncio
-import threading
 
 import flet as ft
 
@@ -70,11 +70,51 @@ TILE_MIN_ASPECT = 0.62           # tranh quá cao (vd Léal Souvenir) được c
 LIST_THUMB = (64, 84)            # ảnh nhỏ ở chế độ Danh sách
 # Mỗi thẻ tranh là ~13 thành phần giao diện; Flet tốn ~0,5 ms CPU / thành phần để đóng gói gửi xuống trình duyệt,
 # máy chủ miễn phí (0,1 CPU) chậm gấp ~10 lần. 48 + 48 thẻ = mở Kho tranh mất 2-4 giây trên điện thoại (đo 12/2026),
-# nên lúc mở chỉ dựng phần nhìn thấy; cuộn gần cuối thì tự nạp thêm.
-PAGE_SIZE = 12                   # số tranh dựng mỗi lần ở Phòng trưng bày (điện thoại 2 cột: ~6 hàng)
+# nên mỗi lần chỉ dựng một trang.
+PAGE_SIZE = 10                   # số tranh mỗi trang ở Phòng trưng bày (điện thoại 2 cột: 5 hàng)
 FEATURED_MAX = 8                 # "Tranh nổi bật": hàng trượt ngang, mỗi lần chỉ thấy 1-2 thẻ
-LOAD_AHEAD = 1400                # còn ít hơn chừng này px phía dưới thì tải trang tiếp
-SCROLL_INTERVAL = 200            # ms: trình duyệt gửi sự kiện cuộn tối đa 5 lần/giây (máy chủ yếu)
+WALL_KEY = "gallery-wall"        # mốc cuộn: đầu Phòng trưng bày (đổi trang thì cuộn về đây)
+
+
+def _page_numbers(cur: int, n: int) -> list[int | None]:
+    """Các số trang hiện trên thanh chia trang; None = dấu "…". Ít trang thì hiện hết, nhiều trang thì giữ trang
+    đầu, trang cuối và hai trang quanh trang đang xem (1 … 4 5 6 … 20)."""
+    if n <= 7:
+        return list(range(1, n + 1))
+    keep = sorted({1, n, cur - 1, cur, cur + 1} & set(range(1, n + 1)))
+    out: list[int | None] = []
+    for k in keep:
+        if out and k - out[-1] > 1:
+            out.append(None)
+        out.append(k)
+    return out
+
+
+def _pager(cur: int, n: int, on_go) -> ft.Control:
+    """Thanh chia trang: nút ‹ ›, các số trang (trang đang xem tô đỏ rượu), dòng "Trang 2 / 5" bên dưới."""
+    def arrow(to: int, enabled: bool) -> ft.Control:
+        chev = icon("chevron-right", 16, PRIMARY if enabled else BORDER)
+        return ft.Container(chev if to > cur else ft.Container(chev, rotate=ft.Rotate(3.14159)),
+                            width=36, height=36, border_radius=18,
+                            alignment=ft.Alignment.CENTER, bgcolor=SURFACE, border=ft.Border.all(1, BORDER),
+                            ink=enabled, on_click=(lambda e: on_go(to)) if enabled else None,
+                            tooltip="Trang trước" if to < cur else "Trang sau")
+
+    def num(k: int | None) -> ft.Control:
+        if k is None:
+            return ft.Container(T("…", 13, 500, MUTED), width=20, alignment=ft.Alignment.CENTER)
+        on = k == cur
+        return ft.Container(T(str(k), 13, 600 if on else 500, "#FFFFFF" if on else INK), width=36, height=36,
+                            border_radius=18, alignment=ft.Alignment.CENTER, ink=not on,
+                            bgcolor=PRIMARY if on else None, on_click=None if on else (lambda e, k=k: on_go(k)))
+
+    return ft.Column([
+        ft.Row([arrow(cur - 1, cur > 1), H(6), *[num(k) for k in _page_numbers(cur, n)], H(6),
+                arrow(cur + 1, cur < n)],
+               spacing=2, alignment=ft.MainAxisAlignment.CENTER, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        V(8),
+        T(f"Trang {cur} / {n}", 11, 400, MUTED, align=ft.TextAlign.CENTER),
+    ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
 
 
 async def _open(app, holder: ft.Container, route: str) -> None:
@@ -297,8 +337,7 @@ def build(app, q, tab: str | None = None) -> ft.View:
     tab = tab or ("saved" if q.get("tab") == "saved" else app.state.gallery_tab)
     app.state.gallery_tab = tab
     state = {"filter": q.get("filter", "Tất cả"), "query": "", "tab": tab,
-             "mode": app.state.gallery_mode, "wall": None, "shown": 0, "total": 0}
-    lock = threading.Lock()                 # sự kiện cuộn và đổi bộ lọc có thể tới cùng lúc
+             "mode": app.state.gallery_mode, "page": max(1, getattr(app.state, "gallery_page", 1)), "total": 0}
     cw = app.content_width
     tabs_holder = ft.Container()
     featured_row = ft.Row(spacing=0, scroll=ft.ScrollMode.AUTO,
@@ -319,28 +358,40 @@ def build(app, q, tab: str | None = None) -> ft.View:
     head_title = T("", 26, serif=True)
     head_sub = T("", 13, 400, MUTED)
 
-    def more_label() -> str:
-        return f"Xem thêm tranh · còn {state['total'] - state['shown']}"
+    def pages() -> int:
+        return max(1, -(-state["total"] // PAGE_SIZE))
 
-    def load_more(e=None) -> None:
-        """Nối trang tiếp theo vào lưới / danh sách đang hiện (không dựng lại phần đã có)."""
-        with lock:
-            wall = state["wall"]
-            if state["tab"] != "all" or wall is None or state["shown"] >= state["total"]:
-                return
-            page = CATALOG.list_paintings(state["filter"], state["query"], state["shown"], PAGE_SIZE)
-            if not page.items:
-                state["total"] = state["shown"]
-            wall.add(page.items)
-            state["shown"] += len(page.items)
-            more.visible = state["shown"] < state["total"]
-            more_text.value = more_label()
-            push(app, wall.control, more)
+    def go_page(k: int) -> None:
+        """Sang trang k của Phòng trưng bày: dựng lưới trang đó rồi cuộn về đầu Phòng trưng bày."""
+        k = max(1, min(pages(), k))
+        if k == state["page"]:
+            return
+        state["page"] = app.state.gallery_page = k
+        render_wall()
+        push(app, list_holder, pager_box, count)
 
-    def on_scroll(e):
-        after = getattr(e, "extent_after", None)
-        if after is not None and after < LOAD_AHEAD and state["shown"] < state["total"]:
-            load_more()
+        async def to_top():
+            try:
+                await content.scroll_to(scroll_key=WALL_KEY, duration=300, curve=ft.AnimationCurve.EASE_OUT_CUBIC)
+            except Exception:              # màn đã đóng
+                pass
+        app.page.run_task(to_top)
+
+    def render_wall() -> None:
+        """Dựng lưới / danh sách của trang đang chọn + thanh chia trang (chỉ hiện khi có hơn một trang)."""
+        page = CATALOG.list_paintings(state["filter"], state["query"], (state["page"] - 1) * PAGE_SIZE, PAGE_SIZE)
+        state["total"] = page.total
+        if not page.items and state["page"] > 1:   # kho vừa đổi / trang nhớ từ lần trước không còn: về trang 1
+            state["page"] = app.state.gallery_page = 1
+            page = CATALOG.list_paintings(state["filter"], state["query"], 0, PAGE_SIZE)
+        wall = _Wall(app, cw, state["mode"])
+        wall.add(page.items)
+        list_holder.content = ft.Container(wall.control, key=f"p{state['page']}-{state['mode']}")
+        n = pages()
+        pager_box.visible = n > 1
+        pager_box.content = _pager(state["page"], n, go_page) if n > 1 else None
+        count.value = f"{page.total} tác phẩm" + (f" · trang {state['page']}/{n}" if n > 1 else "")
+        empty.value = "" if page.total else "Không tìm thấy tranh phù hợp. Thử từ khoá hoặc tab khác nhé."
 
     def render_saved() -> None:
         items = [PAINTINGS[i] for i in PAINTINGS if i in app.state.saved]
@@ -358,11 +409,7 @@ def build(app, q, tab: str | None = None) -> ft.View:
         all_head.visible = all_list.visible = is_all
         saved_box.visible = not is_all
         if is_all:
-            with lock:
-                page = CATALOG.list_paintings(state["filter"], state["query"], 0, PAGE_SIZE)
-                wall = _Wall(app, cw, state["mode"])
-                wall.add(page.items)
-                state.update(wall=wall, shown=len(page.items), total=page.total)
+            render_wall()
             tabs_holder.content = _tabs(state["filter"], select)
             show_feats = state["filter"] == "Tất cả" and not state["query"]
             feats = CATALOG.list_paintings(None, "", 0, FEATURED_MAX).items if show_feats else []
@@ -372,12 +419,7 @@ def build(app, q, tab: str | None = None) -> ft.View:
                     cards += [featured_card(app, p), H(18)]
                 featured_row.controls = cards
             featured_box.visible = bool(feats)
-            list_holder.content = wall.control
             toggle_holder.content = _view_toggle(state["mode"], set_mode)
-            count.value = f"{page.total} tác phẩm"
-            empty.value = "" if page.total else "Không tìm thấy tranh phù hợp. Thử từ khoá hoặc tab khác nhé."
-            more.visible = state["shown"] < state["total"]
-            more_text.value = more_label()
         else:
             featured_box.visible = False
             render_saved()
@@ -396,10 +438,12 @@ def build(app, q, tab: str | None = None) -> ft.View:
 
     def select(f: str):
         state["filter"] = f
+        state["page"] = app.state.gallery_page = 1
         refresh()
 
     def on_search(e):
         state["query"] = e.control.value or ""
+        state["page"] = app.state.gallery_page = 1
         refresh()
 
     search = ft.Container(ft.Row([
@@ -421,17 +465,14 @@ def build(app, q, tab: str | None = None) -> ft.View:
     featured_box.data = "bleed"            # hàng tranh trượt ngang tràn hết chiều ngang màn hình
     all_head = ft.Column([search, V(14), tabs_holder, V(22)], spacing=0, tight=True,
                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-    # Nút dự phòng khi kho còn tranh chưa tải (cuộn gần cuối cũng tự tải): chỉ hiện khi kho > PAGE_SIZE bức
-    more_text = T("", 13, 600, PRIMARY, no_wrap=True)
-    more = ft.Container(ft.Container(more_text, height=44, border_radius=22, alignment=ft.Alignment.CENTER,
-                                     border=ft.Border.all(1, BORDER), bgcolor=SURFACE, on_click=load_more),
-                        padding=ft.Padding.only(top=18), visible=False, data="load-more")
+    # Thanh chia trang cuối Phòng trưng bày: chỉ hiện khi kho (sau lọc / tìm) có hơn PAGE_SIZE bức
+    pager_box = ft.Container(padding=ft.Padding.only(top=22), visible=False)
     all_list = ft.Column([
         ft.Row([ft.Column([T("Phòng trưng bày", 21, serif=True), V(2), count], spacing=0, tight=True, expand=True),
-                toggle_holder], vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                toggle_holder], vertical_alignment=ft.CrossAxisAlignment.CENTER, key=ft.ScrollKey(WALL_KEY)),
         V(16),
         list_holder,
-        more,
+        pager_box,
         empty,
         V(24),
         T("Ảnh: Wikimedia Commons (tranh thuộc phạm vi công cộng)", 11, 400, MUTED),
@@ -452,9 +493,6 @@ def build(app, q, tab: str | None = None) -> ft.View:
         all_list,
         saved_box,
     ], bottom=25)
-    if len(CATALOG.all_paintings()) > PAGE_SIZE:     # kho nhỏ: không nghe sự kiện cuộn (không tốn gì thêm)
-        content.on_scroll = on_scroll
-        content.scroll_interval = SCROLL_INTERVAL
     route = "/saved" if tab == "saved" else "/gallery"
     return screen(route, content, top=top_bar("Kho tranh", on_back=app.back_handler, trailing="bookmark",
                                                on_trailing=lambda e: switch("saved")),

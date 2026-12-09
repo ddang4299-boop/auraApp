@@ -183,6 +183,48 @@ def _criteria_bar(c: dict) -> ft.Control:
     ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
 
 
+def _criteria_brief(c: dict) -> ft.Control:
+    """Một tiêu chí ở dạng gọn: icon + tên + % trên một dòng."""
+    pct = max(0, min(100, int(c.get("pct") or 0)))
+    return ft.Row([icon(c.get("icon") or "sparkles", 14, PRIMARY), H(8),
+                   T(c.get("label") or "", 12, 500, INK, expand=True, max_lines=1), T(f"{pct}%", 12, 600, PRIMARY)],
+                  spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+
+
+def _criteria_section(crit: list[dict]) -> ft.Control:
+    """Các tiêu chí của bảng tổng kết: mặc định chỉ hiện đề mục chính (tên + %), bấm "Xem chi tiết" mới mở thanh
+    tiến trình và lời nhận xét của từng tiêu chí (bấm "Thu gọn" để đóng lại). Đổi tại chỗ, chỉ gửi khối này."""
+    brief = ft.Container(ft.Column([_criteria_brief(c) for c in crit], spacing=9, tight=True),
+                         padding=ft.Padding.only(left=12, right=12, top=11, bottom=11),
+                         bgcolor="#FFFFFF,0.5", border=ft.Border.all(1, GLASS_LINE), border_radius=10)
+    full_items: list[ft.Control] = []
+    for i, c in enumerate(crit):
+        full_items += [V(14) if i else V(0), _criteria_bar(c)]
+    full = ft.Column(full_items, spacing=0, tight=True, visible=False,
+                     horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+    label = T("Xem chi tiết", 12, 600, PRIMARY)
+    chev = ft.Container(icon("chevron-right", 14, PRIMARY), rotate=ft.Rotate(0),
+                        animate_rotation=ft.Animation(200, ft.AnimationCurve.EASE_OUT))
+    section = ft.Column(spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+
+    def flip(e=None):
+        full.visible = not full.visible
+        brief.visible = not full.visible
+        label.value = "Thu gọn" if full.visible else "Xem chi tiết"
+        chev.rotate = ft.Rotate(-1.5708 if full.visible else 1.5708)
+        try:
+            section.update()
+        except Exception:
+            pass
+
+    chev.rotate = ft.Rotate(1.5708)        # mũi tên chỉ xuống: còn nội dung bên dưới
+    toggle = ft.Container(ft.Row([label, H(4), chev], spacing=0, tight=True,
+                                 vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                          padding=ft.Padding.symmetric(vertical=6), on_click=flip, ink=False)
+    section.controls = [brief, full, V(6), ft.Row([toggle], alignment=ft.MainAxisAlignment.CENTER)]
+    return section
+
+
 LEVEL_STEPS = ["Khởi đầu ấn tượng", "Đang cảm thụ sâu dần", "Khám phá sắc sảo", "Thấu cảm trọn vẹn"]
 
 
@@ -203,8 +245,9 @@ def _progress_items(data: dict, kicker: str, *, ask: bool, on_continue=None, on_
                spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
         V(10), steps, V(16),
     ]
-    for i, c in enumerate(data.get("criteria") or []):
-        items += [V(14) if i else V(0), _criteria_bar(c)]
+    crit = data.get("criteria") or []
+    if crit:
+        items.append(_criteria_section(crit))
     if ask:
         cont, rest = (data.get("actions") or ["Tiếp tục hoàn thành", "Tạm nghỉ & Lưu lại"])[:2]
         items += [
@@ -279,6 +322,8 @@ DOT = 6
 TYPEWRITER = False
 PARA_FADE_MS = 260       # thời gian một đoạn hiện ra
 PARA_GAP = 0.2           # nghỉ giữa hai đoạn (giây)
+LAYOUT_WAIT = 0.06       # giây chờ trình duyệt dựng xong khối vừa đổi trước khi cuộn theo
+FOLLOW_EVERY = 0.3       # lúc chữ đang hiện dần: cuộn theo cuối tin tối đa ~3 lần/giây
 TYPE_TICK = 0.12         # giây giữa hai lần hiện thêm chữ (mỗi lần là một lượt gửi xuống trình duyệt)
 TYPE_PARA_MAX = 0.72     # một đoạn dài cỡ nào cũng gõ xong trong khoảng chừng này giây
 WORD_RE = re.compile(r"\S+\s*")
@@ -346,6 +391,9 @@ async def follow_draft(live: dict, show, box: ft.Container, on_open, scroll_end)
                 elif opened:
                     box.update()
                 if opened:
+                    # chờ trình duyệt dựng xong chữ mới rồi mới cuộn: cuộn ngay thì đích cuộn vẫn là cuối khung CŨ
+                    # (chiều cao chưa kịp tăng) nên chữ mới cứ trôi dần xuống dưới ô nhập
+                    await asyncio.sleep(LAYOUT_WAIT)
                     await scroll_end()
             except Exception:              # màn đã đóng
                 return
@@ -475,6 +523,11 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         except Exception:                  # màn chat đã bị đóng
             pass
 
+    async def follow_end() -> None:
+        """Cuộn theo cuối cuộc trò chuyện khi chữ đang hiện dần (chờ trình duyệt dựng xong phần mới trước)."""
+        await asyncio.sleep(LAYOUT_WAIT)
+        await scroll(duration=220)
+
     async def pulse() -> None:
         """Đổi dòng trạng thái theo thời gian chờ. Chỉ gửi cập nhật khi chữ đổi (vài lần mỗi lượt),
         thanh chạy thì Flutter tự vẽ."""
@@ -547,13 +600,24 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         """Hiện chữ của tin AURA thứ i dần dần theo từng cụm từ, như đang gõ."""
         texts, box, info_box = typing[i]
         turn = st.messages[i].turn
+        last = [0.0]
+
+        def follow(force: bool = False) -> None:
+            """Chữ mới hiện thêm: cuộn theo cuối cuộc trò chuyện (không chờ, không chặn hiệu ứng gõ)."""
+            now = time.monotonic()
+            if force or now - last[0] >= FOLLOW_EVERY:
+                last[0] = now
+                app.page.run_task(follow_end)
+
         for k, (txt, para) in enumerate(zip(texts, turn.paragraphs)):
             if info_box is not None and k == turn.info_at:
                 if not await show_info(info_box):
                     return
+                follow(force=True)
             if not TYPEWRITER:
                 if not await fade_para(txt, para):
                     return
+                follow(force=True)
                 continue
             words = WORD_RE.findall(plain(para))
             per_tick = max(1, math.ceil(len(words) * TYPE_TICK / TYPE_PARA_MAX))
@@ -563,6 +627,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
                     txt.update()
                 except Exception:          # màn chat đã bị đóng giữa chừng
                     return
+                follow()
                 await asyncio.sleep(TYPE_TICK)
             if txt.data == "q":
                 txt.value = para
@@ -575,6 +640,7 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         if info_box is not None and turn.info_at >= len(turn.paragraphs):
             if not await show_info(info_box):
                 return
+            follow(force=True)
         typing.pop(i, None)
         st.thinking = False
         fade_in.add(i)
@@ -742,16 +808,21 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         try:
             draft_box.visible = False
             sync(animate=False)
+            extras = blocks[i].content.controls[-1] if i in blocks else None
+            if extras is not None:
+                extras.visible = False     # tạm cất phần phụ để "cuối cuộc trò chuyện" là cuối lời đáp
             push(thread, header, stage_holder)
-            await asyncio.sleep(0.03)
+            # Lượt chính thức có thể dài hơn bản nháp (thêm câu hỏi gợi mở): cuộn theo tới hết chữ, không giật ngược
+            # lên đầu tin (mất chỗ đang đọc). Phần phụ (ảnh chi tiết, nút gợi ý) hiện mờ -> rõ ngay bên dưới.
+            await asyncio.sleep(LAYOUT_WAIT)
+            await scroll(duration=220)
             fade_in.discard(i)
-            if i in blocks:
-                extras = blocks[i].content.controls[-1]
+            if extras is not None:
+                extras.visible = True
+                push(extras)
+                await asyncio.sleep(0.03)
                 extras.opacity = 1
                 push(extras)
-            # Đưa đầu tin AURA lên đầu màn hình: thấy trọn lời đáp lẫn câu hỏi vừa thêm (cuộn tới cuối thì ảnh chi
-            # tiết + nút gợi ý, vốn cao, đẩy cả hai khuất lên trên)
-            await scroll(f"m{i}")
         finally:
             fade_in.discard(i)
 

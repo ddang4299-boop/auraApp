@@ -6,22 +6,21 @@ import flet as ft
 from ..data import DEFAULT_ID, PAINTINGS
 from ..theme import GLASS_EDGE, GLASS_STRONG, INK, MUTED, PRIMARY, SHADOW_INK, TINT, WHITE
 from ..ui import (H, title_lines, T, V, body, NAV_PAINTING, nav_bar, cropped_image, divider, glass, icon,
-                  primary_button, screen, source_line, top_bar)
+                  number_mark, primary_button, screen, source_line, top_bar)
 from ..highlight import rich
 from .viewer import framed, open_viewer
 
 MAT = 10          # viền giấy quanh tranh
 
-HOTSPOT = 25
+HOTSPOT = 22      # ô số chi tiết trên tranh (kiểu chung ui.number_mark); vùng chạm rộng hơn ô một chút
+HOT_TAP = 34
 NUM_WORDS = {1: "Một", 2: "Hai", 3: "Ba", 4: "Bốn"}
 
 
 def _hotspot(app, p, h, w, img_h) -> ft.Control:
     return ft.Container(
-        T(str(h.n), 11, 600, WHITE, lh=1.0), width=HOTSPOT, height=HOTSPOT,
-        border_radius=HOTSPOT / 2, bgcolor=PRIMARY, border=ft.Border.all(2, WHITE),
-        alignment=ft.Alignment.CENTER,
-        left=h.x * w - HOTSPOT / 2, top=h.y * img_h - HOTSPOT / 2,
+        number_mark(h.n, HOTSPOT), width=HOT_TAP, height=HOT_TAP, alignment=ft.Alignment.CENTER,
+        left=h.x * w - HOT_TAP / 2, top=h.y * img_h - HOT_TAP / 2,
         on_click=lambda e: app.go(f"/detail/{p.id}/{h.detail}"),
     )
 

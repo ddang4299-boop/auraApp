@@ -102,6 +102,7 @@ class AppState:
     scan: ScanState = field(default_factory=ScanState)
     gallery_tab: str = "all"           # Kho tranh đang mở phần nào: "all" | "saved"
     gallery_mode: str = "grid"         # Phòng trưng bày xem dạng "grid" (lưới) | "list" (danh sách)
+    gallery_page: int = 1              # trang đang xem ở Phòng trưng bày (giữ khi mở tranh rồi quay lại)
 
     def quiz(self, pid: str) -> QuizState:
         return self.quizzes.setdefault(pid, QuizState())
@@ -420,10 +421,10 @@ class AuraApp:
         saved = self.state.saved
         if pid in saved:
             saved.remove(pid)
-            snack(self.page, "Đã bỏ khỏi mục Đã lưu.")
+            snack(self.page, "Đã bỏ khỏi mục Đã lưu.", "bookmark")
         else:
             saved.add(pid)
-            snack(self.page, "Đã lưu tranh. Xem lại trong Kho tranh › Đã lưu.")
+            snack(self.page, "Đã lưu tranh. Xem lại trong Kho tranh › Đã lưu.", "bookmark-filled")
         self.touch()
         self.page.run_task(self._write_pref, SAVED_KEY, json.dumps(sorted(saved)))
         return pid in saved
@@ -434,7 +435,7 @@ class AuraApp:
             self.state.saved.add(pid)
             self.touch()
             self.page.run_task(self._write_pref, SAVED_KEY, json.dumps(sorted(self.state.saved)))
-        snack(self.page, message)
+        snack(self.page, message, "bookmark-filled")
 
     # ---- tài khoản ----------------------------------------------------------------
     @property

@@ -15,9 +15,10 @@ from dataclasses import dataclass, field
 import flet as ft
 
 from ..data import Painting
-from ..theme import BG, BORDER, GLASS_EDGE, INK, MUTED, PRIMARY, TINT, WHITE, WINE_LIGHT
-from ..ui import H, T, V, cropped_image, icon, surface_field, zoom_hint
-from .viewer import ZOOM_HINT, framed
+from ..theme import (BG, BORDER, GLASS_EDGE, GLASS_STRONG, INK, MUTED, PRIMARY, SHADOW_INK, SURFACE, TINT,
+                     WHITE, WINE_LIGHT)
+from ..ui import MARK_SHADOW, H, T, V, cropped_image, icon, number_mark, surface_field, zoom_hint
+from .viewer import framed
 
 # Câu hỏi nhanh cho một vùng (đã có tên vùng đi kèm khi gửi, xem chat.region_question)
 QUICK = ["Chi tiết này có gì đặc biệt?", "Họa sĩ vẽ chỗ này thế nào?", "Vì sao nó lại nằm ở đây?"]
@@ -45,14 +46,33 @@ def _region_aspect(p: Painting, crop) -> float:
     return (x1 - x0) * p.aspect / max(1e-6, y1 - y0)
 
 
-def _badge(n: int, size: float = 20) -> ft.Container:
-    return ft.Container(T(str(n), 10, 700, WHITE, lh=1.0), width=size, height=size, border_radius=size / 2,
-                        bgcolor=PRIMARY, alignment=ft.Alignment.CENTER, border=ft.Border.all(1.5, WHITE))
+MARK_SIZE = 19                             # ô số trên tranh: nhỏ, sáng, viền mảnh, không che chi tiết
+
+
+def _badge(n: int, size: float = MARK_SIZE) -> ft.Container:
+    return number_mark(n, size)
+
+
+def _left(row: ft.Row) -> ft.Row:
+    row.alignment = ft.MainAxisAlignment.START
+    return row
+
+
+def _marks_toggle(on: bool, on_click) -> ft.Container:
+    """Nút nổi góc trên tranh: bật / tắt các ô số gợi ý (tắt để ngắm tranh trọn vẹn)."""
+    return ft.Container(
+        ft.Row([icon("eye" if on else "eye-off", 14, PRIMARY), H(6),
+                T("Ẩn gợi ý" if on else "Hiện gợi ý", 11, 600, PRIMARY, no_wrap=True)],
+               spacing=0, tight=True, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        height=28, border_radius=14, bgcolor=GLASS_STRONG, border=ft.Border.all(1, GLASS_EDGE), ink=True,
+        padding=ft.Padding.only(left=10, right=12), shadow=MARK_SHADOW, tooltip="Bật / tắt các vùng gợi ý",
+        on_click=on_click)
 
 
 def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> None:
     """Mở bảng. selected = key một chi tiết để vào thẳng bước hỏi (vd bấm ảnh chi tiết AURA vừa đính kèm)."""
     details = spots(p)
+    marks_on = {"v": getattr(app, "region_marks", True)}   # ô số gợi ý đang hiện trên tranh?
     by_key = {s.key: s for s in details}
     page_h = app.page.height or 874
     cw = app.content_width
@@ -83,7 +103,7 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
         w = min(cw - 16, page_h * 0.5 * p.aspect)
         h = w / p.aspect
         marks: list[ft.Control] = []
-        size = 22
+        size = MARK_SIZE + 3                # khoảng cách tối thiểu giữa hai ô số
         placed: list[tuple[float, float]] = []
         for n, d in enumerate(details, 1):
             x0, y0, x1, y1 = d.crop
@@ -93,12 +113,29 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
                 cy += size * 0.9
             cy = min(cy, h - size / 2)
             placed.append((cx, cy))
-            marks.append(ft.Container(_badge(n, size), left=cx - size / 2, top=cy - size / 2,
+            # vùng bấm rộng hơn ô số một chút cho dễ chạm bằng ngón tay
+            marks.append(ft.Container(_badge(n), width=size + 6, height=size + 6, alignment=ft.Alignment.CENTER,
+                                      left=cx - (size + 6) / 2, top=cy - (size + 6) / 2,
                                       on_click=lambda e, k=d.key: select(k)))
-        # số nằm TRONG vùng phóng to: phóng tranh lên thì số đi theo, vẫn bấm được
+        # số nằm TRONG vùng phóng to: phóng tranh lên thì số đi theo, vẫn bấm được.
+        # Cả lớp số bật / tắt được bằng nút góc trên (nhớ lựa chọn cho lần mở sau).
+        layer = ft.Stack(marks, width=w, height=h, visible=marks_on["v"])
+        toggle_box = ft.Container(_marks_toggle(marks_on["v"], None))
+
+        def flip(e=None):
+            marks_on["v"] = layer.visible = not layer.visible
+            app.region_marks = marks_on["v"]
+            toggle_box.content = _marks_toggle(marks_on["v"], flip)
+            try:
+                layer.update()
+                toggle_box.update()
+            except Exception:
+                pass
+
+        toggle_box.content.on_click = flip
         painting = ft.Container(ft.InteractiveViewer(
             ft.Stack([ft.Image(src=p.image, width=w, height=h, fit=ft.BoxFit.FILL,
-                               filter_quality=ft.FilterQuality.HIGH), *marks], width=w, height=h),
+                               filter_quality=ft.FilterQuality.HIGH), layer], width=w, height=h),
             min_scale=1, max_scale=6, boundary_margin=0),
             width=w, height=h, border_radius=4, clip_behavior=ft.ClipBehavior.HARD_EDGE)
         rows: list[ft.Control] = []
@@ -107,7 +144,7 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
             th = min(48.0, tw / _region_aspect(p, d.crop))
             rows += [V(8) if rows else V(0), ft.Container(ft.Row([
                 ft.Stack([cropped_image(p.image, p.aspect, tw, th, d.crop, radius=6, center_y=True),
-                          ft.Container(_badge(n, 18), left=-2, top=-2)], width=tw, height=th),
+                          ft.Container(_badge(n, 17), left=3, top=3)], width=tw, height=th),
                 H(12),
                 ft.Column([T(d.title, 13, 600, INK, max_lines=1), V(2),
                            T(d.location, 11, 400, MUTED, max_lines=2, lh=1.35)], spacing=0, tight=True, expand=True),
@@ -121,9 +158,12 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
             V(14),
             ft.Row([framed(painting, mat=8)], alignment=ft.MainAxisAlignment.CENTER),
             V(10),
-            zoom_hint(ZOOM_HINT),
+            # nút bật / tắt gợi ý nằm dưới tranh (đặt trên tranh thì che mất số ở góc)
+            ft.Row([ft.Container(_left(zoom_hint("Chụm 2 ngón hoặc cuộn chuột để phóng to")), expand=True), H(8),
+                    toggle_box], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
             V(16),
-            T("Chạm một số trên tranh, hoặc chọn một vùng bên dưới, để cắt riêng vùng đó ra và hỏi AURA.",
+            T("Chạm một số trên tranh, hoặc chọn một vùng bên dưới, để cắt riêng vùng đó ra và hỏi AURA. "
+              "Muốn ngắm trọn bức tranh thì bấm “Ẩn gợi ý”.",
               12, 400, MUTED, lh=1.4),
             V(10),
             *rows,
