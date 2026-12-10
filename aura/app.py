@@ -199,6 +199,8 @@ class AuraApp:
         self.scan_hint: bool | None = None
         self._hints: list[ft.Control] = []
         self._last_bodies: list = []          # cột nội dung của màn vừa dựng (xem _framed / _show)
+        self._hidden_chats: dict = {}          # cuộc trò chuyện đã cất của tranh đang ẩn (không mở được, giữ lại)
+        self._hidden_saved: set = set()        # tranh đã lưu nhưng đang ẩn: không hiện, vẫn cất lại
         # Điều hướng nhanh (xem go / _on_route_change):
         #   _epoch  tăng khi dữ liệu dùng chung đổi (hồ sơ, tranh đã lưu) -> màn cũ trong stack dựng lại
         #   _url    đường dẫn trình duyệt đang hiện (mình đã đẩy hoặc trình duyệt báo về)
@@ -439,7 +441,7 @@ class AuraApp:
             saved.add(pid)
             snack(self.page, "Đã lưu tranh. Xem lại trong Kho tranh › Đã lưu.", "bookmark-filled")
         self.touch()
-        self.page.run_task(self._write_pref, SAVED_KEY, json.dumps(sorted(saved)))
+        self.page.run_task(self._write_pref, SAVED_KEY, json.dumps(sorted(saved | self._hidden_saved)))
         return pid in saved
 
     def keep_saved(self, pid: str, message: str) -> None:
@@ -447,7 +449,7 @@ class AuraApp:
         if pid not in self.state.saved:
             self.state.saved.add(pid)
             self.touch()
-            self.page.run_task(self._write_pref, SAVED_KEY, json.dumps(sorted(self.state.saved)))
+            self.page.run_task(self._write_pref, SAVED_KEY, json.dumps(sorted(self.state.saved | self._hidden_saved)))
         snack(self.page, message, "bookmark-filled")
 
     # ---- tài khoản ----------------------------------------------------------------
@@ -518,7 +520,7 @@ class AuraApp:
         export = getattr(self.engine, "export_session", None)
         if export is None:
             return
-        chats = {}
+        chats = dict(self._hidden_chats)   # cuộc trò chuyện của tranh đang ẩn: cất lại y nguyên
         for pid, st in self.state.chats.items():
             eng = export(pid) if st.messages else None
             if eng is None:
@@ -547,8 +549,11 @@ class AuraApp:
         if not isinstance(data, dict) or data.get("v") != CHATS_VERSION:
             return
         for pid, c in (data.get("chats") or {}).items():
+            if pid not in PAINTINGS:       # tranh đang ẩn (status archived): giữ nguyên bản cất, hiện lại vẫn còn
+                self._hidden_chats[pid] = c
+                continue
             st = self.state.chats.get(pid)
-            if pid not in PAINTINGS or (st is not None and st.messages):   # đang chat dở trong phiên này
+            if st is not None and st.messages:                             # đang chat dở trong phiên này
                 continue
             try:
                 messages = [message_from_dict(m) for m in c["messages"]]
@@ -570,6 +575,7 @@ class AuraApp:
             ids = json.loads(raw) if raw else []
             if isinstance(ids, list) and not self.state.saved:
                 self.state.saved = {i for i in ids if i in PAINTINGS}
+                self._hidden_saved = {i for i in ids if isinstance(i, str) and i not in PAINTINGS}
                 self.touch()
                 # màn đang hiện đã dựng trước khi đọc xong (vd mở thẳng /saved ở tab mới): vẽ lại cho đúng
                 path = urlsplit(self.page.views[-1].route if self.page.views else "/").path

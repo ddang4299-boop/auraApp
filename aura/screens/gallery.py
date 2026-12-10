@@ -47,8 +47,19 @@ def _bookmark(app, p: Painting, on_change=None) -> ft.Control:
             on_change()
         else:
             ic.update()
+            _saved_count_changed(app)
     ic.on_click = toggle
     return ic
+
+
+def _saved_count_changed(app) -> None:
+    """Vừa lưu / bỏ lưu ở phần Bộ sưu tập: cập nhật số trên nút "Đã lưu · N" của Kho tranh đang mở."""
+    cb = getattr(app, "gallery_saved_changed", None)
+    if cb is not None:
+        try:
+            cb()
+        except Exception:                  # Kho tranh đó đã bị thay bằng màn khác
+            pass
 
 
 def framed(p: Painting, max_w: float, max_h: float, mat: float = 10) -> ft.Container:
@@ -175,6 +186,7 @@ def _tile_bookmark(app, p: Painting, on_change=None) -> ft.Control:
             on_change()
         else:
             ic.update()
+            _saved_count_changed(app)
     ic.on_click = toggle
     return ic
 
@@ -441,6 +453,11 @@ def build(app, q, tab: str | None = None) -> ft.View:
     def switch(t: str):
         state["tab"] = app.state.gallery_tab = t
         refresh()
+
+    def saved_changed():
+        seg_holder.content = _segment(state["tab"], len(app.state.saved), switch)
+        push(app, seg_holder)
+    app.gallery_saved_changed = saved_changed
 
     def set_mode(m: str):
         if m == state["mode"]:
