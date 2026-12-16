@@ -1,0 +1,2261 @@
+{
+  "schema_version": "1.0",
+  "artwork": {
+    "id": "lady_with_an_ermine",
+    "title": "Lady with an Ermine",
+    "artist": "Leonardo da Vinci",
+    "language": "vi"
+  },
+  "description": "Bộ dữ liệu hội thoại có cấu trúc được chuyển đổi từ Script AURA.txt. Nội dung câu hỏi, lựa chọn, điều kiện IF, context và quy định gốc được giữ lại; các node câu hỏi được lập chỉ mục để backend truy xuất.",
+  "runtime_design": {
+    "interaction_model": "script_driven_conversation_graph",
+    "state_to_track": [
+      "current_stage",
+      "current_node_id",
+      "current_branch",
+      "visited_node_ids",
+      "completed_branches",
+      "user_answers",
+      "shown_context_ids",
+      "conversation_history"
+    ],
+    "important": [
+      "Backend là thành phần quyết định node tiếp theo dựa trên điều kiện trong source_logic và trạng thái phiên.",
+      "LLM chỉ phân loại free input, nhận diện chi tiết/chủ đề, diễn đạt lại câu trả lời và hỗ trợ ánh xạ về nhánh phù hợp; không tự tạo node hoặc tự quyết định chuyển stage.",
+      "Mỗi câu hỏi cho phép free input, kể cả khi có options.",
+      "Không hỏi lại câu mà người dùng đã trả lời trong cùng phiên.",
+      "Không ép người dùng chọn đáp án khi họ không chắc chắn."
+    ]
+  },
+  "stages": [
+    {
+      "id": "stage_1",
+      "title": "FIRST IMPRESSION",
+      "goal": "Hình thành ấn tượng đầu tiên và xác định chi tiết thu hút người xem.",
+      "entry_node": "q1",
+      "exit_condition": "Sau Q1.1, chuyển đến branch Stage 2 tương ứng."
+    },
+    {
+      "id": "stage_2",
+      "title": "VISUAL DISCOVERY",
+      "goal": "Quan sát đặc điểm thị giác và khám phá mối liên hệ giữa các chi tiết.",
+      "branches": [
+        {
+          "id": "2A",
+          "title": "Gương mặt và ánh mắt",
+          "entry_node": "q2a_1"
+        },
+        {
+          "id": "2B",
+          "title": "Con chồn và mối quan hệ với nhân vật",
+          "entry_node": "q2b_1"
+        },
+        {
+          "id": "2C",
+          "title": "Tư thế và ngôn ngữ hình thể",
+          "entry_node": "q2c_1"
+        },
+        {
+          "id": "2D",
+          "title": "Trang phục và diện mạo",
+          "entry_node": "q2d_1"
+        },
+        {
+          "id": "2E",
+          "title": "Ánh sáng, màu sắc và bố cục",
+          "entry_node": "q2e_1"
+        }
+      ],
+      "after_branch_node": "q2_f"
+    },
+    {
+      "id": "stage_3",
+      "title": "INTERPRETATION & CONTEXT",
+      "branches": [
+        {
+          "id": "3A",
+          "title": "Phân tích cảm xúc và câu chuyện"
+        },
+        {
+          "id": "3B",
+          "title": "Mối quan hệ giữa nhân vật và người xem"
+        },
+        {
+          "id": "3C",
+          "title": "Ý nghĩa và biểu tượng của con chồn"
+        },
+        {
+          "id": "3D",
+          "title": "Kiến thức hội họa và bối cảnh lịch sử"
+        },
+        {
+          "id": "3E",
+          "title": "Thử nghiệm góc nhìn khác"
+        }
+      ]
+    },
+    {
+      "id": "stage_4",
+      "title": "REFLECTION & REVISIT",
+      "goal": "Nhìn lại ấn tượng ban đầu, ghi nhận thay đổi trong cách hiểu và cho phép quay lại nhánh đã khám phá."
+    }
+  ],
+  "question_nodes": [
+    {
+      "id": "q1",
+      "source_question_id": "Q1",
+      "occurrence": 1,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Ấn tượng đầu tiên của bạn về bức tranh là gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Dịu dàng, thanh lịch."
+        },
+        {
+          "id": "b",
+          "label": "Bí ẩn, khó nắm bắt."
+        },
+        {
+          "id": "c",
+          "label": "Bình yên, nhẹ nhàng."
+        },
+        {
+          "id": "d",
+          "label": "Có cảm giác chuyển động, sống động."
+        },
+        {
+          "id": "e",
+          "label": "Trang trọng, quý phái."
+        },
+        {
+          "id": "f",
+          "label": "Kỳ lạ, khó giải thích."
+        },
+        {
+          "id": "g",
+          "label": "Không có cảm xúc đặc biệt."
+        },
+        {
+          "id": "h",
+          "label": "Cảm nhận khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 3,
+      "source_line_end": 11
+    },
+    {
+      "id": "q1_1",
+      "source_question_id": "Q1.1",
+      "occurrence": 1,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn cảm nhận được sự dịu dàng đó?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gương mặt người phụ nữ → Branch 2A."
+        },
+        {
+          "id": "b",
+          "label": "Cách cô ấy nhìn → Branch 2A."
+        },
+        {
+          "id": "c",
+          "label": "Cách cô ấy ôm con vật → Branch 2B."
+        },
+        {
+          "id": "d",
+          "label": "Tư thế và đôi bàn tay → Branch 2C."
+        },
+        {
+          "id": "e",
+          "label": "Màu sắc và ánh sáng → Branch 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 13,
+      "source_line_end": 18
+    },
+    {
+      "id": "q1_1_variant_2",
+      "source_question_id": "Q1.1",
+      "occurrence": 2,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Chi tiết nào khiến bạn cảm thấy bức tranh bí ẩn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Biểu cảm người phụ nữ → Branch 2A."
+        },
+        {
+          "id": "b",
+          "label": "Con chồn trong vòng tay cô ấy → Branch 2B."
+        },
+        {
+          "id": "c",
+          "label": "Hướng nhìn và tư thế → Branch 2C."
+        },
+        {
+          "id": "d",
+          "label": "Không thể xác định một chi tiết cụ thể → Branch 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 20,
+      "source_line_end": 24
+    },
+    {
+      "id": "q1_1_variant_3",
+      "source_question_id": "Q1.1",
+      "occurrence": 3,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Điều gì tạo nên cảm giác bình yên đó?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gương mặt → Branch 2A."
+        },
+        {
+          "id": "b",
+          "label": "Cách người phụ nữ tiếp xúc với con chồn → Branch 2B."
+        },
+        {
+          "id": "c",
+          "label": "Tư thế → Branch 2C."
+        },
+        {
+          "id": "d",
+          "label": "Tổng thể màu sắc → Branch 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 26,
+      "source_line_end": 30
+    },
+    {
+      "id": "q1_1_variant_4",
+      "source_question_id": "Q1.1",
+      "occurrence": 4,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Bạn nhận thấy chuyển động ở đâu?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người phụ nữ đang xoay đầu → Branch 2C."
+        },
+        {
+          "id": "b",
+          "label": "Hướng nhìn của người phụ nữ → Branch 2A."
+        },
+        {
+          "id": "c",
+          "label": "Con chồn đang chuyển động → Branch 2B."
+        },
+        {
+          "id": "d",
+          "label": "Sự kết hợp giữa người phụ nữ và con vật → Cross-branch 2A + 2B."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 32,
+      "source_line_end": 36
+    },
+    {
+      "id": "q1_1_variant_5",
+      "source_question_id": "Q1.1",
+      "occurrence": 5,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Yếu tố nào khiến nhân vật trông quý phái?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Trang phục và trang sức → Branch 2D."
+        },
+        {
+          "id": "b",
+          "label": "Tư thế → Branch 2C."
+        },
+        {
+          "id": "c",
+          "label": "Biểu cảm → Branch 2A."
+        },
+        {
+          "id": "d",
+          "label": "Tổng thể bố cục → Branch 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 38,
+      "source_line_end": 42
+    },
+    {
+      "id": "q1_1_variant_6",
+      "source_question_id": "Q1.1",
+      "occurrence": 6,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Chi tiết nào khiến bạn cảm thấy khác lạ nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Con chồn → Branch 2B."
+        },
+        {
+          "id": "b",
+          "label": "Tư thế xoay người → Branch 2C."
+        },
+        {
+          "id": "c",
+          "label": "Sự kết hợp giữa người và động vật → Cross-branch 2A + 2B."
+        },
+        {
+          "id": "d",
+          "label": "Nền tối và ánh sáng → Branch 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 44,
+      "source_line_end": 48
+    },
+    {
+      "id": "q1_1_variant_7",
+      "source_question_id": "Q1.1",
+      "occurrence": 7,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Nếu chọn một chi tiết để quan sát kỹ hơn, bạn sẽ chọn gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gương mặt → Branch 2A."
+        },
+        {
+          "id": "b",
+          "label": "Con chồn → Branch 2B."
+        },
+        {
+          "id": "c",
+          "label": "Tư thế và đôi bàn tay → Branch 2C."
+        },
+        {
+          "id": "d",
+          "label": "Trang phục → Branch 2D."
+        },
+        {
+          "id": "e",
+          "label": "Bố cục và ánh sáng → Branch 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 50,
+      "source_line_end": 55
+    },
+    {
+      "id": "q2a_1",
+      "source_question_id": "Q2A.1",
+      "occurrence": 1,
+      "section": "BRANCH 2A. Gương mặt và ánh mắt",
+      "type": "multiple_choice",
+      "prompt": "Khi nhìn vào gương mặt người phụ nữ, bạn chú ý đến điều gì nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nụ cười."
+        },
+        {
+          "id": "b",
+          "label": "Đôi mắt."
+        },
+        {
+          "id": "c",
+          "label": "Hướng nhìn."
+        },
+        {
+          "id": "d",
+          "label": "Sự kết hợp giữa các đường nét trên gương mặt."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 63,
+      "source_line_end": 67
+    },
+    {
+      "id": "q2a_2",
+      "source_question_id": "Q2A.2",
+      "occurrence": 1,
+      "section": "BRANCH 2A. Gương mặt và ánh mắt",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm nhận nụ cười ấy như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Dịu dàng, kín đáo."
+        },
+        {
+          "id": "b",
+          "label": "Bình thản."
+        },
+        {
+          "id": "c",
+          "label": "Có phần bí ẩn."
+        },
+        {
+          "id": "d",
+          "label": "Khó xác định cảm xúc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 69,
+      "source_line_end": 73
+    },
+    {
+      "id": "q2a_3",
+      "source_question_id": "Q2A.3",
+      "occurrence": 1,
+      "section": "BRANCH 2A. Gương mặt và ánh mắt",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, nụ cười có phù hợp với hướng nhìn của cô ấy không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, chúng tạo cảm giác hài hòa."
+        },
+        {
+          "id": "b",
+          "label": "Không, chúng gợi ra những cảm xúc khác nhau."
+        },
+        {
+          "id": "c",
+          "label": "Mình chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 74,
+      "source_line_end": 77
+    },
+    {
+      "id": "q2a_2_variant_2",
+      "source_question_id": "Q2A.2",
+      "occurrence": 2,
+      "section": "BRANCH 2A. Gương mặt và ánh mắt",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ người phụ nữ đang nhìn về phía nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Một người ở ngoài khung tranh."
+        },
+        {
+          "id": "b",
+          "label": "Một vật hoặc sự việc đang thu hút sự chú ý."
+        },
+        {
+          "id": "c",
+          "label": "Người xem."
+        },
+        {
+          "id": "d",
+          "label": "Không thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 80,
+      "source_line_end": 84
+    },
+    {
+      "id": "q2a_3_variant_2",
+      "source_question_id": "Q2A.3",
+      "occurrence": 2,
+      "section": "BRANCH 2A. Gương mặt và ánh mắt",
+      "type": "multiple_choice",
+      "prompt": "Hướng nhìn ấy khiến bạn cảm nhận cô ấy như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Đang tập trung vào một điều gì đó."
+        },
+        {
+          "id": "b",
+          "label": "Có vẻ cảnh giác."
+        },
+        {
+          "id": "c",
+          "label": "Tự nhiên, không có chủ đích rõ ràng."
+        },
+        {
+          "id": "d",
+          "label": "Xa cách với người xem."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 85,
+      "source_line_end": 89
+    },
+    {
+      "id": "q2a_2_variant_3",
+      "source_question_id": "Q2A.2",
+      "occurrence": 3,
+      "section": "BRANCH 2A. Gương mặt và ánh mắt",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nhận thấy các đường nét trên gương mặt được chuyển tiếp mềm mại giữa sáng và tối không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Không chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 92,
+      "source_line_end": 95
+    },
+    {
+      "id": "q2a_3_variant_3",
+      "source_question_id": "Q2A.3",
+      "occurrence": 3,
+      "section": "BRANCH 2A. Gương mặt và ánh mắt",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, cách chuyển tiếp ấy ảnh hưởng thế nào đến biểu cảm?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Khiến gương mặt tự nhiên hơn."
+        },
+        {
+          "id": "b",
+          "label": "Khiến cảm xúc khó xác định hơn."
+        },
+        {
+          "id": "c",
+          "label": "Tạo chiều sâu và độ chân thực."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 96,
+      "source_line_end": 99
+    },
+    {
+      "id": "q2b_1",
+      "source_question_id": "Q2B.1",
+      "occurrence": 1,
+      "section": "BRANCH 2B. Con chồn và mối quan hệ với nhân vật",
+      "type": "multiple_choice",
+      "prompt": "Điều gì thu hút bạn nhất ở con chồn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bộ lông trắng."
+        },
+        {
+          "id": "b",
+          "label": "Tư thế và hướng đầu."
+        },
+        {
+          "id": "c",
+          "label": "Ánh mắt."
+        },
+        {
+          "id": "d",
+          "label": "Cách nó được người phụ nữ ôm giữ."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 103,
+      "source_line_end": 107
+    },
+    {
+      "id": "q2b_2",
+      "source_question_id": "Q2B.2",
+      "occurrence": 1,
+      "section": "BRANCH 2B. Con chồn và mối quan hệ với nhân vật",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm thấy bộ lông trắng tạo ra sự tương phản như thế nào với phần còn lại của bức tranh?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Khiến con vật nổi bật hơn."
+        },
+        {
+          "id": "b",
+          "label": "Tạo cảm giác nhẹ nhàng, thanh khiết."
+        },
+        {
+          "id": "c",
+          "label": "Làm con vật có vẻ tách biệt khỏi không gian xung quanh."
+        },
+        {
+          "id": "d",
+          "label": "Không có cảm nhận rõ ràng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 109,
+      "source_line_end": 113
+    },
+    {
+      "id": "q2b_2_variant_2",
+      "source_question_id": "Q2B.2",
+      "occurrence": 2,
+      "section": "BRANCH 2B. Con chồn và mối quan hệ với nhân vật",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm thấy con chồn đang ở trạng thái nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bình tĩnh, thư thái."
+        },
+        {
+          "id": "b",
+          "label": "Cảnh giác, chú ý đến điều gì đó."
+        },
+        {
+          "id": "c",
+          "label": "Đang chuyển động."
+        },
+        {
+          "id": "d",
+          "label": "Khó xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 115,
+      "source_line_end": 119
+    },
+    {
+      "id": "q2b_2_variant_3",
+      "source_question_id": "Q2B.2",
+      "occurrence": 3,
+      "section": "BRANCH 2B. Con chồn và mối quan hệ với nhân vật",
+      "type": "multiple_choice",
+      "prompt": "Cách người phụ nữ giữ con chồn khiến bạn cảm nhận mối quan hệ giữa họ như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Thân thiết, gần gũi."
+        },
+        {
+          "id": "b",
+          "label": "Dịu dàng, chăm sóc."
+        },
+        {
+          "id": "c",
+          "label": "Có phần kiểm soát."
+        },
+        {
+          "id": "d",
+          "label": "Khó xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 121,
+      "source_line_end": 125
+    },
+    {
+      "id": "q2b_3",
+      "source_question_id": "Q2B.3",
+      "occurrence": 1,
+      "section": "BRANCH 2B. Con chồn và mối quan hệ với nhân vật",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, con chồn có vai trò gì trong bức chân dung?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Một con vật được người phụ nữ yêu quý."
+        },
+        {
+          "id": "b",
+          "label": "Một chi tiết trang trí."
+        },
+        {
+          "id": "c",
+          "label": "Một phần quan trọng trong câu chuyện của nhân vật."
+        },
+        {
+          "id": "d",
+          "label": "Một biểu tượng có ý nghĩa riêng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 127,
+      "source_line_end": 131
+    },
+    {
+      "id": "q2c_1",
+      "source_question_id": "Q2C.1",
+      "occurrence": 1,
+      "section": "BRANCH 2C. Tư thế và ngôn ngữ hình thể",
+      "type": "multiple_choice",
+      "prompt": "Bạn chú ý đến đặc điểm nào trong tư thế của người phụ nữ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cách cô ấy xoay đầu."
+        },
+        {
+          "id": "b",
+          "label": "Hướng vai và thân người."
+        },
+        {
+          "id": "c",
+          "label": "Vị trí hai bàn tay."
+        },
+        {
+          "id": "d",
+          "label": "Sự kết hợp giữa tư thế và con chồn."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 134,
+      "source_line_end": 138
+    },
+    {
+      "id": "q2c_2",
+      "source_question_id": "Q2C.2",
+      "occurrence": 1,
+      "section": "BRANCH 2C. Tư thế và ngôn ngữ hình thể",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nhận thấy hướng đầu và hướng cơ thể của cô ấy khác nhau không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Không chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 140,
+      "source_line_end": 143
+    },
+    {
+      "id": "q2c_3",
+      "source_question_id": "Q2C.3",
+      "occurrence": 1,
+      "section": "BRANCH 2C. Tư thế và ngôn ngữ hình thể",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, sự khác biệt ấy tạo ra hiệu ứng gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Khiến nhân vật trông như đang quay lại nhìn một điều gì đó."
+        },
+        {
+          "id": "b",
+          "label": "Tạo cảm giác chuyển động và tự nhiên."
+        },
+        {
+          "id": "c",
+          "label": "Khiến tư thế trở nên khó hiểu."
+        },
+        {
+          "id": "d",
+          "label": "Không tạo ra ảnh hưởng đáng kể."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 144,
+      "source_line_end": 148
+    },
+    {
+      "id": "q2c_2_variant_2",
+      "source_question_id": "Q2C.2",
+      "occurrence": 2,
+      "section": "BRANCH 2C. Tư thế và ngôn ngữ hình thể",
+      "type": "multiple_choice",
+      "prompt": "Cách đặt tay của cô ấy khiến bạn cảm nhận như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Thư thái, tự nhiên."
+        },
+        {
+          "id": "b",
+          "label": "Cẩn thận, nâng niu con vật."
+        },
+        {
+          "id": "c",
+          "label": "Trang trọng, có chủ ý."
+        },
+        {
+          "id": "d",
+          "label": "Có phần gượng gạo."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 150,
+      "source_line_end": 154
+    },
+    {
+      "id": "q2c_3_variant_2",
+      "source_question_id": "Q2C.3",
+      "occurrence": 2,
+      "section": "BRANCH 2C. Tư thế và ngôn ngữ hình thể",
+      "type": "multiple_choice",
+      "prompt": "Nếu thay đổi vị trí đôi bàn tay, bạn nghĩ cảm nhận về mối quan hệ giữa người phụ nữ và con chồn có thay đổi không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Chưa chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 155,
+      "source_line_end": 158
+    },
+    {
+      "id": "q2c_2_variant_3",
+      "source_question_id": "Q2C.2",
+      "occurrence": 3,
+      "section": "BRANCH 2C. Tư thế và ngôn ngữ hình thể",
+      "type": "multiple_choice",
+      "prompt": "Bạn có cảm thấy chuyển động của người phụ nữ và con chồn đang hòa hợp với nhau không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không, chúng có vẻ chuyển động độc lập."
+        },
+        {
+          "id": "c",
+          "label": "Không thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 160,
+      "source_line_end": 163
+    },
+    {
+      "id": "q2c_3_variant_3",
+      "source_question_id": "Q2C.3",
+      "occurrence": 3,
+      "section": "BRANCH 2C. Tư thế và ngôn ngữ hình thể",
+      "type": "multiple_choice",
+      "prompt": "Sự kết hợp đó khiến bức chân dung có cảm giác như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Một khoảnh khắc tự nhiên đang diễn ra."
+        },
+        {
+          "id": "b",
+          "label": "Một tư thế được sắp đặt có chủ ý."
+        },
+        {
+          "id": "c",
+          "label": "Một cảnh tượng giàu tính biểu tượng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 164,
+      "source_line_end": 167
+    },
+    {
+      "id": "q2d_1",
+      "source_question_id": "Q2D.1",
+      "occurrence": 1,
+      "section": "BRANCH 2D. Trang phục và diện mạo",
+      "type": "multiple_choice",
+      "prompt": "Chi tiết nào trong diện mạo của người phụ nữ thu hút bạn nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mái tóc và cách đội mũ."
+        },
+        {
+          "id": "b",
+          "label": "Chiếc váy."
+        },
+        {
+          "id": "c",
+          "label": "Trang sức."
+        },
+        {
+          "id": "d",
+          "label": "Sự kết hợp giữa các màu sắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 170,
+      "source_line_end": 174
+    },
+    {
+      "id": "q2d_2",
+      "source_question_id": "Q2D.2",
+      "occurrence": 1,
+      "section": "BRANCH 2D. Trang phục và diện mạo",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm nhận trang phục của cô ấy như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Giản dị."
+        },
+        {
+          "id": "b",
+          "label": "Thanh lịch, quý phái."
+        },
+        {
+          "id": "c",
+          "label": "Có phần trang trọng."
+        },
+        {
+          "id": "d",
+          "label": "Khó xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 175,
+      "source_line_end": 179
+    },
+    {
+      "id": "q2d_3",
+      "source_question_id": "Q2D.3",
+      "occurrence": 1,
+      "section": "BRANCH 2D. Trang phục và diện mạo",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, trang phục có thể giúp chúng ta hiểu thêm điều gì về nhân vật?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Địa vị và hoàn cảnh xã hội."
+        },
+        {
+          "id": "b",
+          "label": "Thời trang của thời đại."
+        },
+        {
+          "id": "c",
+          "label": "Cá tính của người phụ nữ."
+        },
+        {
+          "id": "d",
+          "label": "Không thể suy luận nhiều chỉ từ trang phục."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 180,
+      "source_line_end": 184
+    },
+    {
+      "id": "q2e_1",
+      "source_question_id": "Q2E.1",
+      "occurrence": 1,
+      "section": "BRANCH 2E. Ánh sáng, màu sắc và bố cục",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm thấy yếu tố nào nổi bật nhất trong bố cục?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nhân vật và con chồn nổi bật trên nền tối."
+        },
+        {
+          "id": "b",
+          "label": "Sự cân đối giữa gương mặt và con vật."
+        },
+        {
+          "id": "c",
+          "label": "Những đường nét tạo cảm giác chuyển động."
+        },
+        {
+          "id": "d",
+          "label": "Sự tương phản giữa các màu sắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 187,
+      "source_line_end": 191
+    },
+    {
+      "id": "q2e_2",
+      "source_question_id": "Q2E.2",
+      "occurrence": 1,
+      "section": "BRANCH 2E. Ánh sáng, màu sắc và bố cục",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, ánh sáng tập trung vào những khu vực nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gương mặt người phụ nữ."
+        },
+        {
+          "id": "b",
+          "label": "Bộ lông trắng của con chồn."
+        },
+        {
+          "id": "c",
+          "label": "Đôi bàn tay."
+        },
+        {
+          "id": "d",
+          "label": "Nhiều khu vực cùng lúc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 192,
+      "source_line_end": 196
+    },
+    {
+      "id": "q2e_3",
+      "source_question_id": "Q2E.3",
+      "occurrence": 1,
+      "section": "BRANCH 2E. Ánh sáng, màu sắc và bố cục",
+      "type": "multiple_choice",
+      "prompt": "Nếu nền tranh có màu sáng thay vì tối, bạn nghĩ ấn tượng về nhân vật sẽ thay đổi như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nhân vật sẽ bớt nổi bật."
+        },
+        {
+          "id": "b",
+          "label": "Bức tranh sẽ có cảm giác nhẹ nhàng hơn."
+        },
+        {
+          "id": "c",
+          "label": "Con chồn sẽ không còn thu hút nhiều sự chú ý."
+        },
+        {
+          "id": "d",
+          "label": "Không có thay đổi đáng kể."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 197,
+      "source_line_end": 201
+    },
+    {
+      "id": "q2_f",
+      "source_question_id": "Q2.F",
+      "occurrence": 1,
+      "section": "STAGE 2 EXIT / REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn tiếp tục khám phá theo hướng nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tìm hiểu sâu hơn chi tiết hiện tại → Revisit branch."
+        },
+        {
+          "id": "b",
+          "label": "Khám phá một chi tiết khác → Mở danh sách 2A–2E."
+        },
+        {
+          "id": "c",
+          "label": "So sánh hai chi tiết → Cross-branch questions."
+        },
+        {
+          "id": "d",
+          "label": "Tìm hiểu ý nghĩa hoặc bối cảnh lịch sử → Stage 3D."
+        },
+        {
+          "id": "e",
+          "label": "Kết thúc phần khám phá → Stage 4."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 206,
+      "source_line_end": 211
+    },
+    {
+      "id": "q3a_1",
+      "source_question_id": "Q3A.1",
+      "occurrence": 1,
+      "section": "BRANCH 3A. Phân tích cảm xúc và câu chuyện",
+      "type": "multiple_choice",
+      "prompt": "Dựa trên những gì đã quan sát, bạn nghĩ người phụ nữ có thể đang cảm thấy điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bình thản, tự tin."
+        },
+        {
+          "id": "b",
+          "label": "Đang chú ý hoặc tò mò về điều gì đó."
+        },
+        {
+          "id": "c",
+          "label": "Dịu dàng, trìu mến."
+        },
+        {
+          "id": "d",
+          "label": "Suy tư."
+        },
+        {
+          "id": "e",
+          "label": "Nhiều cảm xúc cùng lúc."
+        },
+        {
+          "id": "f",
+          "label": "Không thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 227,
+      "source_line_end": 233
+    },
+    {
+      "id": "q3a_2",
+      "source_question_id": "Q3A.2",
+      "occurrence": 1,
+      "section": "BRANCH 3A. Phân tích cảm xúc và câu chuyện",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ sự bình thản ấy đến từ đâu?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Biểu cảm gương mặt."
+        },
+        {
+          "id": "b",
+          "label": "Tư thế."
+        },
+        {
+          "id": "c",
+          "label": "Cách cô ấy giữ con chồn."
+        },
+        {
+          "id": "d",
+          "label": "Tổng thể bức tranh."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 235,
+      "source_line_end": 239
+    },
+    {
+      "id": "q3a_2_variant_2",
+      "source_question_id": "Q3A.2",
+      "occurrence": 2,
+      "section": "BRANCH 3A. Phân tích cảm xúc và câu chuyện",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, điều gì có thể đang thu hút sự chú ý của cô ấy?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Một người ở ngoài khung tranh."
+        },
+        {
+          "id": "b",
+          "label": "Một sự kiện đang diễn ra."
+        },
+        {
+          "id": "c",
+          "label": "Một suy nghĩ riêng."
+        },
+        {
+          "id": "d",
+          "label": "Không có điều gì cụ thể."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 241,
+      "source_line_end": 245
+    },
+    {
+      "id": "q3a_2_variant_3",
+      "source_question_id": "Q3A.2",
+      "occurrence": 3,
+      "section": "BRANCH 3A. Phân tích cảm xúc và câu chuyện",
+      "type": "multiple_choice",
+      "prompt": "Chi tiết nào khiến bạn cảm nhận được sự trìu mến?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cách đặt tay."
+        },
+        {
+          "id": "b",
+          "label": "Biểu cảm."
+        },
+        {
+          "id": "c",
+          "label": "Sự gần gũi giữa cô ấy và con chồn."
+        },
+        {
+          "id": "d",
+          "label": "Một cảm nhận tổng thể."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 247,
+      "source_line_end": 251
+    },
+    {
+      "id": "q3a_2_variant_4",
+      "source_question_id": "Q3A.2",
+      "occurrence": 4,
+      "section": "BRANCH 3A. Phân tích cảm xúc và câu chuyện",
+      "type": "multiple_choice",
+      "prompt": "Bạn có muốn giữ nhiều cách diễn giải cùng lúc thay vì xác định một cảm xúc duy nhất không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không, mình muốn tìm hiểu thêm."
+        },
+        {
+          "id": "c",
+          "label": "Mình chưa thể quyết định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 253,
+      "source_line_end": 256
+    },
+    {
+      "id": "q3a_3",
+      "source_question_id": "Q3A.3",
+      "occurrence": 1,
+      "section": "BRANCH 3A. Phân tích cảm xúc và câu chuyện",
+      "type": "multiple_choice",
+      "prompt": "Nếu phải tưởng tượng một khoảnh khắc đang diễn ra bên ngoài khung tranh, bạn nghĩ điều gì có thể đã xảy ra?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ai đó vừa xuất hiện và thu hút sự chú ý của cô ấy."
+        },
+        {
+          "id": "b",
+          "label": "Cô ấy đang tham gia một cuộc trò chuyện."
+        },
+        {
+          "id": "c",
+          "label": "Cô ấy đang ở trong một khoảnh khắc riêng tư với con vật."
+        },
+        {
+          "id": "d",
+          "label": "Một tình huống khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 258,
+      "source_line_end": 262
+    },
+    {
+      "id": "q3b_1",
+      "source_question_id": "Q3B.1",
+      "occurrence": 1,
+      "section": "BRANCH 3B. Mối quan hệ giữa nhân vật và người xem",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm thấy mình đang ở vị trí nào khi nhìn vào người phụ nữ?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Đang được cô ấy chú ý."
+        },
+        {
+          "id": "b",
+          "label": "Đang quan sát một khoảnh khắc riêng tư."
+        },
+        {
+          "id": "c",
+          "label": "Đang đứng ngoài câu chuyện của cô ấy."
+        },
+        {
+          "id": "d",
+          "label": "Không cảm nhận được mối quan hệ cụ thể."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 265,
+      "source_line_end": 269
+    },
+    {
+      "id": "q3b_2",
+      "source_question_id": "Q3B.2",
+      "occurrence": 1,
+      "section": "BRANCH 3B. Mối quan hệ giữa nhân vật và người xem",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, điều gì tạo ra cảm giác đó?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hướng nhìn."
+        },
+        {
+          "id": "b",
+          "label": "Tư thế."
+        },
+        {
+          "id": "c",
+          "label": "Biểu cảm."
+        },
+        {
+          "id": "d",
+          "label": "Tổng thể bố cục."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 270,
+      "source_line_end": 274
+    },
+    {
+      "id": "q3b_3",
+      "source_question_id": "Q3B.3",
+      "occurrence": 1,
+      "section": "BRANCH 3B. Mối quan hệ giữa nhân vật và người xem",
+      "type": "multiple_choice",
+      "prompt": "Nếu người phụ nữ nhìn thẳng vào người xem, bạn nghĩ mối quan hệ giữa hai bên sẽ thay đổi như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gần gũi hơn."
+        },
+        {
+          "id": "b",
+          "label": "Có cảm giác đối thoại trực tiếp."
+        },
+        {
+          "id": "c",
+          "label": "Trở nên trang trọng hơn."
+        },
+        {
+          "id": "d",
+          "label": "Không thay đổi nhiều."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 275,
+      "source_line_end": 279
+    },
+    {
+      "id": "q3c_1",
+      "source_question_id": "Q3C.1",
+      "occurrence": 1,
+      "section": "BRANCH 3C. Ý nghĩa và biểu tượng của con chồn",
+      "type": "multiple_choice",
+      "prompt": "Nếu con chồn không chỉ là một con vật được người phụ nữ ôm, bạn nghĩ nó có thể đại diện cho điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sự thuần khiết."
+        },
+        {
+          "id": "b",
+          "label": "Sự dịu dàng và tinh tế."
+        },
+        {
+          "id": "c",
+          "label": "Một mối quan hệ hoặc người quan trọng."
+        },
+        {
+          "id": "d",
+          "label": "Một biểu tượng về địa vị."
+        },
+        {
+          "id": "e",
+          "label": "Chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 282,
+      "source_line_end": 287
+    },
+    {
+      "id": "q3c_2",
+      "source_question_id": "Q3C.2",
+      "occurrence": 1,
+      "section": "BRANCH 3C. Ý nghĩa và biểu tượng của con chồn",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ tại sao Leonardo lại lựa chọn con chồn thay vì một loài động vật khác?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vì hình dáng và màu sắc của nó."
+        },
+        {
+          "id": "b",
+          "label": "Vì mối liên hệ giữa con vật và người phụ nữ."
+        },
+        {
+          "id": "c",
+          "label": "Vì ý nghĩa biểu tượng."
+        },
+        {
+          "id": "d",
+          "label": "Vì một lý do khác."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 288,
+      "source_line_end": 292
+    },
+    {
+      "id": "q3c_3",
+      "source_question_id": "Q3C.3",
+      "occurrence": 1,
+      "section": "BRANCH 3C. Ý nghĩa và biểu tượng của con chồn",
+      "type": "multiple_choice",
+      "prompt": "Sau khi suy nghĩ về những khả năng trên, bạn có muốn thay đổi cách nhìn ban đầu về con chồn không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Mình muốn giữ nhiều cách hiểu cùng lúc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 293,
+      "source_line_end": 296
+    },
+    {
+      "id": "q3d_1",
+      "source_question_id": "Q3D.1",
+      "occurrence": 1,
+      "section": "BRANCH 3D. Kiến thức hội họa và bối cảnh lịch sử",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn tìm hiểu điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người phụ nữ trong tranh là ai?"
+        },
+        {
+          "id": "b",
+          "label": "Vì sao cô ấy lại ôm một con chồn?"
+        },
+        {
+          "id": "c",
+          "label": "Con chồn mang ý nghĩa biểu tượng gì?"
+        },
+        {
+          "id": "d",
+          "label": "Trang phục phản ánh điều gì về thời đại?"
+        },
+        {
+          "id": "e",
+          "label": "Leonardo đã sử dụng kỹ thuật gì?"
+        },
+        {
+          "id": "f",
+          "label": "Lịch sử của bức tranh."
+        },
+        {
+          "id": "g",
+          "label": "Một vấn đề khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 306,
+      "source_line_end": 313
+    },
+    {
+      "id": "q3d_2",
+      "source_question_id": "Q3D.2",
+      "occurrence": 1,
+      "section": "BRANCH 3D. Kiến thức hội họa và bối cảnh lịch sử",
+      "type": "multiple_choice",
+      "prompt": "Sau khi biết thêm về người phụ nữ, bạn có nhìn nhận bức chân dung khác đi không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, mình tò mò hơn về cuộc sống của cô ấy."
+        },
+        {
+          "id": "b",
+          "label": "Có, mình bắt đầu chú ý đến mối quan hệ giữa cô ấy và con chồn."
+        },
+        {
+          "id": "c",
+          "label": "Không, cảm nhận vẫn như trước."
+        },
+        {
+          "id": "d",
+          "label": "Mình có câu hỏi khác."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 316,
+      "source_line_end": 320
+    },
+    {
+      "id": "q3d_2_variant_2",
+      "source_question_id": "Q3D.2",
+      "occurrence": 2,
+      "section": "BRANCH 3D. Kiến thức hội họa và bối cảnh lịch sử",
+      "type": "multiple_choice",
+      "prompt": "Sau khi biết những ý nghĩa biểu tượng có thể có, bạn nghĩ cách hiểu nào phù hợp nhất với những gì mình quan sát?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Con chồn đại diện cho người hoặc mối quan hệ quan trọng."
+        },
+        {
+          "id": "b",
+          "label": "Con chồn thể hiện những phẩm chất như sự thuần khiết và tiết chế."
+        },
+        {
+          "id": "c",
+          "label": "Nó có thể mang nhiều ý nghĩa cùng lúc."
+        },
+        {
+          "id": "d",
+          "label": "Mình vẫn muốn giữ cách hiểu riêng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 324,
+      "source_line_end": 328
+    },
+    {
+      "id": "q3d_2_variant_3",
+      "source_question_id": "Q3D.2",
+      "occurrence": 3,
+      "section": "BRANCH 3D. Kiến thức hội họa và bối cảnh lịch sử",
+      "type": "multiple_choice",
+      "prompt": "Thông tin về thời đại có khiến bạn chú ý đến diện mạo của người phụ nữ theo cách khác không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Mình muốn tìm hiểu chi tiết khác."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 332,
+      "source_line_end": 335
+    },
+    {
+      "id": "q3d_2_variant_4",
+      "source_question_id": "Q3D.2",
+      "occurrence": 4,
+      "section": "BRANCH 3D. Kiến thức hội họa và bối cảnh lịch sử",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ kỹ thuật nào đóng góp nhiều nhất vào cảm giác sống động của bức chân dung?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cách tạo khối bằng ánh sáng."
+        },
+        {
+          "id": "b",
+          "label": "Sự chuyển tiếp mềm mại giữa sáng và tối."
+        },
+        {
+          "id": "c",
+          "label": "Cách thể hiện giải phẫu và chuyển động."
+        },
+        {
+          "id": "d",
+          "label": "Sự kết hợp của nhiều kỹ thuật."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 339,
+      "source_line_end": 343
+    },
+    {
+      "id": "q3d_2_variant_5",
+      "source_question_id": "Q3D.2",
+      "occurrence": 5,
+      "section": "BRANCH 3D. Kiến thức hội họa và bối cảnh lịch sử",
+      "type": "multiple_choice",
+      "prompt": "Bạn có bất ngờ khi biết bức tranh đã trải qua những thay đổi trong lịch sử không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, mình muốn tìm hiểu thêm."
+        },
+        {
+          "id": "b",
+          "label": "Không, mình quan tâm nhiều hơn đến nội dung tác phẩm."
+        },
+        {
+          "id": "c",
+          "label": "Mình có câu hỏi khác."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 347,
+      "source_line_end": 350
+    },
+    {
+      "id": "q3e_1",
+      "source_question_id": "Q3E.1",
+      "occurrence": 1,
+      "section": "BRANCH 3E. Thử nghiệm góc nhìn khác",
+      "type": "multiple_choice",
+      "prompt": "Sau khi quan sát các chi tiết, bạn có muốn thử diễn giải bức tranh theo một hướng khác không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không, mình muốn giữ cách hiểu hiện tại."
+        },
+        {
+          "id": "c",
+          "label": "Mình muốn kiểm tra xem cách hiểu của mình có cơ sở không."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 358,
+      "source_line_end": 361
+    },
+    {
+      "id": "q3e_2",
+      "source_question_id": "Q3E.2",
+      "occurrence": 1,
+      "section": "BRANCH 3E. Thử nghiệm góc nhìn khác",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn thử thay đổi góc nhìn ở khía cạnh nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cảm xúc của người phụ nữ."
+        },
+        {
+          "id": "b",
+          "label": "Mối quan hệ giữa người phụ nữ và con chồn."
+        },
+        {
+          "id": "c",
+          "label": "Ý nghĩa biểu tượng của con chồn."
+        },
+        {
+          "id": "d",
+          "label": "Khoảnh khắc đang diễn ra bên ngoài khung tranh."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 363,
+      "source_line_end": 367
+    },
+    {
+      "id": "q3e_2_variant_2",
+      "source_question_id": "Q3E.2",
+      "occurrence": 2,
+      "section": "BRANCH 3E. Thử nghiệm góc nhìn khác",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ cách diễn giải của mình đang dựa trên yếu tố nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Những chi tiết nhìn thấy trực tiếp."
+        },
+        {
+          "id": "b",
+          "label": "Liên tưởng cá nhân."
+        },
+        {
+          "id": "c",
+          "label": "Kiến thức lịch sử."
+        },
+        {
+          "id": "d",
+          "label": "Kết hợp nhiều yếu tố."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 369,
+      "source_line_end": 373
+    },
+    {
+      "id": "q3e_3",
+      "source_question_id": "Q3E.3",
+      "occurrence": 1,
+      "section": "BRANCH 3E. Thử nghiệm góc nhìn khác",
+      "type": "multiple_choice",
+      "prompt": "Có chi tiết hoặc thông tin nào có thể khiến bạn thay đổi nhận định không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Mình muốn tìm hiểu thêm về bối cảnh lịch sử → Branch 3D."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 374,
+      "source_line_end": 377
+    },
+    {
+      "id": "q4_1",
+      "source_question_id": "Q4.1",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Sau khi quan sát và khám phá bức tranh, ấn tượng ban đầu của bạn có thay đổi không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, thay đổi đáng kể."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng chỉ một phần."
+        },
+        {
+          "id": "c",
+          "label": "Không, vẫn giữ nguyên."
+        },
+        {
+          "id": "d",
+          "label": "Mình có thêm nhiều cảm nhận mới."
+        },
+        {
+          "id": "e",
+          "label": "Mình vẫn chưa có kết luận."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 380,
+      "source_line_end": 385
+    },
+    {
+      "id": "q4_2",
+      "source_question_id": "Q4.2",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn thay đổi cách nhìn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Con chồn và ý nghĩa của nó."
+        },
+        {
+          "id": "b",
+          "label": "Biểu cảm và ánh mắt."
+        },
+        {
+          "id": "c",
+          "label": "Tư thế và chuyển động."
+        },
+        {
+          "id": "d",
+          "label": "Mối liên hệ giữa nhiều chi tiết."
+        },
+        {
+          "id": "e",
+          "label": "Kiến thức lịch sử."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 387,
+      "source_line_end": 392
+    },
+    {
+      "id": "q4_3",
+      "source_question_id": "Q4.3",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?",
+      "options": [
+        {
+          "id": "option_1",
+          "label": "Free input."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 393,
+      "source_line_end": 394
+    },
+    {
+      "id": "q4_2_variant_2",
+      "source_question_id": "Q4.2",
+      "occurrence": 2,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Điều gì đã thay đổi trong cách bạn hiểu bức tranh?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mình nhận ra nhiều chi tiết hơn."
+        },
+        {
+          "id": "b",
+          "label": "Mình có thêm cách diễn giải."
+        },
+        {
+          "id": "c",
+          "label": "Mình hiểu rõ hơn cảm nhận ban đầu."
+        },
+        {
+          "id": "d",
+          "label": "Mình chỉ thay đổi một phần nhỏ."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 396,
+      "source_line_end": 400
+    },
+    {
+      "id": "q4_3_variant_2",
+      "source_question_id": "Q4.3",
+      "occurrence": 2,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Có chi tiết nào khiến bạn suy nghĩ nhiều nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gương mặt."
+        },
+        {
+          "id": "b",
+          "label": "Con chồn."
+        },
+        {
+          "id": "c",
+          "label": "Tư thế và đôi bàn tay."
+        },
+        {
+          "id": "d",
+          "label": "Trang phục."
+        },
+        {
+          "id": "e",
+          "label": "Bố cục và ánh sáng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 401,
+      "source_line_end": 406
+    },
+    {
+      "id": "q4_4",
+      "source_question_id": "Q4.4",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn tiếp tục khám phá chi tiết ấy không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có → Revisit branch tương ứng."
+        },
+        {
+          "id": "b",
+          "label": "Không → Q4.5."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 407,
+      "source_line_end": 409
+    },
+    {
+      "id": "q4_2_variant_3",
+      "source_question_id": "Q4.2",
+      "occurrence": 3,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, mình hiểu rõ hơn."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng nhận ra những yếu tố khác."
+        },
+        {
+          "id": "c",
+          "label": "Không, vẫn chỉ là trực giác."
+        },
+        {
+          "id": "d",
+          "label": "Mình vẫn chưa chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 411,
+      "source_line_end": 415
+    },
+    {
+      "id": "q4_3_variant_3",
+      "source_question_id": "Q4.3",
+      "occurrence": 3,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nghĩ một cảm nhận cá nhân cần phải có lời giải thích rõ ràng mới có giá trị không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Tùy trường hợp."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 416,
+      "source_line_end": 419
+    },
+    {
+      "id": "q4_2_variant_4",
+      "source_question_id": "Q4.2",
+      "occurrence": 4,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Những cảm nhận mới của bạn có mâu thuẫn với nhau không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, nhưng mình thấy thú vị."
+        },
+        {
+          "id": "b",
+          "label": "Không, chúng bổ sung cho nhau."
+        },
+        {
+          "id": "c",
+          "label": "Có, mình chưa biết kết nối chúng thế nào."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 422,
+      "source_line_end": 425
+    },
+    {
+      "id": "q4_3_variant_4",
+      "source_question_id": "Q4.3",
+      "occurrence": 4,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Có cách diễn giải nào bạn muốn tiếp tục khám phá không?",
+      "options": [
+        {
+          "id": "option_1",
+          "label": "Free input."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 426,
+      "source_line_end": 427
+    },
+    {
+      "id": "q4_2_variant_5",
+      "source_question_id": "Q4.2",
+      "occurrence": 5,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn chưa muốn đưa ra kết luận?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mình chưa quan sát đủ."
+        },
+        {
+          "id": "b",
+          "label": "Có nhiều cách hiểu khác nhau."
+        },
+        {
+          "id": "c",
+          "label": "Mình không nghĩ cần có kết luận."
+        },
+        {
+          "id": "d",
+          "label": "Một lý do khác."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 429,
+      "source_line_end": 433
+    },
+    {
+      "id": "q4_3_variant_5",
+      "source_question_id": "Q4.3",
+      "occurrence": 5,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn quay lại khám phá phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Gương mặt."
+        },
+        {
+          "id": "b",
+          "label": "Con chồn."
+        },
+        {
+          "id": "c",
+          "label": "Tư thế và đôi bàn tay."
+        },
+        {
+          "id": "d",
+          "label": "Trang phục."
+        },
+        {
+          "id": "e",
+          "label": "Bố cục và ánh sáng."
+        },
+        {
+          "id": "f",
+          "label": "Bối cảnh lịch sử."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 434,
+      "source_line_end": 440
+    },
+    {
+      "id": "q4_5",
+      "source_question_id": "Q4.5",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?",
+      "options": [
+        {
+          "id": "option_1",
+          "label": "Free input."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 442,
+      "source_line_end": 443
+    }
+  ],
+  "routing_summary": {
+    "stage_1_initial_impression": {
+      "q1": {
+        "a": "q1_1_variant_1",
+        "b": "q1_1_variant_2",
+        "c": "q1_1_variant_3",
+        "d": "q1_1_variant_4",
+        "e": "q1_1_variant_5",
+        "f": "q1_1_variant_6",
+        "g": "q1_1_variant_7",
+        "h": "free_input_router"
+      },
+      "free_input_router": {
+        "specific_visual_detail": "Route to the matching Stage 2 branch",
+        "emotion_only": "Ask the Q1.1 variant matching the emotion",
+        "unclear": "Use the Q1.1 variant for option G"
+      }
+    },
+    "stage_2_branch_completion": {
+      "2A": "Q2A.1 then follow the conditional routes for A, B/C, or D; then Stage 3A or 3B as specified.",
+      "2B": "Q2B.1 then conditional Q2B.2; all routes converge at Q2B.3; optionally Stage 3C or 3D.",
+      "2C": "Q2C.1 then conditional Q2C.2 and Q2C.3; route to Stage 3A or 3C as specified.",
+      "2D": "Q2D.1 -> Q2D.2 -> Q2D.3; route to Stage 3D or 3A.",
+      "2E": "Q2E.1 -> Q2E.2 -> Q2E.3; then Stage 3E."
+    },
+    "stage_2_exit": {
+      "a": "Revisit current branch",
+      "b": "Show branches 2A through 2E",
+      "c": "Open cross_branch_questions based on completed_branches",
+      "d": "Open Stage 3D historical/context exploration",
+      "e": "Open Stage 4"
+    },
+    "cross_branch_triggers": [
+      {
+        "when_completed": [
+          "2A",
+          "2B"
+        ],
+        "questions": [
+          "Bạn có nhận thấy người phụ nữ và con chồn đang hướng sự chú ý về cùng một phía không?",
+          "Nếu con chồn nhìn theo một hướng khác, bạn nghĩ mối liên hệ giữa hai nhân vật có thay đổi không?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2B",
+          "2C"
+        ],
+        "questions": [
+          "Bạn nghĩ cách người phụ nữ giữ con chồn có ảnh hưởng đến cảm nhận về tư thế của cô ấy không?",
+          "Nếu bỏ con chồn ra khỏi bức tranh, tư thế của người phụ nữ có còn tự nhiên như hiện tại không?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2A",
+          "2C"
+        ],
+        "questions": [
+          "Bạn nghĩ biểu cảm và chuyển động của người phụ nữ có đang kể cùng một câu chuyện không?",
+          "Nếu giữ nguyên gương mặt nhưng thay đổi hướng đầu, bạn nghĩ cảm xúc của nhân vật sẽ khác đi như thế nào?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2B",
+          "2E"
+        ],
+        "questions": [
+          "Theo bạn, sự tương phản giữa bộ lông trắng và nền tối có khiến con chồn trở thành trung tâm chú ý không?",
+          "Nếu con chồn có màu tối, bạn nghĩ vai trò thị giác của nó sẽ thay đổi như thế nào?"
+        ]
+      }
+    ],
+    "stage_3_context_activation": {
+      "3D": {
+        "entry_triggers": [
+          "Hỏi người phụ nữ trong tranh là ai",
+          "Hỏi về con chồn và các biểu tượng",
+          "Hỏi về trang phục, thời đại hoặc tầng lớp xã hội",
+          "Muốn tìm hiểu Leonardo da Vinci",
+          "Hỏi về kỹ thuật hội họa",
+          "Muốn tìm hiểu lịch sử và danh tiếng của tác phẩm"
+        ],
+        "topic_to_context": {
+          "identity": "C1",
+          "ermine_symbolism": "C2",
+          "creation_period_and_commission": "C3",
+          "painting_technique_light_movement": "C4",
+          "background": "C5",
+          "clothing_and_social_status": "C6",
+          "painting_history_and_reception": "C7"
+        }
+      }
+    },
+    "stage_4": {
+      "entry_node": "q4_1",
+      "final_node": "q4_5",
+      "revisit_targets": {
+        "face": "2A",
+        "ermine": "2B",
+        "pose_and_hands": "2C",
+        "clothing": "2D",
+        "composition_and_light": "2E",
+        "historical_context": "3D"
+      }
+    }
+  },
+  "context_database": [
+    {
+      "id": "C1",
+      "topic": "Danh tính người mẫu",
+      "content": "Người phụ nữ trong tranh được xác định là Cecilia Gallerani (khoảng 1473–1536), một quý cô tại triều đình Milan và là người tình của Ludovico Sforza, Công tước Milan. Bức chân dung được thực hiện khi Cecilia còn rất trẻ.",
+      "source_notes": [
+        "Muzeum Narodowe w Krakowie"
+      ]
+    },
+    {
+      "id": "C2",
+      "topic": "Con chồn và ý nghĩa biểu tượng",
+      "content": "Con chồn có nhiều tầng ý nghĩa được nghiên cứu: có liên hệ với Ludovico Sforza, người mang danh hiệu Ermellino Bianco (Bạch Chồn); tên gọi tiếng Hy Lạp của con chồn, galé, được cho là có liên hệ với họ Gallerani của Cecilia; trong văn hóa thời Phục Hưng, chồn trắng còn gắn với những phẩm chất như sự thuần khiết và tiết chế. Không khẳng định chỉ có một cách diễn giải duy nhất.",
+      "source_notes": [
+        "Google Arts & Culture"
+      ]
+    },
+    {
+      "id": "C3",
+      "topic": "Bối cảnh lịch sử",
+      "content": "Leonardo da Vinci thực hiện tác phẩm tại Milan, khoảng năm 1489–1490, trong thời gian phục vụ triều đình Ludovico Sforza. Đây là giai đoạn Leonardo phát triển mạnh những nghiên cứu về giải phẫu, ánh sáng và chuyển động.",
+      "source_notes": [
+        "Muzeum Narodowe w Krakowie"
+      ]
+    },
+    {
+      "id": "C4",
+      "topic": "Kỹ thuật hội họa",
+      "content": "Sử dụng sơn dầu trên bảng gỗ walnut; kỹ thuật tạo khối bằng ánh sáng và bóng tối; chuyển tiếp mềm mại giữa các vùng sáng tối; chú trọng giải phẫu, cấu trúc cơ thể và khả năng thể hiện chuyển động tự nhiên.",
+      "source_notes": [
+        "Muzeum Narodowe w Krakowie"
+      ]
+    },
+    {
+      "id": "C5",
+      "topic": "Lịch sử của nền tranh",
+      "content": "Nền tranh hiện tại có màu đen, nhưng đây không phải hoàn toàn là diện mạo ban đầu. Trong thế kỷ 19, nền tranh đã được phủ thêm lớp sơn đen. Những nghiên cứu bảo tồn cho thấy nền gốc có màu xám đậm, với sự chuyển tiếp ánh sáng nhẹ.",
+      "source_notes": [
+        "Google Arts & Culture"
+      ]
+    },
+    {
+      "id": "C6",
+      "topic": "Trang phục và xã hội",
+      "content": "Trang phục của Cecilia phản ánh thời trang và văn hóa cung đình Milan thời Phục Hưng. Có thể sử dụng để khám phá địa vị xã hội, thẩm mỹ và phong cách thời đại, nhưng không suy luận chắc chắn tính cách của cô ấy chỉ từ quần áo.",
+      "source_notes": [
+        "Google Arts & Culture"
+      ]
+    },
+    {
+      "id": "C7",
+      "topic": "Lịch sử tiếp nhận",
+      "content": "Tác phẩm từng được xác định nhầm là một chân dung khác, trước khi danh tính Cecilia Gallerani được công nhận rộng rãi. Hiện nay, tranh thuộc bộ sưu tập của Bảo tàng Quốc gia Kraków, Ba Lan.",
+      "source_notes": [
+        "Google Arts & Culture"
+      ]
+    }
+  ],
+  "post_context_behavior": [
+    "Sau mỗi context, đặt một câu hỏi kết nối với quan sát trước đó.",
+    "Không tiếp tục giảng giải nếu người dùng không yêu cầu.",
+    "Phân biệt thông tin lịch sử đã được xác nhận với giả thuyết nghiên cứu."
+  ],
+  "global_rules": [
+    "Mỗi câu hỏi có 3–5 gợi ý, luôn cho phép free input.",
+    "Mỗi nhánh chi tiết ở Stage 2 tối đa 3 câu hỏi chính.",
+    "Stage 3 tối đa 3 câu hỏi cho mỗi hướng diễn giải.",
+    "Không lặp lại câu hỏi người dùng đã trả lời.",
+    "Nếu người dùng đưa ra câu trả lời ngoài options, tạo nhánh dựa trên nội dung thực tế.",
+    "Nếu người dùng không chắc chắn, không ép chọn đáp án.",
+    "Không đưa ra kết luận thay người dùng.",
+    "Không bắt buộc đi hết tất cả nhánh mới được chuyển Stage.",
+    "Người dùng có thể kết thúc bất kỳ lúc nào.",
+    "Nếu người dùng tự đưa ra một chi tiết chưa có trong question bank, ưu tiên khám phá chi tiết đó.",
+    "Không mặc định con chồn chỉ mang một ý nghĩa biểu tượng.",
+    "Không áp đặt một câu chuyện cụ thể cho khoảnh khắc được thể hiện trong tranh.",
+    "Phân biệt rõ giữa quan sát trực tiếp, diễn giải cá nhân và kiến thức lịch sử."
+  ],
+  "source_script": "STAGE 1. FIRST IMPRESSION\nMục tiêu qua stage: Hình thành ấn tượng đầu tiên và xác định chi tiết thu hút người xem.\nQ1. Ấn tượng đầu tiên của bạn về bức tranh là gì?\n* A. Dịu dàng, thanh lịch.\n* B. Bí ẩn, khó nắm bắt.\n* C. Bình yên, nhẹ nhàng.\n* D. Có cảm giác chuyển động, sống động.\n* E. Trang trọng, quý phái.\n* F. Kỳ lạ, khó giải thích.\n* G. Không có cảm xúc đặc biệt.\n* H. Cảm nhận khác (free input).\nIF A:\nQ1.1. Điều gì khiến bạn cảm nhận được sự dịu dàng đó?\n* A. Gương mặt người phụ nữ → Branch 2A.\n* B. Cách cô ấy nhìn → Branch 2A.\n* C. Cách cô ấy ôm con vật → Branch 2B.\n* D. Tư thế và đôi bàn tay → Branch 2C.\n* E. Màu sắc và ánh sáng → Branch 2E.\nIF B:\nQ1.1. Chi tiết nào khiến bạn cảm thấy bức tranh bí ẩn?\n* A. Biểu cảm người phụ nữ → Branch 2A.\n* B. Con chồn trong vòng tay cô ấy → Branch 2B.\n* C. Hướng nhìn và tư thế → Branch 2C.\n* D. Không thể xác định một chi tiết cụ thể → Branch 2E.\nIF C:\nQ1.1. Điều gì tạo nên cảm giác bình yên đó?\n* A. Gương mặt → Branch 2A.\n* B. Cách người phụ nữ tiếp xúc với con chồn → Branch 2B.\n* C. Tư thế → Branch 2C.\n* D. Tổng thể màu sắc → Branch 2E.\nIF D:\nQ1.1. Bạn nhận thấy chuyển động ở đâu?\n* A. Người phụ nữ đang xoay đầu → Branch 2C.\n* B. Hướng nhìn của người phụ nữ → Branch 2A.\n* C. Con chồn đang chuyển động → Branch 2B.\n* D. Sự kết hợp giữa người phụ nữ và con vật → Cross-branch 2A + 2B.\nIF E:\nQ1.1. Yếu tố nào khiến nhân vật trông quý phái?\n* A. Trang phục và trang sức → Branch 2D.\n* B. Tư thế → Branch 2C.\n* C. Biểu cảm → Branch 2A.\n* D. Tổng thể bố cục → Branch 2E.\nIF F:\nQ1.1. Chi tiết nào khiến bạn cảm thấy khác lạ nhất?\n* A. Con chồn → Branch 2B.\n* B. Tư thế xoay người → Branch 2C.\n* C. Sự kết hợp giữa người và động vật → Cross-branch 2A + 2B.\n* D. Nền tối và ánh sáng → Branch 2E.\nIF G:\nQ1.1. Nếu chọn một chi tiết để quan sát kỹ hơn, bạn sẽ chọn gì?\n* A. Gương mặt → Branch 2A.\n* B. Con chồn → Branch 2B.\n* C. Tư thế và đôi bàn tay → Branch 2C.\n* D. Trang phục → Branch 2D.\n* E. Bố cục và ánh sáng → Branch 2E.\nIF H (free input):\n* Nếu người dùng nhắc đến một chi tiết cụ thể → chuyển đến nhánh tương ứng.\n* Nếu chỉ đưa ra cảm xúc → hỏi Q1.1 theo cảm xúc đó.\n* Nếu chưa xác định được → sử dụng Q1.1 của G.\nSTAGE 2. VISUAL DISCOVERY\nMục tiêu qua stage: Quan sát đặc điểm thị giác và khám phá mối liên hệ giữa các chi tiết.\nBRANCH 2A. Gương mặt và ánh mắt\nQ2A.1. Khi nhìn vào gương mặt người phụ nữ, bạn chú ý đến điều gì nhất?\n* A. Nụ cười.\n* B. Đôi mắt.\n* C. Hướng nhìn.\n* D. Sự kết hợp giữa các đường nét trên gương mặt.\nIF A:\nQ2A.2. Bạn cảm nhận nụ cười ấy như thế nào?\n* A. Dịu dàng, kín đáo.\n* B. Bình thản.\n* C. Có phần bí ẩn.\n* D. Khó xác định cảm xúc.\nQ2A.3. Theo bạn, nụ cười có phù hợp với hướng nhìn của cô ấy không?\n* A. Có, chúng tạo cảm giác hài hòa.\n* B. Không, chúng gợi ra những cảm xúc khác nhau.\n* C. Mình chưa thể xác định.\n→ Stage 3A.\nIF B hoặc C:\nQ2A.2. Bạn nghĩ người phụ nữ đang nhìn về phía nào?\n* A. Một người ở ngoài khung tranh.\n* B. Một vật hoặc sự việc đang thu hút sự chú ý.\n* C. Người xem.\n* D. Không thể xác định.\nQ2A.3. Hướng nhìn ấy khiến bạn cảm nhận cô ấy như thế nào?\n* A. Đang tập trung vào một điều gì đó.\n* B. Có vẻ cảnh giác.\n* C. Tự nhiên, không có chủ đích rõ ràng.\n* D. Xa cách với người xem.\n→ Stage 3A hoặc 3B.\nIF D:\nQ2A.2. Bạn có nhận thấy các đường nét trên gương mặt được chuyển tiếp mềm mại giữa sáng và tối không?\n* A. Có.\n* B. Không.\n* C. Không chắc.\nQ2A.3. Theo bạn, cách chuyển tiếp ấy ảnh hưởng thế nào đến biểu cảm?\n* A. Khiến gương mặt tự nhiên hơn.\n* B. Khiến cảm xúc khó xác định hơn.\n* C. Tạo chiều sâu và độ chân thực.\nContext: Sfumato và kỹ thuật tạo khối bằng ánh sáng.\n→ Stage 3A.\nBRANCH 2B. Con chồn và mối quan hệ với nhân vật\nQ2B.1. Điều gì thu hút bạn nhất ở con chồn?\n* A. Bộ lông trắng.\n* B. Tư thế và hướng đầu.\n* C. Ánh mắt.\n* D. Cách nó được người phụ nữ ôm giữ.\nIF A:\nQ2B.2. Bạn cảm thấy bộ lông trắng tạo ra sự tương phản như thế nào với phần còn lại của bức tranh?\n* A. Khiến con vật nổi bật hơn.\n* B. Tạo cảm giác nhẹ nhàng, thanh khiết.\n* C. Làm con vật có vẻ tách biệt khỏi không gian xung quanh.\n* D. Không có cảm nhận rõ ràng.\nIF B hoặc C:\nQ2B.2. Bạn cảm thấy con chồn đang ở trạng thái nào?\n* A. Bình tĩnh, thư thái.\n* B. Cảnh giác, chú ý đến điều gì đó.\n* C. Đang chuyển động.\n* D. Khó xác định.\nIF D:\nQ2B.2. Cách người phụ nữ giữ con chồn khiến bạn cảm nhận mối quan hệ giữa họ như thế nào?\n* A. Thân thiết, gần gũi.\n* B. Dịu dàng, chăm sóc.\n* C. Có phần kiểm soát.\n* D. Khó xác định.\nALL:\nQ2B.3. Theo bạn, con chồn có vai trò gì trong bức chân dung?\n* A. Một con vật được người phụ nữ yêu quý.\n* B. Một chi tiết trang trí.\n* C. Một phần quan trọng trong câu chuyện của nhân vật.\n* D. Một biểu tượng có ý nghĩa riêng.\n→ Stage 3C hoặc 3D nếu người dùng muốn tìm hiểu biểu tượng.\nBRANCH 2C. Tư thế và ngôn ngữ hình thể\nQ2C.1. Bạn chú ý đến đặc điểm nào trong tư thế của người phụ nữ?\n* A. Cách cô ấy xoay đầu.\n* B. Hướng vai và thân người.\n* C. Vị trí hai bàn tay.\n* D. Sự kết hợp giữa tư thế và con chồn.\nIF A hoặc B:\nQ2C.2. Bạn có nhận thấy hướng đầu và hướng cơ thể của cô ấy khác nhau không?\n* A. Có.\n* B. Không.\n* C. Không chắc.\nQ2C.3. Theo bạn, sự khác biệt ấy tạo ra hiệu ứng gì?\n* A. Khiến nhân vật trông như đang quay lại nhìn một điều gì đó.\n* B. Tạo cảm giác chuyển động và tự nhiên.\n* C. Khiến tư thế trở nên khó hiểu.\n* D. Không tạo ra ảnh hưởng đáng kể.\nIF C:\nQ2C.2. Cách đặt tay của cô ấy khiến bạn cảm nhận như thế nào?\n* A. Thư thái, tự nhiên.\n* B. Cẩn thận, nâng niu con vật.\n* C. Trang trọng, có chủ ý.\n* D. Có phần gượng gạo.\nQ2C.3. Nếu thay đổi vị trí đôi bàn tay, bạn nghĩ cảm nhận về mối quan hệ giữa người phụ nữ và con chồn có thay đổi không?\n* A. Có.\n* B. Không.\n* C. Chưa chắc.\nIF D:\nQ2C.2. Bạn có cảm thấy chuyển động của người phụ nữ và con chồn đang hòa hợp với nhau không?\n* A. Có.\n* B. Không, chúng có vẻ chuyển động độc lập.\n* C. Không thể xác định.\nQ2C.3. Sự kết hợp đó khiến bức chân dung có cảm giác như thế nào?\n* A. Một khoảnh khắc tự nhiên đang diễn ra.\n* B. Một tư thế được sắp đặt có chủ ý.\n* C. Một cảnh tượng giàu tính biểu tượng.\n→ Stage 3A hoặc 3C.\nBRANCH 2D. Trang phục và diện mạo\nQ2D.1. Chi tiết nào trong diện mạo của người phụ nữ thu hút bạn nhất?\n* A. Mái tóc và cách đội mũ.\n* B. Chiếc váy.\n* C. Trang sức.\n* D. Sự kết hợp giữa các màu sắc.\nQ2D.2. Bạn cảm nhận trang phục của cô ấy như thế nào?\n* A. Giản dị.\n* B. Thanh lịch, quý phái.\n* C. Có phần trang trọng.\n* D. Khó xác định.\nQ2D.3. Theo bạn, trang phục có thể giúp chúng ta hiểu thêm điều gì về nhân vật?\n* A. Địa vị và hoàn cảnh xã hội.\n* B. Thời trang của thời đại.\n* C. Cá tính của người phụ nữ.\n* D. Không thể suy luận nhiều chỉ từ trang phục.\n→ Stage 3D nếu muốn tìm hiểu lịch sử, hoặc Stage 3A.\nBRANCH 2E. Ánh sáng, màu sắc và bố cục\nQ2E.1. Bạn cảm thấy yếu tố nào nổi bật nhất trong bố cục?\n* A. Nhân vật và con chồn nổi bật trên nền tối.\n* B. Sự cân đối giữa gương mặt và con vật.\n* C. Những đường nét tạo cảm giác chuyển động.\n* D. Sự tương phản giữa các màu sắc.\nQ2E.2. Theo bạn, ánh sáng tập trung vào những khu vực nào?\n* A. Gương mặt người phụ nữ.\n* B. Bộ lông trắng của con chồn.\n* C. Đôi bàn tay.\n* D. Nhiều khu vực cùng lúc.\nQ2E.3. Nếu nền tranh có màu sáng thay vì tối, bạn nghĩ ấn tượng về nhân vật sẽ thay đổi như thế nào?\n* A. Nhân vật sẽ bớt nổi bật.\n* B. Bức tranh sẽ có cảm giác nhẹ nhàng hơn.\n* C. Con chồn sẽ không còn thu hút nhiều sự chú ý.\n* D. Không có thay đổi đáng kể.\nContext: Bố cục, ánh sáng và lịch sử thay đổi của nền tranh.\n→ Stage 3E.\nSTAGE 2 EXIT / REVISIT\nSau khi hoàn thành một nhánh, người dùng có thể chọn:\nQ2.F. Bạn muốn tiếp tục khám phá theo hướng nào?\n* A. Tìm hiểu sâu hơn chi tiết hiện tại → Revisit branch.\n* B. Khám phá một chi tiết khác → Mở danh sách 2A–2E.\n* C. So sánh hai chi tiết → Cross-branch questions.\n* D. Tìm hiểu ý nghĩa hoặc bối cảnh lịch sử → Stage 3D.\n* E. Kết thúc phần khám phá → Stage 4.\nCROSS-BRANCH QUESTIONS\nIF đã khám phá 2A + 2B:\n* Bạn có nhận thấy người phụ nữ và con chồn đang hướng sự chú ý về cùng một phía không?\n* Nếu con chồn nhìn theo một hướng khác, bạn nghĩ mối liên hệ giữa hai nhân vật có thay đổi không?\nIF đã khám phá 2B + 2C:\n* Bạn nghĩ cách người phụ nữ giữ con chồn có ảnh hưởng đến cảm nhận về tư thế của cô ấy không?\n* Nếu bỏ con chồn ra khỏi bức tranh, tư thế của người phụ nữ có còn tự nhiên như hiện tại không?\nIF đã khám phá 2A + 2C:\n* Bạn nghĩ biểu cảm và chuyển động của người phụ nữ có đang kể cùng một câu chuyện không?\n* Nếu giữ nguyên gương mặt nhưng thay đổi hướng đầu, bạn nghĩ cảm xúc của nhân vật sẽ khác đi như thế nào?\nIF đã khám phá 2B + 2E:\n* Theo bạn, sự tương phản giữa bộ lông trắng và nền tối có khiến con chồn trở thành trung tâm chú ý không?\n* Nếu con chồn có màu tối, bạn nghĩ vai trò thị giác của nó sẽ thay đổi như thế nào?\nSTAGE 3. INTERPRETATION & CONTEXT\nBRANCH 3A. Phân tích cảm xúc và câu chuyện\nQ3A.1. Dựa trên những gì đã quan sát, bạn nghĩ người phụ nữ có thể đang cảm thấy điều gì?\n* A. Bình thản, tự tin.\n* B. Đang chú ý hoặc tò mò về điều gì đó.\n* C. Dịu dàng, trìu mến.\n* D. Suy tư.\n* E. Nhiều cảm xúc cùng lúc.\n* F. Không thể xác định.\nIF A:\nQ3A.2. Bạn nghĩ sự bình thản ấy đến từ đâu?\n* A. Biểu cảm gương mặt.\n* B. Tư thế.\n* C. Cách cô ấy giữ con chồn.\n* D. Tổng thể bức tranh.\nIF B hoặc D:\nQ3A.2. Theo bạn, điều gì có thể đang thu hút sự chú ý của cô ấy?\n* A. Một người ở ngoài khung tranh.\n* B. Một sự kiện đang diễn ra.\n* C. Một suy nghĩ riêng.\n* D. Không có điều gì cụ thể.\nIF C:\nQ3A.2. Chi tiết nào khiến bạn cảm nhận được sự trìu mến?\n* A. Cách đặt tay.\n* B. Biểu cảm.\n* C. Sự gần gũi giữa cô ấy và con chồn.\n* D. Một cảm nhận tổng thể.\nIF E hoặc F:\nQ3A.2. Bạn có muốn giữ nhiều cách diễn giải cùng lúc thay vì xác định một cảm xúc duy nhất không?\n* A. Có.\n* B. Không, mình muốn tìm hiểu thêm.\n* C. Mình chưa thể quyết định.\nALL:\nQ3A.3. Nếu phải tưởng tượng một khoảnh khắc đang diễn ra bên ngoài khung tranh, bạn nghĩ điều gì có thể đã xảy ra?\n* A. Ai đó vừa xuất hiện và thu hút sự chú ý của cô ấy.\n* B. Cô ấy đang tham gia một cuộc trò chuyện.\n* C. Cô ấy đang ở trong một khoảnh khắc riêng tư với con vật.\n* D. Một tình huống khác (free input).\n→ Stage 3E hoặc Stage 4.\nBRANCH 3B. Mối quan hệ giữa nhân vật và người xem\nQ3B.1. Bạn cảm thấy mình đang ở vị trí nào khi nhìn vào người phụ nữ?\n* A. Đang được cô ấy chú ý.\n* B. Đang quan sát một khoảnh khắc riêng tư.\n* C. Đang đứng ngoài câu chuyện của cô ấy.\n* D. Không cảm nhận được mối quan hệ cụ thể.\nQ3B.2. Theo bạn, điều gì tạo ra cảm giác đó?\n* A. Hướng nhìn.\n* B. Tư thế.\n* C. Biểu cảm.\n* D. Tổng thể bố cục.\nQ3B.3. Nếu người phụ nữ nhìn thẳng vào người xem, bạn nghĩ mối quan hệ giữa hai bên sẽ thay đổi như thế nào?\n* A. Gần gũi hơn.\n* B. Có cảm giác đối thoại trực tiếp.\n* C. Trở nên trang trọng hơn.\n* D. Không thay đổi nhiều.\n→ Stage 3E.\nBRANCH 3C. Ý nghĩa và biểu tượng của con chồn\nQ3C.1. Nếu con chồn không chỉ là một con vật được người phụ nữ ôm, bạn nghĩ nó có thể đại diện cho điều gì?\n* A. Sự thuần khiết.\n* B. Sự dịu dàng và tinh tế.\n* C. Một mối quan hệ hoặc người quan trọng.\n* D. Một biểu tượng về địa vị.\n* E. Chưa thể xác định.\nQ3C.2. Bạn nghĩ tại sao Leonardo lại lựa chọn con chồn thay vì một loài động vật khác?\n* A. Vì hình dáng và màu sắc của nó.\n* B. Vì mối liên hệ giữa con vật và người phụ nữ.\n* C. Vì ý nghĩa biểu tượng.\n* D. Vì một lý do khác.\nQ3C.3. Sau khi suy nghĩ về những khả năng trên, bạn có muốn thay đổi cách nhìn ban đầu về con chồn không?\n* A. Có.\n* B. Không.\n* C. Mình muốn giữ nhiều cách hiểu cùng lúc.\n→ Nếu người dùng muốn tìm hiểu ý nghĩa lịch sử → Context C3.\nBRANCH 3D. Kiến thức hội họa và bối cảnh lịch sử\nNhánh này được kích hoạt khi người dùng:\n* Hỏi người phụ nữ trong tranh là ai.\n* Hỏi về con chồn và các biểu tượng.\n* Hỏi về trang phục, thời đại hoặc tầng lớp xã hội.\n* Muốn tìm hiểu Leonardo da Vinci.\n* Hỏi về kỹ thuật hội họa.\n* Muốn tìm hiểu lịch sử và danh tiếng của tác phẩm.\nQ3D.1. Bạn muốn tìm hiểu điều gì?\n* A. Người phụ nữ trong tranh là ai?\n* B. Vì sao cô ấy lại ôm một con chồn?\n* C. Con chồn mang ý nghĩa biểu tượng gì?\n* D. Trang phục phản ánh điều gì về thời đại?\n* E. Leonardo đã sử dụng kỹ thuật gì?\n* F. Lịch sử của bức tranh.\n* G. Một vấn đề khác (free input).\nIF A:\nContext C1: Danh tính Cecilia Gallerani.\nQ3D.2. Sau khi biết thêm về người phụ nữ, bạn có nhìn nhận bức chân dung khác đi không?\n* A. Có, mình tò mò hơn về cuộc sống của cô ấy.\n* B. Có, mình bắt đầu chú ý đến mối quan hệ giữa cô ấy và con chồn.\n* C. Không, cảm nhận vẫn như trước.\n* D. Mình có câu hỏi khác.\n→ Stage 4 hoặc Q3D.1.\nIF B hoặc C:\nContext C2: Các giả thuyết về ý nghĩa con chồn.\nQ3D.2. Sau khi biết những ý nghĩa biểu tượng có thể có, bạn nghĩ cách hiểu nào phù hợp nhất với những gì mình quan sát?\n* A. Con chồn đại diện cho người hoặc mối quan hệ quan trọng.\n* B. Con chồn thể hiện những phẩm chất như sự thuần khiết và tiết chế.\n* C. Nó có thể mang nhiều ý nghĩa cùng lúc.\n* D. Mình vẫn muốn giữ cách hiểu riêng.\n→ Stage 4.\nIF D:\nContext C3: Trang phục và xã hội Milan thời Phục Hưng.\nQ3D.2. Thông tin về thời đại có khiến bạn chú ý đến diện mạo của người phụ nữ theo cách khác không?\n* A. Có.\n* B. Không.\n* C. Mình muốn tìm hiểu chi tiết khác.\n→ Stage 4 hoặc Q3D.1.\nIF E:\nContext C4: Kỹ thuật sơn dầu, ánh sáng, sfumato và nghiên cứu giải phẫu.\nQ3D.2. Bạn nghĩ kỹ thuật nào đóng góp nhiều nhất vào cảm giác sống động của bức chân dung?\n* A. Cách tạo khối bằng ánh sáng.\n* B. Sự chuyển tiếp mềm mại giữa sáng và tối.\n* C. Cách thể hiện giải phẫu và chuyển động.\n* D. Sự kết hợp của nhiều kỹ thuật.\n→ Stage 4.\nIF F:\nContext C5: Lịch sử sáng tác, bảo quản và tiếp nhận tác phẩm.\nQ3D.2. Bạn có bất ngờ khi biết bức tranh đã trải qua những thay đổi trong lịch sử không?\n* A. Có, mình muốn tìm hiểu thêm.\n* B. Không, mình quan tâm nhiều hơn đến nội dung tác phẩm.\n* C. Mình có câu hỏi khác.\n→ Stage 4 hoặc Q3D.1.\nIF G:\n* Yêu cầu người dùng nhập câu hỏi.\n* Phân loại câu hỏi theo chủ đề tương ứng.\n* Chỉ cung cấp thông tin có cơ sở đáng tin cậy.\n* Nếu không đủ thông tin, nói rõ giới hạn thay vì suy đoán.\nBRANCH 3E. Thử nghiệm góc nhìn khác\nQ3E.1. Sau khi quan sát các chi tiết, bạn có muốn thử diễn giải bức tranh theo một hướng khác không?\n* A. Có.\n* B. Không, mình muốn giữ cách hiểu hiện tại.\n* C. Mình muốn kiểm tra xem cách hiểu của mình có cơ sở không.\nIF A:\nQ3E.2. Bạn muốn thử thay đổi góc nhìn ở khía cạnh nào?\n* A. Cảm xúc của người phụ nữ.\n* B. Mối quan hệ giữa người phụ nữ và con chồn.\n* C. Ý nghĩa biểu tượng của con chồn.\n* D. Khoảnh khắc đang diễn ra bên ngoài khung tranh.\nIF C:\nQ3E.2. Bạn nghĩ cách diễn giải của mình đang dựa trên yếu tố nào?\n* A. Những chi tiết nhìn thấy trực tiếp.\n* B. Liên tưởng cá nhân.\n* C. Kiến thức lịch sử.\n* D. Kết hợp nhiều yếu tố.\nQ3E.3. Có chi tiết hoặc thông tin nào có thể khiến bạn thay đổi nhận định không?\n* A. Có.\n* B. Không.\n* C. Mình muốn tìm hiểu thêm về bối cảnh lịch sử → Branch 3D.\n→ Stage 4.\nSTAGE 4. REFLECTION & REVISIT\nQ4.1. Sau khi quan sát và khám phá bức tranh, ấn tượng ban đầu của bạn có thay đổi không?\n* A. Có, thay đổi đáng kể.\n* B. Có, nhưng chỉ một phần.\n* C. Không, vẫn giữ nguyên.\n* D. Mình có thêm nhiều cảm nhận mới.\n* E. Mình vẫn chưa có kết luận.\nIF A:\nQ4.2. Điều gì khiến bạn thay đổi cách nhìn?\n* A. Con chồn và ý nghĩa của nó.\n* B. Biểu cảm và ánh mắt.\n* C. Tư thế và chuyển động.\n* D. Mối liên hệ giữa nhiều chi tiết.\n* E. Kiến thức lịch sử.\nQ4.3. Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?\n- Free input.\nIF B:\nQ4.2. Điều gì đã thay đổi trong cách bạn hiểu bức tranh?\n* A. Mình nhận ra nhiều chi tiết hơn.\n* B. Mình có thêm cách diễn giải.\n* C. Mình hiểu rõ hơn cảm nhận ban đầu.\n* D. Mình chỉ thay đổi một phần nhỏ.\nQ4.3. Có chi tiết nào khiến bạn suy nghĩ nhiều nhất?\n* A. Gương mặt.\n* B. Con chồn.\n* C. Tư thế và đôi bàn tay.\n* D. Trang phục.\n* E. Bố cục và ánh sáng.\nQ4.4. Bạn muốn tiếp tục khám phá chi tiết ấy không?\n* A. Có → Revisit branch tương ứng.\n* B. Không → Q4.5.\nIF C:\nQ4.2. Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?\n* A. Có, mình hiểu rõ hơn.\n* B. Có, nhưng nhận ra những yếu tố khác.\n* C. Không, vẫn chỉ là trực giác.\n* D. Mình vẫn chưa chắc.\nQ4.3. Bạn có nghĩ một cảm nhận cá nhân cần phải có lời giải thích rõ ràng mới có giá trị không?\n* A. Có.\n* B. Không.\n* C. Tùy trường hợp.\n→ Q4.5.\nIF D:\nQ4.2. Những cảm nhận mới của bạn có mâu thuẫn với nhau không?\n* A. Có, nhưng mình thấy thú vị.\n* B. Không, chúng bổ sung cho nhau.\n* C. Có, mình chưa biết kết nối chúng thế nào.\nQ4.3. Có cách diễn giải nào bạn muốn tiếp tục khám phá không?\n- Free input.\nIF E:\nQ4.2. Điều gì khiến bạn chưa muốn đưa ra kết luận?\n* A. Mình chưa quan sát đủ.\n* B. Có nhiều cách hiểu khác nhau.\n* C. Mình không nghĩ cần có kết luận.\n* D. Một lý do khác.\nQ4.3. Bạn muốn quay lại khám phá phần nào?\n* A. Gương mặt.\n* B. Con chồn.\n* C. Tư thế và đôi bàn tay.\n* D. Trang phục.\n* E. Bố cục và ánh sáng.\n* F. Bối cảnh lịch sử.\nALL:\nQ4.5. Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?\n- Free input.\nCONTEXT DATABASE: LADY WITH AN ERMINE\nChỉ đưa context khi câu hỏi của người dùng kích hoạt chủ đề tương ứng. Không tự động hiển thị toàn bộ.\nC1. Danh tính người mẫu\nNgười phụ nữ trong tranh được xác định là Cecilia Gallerani (khoảng 1473–1536), một quý cô tại triều đình Milan và là người tình của Ludovico Sforza, Công tước Milan. Bức chân dung được thực hiện khi Cecilia còn rất trẻ.\nMuzeum Narodowe w Krakowie+1\nC2. Con chồn và ý nghĩa biểu tượng\nCon chồn có nhiều tầng ý nghĩa được nghiên cứu:\n* Có liên hệ với Ludovico Sforza, người mang danh hiệu Ermellino Bianco (Bạch Chồn).\n* Tên gọi tiếng Hy Lạp của con chồn, galé, được cho là có liên hệ với họ Gallerani của Cecilia.\n* Trong văn hóa thời Phục Hưng, chồn trắng còn gắn với những phẩm chất như sự thuần khiết và tiết chế.\nKhông khẳng định chỉ có một cách diễn giải duy nhất.\nGoogle Arts & Culture+2\nC3. Bối cảnh lịch sử\nLeonardo da Vinci thực hiện tác phẩm tại Milan, khoảng năm 1489–1490, trong thời gian phục vụ triều đình Ludovico Sforza. Đây là giai đoạn Leonardo phát triển mạnh những nghiên cứu về giải phẫu, ánh sáng và chuyển động.\nMuzeum Narodowe w Krakowie+1\nC4. Kỹ thuật hội họa\n* Sử dụng sơn dầu trên bảng gỗ walnut.\n* Kỹ thuật tạo khối bằng ánh sáng và bóng tối.\n* Chuyển tiếp mềm mại giữa các vùng sáng tối.\n* Chú trọng giải phẫu, cấu trúc cơ thể và khả năng thể hiện chuyển động tự nhiên.\nMuzeum Narodowe w Krakowie+1\nC5. Lịch sử của nền tranh\nNền tranh hiện tại có màu đen, nhưng đây không phải hoàn toàn là diện mạo ban đầu. Trong thế kỷ 19, nền tranh đã được phủ thêm lớp sơn đen. Những nghiên cứu bảo tồn cho thấy nền gốc có màu xám đậm, với sự chuyển tiếp ánh sáng nhẹ.\nGoogle Arts & Culture+1\nC6. Trang phục và xã hội\nTrang phục của Cecilia phản ánh thời trang và văn hóa cung đình Milan thời Phục Hưng. Có thể sử dụng để khám phá địa vị xã hội, thẩm mỹ và phong cách thời đại, nhưng không suy luận chắc chắn tính cách của cô ấy chỉ từ quần áo.\nGoogle Arts & Culture+1\nC7. Lịch sử tiếp nhận\nTác phẩm từng được xác định nhầm là một chân dung khác, trước khi danh tính Cecilia Gallerani được công nhận rộng rãi. Hiện nay, tranh thuộc bộ sưu tập của Bảo tàng Quốc gia Kraków, Ba Lan.\nGoogle Arts & Culture+1\nĐiều kiện kích hoạt context\n* IF hỏi về danh tính → C1.\n* IF hỏi về con chồn, biểu tượng → C2.\n* IF hỏi về thời gian, hoàn cảnh sáng tác → C3.\n* IF hỏi về kỹ thuật, ánh sáng, chuyển động → C4.\n* IF hỏi về nền tranh → C5.\n* IF hỏi về trang phục, địa vị xã hội → C6.\n* IF hỏi về lịch sử tác phẩm → C7.\nSau mỗi context:\n* Đặt một câu hỏi kết nối với quan sát trước đó.\n* Không tiếp tục giảng giải nếu người dùng không yêu cầu.\n* Phân biệt thông tin lịch sử đã được xác nhận với giả thuyết nghiên cứu.\nQUY ĐỊNH CHUNG CHO MỌI STAGE\n* Mỗi câu hỏi có 3–5 gợi ý, luôn cho phép free input.\n* Mỗi nhánh chi tiết ở Stage 2 tối đa 3 câu hỏi chính.\n* Stage 3 tối đa 3 câu hỏi cho mỗi hướng diễn giải.\n* Không lặp lại câu hỏi người dùng đã trả lời.\n* Nếu người dùng đưa ra câu trả lời ngoài options, tạo nhánh dựa trên nội dung thực tế.\n* Nếu người dùng không chắc chắn, không ép chọn đáp án.\n* Không đưa ra kết luận thay người dùng.\n* Không bắt buộc đi hết tất cả nhánh mới được chuyển Stage.\n* Người dùng có thể kết thúc bất kỳ lúc nào.\n* Nếu người dùng tự đưa ra một chi tiết chưa có trong question bank, ưu tiên khám phá chi tiết đó.\n* Không mặc định con chồn chỉ mang một ý nghĩa biểu tượng.\n* Không áp đặt một câu chuyện cụ thể cho khoảnh khắc được thể hiện trong tranh.\n* Phân biệt rõ giữa quan sát trực tiếp, diễn giải cá nhân và kiến thức lịch sử."
+}

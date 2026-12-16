@@ -160,6 +160,11 @@ def check_structure(d: dict, rep: Report) -> bool:
             rep.err("structure", f"trường id = '{q['id']}' khác khóa", qid)
 
     meta = d["meta"]
+    # Kịch bản nhóm tự viết (tools/import_team_script.py) không theo khuôn sinh tự động: số nhánh, Q2.F,
+    # Q1/Q1.1, Q4.5 là lựa chọn của nhóm. Các quy ước của khuôn chỉ còn là cảnh báo; lỗi đồ thị/engine vẫn là lỗi.
+    team = (meta.get("source") or {}).get("kind") == "team_script"
+    conv = rep.warn if team else rep.err
+    s2 = sorted((st["STAGE_2"].get("branches") or {}).keys()) if team else S2
     ep = (meta.get("entry_point") or {}).get("id")
     if ep != "Q1" or "Q1" not in qs:
         rep.err("structure", f"meta.entry_point phải là Q1 và Q1 phải tồn tại (đang là {ep!r})")
@@ -173,6 +178,8 @@ def check_structure(d: dict, rep: Report) -> bool:
     # Stage 2 / 3: đúng 5 nhánh
     for sid, want in (("STAGE_2", S2), ("STAGE_3", S3)):
         have = list((st[sid].get("branches") or {}).keys())
+        if team and len(have) >= 3 and all(h.startswith(f"BRANCH_{sid[-1]}") for h in have):
+            continue
         if sorted(have) != want:
             rep.err("structure", f"{sid} phải có đúng các nhánh {want}, đang có {have}")
     for bid, (b, sid) in bs.items():
@@ -191,8 +198,8 @@ def check_structure(d: dict, rep: Report) -> bool:
         rep.warn("structure", "BRANCH_2E (bố cục/màu/ánh sáng) nên có entry_rules cho entry_hint color_light")
 
     # Q2.F + exit hook + cross
-    s2 = st["STAGE_2"]
-    if (s2.get("exit_hook") or {}).get("question") != "Q2.F":
+    st2 = st["STAGE_2"]
+    if (st2.get("exit_hook") or {}).get("question") != "Q2.F":
         rep.err("structure", "STAGE_2.exit_hook.question phải là Q2.F")
     q2f = qs.get("Q2.F", (None,))[0]
     if not q2f:
@@ -201,18 +208,18 @@ def check_structure(d: dict, rep: Report) -> bool:
         targets = [(o.get("next") or {}) for o in q2f.get("options", [])]
         rules = [t.get("rule") for t in targets if t.get("type") == "dynamic"]
         if rules != Q2F_RULES:
-            rep.err("structure", f"Q2.F phải có 4 lối dynamic theo thứ tự {Q2F_RULES}, đang có {rules}")
+            conv("structure", f"Q2.F phải có 4 lối dynamic theo thứ tự {Q2F_RULES}, đang có {rules}")
         if not any(t.get("type") == "question" and t.get("id") == "Q1" for t in targets):
-            rep.err("structure", "Q2.F thiếu lối 'Quay lại ấn tượng ban đầu' -> Q1 (revisit)")
+            conv("structure", "Q2.F thiếu lối 'Quay lại ấn tượng ban đầu' -> Q1 (revisit)")
         if not any(t.get("type") == "stage" and t.get("id") == "STAGE_4" for t in targets):
             rep.err("structure", "Q2.F thiếu lối 'Kết thúc phần khám phá' -> STAGE_4")
-    cross = s2.get("cross_branch_questions")
+    cross = st2.get("cross_branch_questions")
     if not isinstance(cross, list) or not cross:
         rep.err("structure", "STAGE_2.cross_branch_questions phải là danh sách nhóm không rỗng")
     else:
         for i, g in enumerate(cross):
             ie = g.get("if_explored") or []
-            if len(ie) < 2 or any(b not in S2 for b in ie):
+            if len(ie) < 2 or any(b not in s2 for b in ie):
                 rep.err("structure", f"nhóm {i}: if_explored phải gồm ≥2 nhánh Stage 2", "cross_branch_questions")
             if not g.get("questions"):
                 rep.err("structure", f"nhóm {i}: thiếu questions", "cross_branch_questions")
@@ -228,18 +235,18 @@ def check_structure(d: dict, rep: Report) -> bool:
     if q1:
         opts = q1.get("options") or []
         if not 7 <= len(opts) <= 10:
-            rep.err("stage1", f"Q1 nên có 8–9 lựa chọn (đang {len(opts)})", "Q1")
+            conv("stage1", f"Q1 nên có 8–9 lựa chọn (đang {len(opts)})", "Q1")
         free = [o for o in opts if Q1_FREE_RE.search(o.get("label", ""))]
         plain = [o for o in opts if o not in free and Q1_PLAIN_RE.search(o.get("label", ""))]
         if len(free) != 1 or opts and opts[-1] not in free:
             rep.err("stage1", "Q1 phải có đúng 1 lựa chọn 'Cảm nhận khác (free input)' ở cuối", "Q1")
         if not plain:
-            rep.err("stage1", "Q1 thiếu lựa chọn 'Không có cảm xúc đặc biệt' (engine nhận bằng regex)", "Q1")
+            conv("stage1", "Q1 thiếu lựa chọn 'Không có cảm xúc đặc biệt' (engine nhận bằng regex)", "Q1")
         for o in opts:
             want = f"Q1.1_{o.get('id')}"
             nx = o.get("next") or {}
             if nx.get("id") != want or want not in qs:
-                rep.err("stage1", f"lựa chọn {o.get('id')} phải -> {want} (và câu đó phải tồn tại)", "Q1")
+                (rep.err if want not in qs and nx.get("id") == want else conv)("stage1", f"lựa chọn {o.get('id')} phải -> {want} (và câu đó phải tồn tại)", "Q1")
         hit = set()
         for o in opts:
             q11 = qs.get(f"Q1.1_{o.get('id')}", (None,))[0]
@@ -249,17 +256,17 @@ def check_structure(d: dict, rep: Report) -> bool:
                 rep.warn("stage1", "thiếu 'condition' (Q1 == X)", f"Q1.1_{o.get('id')}")
             if o in free:
                 if q11.get("input_type") != "free_text" or not q11.get("routing_rules"):
-                    rep.err("stage1", "câu sau 'free input' phải là free_text có routing_rules", f"Q1.1_{o['id']}")
+                    conv("stage1", "câu sau 'free input' phải là free_text có routing_rules", f"Q1.1_{o['id']}")
                 continue
             dests = {(x.get("next") or {}).get("id") for x in q11.get("options", [])}
             hit |= dests
-            if not dests <= set(S2):
-                rep.err("stage1", f"mọi lựa chọn phải dẫn vào nhánh Stage 2 (đang có {dests - set(S2)})",
+            if not dests <= set(s2):
+                conv("stage1", f"mọi lựa chọn phải dẫn vào nhánh Stage 2 (đang có {dests - set(s2)})",
                         f"Q1.1_{o['id']}")
-            if o in plain and len(dests & set(S2)) < 4:
+            if o in plain and len(dests & set(s2)) < 4:
                 rep.warn("stage1", "câu 'không có cảm xúc' nên cho chọn đủ 5 nhánh", f"Q1.1_{o['id']}")
-        if set(S2) - hit:
-            rep.err("stage1", f"nhánh chưa có câu Q1.1 nào dẫn tới: {sorted(set(S2) - hit)}")
+        if set(s2) - hit:
+            conv("stage1", f"nhánh chưa có câu Q1.1 nào dẫn tới: {sorted(set(s2) - hit)}")
 
     # Stage 4
     s4 = st["STAGE_4"]
@@ -269,7 +276,7 @@ def check_structure(d: dict, rep: Report) -> bool:
     if not q45:
         rep.err("stage4", "thiếu Q4.5 (engine dùng để kết thúc / quay về sau revisit)")
     elif (q45.get("default_next") or {}).get("type") != "end":
-        rep.err("stage4", "Q4.5 phải -> end AUTO_ASSESSMENT", "Q4.5")
+        conv("stage4", "Q4.5 phải -> end AUTO_ASSESSMENT", "Q4.5")
     if "AUTO_ASSESSMENT" not in (d.get("end_nodes") or {}):
         rep.err("stage4", "end_nodes thiếu AUTO_ASSESSMENT")
 
@@ -299,7 +306,8 @@ def check_structure(d: dict, rep: Report) -> bool:
 
     # định tuyến từ khoá
     kw = (d["ai_behavior"].get("free_input_keyword_routing") or {})
-    for b in S2 + ["BRANCH_3D"]:
+    team = ((d["meta"].get("source") or {}).get("kind") == "team_script")
+    for b in (sorted(k for k in bs if k.startswith("BRANCH_2")) if team else S2) + ["BRANCH_3D"]:
         if not kw.get(b):
             rep.err("routing", f"free_input_keyword_routing thiếu {b}")
     owner = defaultdict(set)
@@ -455,7 +463,7 @@ def simulate(path: Path, rep: Report, runs: int, seed: int = 7):
         return
     # engine tự bỏ qua câu mở nhánh nếu nhãn người dùng vừa chọn khớp một lựa chọn của câu đó (_auto_pick):
     # kiểm tra nhãn ở câu trước có dẫn vào ĐÚNG nhánh con không
-    for qid, (qn, _, _) in eng.q.items():
+    for qid, (qn, _, _) in ([] if eng.team_script else eng.q.items()):   # kịch bản nhóm: bấm không tự nhảy
         for o in qn.get("options") or []:
             nx = o.get("next") or {}
             if nx.get("type") != "branch" or nx.get("id") not in eng.branches:

@@ -30,6 +30,7 @@ CHATS_VERSION = 1
 ASK_KEY = "aura.ask"                   # cuộc hỏi đáp ở tab "Hỏi Aura"
 SAVED_KEY = "aura.saved"               # tranh đã lưu (dấu trang)
 SCAN_HINT_KEY = "aura.scan_hint"       # "off" = đã tắt bong bóng "Quét tranh ngay" trên nút Scan
+PROGRESS_KEY = "aura.progress"         # các bước đã xong của từng tranh (hành trình ở trang cá nhân, aura/progress.py)
 # AURA_FRESH_START=1 (chỉ đặt trong .env trên máy, để thử): mỗi lần khởi động lại app, lần mở đầu tiên xoá sạch
 # dữ liệu đã lưu của lần chạy trước (hồ sơ, trò chuyện, tranh đã lưu, đã xem hướng dẫn...). F5 trong cùng một
 # lần chạy thì vẫn giữ. Máy chủ (RENDER / AURA_SERVER) không bao giờ xoá.
@@ -41,6 +42,7 @@ APP_VERSION = "1.2.0"
 # Các tab trên thanh điều hướng: mở tab thì giữ sẵn Trang chủ ở đáy stack (xem _show).
 # /scan không phải tab: màn kết quả quét chồng lên màn đang xem, quay lại là về đúng chỗ cũ.
 ROOT_ROUTES = {"/", "/home", "/gallery", "/saved", "/ask", "/settings"}
+REFRESH_ON_RETURN = {"/profile"}       # quay lại màn này thì luôn dựng lại (hành trình có thể vừa thêm bước)
 SCAN_MAX_BYTES = 25 * 1024 * 1024      # ảnh lớn hơn thì từ chối (ảnh điện thoại thường 2-12 MB)
 UPLOAD_WAIT = 120                      # chờ tải ảnh lên tối đa ngần này giây
 # Bản web lúc mới mở hay báo bề rộng tạm (vd 164px). Điện thoại thật rộng ít nhất ~320px,
@@ -117,6 +119,7 @@ ROUTES = [
     ("/home", "home", "build"),
     ("/gallery", "gallery", "build"),
     ("/saved", "gallery", "saved"),
+    ("/museum", "museum", "build"),
     ("/painting/", "painting", "build"),
     ("/chat/", "chat", "build"),
     ("/detail/", "detail", "build"),
@@ -201,6 +204,9 @@ class AuraApp:
         self._last_bodies: list = []          # cột nội dung của màn vừa dựng (xem _framed / _show)
         self._hidden_chats: dict = {}          # cuộc trò chuyện đã cất của tranh đang ẩn (không mở được, giữ lại)
         self._hidden_saved: set = set()        # tranh đã lưu nhưng đang ẩn: không hiện, vẫn cất lại
+        # Hành trình khám phá: id tranh -> các bước đã xong ("seen", "detail", "chat", "quiz"; xem aura/progress.py).
+        # Giữ cả tranh đang ẩn để hiện lại vẫn còn.
+        self.progress: dict[str, set[str]] = {}
         # Điều hướng nhanh (xem go / _on_route_change):
         #   _epoch  tăng khi dữ liệu dùng chung đổi (hồ sơ, tranh đã lưu) -> màn cũ trong stack dựng lại
         #   _url    đường dẫn trình duyệt đang hiện (mình đã đẩy hoặc trình duyệt báo về)
@@ -307,6 +313,9 @@ class AuraApp:
                 args = [a for a in path[len(prefix):].split("/") if a] if prefix.endswith("/") else []
                 if args and args[0] in PAINTINGS:     # màn của một bức tranh: nhớ tranh đang xem
                     self.current_pid = args[0]
+                    step = {"painting": "seen", "detail": "detail"}.get(module)
+                    if step and not query.get("demo"):
+                        self.mark_progress(args[0], step)
                 mod = importlib.import_module(f".screens.{module}", __package__)
                 view = self._framed(getattr(mod, fn), query, *args)
                 view.route = route
@@ -396,7 +405,8 @@ class AuraApp:
         for i in range(len(views) - 1, -1, -1):          # quay lại màn đã có trong stack: chỉ gỡ
             if views[i].route == route:                  # các màn phía trên, không gửi lại cả màn
                 del views[i + 1:]
-                if views[i].data != self._epoch:         # dữ liệu đã đổi từ lúc dựng: dựng lại
+                if views[i].data != self._epoch or urlsplit(route).path in REFRESH_ON_RETURN:
+                    # dữ liệu đã đổi từ lúc dựng: dựng lại
                     views[i] = self._build(route)
                 self.page.update()
                 return
@@ -411,7 +421,8 @@ class AuraApp:
         view = self._build(route)
         # Màn mới mở (không phải quay lại màn cũ): các phần đầu màn hiện dần lần lượt (chỉ khi chạy trên máy, xem
         # ui.prepare_entrance). Chat / Hỏi Aura / Scan có hiệu ứng riêng cho từng tin nhắn nên không áp dụng.
-        enter = [] if path.startswith(NO_ENTRANCE) else prepare_entrance(self._last_bodies)
+        enter = [] if path.startswith(NO_ENTRANCE) else prepare_entrance(
+            self._last_bodies, skip_hero=path.startswith("/painting/"))   # tranh bay tới: không làm mờ khung
         views.append(view)
         self.page.update()
         if enter:
@@ -427,9 +438,12 @@ class AuraApp:
 
     async def _on_view_pop(self, e) -> None:
         if len(self.page.views) > 1:
-            self.page.views.pop()
+            views = self.page.views
+            views.pop()
+            if urlsplit(views[-1].route).path in REFRESH_ON_RETURN:
+                views[-1] = self._build(views[-1].route)
             self.page.update()
-            self._sync_url(self.page.views[-1].route)
+            self._sync_url(views[-1].route)
 
     # ---- tiện ích -----------------------------------------------------------------
     def toggle_saved(self, pid: str) -> bool:
@@ -451,6 +465,20 @@ class AuraApp:
             self.touch()
             self.page.run_task(self._write_pref, SAVED_KEY, json.dumps(sorted(self.state.saved | self._hidden_saved)))
         snack(self.page, message, "bookmark-filled")
+
+    def mark_progress(self, pid: str, step: str) -> None:
+        """Ghi một bước của hành trình khám phá (xem aura/progress.py); chỉ cất khi là bước mới."""
+        done = self.progress.setdefault(pid, set())
+        if step in done:
+            return
+        done.add(step)
+        # không touch(): các màn trong stack (vd Kho tranh dưới trang tranh) giữ nguyên; riêng trang cá nhân luôn
+        # dựng lại khi quay về (REFRESH_ON_RETURN)
+        raw = json.dumps({"v": 1, "p": {k: sorted(v) for k, v in self.progress.items() if v}})
+        try:
+            self.page.run_task(self._write_pref, PROGRESS_KEY, raw)
+        except Exception:
+            pass
 
     # ---- tài khoản ----------------------------------------------------------------
     @property
@@ -522,6 +550,8 @@ class AuraApp:
             return
         chats = dict(self._hidden_chats)   # cuộc trò chuyện của tranh đang ẩn: cất lại y nguyên
         for pid, st in self.state.chats.items():
+            if any(m.role == "user" for m in st.messages):
+                self.mark_progress(pid, "chat")
             eng = export(pid) if st.messages else None
             if eng is None:
                 continue
@@ -584,6 +614,18 @@ class AuraApp:
                     self.rebuild()
         except Exception as e:
             print(f"[app] Bỏ danh sách tranh đã lưu: {e}")
+        try:
+            raw = await self.prefs.get(PROGRESS_KEY)
+            data = json.loads(raw) if raw else None
+            if isinstance(data, dict) and data.get("v") == 1 and isinstance(data.get("p"), dict):
+                for pid, steps in data["p"].items():
+                    if isinstance(pid, str) and isinstance(steps, list):
+                        self.progress.setdefault(pid, set()).update(s for s in steps if isinstance(s, str))
+                self.touch()
+                if self.page.views and urlsplit(self.page.views[-1].route).path == "/profile":
+                    self.rebuild()
+        except Exception as e:
+            print(f"[app] Bỏ hành trình khám phá đã lưu: {e}")
         try:
             raw = await self.prefs.get(ASK_KEY)
             data = json.loads(raw) if raw else None
@@ -846,7 +888,7 @@ class AuraApp:
     def sign_out(self) -> None:
         async def _do():
             # máy dùng chung: người sau không thấy hồ sơ, cuộc trò chuyện, tranh đã lưu của người trước
-            for key in (PREFS_KEY, CHATS_KEY, ASK_KEY, SAVED_KEY):
+            for key in (PREFS_KEY, CHATS_KEY, ASK_KEY, SAVED_KEY, PROGRESS_KEY):
                 try:
                     await self.prefs.remove(key)
                 except Exception:
@@ -856,6 +898,7 @@ class AuraApp:
                 if reset is not None:
                     reset(pid)
             self.state = AppState()
+            self.progress = {}
             self.signed_in = False
             self.touch()
             self.page.views.clear()

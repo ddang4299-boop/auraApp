@@ -1,0 +1,205 @@
+"""Màn Bảo tàng (/museum): dạo các phòng trưng bày, mỗi phòng một chặng của thời Phục Hưng.
+
+Tách riêng khỏi Kho tranh (Kho tranh là danh mục để tìm, lọc, lưu tranh; Bảo tàng là nơi "đi dạo" ngắm tranh).
+Vào từ thẻ "Dạo bảo tàng" ở trang Khám phá.
+
+Mỗi phòng: tường sơn màu riêng theo chặng, thanh ray đèn trên trần, mỗi bức treo trong khung mạ vàng (tranh lấp kín
+lòng khung) dưới một đèn rọi hắt chùm sáng vàng xuống, biển đồng tên họa sĩ và tên tranh bên dưới, sàn gỗ. Vuốt ngang
+để đi dọc bức tường; chạm một bức thì ảnh bay sang trang tranh (ft.Hero), chạm tên phòng thì đọc về chặng đó.
+Chỉ có gradient, hình vẽ tĩnh và bóng tĩnh (Flutter vẽ một lần), không hiệu ứng chạy liên tục.
+"""
+from __future__ import annotations
+
+import asyncio
+
+import flet as ft
+
+from ..data import CATALOG, Painting
+from ..museum import WALLS, frame_inset, gilded_frame, plaque, spotlight, track, wall, wall_colors
+from ..progress import first_year, period_of
+from ..topics import PERIODS
+from ..ui import H, T, V, hero_tag, icon
+
+ROOM_MAX = 8                     # số tranh treo tối đa mỗi phòng
+DARK = "#0D0A08"                 # nền tối giữa các phòng (như hành lang tắt đèn)
+OPEN_MS = 120
+ROMAN = ["I", "II", "III", "IV", "V", "VI"]
+TOP_H = 52                       # thanh trên nổi (nút quay lại + tên bảo tàng)
+
+
+class Size:
+    """Cỡ tranh theo màn hình: vừa phải (khoảng 1/3 chiều cao, hơn nửa bề ngang điện thoại), còn chỗ cho tường."""
+
+    def __init__(self, app):
+        pw = app.page_width
+        ph = float(app.page.height or 820)
+        self.pw = pw
+        self.img_h = max(180.0, min(ph * 0.32, 330.0))     # chiều cao tối đa của ảnh tranh
+        self.img_w = min(pw * 0.58, 420.0)                 # bề ngang tối đa (tranh ngang)
+        self.mould = 10 if pw < 600 else 12                # nẹp vàng
+        self.spot = 50                                     # từ ray đèn tới đỉnh khung (đèn + chùm sáng)
+        self.side = 24                                     # tường hai bên khung (chùm sáng loe ra)
+
+    def slot_h(self) -> float:
+        """Chiều cao chung của chỗ treo: mọi khung canh giữa cùng "tầm mắt", mọi đèn treo cùng một ray."""
+        return self.spot + self.img_h + 2 * frame_inset(self.mould)
+
+
+async def _open(app, holder: ft.Container, route: str) -> None:
+    """Phóng nhẹ bức tranh rồi mở trang tác phẩm; ảnh bay từ đúng khung trong phòng (Hero "room")."""
+    app.hero_src = "room"
+    holder.scale = 1.03
+    try:
+        holder.update()
+    except Exception:
+        pass
+    await asyncio.sleep(OPEN_MS / 1000 * 0.75)
+    holder.scale = 1
+    app.go(route)
+
+
+def _hover(holder: ft.Container):
+    def on_hover(e):
+        holder.scale = 1.02 if e.data in (True, "true") else 1
+        try:
+            holder.update()
+        except Exception:
+            pass
+    return on_hover
+
+
+def exhibit(app, p: Painting, sz: Size) -> ft.Control:
+    """Một bức treo trong phòng: đèn rọi trên ray, khung mạ vàng (tranh lấp kín lòng khung), biển đồng."""
+    iw = min(sz.img_h * p.aspect, sz.img_w)
+    ih = iw / p.aspect
+    img = ft.Image(src=p.card or p.image, width=iw, height=ih, fit=ft.BoxFit.COVER,
+                   filter_quality=ft.FilterQuality.MEDIUM)
+    inset = 2 * frame_inset(sz.mould)
+    fw, fh = iw + inset, ih + inset
+    gap = (sz.img_h - ih) / 2            # tranh thấp: hạ khung xuống cho tâm khung ngang tầm mắt chung
+    frame = ft.Hero(tag=hero_tag(p, "room"), content=gilded_frame(img, mould=sz.mould))
+    hung = spotlight(frame, fw, fh, top=sz.spot + gap, side=sz.side, bottom=gap, strength=0.52,
+                     lamp_scale=1.1)
+    holder = ft.Container(hung, scale=1, animate_scale=ft.Animation(OPEN_MS, ft.AnimationCurve.EASE_OUT))
+    holder.on_hover = _hover(holder)
+    holder.on_click = lambda e: app.page.run_task(_open, app, holder, f"/painting/{p.id}")
+    return ft.Column([holder, V(12), plaque(p.artist, p.name, width=max(fw * 0.85, 220))],
+                     spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
+
+
+def _empty_exhibit(sz: Size) -> ft.Control:
+    """Phòng chưa có tranh: một khung trống chờ tranh về (đèn vẫn sáng), biển "Sắp mở"."""
+    iw, ih = sz.img_h * 0.62, sz.img_h * 0.8
+    blank = ft.Container(ft.Column([icon("sparkles", 20, "#8A7B66"), V(8),
+                                    T("Đang tuyển chọn", 12, 600, "#6E6150", align=ft.TextAlign.CENTER)],
+                                   spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+                         width=iw, height=ih, alignment=ft.Alignment.CENTER, bgcolor="#E9E1D2")
+    inset = 2 * frame_inset(sz.mould)
+    gap = (sz.img_h - ih) / 2
+    hung = spotlight(gilded_frame(blank, mould=sz.mould), iw + inset, ih + inset, top=sz.spot + gap,
+                     side=sz.side, bottom=gap, strength=0.4, lamp_scale=1.1)
+    return ft.Column([ft.Container(hung, opacity=0.85), V(12), plaque("Sắp mở", "Phòng đang chuẩn bị", width=180)],
+                     spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
+
+
+def _room(app, i: int, per, items: list[Painting], sz: Size) -> ft.Control:
+    """Một phòng trưng bày (một chặng): tên phòng gọn một dòng, ray đèn, các bức treo dọc tường (vuốt ngang,
+    bức đầu nằm giữa màn hình, bức sau ló ra ở mép phải), sàn gỗ."""
+    _, _, accent = wall_colors(i)
+    count = f"{len(items)} tác phẩm" if items else "Sắp mở"
+    head = ft.Container(ft.Column([
+        ft.Row([T(f"PHÒNG {ROMAN[i] if i < len(ROMAN) else i + 1}  ·  {per.label}".upper(), 9, 600, accent,
+                  ls=1.2, expand=True, max_lines=1),
+                ft.Container(T(count, 9.5, 600, accent, lh=1.0), border=ft.Border.all(1, f"{accent},0.55"),
+                             border_radius=10, padding=ft.Padding.symmetric(horizontal=8, vertical=4))],
+               spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        V(4),
+        ft.Row([T(per.title, 21, 400, "#FFFFFF", serif=True, max_lines=1), H(6),
+                icon("arrow-up-right", 15, accent)], spacing=0, tight=True,
+               vertical_alignment=ft.CrossAxisAlignment.CENTER),
+    ], spacing=0, tight=True), padding=ft.Padding.only(left=22, right=22, top=16, bottom=12),
+        on_click=lambda e, tid=per.id: app.go(f"/topic/{tid}"))
+    shown = items[:ROOM_MAX]
+    pieces: list[ft.Control] = []
+    if shown:
+        pieces = [exhibit(app, p, sz) for p in shown]
+        first_w = min(sz.img_h * shown[0].aspect, sz.img_w) + 2 * frame_inset(sz.mould) + 2 * sz.side
+    else:
+        pieces = [_empty_exhibit(sz)]
+        first_w = sz.img_h * 0.62 + 2 * frame_inset(sz.mould) + 2 * sz.side
+    if len(items) > len(shown):
+        pieces.append(ft.Container(T(f"+{len(items) - len(shown)} bức nữa\ntrong Kho tranh", 11, 600, accent,
+                                     align=ft.TextAlign.CENTER, lh=1.4),
+                                   height=sz.slot_h(), alignment=ft.Alignment.CENTER,
+                                   padding=ft.Padding.symmetric(horizontal=18),
+                                   on_click=lambda e: app.go("/gallery")))
+    lead = max(6.0, (sz.pw - first_w) / 2)       # bức đầu tiên nằm giữa màn hình
+    hall = ft.Row([H(lead), *pieces, H(lead)], spacing=0, scroll=ft.ScrollMode.HIDDEN,
+                  vertical_alignment=ft.CrossAxisAlignment.START)
+    return wall(ft.Column([head, track(), hall], spacing=0, tight=True,
+                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH), period=i, pad_bottom=20,
+                floor_h=22)
+
+
+def rooms(app) -> list[ft.Control]:
+    """Các phòng của bảo tàng, theo thứ tự chặng; tranh trong phòng xếp theo năm vẽ."""
+    sz = Size(app)
+    groups: dict[str, list[Painting]] = {t.id: [] for t in PERIODS if t.years}
+    for p in CATALOG.list_paintings(None, "", 0, 10_000).items:
+        t = period_of(p)
+        if t is not None and t.id in groups:
+            groups[t.id].append(p)
+    out: list[ft.Control] = []
+    for i, t in enumerate(x for x in PERIODS if x.years):
+        items = sorted(groups[t.id], key=lambda p: first_year(p) or 0)
+        out += [V(10) if out else V(0), _room(app, i, t, items, sz)]
+    return out
+
+
+def entry_card(app) -> ft.Control:
+    """Thẻ mời "Dạo bảo tàng" ở trang Khám phá: một mảng tường nhỏ có đèn rọi, chạm để vào Bảo tàng."""
+    top, bottom, accent = WALLS[1]
+    lamps = ft.Row([ft.Container(icon("sparkles", 14, accent), padding=ft.Padding.only(right=6)),
+                    T("BẢO TÀNG AURA", 9.5, 600, accent, ls=1.4)], spacing=0, tight=True)
+    text = ft.Column([lamps, V(8), T("Dạo bảo tàng", 22, 400, "#FFFFFF", serif=True), V(4),
+                      T("Đi qua từng phòng trưng bày, ngắm tranh dưới ánh đèn như ở bảo tàng thật.", 12, 400,
+                        "#FFFFFF,0.78", lh=1.45),
+                      V(12),
+                      ft.Row([T("Vào bảo tàng", 12, 600, accent), H(6), icon("chevron-right", 14, accent)],
+                             spacing=0, tight=True)], spacing=0, tight=True, expand=True)
+    return ft.Container(ft.Row([text], spacing=0), padding=ft.Padding.only(left=20, right=20, top=18, bottom=18),
+                        border_radius=16, ink=True, on_click=lambda e: app.go("/museum"),
+                        gradient=ft.LinearGradient(begin=ft.Alignment.TOP_CENTER, end=ft.Alignment.BOTTOM_CENTER,
+                                                   colors=[top, bottom]),
+                        shadow=[ft.BoxShadow(blur_radius=18, spread_radius=-6, offset=ft.Offset(0, 8),
+                                             color="#000000,0.3")])
+
+
+def _top_bar(app) -> ft.Control:
+    """Thanh trên nổi trên nền tối: nút quay lại tròn + tên bảo tàng, nhạt dần xuống để không che tranh."""
+    back = ft.Container(icon("arrow-left", 20, "#F3E6C8"), width=38, height=38, border_radius=19,
+                        bgcolor="#FFFFFF,0.08", border=ft.Border.all(1, "#FFFFFF,0.14"),
+                        alignment=ft.Alignment.CENTER, on_click=app.back_handler, ink=True)
+    return ft.Container(ft.Row([back, H(12), T("BẢO TÀNG AURA", 10, 600, "#E9CF8F", ls=1.6, expand=True)],
+                               spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                        height=TOP_H + 10, left=0, right=0, top=0,
+                        padding=ft.Padding.only(left=14, right=14, bottom=10),
+                        gradient=ft.LinearGradient(begin=ft.Alignment.TOP_CENTER, end=ft.Alignment.BOTTOM_CENTER,
+                                                   colors=[f"{DARK},0.96", f"{DARK},0.75", f"{DARK},0"],
+                                                   stops=[0, 0.6, 1]))
+
+
+def build(app, q) -> ft.View:
+    """Bảo tàng toàn màn hình: nền tối, không dùng nền kem và thanh điều hướng của app (chỉ có nút quay lại)."""
+    n = CATALOG.list_paintings(None, "", 0, 1).total
+    intro = ft.Container(ft.Column([
+        T("Dạo bảo tàng", 24, 400, "#FFFFFF", serif=True),
+        V(4),
+        T(f"{n} bức tranh · vuốt ngang để đi dọc bức tường, chạm một bức để lại gần", 11.5, 400,
+          "#FFFFFF,0.62", lh=1.4),
+    ], spacing=0, tight=True), padding=ft.Padding.only(left=22, right=22, top=TOP_H, bottom=14))
+    col = ft.Column([intro, *rooms(app), V(28)], spacing=0, expand=True, scroll=ft.ScrollMode.HIDDEN,
+                    horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+    root = ft.Stack([col, _top_bar(app)], expand=True)
+    return ft.View(route="/museum", controls=[ft.SafeArea(root, expand=True)], padding=0, spacing=0,
+                   bgcolor=DARK)

@@ -1,0 +1,2473 @@
+{
+  "schema_version": "1.0",
+  "artwork": {
+    "id": "the_school_of_athens",
+    "title": "The School of Athens",
+    "artist": "Raphael",
+    "language": "vi"
+  },
+  "description": "Bộ dữ liệu hội thoại có cấu trúc được chuyển đổi từ Script AURA. Nội dung câu hỏi, lựa chọn, điều kiện IF, context và quy định gốc được giữ lại; các node câu hỏi được lập chỉ mục để backend truy xuất.",
+  "runtime_design": {
+    "interaction_model": "script_driven_conversation_graph",
+    "state_to_track": [
+      "current_stage",
+      "current_node_id",
+      "current_branch",
+      "visited_node_ids",
+      "completed_branches",
+      "user_answers",
+      "shown_context_ids",
+      "conversation_history"
+    ],
+    "important": [
+      "Backend là thành phần quyết định node tiếp theo dựa trên điều kiện trong source_logic và trạng thái phiên.",
+      "LLM chỉ phân loại free input, nhận diện chi tiết/chủ đề, diễn đạt lại câu trả lời và hỗ trợ ánh xạ về nhánh phù hợp; không tự tạo node hoặc tự quyết định chuyển stage.",
+      "Mỗi câu hỏi cho phép free input, kể cả khi có options.",
+      "Không hỏi lại câu mà người dùng đã trả lời trong cùng phiên.",
+      "Không ép người dùng chọn đáp án khi họ không chắc chắn."
+    ]
+  },
+  "stages": [
+    {
+      "id": "stage_1",
+      "title": "FIRST IMPRESSION",
+      "goal": "Hình thành ấn tượng đầu tiên và xác định chi tiết thu hút người xem.",
+      "entry_node": "q1",
+      "exit_condition": "Sau Q1.1, chuyển đến branch Stage 2 tương ứng."
+    },
+    {
+      "id": "stage_2",
+      "title": "VISUAL DISCOVERY",
+      "goal": "Quan sát đặc điểm thị giác và khám phá mối liên hệ giữa các chi tiết.",
+      "branches": [
+        {
+          "id": "2A",
+          "title": "Hai nhân vật trung tâm",
+          "entry_node": "q2a_1"
+        },
+        {
+          "id": "2B",
+          "title": "Các nhóm nhân vật và hoạt động",
+          "entry_node": "q2b_1"
+        },
+        {
+          "id": "2C",
+          "title": "Kiến trúc và phối cảnh",
+          "entry_node": "q2c_1"
+        },
+        {
+          "id": "2D",
+          "title": "Sách, dụng cụ và hoạt động nghiên cứu",
+          "entry_node": "q2d_1"
+        },
+        {
+          "id": "2E",
+          "title": "Màu sắc, ánh sáng và bố cục",
+          "entry_node": "q2e_1"
+        }
+      ],
+      "after_branch_node": "q2_f"
+    },
+    {
+      "id": "stage_3",
+      "title": "INTERPRETATION & CONTEXT",
+      "branches": [
+        {
+          "id": "3A",
+          "title": "Hai trường phái tư tưởng",
+          "entry_node": "q3a_1"
+        },
+        {
+          "id": "3B",
+          "title": "Tri thức và cộng đồng học thuật",
+          "entry_node": "q3b_1"
+        },
+        {
+          "id": "3C",
+          "title": "Không gian, trật tự và ý nghĩa tổng thể",
+          "entry_node": "q3c_1"
+        },
+        {
+          "id": "3D",
+          "title": "Lịch sử và kiến thức hội họa",
+          "entry_node": "q3d_1"
+        },
+        {
+          "id": "3E",
+          "title": "Thử nghiệm góc nhìn khác",
+          "entry_node": "q3e_1"
+        }
+      ]
+    },
+    {
+      "id": "stage_4",
+      "title": "REFLECTION & REVISIT",
+      "goal": "Nhìn lại ấn tượng ban đầu, ghi nhận thay đổi trong cách hiểu và cho phép quay lại nhánh đã khám phá.",
+      "entry_node": "q4_1"
+    }
+  ],
+  "question_nodes": [
+    {
+      "id": "q1",
+      "source_question_id": "Q1",
+      "occurrence": 1,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Ấn tượng đầu tiên của bạn về bức tranh là gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Trí tuệ, học thuật."
+        },
+        {
+          "id": "b",
+          "label": "Sôi nổi, nhiều hoạt động."
+        },
+        {
+          "id": "c",
+          "label": "Trang nghiêm, hùng vĩ."
+        },
+        {
+          "id": "d",
+          "label": "Hài hòa, cân đối."
+        },
+        {
+          "id": "e",
+          "label": "Có phần hỗn loạn, khó quan sát."
+        },
+        {
+          "id": "f",
+          "label": "Bí ẩn, mang tính triết học."
+        },
+        {
+          "id": "g",
+          "label": "Không có cảm xúc đặc biệt."
+        },
+        {
+          "id": "h",
+          "label": "Cảm nhận khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 3,
+      "source_line_end": 11
+    },
+    {
+      "id": "q1_1",
+      "source_question_id": "Q1.1",
+      "occurrence": 1,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn liên tưởng đến tri thức và học thuật?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Những người đang đọc và viết → Branch 2A."
+        },
+        {
+          "id": "b",
+          "label": "Những cuộc thảo luận giữa các nhóm → Branch 2B."
+        },
+        {
+          "id": "c",
+          "label": "Những dụng cụ hình học và thiên văn → Branch 2D."
+        },
+        {
+          "id": "d",
+          "label": "Kiến trúc đồ sộ → Branch 2C."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 13,
+      "source_line_end": 17
+    },
+    {
+      "id": "q1_1_variant_2",
+      "source_question_id": "Q1.1",
+      "occurrence": 2,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Bạn nhận thấy hoạt động nào nổi bật nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Những người đang tranh luận → Branch 2B."
+        },
+        {
+          "id": "b",
+          "label": "Những người đang giảng dạy → Branch 2A."
+        },
+        {
+          "id": "c",
+          "label": "Những người đang viết và nghiên cứu → Branch 2D."
+        },
+        {
+          "id": "d",
+          "label": "Nhiều hoạt động diễn ra cùng lúc → Cross-branch 2A + 2B."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 19,
+      "source_line_end": 23
+    },
+    {
+      "id": "q1_1_variant_3",
+      "source_question_id": "Q1.1",
+      "occurrence": 3,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Yếu tố nào tạo nên cảm giác trang nghiêm?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Kiến trúc và mái vòm → Branch 2C."
+        },
+        {
+          "id": "b",
+          "label": "Quy mô và số lượng nhân vật → Branch 2B."
+        },
+        {
+          "id": "c",
+          "label": "Hai nhân vật ở trung tâm → Branch 2A."
+        },
+        {
+          "id": "d",
+          "label": "Bố cục tổng thể → Branch 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 25,
+      "source_line_end": 29
+    },
+    {
+      "id": "q1_1_variant_4",
+      "source_question_id": "Q1.1",
+      "occurrence": 4,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm thấy sự hài hòa đến từ đâu?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cách sắp xếp các nhân vật → Branch 2B."
+        },
+        {
+          "id": "b",
+          "label": "Kiến trúc và phối cảnh → Branch 2C."
+        },
+        {
+          "id": "c",
+          "label": "Màu sắc và ánh sáng → Branch 2E."
+        },
+        {
+          "id": "d",
+          "label": "Sự cân bằng giữa các nhóm → Cross-branch 2B + 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 31,
+      "source_line_end": 35
+    },
+    {
+      "id": "q1_1_variant_5",
+      "source_question_id": "Q1.1",
+      "occurrence": 5,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn cảm thấy khó quan sát?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có quá nhiều nhân vật → Branch 2B."
+        },
+        {
+          "id": "b",
+          "label": "Nhiều hoạt động diễn ra cùng lúc → Branch 2A."
+        },
+        {
+          "id": "c",
+          "label": "Kiến trúc có nhiều chi tiết → Branch 2C."
+        },
+        {
+          "id": "d",
+          "label": "Chưa biết nên tập trung vào đâu → Branch 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 37,
+      "source_line_end": 41
+    },
+    {
+      "id": "q1_1_variant_6",
+      "source_question_id": "Q1.1",
+      "occurrence": 6,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn cảm nhận được tính triết học?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hai nhân vật ở trung tâm → Branch 2A."
+        },
+        {
+          "id": "b",
+          "label": "Những người đang trao đổi ý tưởng → Branch 2B."
+        },
+        {
+          "id": "c",
+          "label": "Sách và dụng cụ nghiên cứu → Branch 2D."
+        },
+        {
+          "id": "d",
+          "label": "Không gian kiến trúc → Branch 2C."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 43,
+      "source_line_end": 47
+    },
+    {
+      "id": "q1_1_variant_7",
+      "source_question_id": "Q1.1",
+      "occurrence": 7,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Nếu chọn một khu vực để quan sát kỹ hơn, bạn sẽ chọn gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Trung tâm bức tranh → Branch 2A."
+        },
+        {
+          "id": "b",
+          "label": "Các nhóm nhân vật bên trái và bên phải → Branch 2B."
+        },
+        {
+          "id": "c",
+          "label": "Kiến trúc → Branch 2C."
+        },
+        {
+          "id": "d",
+          "label": "Sách và dụng cụ → Branch 2D."
+        },
+        {
+          "id": "e",
+          "label": "Màu sắc và bố cục → Branch 2E."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 49,
+      "source_line_end": 54
+    },
+    {
+      "id": "q2a_1",
+      "source_question_id": "Q2A.1",
+      "occurrence": 1,
+      "section": "BRANCH 2A. Hai nhân vật trung tâm",
+      "type": "multiple_choice",
+      "prompt": "Khi quan sát hai nhân vật ở trung tâm, bạn chú ý đến điều gì nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người bên trái đang chỉ tay lên trên."
+        },
+        {
+          "id": "b",
+          "label": "Người bên phải đưa tay về phía trước."
+        },
+        {
+          "id": "c",
+          "label": "Những cuốn sách họ đang cầm."
+        },
+        {
+          "id": "d",
+          "label": "Sự khác biệt trong tư thế và biểu cảm."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 62,
+      "source_line_end": 66
+    },
+    {
+      "id": "q2a_2",
+      "source_question_id": "Q2A.2",
+      "occurrence": 1,
+      "section": "BRANCH 2A. Hai nhân vật trung tâm",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, cử chỉ chỉ tay lên trên tạo cảm giác gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Đang hướng đến một điều vượt ra ngoài thế giới vật chất."
+        },
+        {
+          "id": "b",
+          "label": "Đang giải thích một ý tưởng."
+        },
+        {
+          "id": "c",
+          "label": "Đang nhấn mạnh một quan điểm."
+        },
+        {
+          "id": "d",
+          "label": "Chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 68,
+      "source_line_end": 72
+    },
+    {
+      "id": "q2a_2_variant_2",
+      "source_question_id": "Q2A.2",
+      "occurrence": 2,
+      "section": "BRANCH 2A. Hai nhân vật trung tâm",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm nhận cử chỉ của người bên phải như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Đang hướng sự chú ý về thế giới xung quanh."
+        },
+        {
+          "id": "b",
+          "label": "Đang giải thích hoặc tranh luận."
+        },
+        {
+          "id": "c",
+          "label": "Đang thể hiện sự bình tĩnh."
+        },
+        {
+          "id": "d",
+          "label": "Khó xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 74,
+      "source_line_end": 78
+    },
+    {
+      "id": "q2a_2_variant_3",
+      "source_question_id": "Q2A.2",
+      "occurrence": 3,
+      "section": "BRANCH 2A. Hai nhân vật trung tâm",
+      "type": "multiple_choice",
+      "prompt": "Việc hai nhân vật cùng cầm sách khiến bạn chú ý đến điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vai trò của tri thức và sách vở."
+        },
+        {
+          "id": "b",
+          "label": "Sự khác biệt giữa nội dung hai cuốn sách."
+        },
+        {
+          "id": "c",
+          "label": "Mối liên hệ giữa việc đọc và tranh luận."
+        },
+        {
+          "id": "d",
+          "label": "Không có cảm nhận cụ thể."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 80,
+      "source_line_end": 84
+    },
+    {
+      "id": "q2a_2_variant_4",
+      "source_question_id": "Q2A.2",
+      "occurrence": 4,
+      "section": "BRANCH 2A. Hai nhân vật trung tâm",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nhận thấy hai nhân vật có hướng cử chỉ khác nhau không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, chúng tạo ra sự đối lập."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng chúng vẫn bổ sung cho nhau."
+        },
+        {
+          "id": "c",
+          "label": "Không nhận thấy sự khác biệt rõ ràng."
+        },
+        {
+          "id": "d",
+          "label": "Chưa chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 86,
+      "source_line_end": 90
+    },
+    {
+      "id": "q2a_3",
+      "source_question_id": "Q2A.3",
+      "occurrence": 1,
+      "section": "BRANCH 2A. Hai nhân vật trung tâm",
+      "type": "multiple_choice",
+      "prompt": "Nếu hai nhân vật thay đổi vị trí hoặc cử chỉ cho nhau, bạn nghĩ ý nghĩa của cuộc đối thoại sẽ thay đổi không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, đáng kể."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng không nhiều."
+        },
+        {
+          "id": "c",
+          "label": "Không."
+        },
+        {
+          "id": "d",
+          "label": "Chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 92,
+      "source_line_end": 96
+    },
+    {
+      "id": "q2b_1",
+      "source_question_id": "Q2B.1",
+      "occurrence": 1,
+      "section": "BRANCH 2B. Các nhóm nhân vật và hoạt động",
+      "type": "multiple_choice",
+      "prompt": "Bạn chú ý đến nhóm nhân vật nào nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nhóm người đang tranh luận ở bên trái."
+        },
+        {
+          "id": "b",
+          "label": "Nhóm người đang viết và nghiên cứu."
+        },
+        {
+          "id": "c",
+          "label": "Người đang nằm trên bậc thềm."
+        },
+        {
+          "id": "d",
+          "label": "Nhóm đang học hình học ở bên phải."
+        },
+        {
+          "id": "e",
+          "label": "Những người đang quan sát hoặc trò chuyện."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 99,
+      "source_line_end": 104
+    },
+    {
+      "id": "q2b_2",
+      "source_question_id": "Q2B.2",
+      "occurrence": 1,
+      "section": "BRANCH 2B. Các nhóm nhân vật và hoạt động",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, điều gì khiến cuộc thảo luận của nhóm này trở nên đáng chú ý?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cử chỉ và biểu cảm của họ."
+        },
+        {
+          "id": "b",
+          "label": "Cách họ tập trung vào một người."
+        },
+        {
+          "id": "c",
+          "label": "Sự khác biệt giữa các tư thế."
+        },
+        {
+          "id": "d",
+          "label": "Không khí tranh luận."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 106,
+      "source_line_end": 110
+    },
+    {
+      "id": "q2b_2_variant_2",
+      "source_question_id": "Q2B.2",
+      "occurrence": 2,
+      "section": "BRANCH 2B. Các nhóm nhân vật và hoạt động",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm nhận hoạt động viết và nghiên cứu như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tập trung, có tính cá nhân."
+        },
+        {
+          "id": "b",
+          "label": "Mang tính trao đổi và hợp tác."
+        },
+        {
+          "id": "c",
+          "label": "Có phần tách biệt với những nhóm khác."
+        },
+        {
+          "id": "d",
+          "label": "Khó xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 112,
+      "source_line_end": 116
+    },
+    {
+      "id": "q2b_2_variant_3",
+      "source_question_id": "Q2B.2",
+      "occurrence": 3,
+      "section": "BRANCH 2B. Các nhóm nhân vật và hoạt động",
+      "type": "multiple_choice",
+      "prompt": "Nhân vật nằm trên bậc thềm khiến bạn cảm nhận như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Thư thái, không bị ràng buộc."
+        },
+        {
+          "id": "b",
+          "label": "Khác biệt với không khí xung quanh."
+        },
+        {
+          "id": "c",
+          "label": "Có vẻ đang suy nghĩ."
+        },
+        {
+          "id": "d",
+          "label": "Có phần kỳ lạ."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 118,
+      "source_line_end": 122
+    },
+    {
+      "id": "q2b_2_variant_4",
+      "source_question_id": "Q2B.2",
+      "occurrence": 4,
+      "section": "BRANCH 2B. Các nhóm nhân vật và hoạt động",
+      "type": "multiple_choice",
+      "prompt": "Điều gì thu hút bạn ở nhóm học hình học?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Dụng cụ họ đang sử dụng."
+        },
+        {
+          "id": "b",
+          "label": "Cách mọi người tập trung quan sát."
+        },
+        {
+          "id": "c",
+          "label": "Cử chỉ giảng giải của người hướng dẫn."
+        },
+        {
+          "id": "d",
+          "label": "Mối quan hệ giữa người dạy và người học."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 124,
+      "source_line_end": 128
+    },
+    {
+      "id": "q2b_2_variant_5",
+      "source_question_id": "Q2B.2",
+      "occurrence": 5,
+      "section": "BRANCH 2B. Các nhóm nhân vật và hoạt động",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ các nhân vật đang tương tác với nhau theo cách nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Trao đổi kiến thức."
+        },
+        {
+          "id": "b",
+          "label": "Tranh luận và phản biện."
+        },
+        {
+          "id": "c",
+          "label": "Quan sát và học hỏi."
+        },
+        {
+          "id": "d",
+          "label": "Hoạt động độc lập."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 130,
+      "source_line_end": 134
+    },
+    {
+      "id": "q2b_3",
+      "source_question_id": "Q2B.3",
+      "occurrence": 1,
+      "section": "BRANCH 2B. Các nhóm nhân vật và hoạt động",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, các nhóm nhân vật có đang cùng tham gia vào một hoạt động chung không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, tất cả đều hướng đến tri thức."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng mỗi nhóm theo đuổi một lĩnh vực riêng."
+        },
+        {
+          "id": "c",
+          "label": "Không, họ dường như tồn tại độc lập."
+        },
+        {
+          "id": "d",
+          "label": "Chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 136,
+      "source_line_end": 140
+    },
+    {
+      "id": "q2c_1",
+      "source_question_id": "Q2C.1",
+      "occurrence": 1,
+      "section": "BRANCH 2C. Kiến trúc và phối cảnh",
+      "type": "multiple_choice",
+      "prompt": "Chi tiết kiến trúc nào thu hút bạn nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Những mái vòm và hành lang."
+        },
+        {
+          "id": "b",
+          "label": "Các bậc thềm."
+        },
+        {
+          "id": "c",
+          "label": "Những cột trụ và hốc tượng."
+        },
+        {
+          "id": "d",
+          "label": "Khoảng không gian mở ở phía sau."
+        },
+        {
+          "id": "e",
+          "label": "Sự đối xứng của toàn bộ công trình."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 143,
+      "source_line_end": 148
+    },
+    {
+      "id": "q2c_2",
+      "source_question_id": "Q2C.2",
+      "occurrence": 1,
+      "section": "BRANCH 2C. Kiến trúc và phối cảnh",
+      "type": "multiple_choice",
+      "prompt": "Những mái vòm tạo cảm giác về không gian như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Rộng lớn và sâu."
+        },
+        {
+          "id": "b",
+          "label": "Trang nghiêm, đồ sộ."
+        },
+        {
+          "id": "c",
+          "label": "Có trật tự và cân đối."
+        },
+        {
+          "id": "d",
+          "label": "Khó xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 150,
+      "source_line_end": 154
+    },
+    {
+      "id": "q2c_2_variant_2",
+      "source_question_id": "Q2C.2",
+      "occurrence": 2,
+      "section": "BRANCH 2C. Kiến trúc và phối cảnh",
+      "type": "multiple_choice",
+      "prompt": "Các bậc thềm ảnh hưởng đến cách bạn quan sát nhân vật như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Phân chia các nhóm nhân vật thành nhiều tầng."
+        },
+        {
+          "id": "b",
+          "label": "Tạo cảm giác chuyển động."
+        },
+        {
+          "id": "c",
+          "label": "Hướng mắt về trung tâm."
+        },
+        {
+          "id": "d",
+          "label": "Không có ảnh hưởng rõ ràng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 156,
+      "source_line_end": 160
+    },
+    {
+      "id": "q2c_2_variant_3",
+      "source_question_id": "Q2C.2",
+      "occurrence": 3,
+      "section": "BRANCH 2C. Kiến trúc và phối cảnh",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ những cột trụ và hốc tượng đóng vai trò gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Trang trí không gian."
+        },
+        {
+          "id": "b",
+          "label": "Nhấn mạnh sự đồ sộ của kiến trúc."
+        },
+        {
+          "id": "c",
+          "label": "Tạo cảm giác về một công trình cổ đại."
+        },
+        {
+          "id": "d",
+          "label": "Kết hợp nhiều vai trò."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 162,
+      "source_line_end": 166
+    },
+    {
+      "id": "q2c_2_variant_4",
+      "source_question_id": "Q2C.2",
+      "occurrence": 4,
+      "section": "BRANCH 2C. Kiến trúc và phối cảnh",
+      "type": "multiple_choice",
+      "prompt": "Khoảng không gian mở phía sau khiến bạn cảm nhận như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tạo chiều sâu."
+        },
+        {
+          "id": "b",
+          "label": "Làm không gian có cảm giác thoáng đãng."
+        },
+        {
+          "id": "c",
+          "label": "Hướng sự chú ý về trung tâm."
+        },
+        {
+          "id": "d",
+          "label": "Tạo sự tương phản với các nhân vật phía trước."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 168,
+      "source_line_end": 172
+    },
+    {
+      "id": "q2c_2_variant_5",
+      "source_question_id": "Q2C.2",
+      "occurrence": 5,
+      "section": "BRANCH 2C. Kiến trúc và phối cảnh",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nhận thấy kiến trúc được tổ chức theo một trục đối xứng không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Chưa chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 174,
+      "source_line_end": 177
+    },
+    {
+      "id": "q2c_3",
+      "source_question_id": "Q2C.3",
+      "occurrence": 1,
+      "section": "BRANCH 2C. Kiến trúc và phối cảnh",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, kiến trúc có ảnh hưởng thế nào đến vai trò của các nhân vật trong tranh?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Làm nổi bật những nhân vật ở trung tâm."
+        },
+        {
+          "id": "b",
+          "label": "Tạo không gian chung cho nhiều hoạt động."
+        },
+        {
+          "id": "c",
+          "label": "Khiến các nhân vật trở nên nhỏ bé hơn."
+        },
+        {
+          "id": "d",
+          "label": "Kết hợp nhiều hiệu ứng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 178,
+      "source_line_end": 182
+    },
+    {
+      "id": "q2d_1",
+      "source_question_id": "Q2D.1",
+      "occurrence": 1,
+      "section": "BRANCH 2D. Sách, dụng cụ và hoạt động nghiên cứu",
+      "type": "multiple_choice",
+      "prompt": "Vật thể nào thu hút bạn nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Những cuốn sách."
+        },
+        {
+          "id": "b",
+          "label": "Quả cầu thiên văn."
+        },
+        {
+          "id": "c",
+          "label": "Quả địa cầu."
+        },
+        {
+          "id": "d",
+          "label": "Compa và hình vẽ hình học."
+        },
+        {
+          "id": "e",
+          "label": "Giấy viết và bản ghi chép."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 185,
+      "source_line_end": 190
+    },
+    {
+      "id": "q2d_2",
+      "source_question_id": "Q2D.2",
+      "occurrence": 1,
+      "section": "BRANCH 2D. Sách, dụng cụ và hoạt động nghiên cứu",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, những cuốn sách đóng vai trò gì trong bức tranh?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Đại diện cho tri thức được lưu giữ."
+        },
+        {
+          "id": "b",
+          "label": "Công cụ để trao đổi và học hỏi."
+        },
+        {
+          "id": "c",
+          "label": "Biểu tượng của học thuật."
+        },
+        {
+          "id": "d",
+          "label": "Một phần của hoạt động nghiên cứu."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 192,
+      "source_line_end": 196
+    },
+    {
+      "id": "q2d_2_variant_2",
+      "source_question_id": "Q2D.2",
+      "occurrence": 2,
+      "section": "BRANCH 2D. Sách, dụng cụ và hoạt động nghiên cứu",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ những quả cầu này gợi ra điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sự quan sát thế giới."
+        },
+        {
+          "id": "b",
+          "label": "Nghiên cứu thiên văn và địa lý."
+        },
+        {
+          "id": "c",
+          "label": "Mối liên hệ giữa con người và vũ trụ."
+        },
+        {
+          "id": "d",
+          "label": "Chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 198,
+      "source_line_end": 202
+    },
+    {
+      "id": "q2d_2_variant_3",
+      "source_question_id": "Q2D.2",
+      "occurrence": 3,
+      "section": "BRANCH 2D. Sách, dụng cụ và hoạt động nghiên cứu",
+      "type": "multiple_choice",
+      "prompt": "Việc sử dụng compa và hình học khiến bạn chú ý đến điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tính chính xác của nghiên cứu."
+        },
+        {
+          "id": "b",
+          "label": "Việc học thông qua thực hành."
+        },
+        {
+          "id": "c",
+          "label": "Sự kết nối giữa toán học và triết học."
+        },
+        {
+          "id": "d",
+          "label": "Mối quan hệ giữa lý thuyết và quan sát."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 204,
+      "source_line_end": 208
+    },
+    {
+      "id": "q2d_2_variant_4",
+      "source_question_id": "Q2D.2",
+      "occurrence": 4,
+      "section": "BRANCH 2D. Sách, dụng cụ và hoạt động nghiên cứu",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, hành động viết và ghi chép có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Lưu giữ kiến thức."
+        },
+        {
+          "id": "b",
+          "label": "Phát triển ý tưởng."
+        },
+        {
+          "id": "c",
+          "label": "Chuẩn bị cho việc trao đổi."
+        },
+        {
+          "id": "d",
+          "label": "Chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 210,
+      "source_line_end": 214
+    },
+    {
+      "id": "q2d_3",
+      "source_question_id": "Q2D.3",
+      "occurrence": 1,
+      "section": "BRANCH 2D. Sách, dụng cụ và hoạt động nghiên cứu",
+      "type": "multiple_choice",
+      "prompt": "Nếu loại bỏ những vật thể này, bạn nghĩ bức tranh sẽ mất đi điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cảm giác học thuật."
+        },
+        {
+          "id": "b",
+          "label": "Sự đa dạng của các hoạt động."
+        },
+        {
+          "id": "c",
+          "label": "Những dấu hiệu giúp nhận diện các nhân vật."
+        },
+        {
+          "id": "d",
+          "label": "Không thay đổi nhiều."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 216,
+      "source_line_end": 220
+    },
+    {
+      "id": "q2e_1",
+      "source_question_id": "Q2E.1",
+      "occurrence": 1,
+      "section": "BRANCH 2E. Màu sắc, ánh sáng và bố cục",
+      "type": "multiple_choice",
+      "prompt": "Bạn nhận thấy yếu tố nào nổi bật nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sự tương phản giữa màu sắc trang phục."
+        },
+        {
+          "id": "b",
+          "label": "Ánh sáng ở khu vực trung tâm."
+        },
+        {
+          "id": "c",
+          "label": "Sự phân bố nhân vật."
+        },
+        {
+          "id": "d",
+          "label": "Các đường nét kiến trúc."
+        },
+        {
+          "id": "e",
+          "label": "Sự cân bằng giữa những khu vực đông và ít nhân vật."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 223,
+      "source_line_end": 228
+    },
+    {
+      "id": "q2e_2",
+      "source_question_id": "Q2E.2",
+      "occurrence": 1,
+      "section": "BRANCH 2E. Màu sắc, ánh sáng và bố cục",
+      "type": "multiple_choice",
+      "prompt": "Những màu sắc khác nhau khiến bạn cảm nhận như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tạo sự đa dạng và sinh động."
+        },
+        {
+          "id": "b",
+          "label": "Giúp phân biệt các nhân vật."
+        },
+        {
+          "id": "c",
+          "label": "Tạo sự cân bằng thị giác."
+        },
+        {
+          "id": "d",
+          "label": "Không có cảm nhận cụ thể."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 230,
+      "source_line_end": 234
+    },
+    {
+      "id": "q2e_2_variant_2",
+      "source_question_id": "Q2E.2",
+      "occurrence": 2,
+      "section": "BRANCH 2E. Màu sắc, ánh sáng và bố cục",
+      "type": "multiple_choice",
+      "prompt": "Ánh sáng có ảnh hưởng thế nào đến sự chú ý của bạn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hướng mắt về trung tâm."
+        },
+        {
+          "id": "b",
+          "label": "Làm nổi bật các nhân vật phía trước."
+        },
+        {
+          "id": "c",
+          "label": "Tạo chiều sâu không gian."
+        },
+        {
+          "id": "d",
+          "label": "Không quá rõ ràng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 236,
+      "source_line_end": 240
+    },
+    {
+      "id": "q2e_2_variant_3",
+      "source_question_id": "Q2E.2",
+      "occurrence": 3,
+      "section": "BRANCH 2E. Màu sắc, ánh sáng và bố cục",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, cách phân bố nhân vật tạo nên hiệu ứng gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cân bằng và trật tự."
+        },
+        {
+          "id": "b",
+          "label": "Đa dạng nhưng vẫn liên kết."
+        },
+        {
+          "id": "c",
+          "label": "Có nhiều điểm tập trung khác nhau."
+        },
+        {
+          "id": "d",
+          "label": "Khó quan sát toàn bộ cùng lúc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 242,
+      "source_line_end": 246
+    },
+    {
+      "id": "q2e_2_variant_4",
+      "source_question_id": "Q2E.2",
+      "occurrence": 4,
+      "section": "BRANCH 2E. Màu sắc, ánh sáng và bố cục",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nhận thấy các đường nét kiến trúc dẫn mắt về phía hai nhân vật trung tâm không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Chưa chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 248,
+      "source_line_end": 251
+    },
+    {
+      "id": "q2e_3",
+      "source_question_id": "Q2E.3",
+      "occurrence": 1,
+      "section": "BRANCH 2E. Màu sắc, ánh sáng và bố cục",
+      "type": "multiple_choice",
+      "prompt": "Nếu hai nhân vật trung tâm không nằm ở vị trí hiện tại, bạn nghĩ bố cục sẽ thay đổi như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mất đi điểm tập trung chính."
+        },
+        {
+          "id": "b",
+          "label": "Những nhóm nhân vật khác sẽ trở nên nổi bật hơn."
+        },
+        {
+          "id": "c",
+          "label": "Không gian sẽ mất cân bằng."
+        },
+        {
+          "id": "d",
+          "label": "Có thể tạo ra một cách nhìn hoàn toàn khác."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 253,
+      "source_line_end": 257
+    },
+    {
+      "id": "q2_f",
+      "source_question_id": "Q2.F",
+      "occurrence": 1,
+      "section": "STAGE 2 EXIT / REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn tiếp tục khám phá theo hướng nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tìm hiểu sâu hơn chi tiết hiện tại → Revisit branch."
+        },
+        {
+          "id": "b",
+          "label": "Khám phá một khu vực khác → Mở danh sách 2A–2E."
+        },
+        {
+          "id": "c",
+          "label": "So sánh hai nhóm nhân vật → Cross-branch questions."
+        },
+        {
+          "id": "d",
+          "label": "Tìm hiểu ý nghĩa triết học hoặc lịch sử → Stage 3D."
+        },
+        {
+          "id": "e",
+          "label": "Kết thúc phần khám phá → Stage 4."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 261,
+      "source_line_end": 266
+    },
+    {
+      "id": "q3a_1",
+      "source_question_id": "Q3A.1",
+      "occurrence": 1,
+      "section": "BRANCH 3A. Hai trường phái tư tưởng",
+      "type": "multiple_choice",
+      "prompt": "Dựa trên cử chỉ của hai nhân vật trung tâm, bạn nghĩ họ đang thể hiện hai cách tiếp cận tri thức như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Một người hướng đến những ý tưởng trừu tượng, người còn lại chú trọng thế giới thực tế."
+        },
+        {
+          "id": "b",
+          "label": "Một người thiên về suy tưởng, người còn lại thiên về quan sát."
+        },
+        {
+          "id": "c",
+          "label": "Hai người đang tranh luận về cùng một vấn đề."
+        },
+        {
+          "id": "d",
+          "label": "Họ có thể đang bổ sung cho nhau."
+        },
+        {
+          "id": "e",
+          "label": "Chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 285,
+      "source_line_end": 290
+    },
+    {
+      "id": "q3a_2",
+      "source_question_id": "Q3A.2",
+      "occurrence": 1,
+      "section": "BRANCH 3A. Hai trường phái tư tưởng",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ cách tiếp cận nào gần với cách mình thường tìm hiểu thế giới hơn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Suy nghĩ về những nguyên lý và ý tưởng."
+        },
+        {
+          "id": "b",
+          "label": "Quan sát và trải nghiệm thực tế."
+        },
+        {
+          "id": "c",
+          "label": "Kết hợp cả hai."
+        },
+        {
+          "id": "d",
+          "label": "Tùy thuộc vào vấn đề."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 292,
+      "source_line_end": 296
+    },
+    {
+      "id": "q3a_2_variant_2",
+      "source_question_id": "Q3A.2",
+      "occurrence": 2,
+      "section": "BRANCH 3A. Hai trường phái tư tưởng",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, sự khác biệt trong tư tưởng có nhất thiết dẫn đến mâu thuẫn không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, vì họ có những quan điểm khác nhau."
+        },
+        {
+          "id": "b",
+          "label": "Không, khác biệt có thể tạo ra đối thoại."
+        },
+        {
+          "id": "c",
+          "label": "Hai cách tiếp cận có thể bổ sung cho nhau."
+        },
+        {
+          "id": "d",
+          "label": "Mình chưa có câu trả lời."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 298,
+      "source_line_end": 302
+    },
+    {
+      "id": "q3a_3",
+      "source_question_id": "Q3A.3",
+      "occurrence": 1,
+      "section": "BRANCH 3A. Hai trường phái tư tưởng",
+      "type": "free_input",
+      "prompt": "Nếu được tham gia vào cuộc đối thoại này, bạn muốn đặt câu hỏi gì cho hai nhân vật?",
+      "options": [],
+      "allow_free_input": true,
+      "source_line_start": 304,
+      "source_line_end": 305
+    },
+    {
+      "id": "q3b_1",
+      "source_question_id": "Q3B.1",
+      "occurrence": 1,
+      "section": "BRANCH 3B. Tri thức và cộng đồng học thuật",
+      "type": "multiple_choice",
+      "prompt": "Khi quan sát những nhóm người trong tranh, bạn nghĩ Raphael muốn nhấn mạnh điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sự đa dạng của các lĩnh vực tri thức."
+        },
+        {
+          "id": "b",
+          "label": "Vai trò của thầy và trò."
+        },
+        {
+          "id": "c",
+          "label": "Tầm quan trọng của tranh luận và trao đổi."
+        },
+        {
+          "id": "d",
+          "label": "Khả năng nghiên cứu độc lập."
+        },
+        {
+          "id": "e",
+          "label": "Sự kết nối giữa các thế hệ tư tưởng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 308,
+      "source_line_end": 313
+    },
+    {
+      "id": "q3b_2",
+      "source_question_id": "Q3B.2",
+      "occurrence": 1,
+      "section": "BRANCH 3B. Tri thức và cộng đồng học thuật",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, một môi trường học thuật cần điều gì nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người có kiến thức để truyền đạt."
+        },
+        {
+          "id": "b",
+          "label": "Những người sẵn sàng đặt câu hỏi."
+        },
+        {
+          "id": "c",
+          "label": "Tự do trao đổi và phản biện."
+        },
+        {
+          "id": "d",
+          "label": "Khả năng nghiên cứu và thực hành."
+        },
+        {
+          "id": "e",
+          "label": "Tất cả những yếu tố trên."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 314,
+      "source_line_end": 319
+    },
+    {
+      "id": "q3b_3",
+      "source_question_id": "Q3B.3",
+      "occurrence": 1,
+      "section": "BRANCH 3B. Tri thức và cộng đồng học thuật",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nghĩ những hoạt động trong tranh vẫn phản ánh cách con người tạo ra tri thức ngày nay không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, đặc biệt là việc trao đổi và phản biện."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng phương thức đã thay đổi."
+        },
+        {
+          "id": "c",
+          "label": "Không, bối cảnh hiện đại rất khác."
+        },
+        {
+          "id": "d",
+          "label": "Mình chưa chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 320,
+      "source_line_end": 324
+    },
+    {
+      "id": "q3c_1",
+      "source_question_id": "Q3C.1",
+      "occurrence": 1,
+      "section": "BRANCH 3C. Không gian, trật tự và ý nghĩa tổng thể",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, sự kết hợp giữa kiến trúc cổ điển và các nhân vật triết học tạo nên ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tri thức cần một không gian có trật tự."
+        },
+        {
+          "id": "b",
+          "label": "Kiến thức của con người có thể vượt qua giới hạn thời đại."
+        },
+        {
+          "id": "c",
+          "label": "Kiến trúc làm tăng vẻ trang trọng của triết học."
+        },
+        {
+          "id": "d",
+          "label": "Sự hài hòa giữa nghệ thuật và khoa học."
+        },
+        {
+          "id": "e",
+          "label": "Một ý nghĩa khác."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 327,
+      "source_line_end": 332
+    },
+    {
+      "id": "q3c_2",
+      "source_question_id": "Q3C.2",
+      "occurrence": 1,
+      "section": "BRANCH 3C. Không gian, trật tự và ý nghĩa tổng thể",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ việc đặt các nhà tư tưởng vào cùng một không gian có ý nghĩa gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tạo ra một cộng đồng tri thức lý tưởng."
+        },
+        {
+          "id": "b",
+          "label": "Thể hiện sự kết nối giữa nhiều lĩnh vực."
+        },
+        {
+          "id": "c",
+          "label": "Tưởng tượng một cuộc đối thoại vượt qua thời gian."
+        },
+        {
+          "id": "d",
+          "label": "Chỉ đơn giản là một cách tổ chức bố cục."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 333,
+      "source_line_end": 337
+    },
+    {
+      "id": "q3c_3",
+      "source_question_id": "Q3C.3",
+      "occurrence": 1,
+      "section": "BRANCH 3C. Không gian, trật tự và ý nghĩa tổng thể",
+      "type": "multiple_choice",
+      "prompt": "Nếu không gian trong tranh được thay bằng một lớp học hiện đại, bạn nghĩ điều gì sẽ thay đổi nhiều nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cảm giác trang nghiêm."
+        },
+        {
+          "id": "b",
+          "label": "Mối liên hệ giữa kiến trúc và tri thức."
+        },
+        {
+          "id": "c",
+          "label": "Hình ảnh về một cộng đồng học thuật."
+        },
+        {
+          "id": "d",
+          "label": "Không thay đổi quá nhiều về ý nghĩa."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 338,
+      "source_line_end": 342
+    },
+    {
+      "id": "q3d_1",
+      "source_question_id": "Q3D.1",
+      "occurrence": 1,
+      "section": "BRANCH 3D. Lịch sử và kiến thức hội họa",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn tìm hiểu điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Raphael và quá trình sáng tác."
+        },
+        {
+          "id": "b",
+          "label": "Plato và Aristotle."
+        },
+        {
+          "id": "c",
+          "label": "Những nhân vật khác trong tranh."
+        },
+        {
+          "id": "d",
+          "label": "Ý nghĩa triết học của tác phẩm."
+        },
+        {
+          "id": "e",
+          "label": "Bối cảnh thời kỳ Phục Hưng."
+        },
+        {
+          "id": "f",
+          "label": "Kiến trúc và kỹ thuật hội họa."
+        },
+        {
+          "id": "g",
+          "label": "Một câu hỏi khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 352,
+      "source_line_end": 359
+    },
+    {
+      "id": "q3d_2",
+      "source_question_id": "Q3D.2",
+      "occurrence": 1,
+      "section": "BRANCH 3D. Lịch sử và kiến thức hội họa",
+      "type": "multiple_choice",
+      "prompt": "Sau khi biết thêm về hoàn cảnh sáng tác, bạn nghĩ bức tranh có thể được nhìn nhận theo hướng nào khác?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Một tác phẩm về triết học."
+        },
+        {
+          "id": "b",
+          "label": "Một hình ảnh về lý tưởng học thuật."
+        },
+        {
+          "id": "c",
+          "label": "Một sự kết hợp giữa nghệ thuật và tri thức."
+        },
+        {
+          "id": "d",
+          "label": "Cảm nhận của mình không thay đổi."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 362,
+      "source_line_end": 366
+    },
+    {
+      "id": "q3d_2_variant_2",
+      "source_question_id": "Q3D.2",
+      "occurrence": 2,
+      "section": "BRANCH 3D. Lịch sử và kiến thức hội họa",
+      "type": "multiple_choice",
+      "prompt": "Sau khi tìm hiểu về hai nhà triết học, bạn thấy cử chỉ của họ thể hiện điều gì rõ nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hai cách tiếp cận tri thức khác nhau."
+        },
+        {
+          "id": "b",
+          "label": "Một cuộc đối thoại giữa hai tư tưởng."
+        },
+        {
+          "id": "c",
+          "label": "Sự khác biệt nhưng bổ sung cho nhau."
+        },
+        {
+          "id": "d",
+          "label": "Mình có cách diễn giải riêng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 370,
+      "source_line_end": 374
+    },
+    {
+      "id": "q3d_2_variant_3",
+      "source_question_id": "Q3D.2",
+      "occurrence": 3,
+      "section": "BRANCH 3D. Lịch sử và kiến thức hội họa",
+      "type": "free_input",
+      "prompt": "Bạn có muốn tìm hiểu sâu hơn về nhân vật nào không?",
+      "options": [],
+      "allow_free_input": true,
+      "source_line_start": 378,
+      "source_line_end": 379
+    },
+    {
+      "id": "q3d_2_variant_4",
+      "source_question_id": "Q3D.2",
+      "occurrence": 4,
+      "section": "BRANCH 3D. Lịch sử và kiến thức hội họa",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, triết học trong bức tranh có mối liên hệ như thế nào với những lĩnh vực tri thức khác?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Là nền tảng cho các lĩnh vực khác."
+        },
+        {
+          "id": "b",
+          "label": "Là một lĩnh vực độc lập."
+        },
+        {
+          "id": "c",
+          "label": "Có sự kết nối và bổ trợ lẫn nhau."
+        },
+        {
+          "id": "d",
+          "label": "Chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 383,
+      "source_line_end": 387
+    },
+    {
+      "id": "q3d_2_variant_5",
+      "source_question_id": "Q3D.2",
+      "occurrence": 5,
+      "section": "BRANCH 3D. Lịch sử và kiến thức hội họa",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nhận thấy sự khác biệt giữa cách nhìn về con người và tri thức trong thời kỳ này với cách nhìn của mình không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không nhiều."
+        },
+        {
+          "id": "c",
+          "label": "Mình muốn tìm hiểu thêm."
+        },
+        {
+          "id": "d",
+          "label": "Chưa thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 391,
+      "source_line_end": 395
+    },
+    {
+      "id": "q3d_2_variant_6",
+      "source_question_id": "Q3D.2",
+      "occurrence": 6,
+      "section": "BRANCH 3D. Lịch sử và kiến thức hội họa",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, yếu tố kỹ thuật nào đóng góp nhiều nhất vào hiệu quả thị giác của tác phẩm?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Phối cảnh."
+        },
+        {
+          "id": "b",
+          "label": "Tỷ lệ và kiến trúc."
+        },
+        {
+          "id": "c",
+          "label": "Màu sắc và cách phân bố nhân vật."
+        },
+        {
+          "id": "d",
+          "label": "Sự kết hợp của nhiều yếu tố."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 399,
+      "source_line_end": 403
+    },
+    {
+      "id": "q3e_1",
+      "source_question_id": "Q3E.1",
+      "occurrence": 1,
+      "section": "BRANCH 3E. Thử nghiệm góc nhìn khác",
+      "type": "multiple_choice",
+      "prompt": "Sau khi quan sát và tìm hiểu tác phẩm, bạn có muốn thử một cách diễn giải khác không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không, mình muốn giữ cách hiểu hiện tại."
+        },
+        {
+          "id": "c",
+          "label": "Mình muốn kiểm tra xem cách hiểu của mình có cơ sở không."
+        },
+        {
+          "id": "d",
+          "label": "Mình vẫn chưa có cách diễn giải rõ ràng."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 411,
+      "source_line_end": 415
+    },
+    {
+      "id": "q3e_2",
+      "source_question_id": "Q3E.2",
+      "occurrence": 1,
+      "section": "BRANCH 3E. Thử nghiệm góc nhìn khác",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn thử thay đổi góc nhìn ở khía cạnh nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mối quan hệ giữa Plato và Aristotle."
+        },
+        {
+          "id": "b",
+          "label": "Vai trò của những nhóm nhân vật."
+        },
+        {
+          "id": "c",
+          "label": "Ý nghĩa của kiến trúc."
+        },
+        {
+          "id": "d",
+          "label": "Ý tưởng về một cộng đồng tri thức."
+        },
+        {
+          "id": "e",
+          "label": "Vai trò của người xem trong bức tranh."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 417,
+      "source_line_end": 422
+    },
+    {
+      "id": "q3e_2_variant_2",
+      "source_question_id": "Q3E.2",
+      "occurrence": 2,
+      "section": "BRANCH 3E. Thử nghiệm góc nhìn khác",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ cách diễn giải của mình đang dựa trên yếu tố nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Những chi tiết nhìn thấy trực tiếp."
+        },
+        {
+          "id": "b",
+          "label": "Kiến thức lịch sử và triết học."
+        },
+        {
+          "id": "c",
+          "label": "Liên tưởng cá nhân."
+        },
+        {
+          "id": "d",
+          "label": "Kết hợp nhiều yếu tố."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 424,
+      "source_line_end": 428
+    },
+    {
+      "id": "q3e_3",
+      "source_question_id": "Q3E.3",
+      "occurrence": 1,
+      "section": "BRANCH 3E. Thử nghiệm góc nhìn khác",
+      "type": "multiple_choice",
+      "prompt": "Có thông tin hoặc chi tiết nào có thể khiến bạn thay đổi nhận định không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Mình muốn tìm hiểu thêm về bối cảnh lịch sử → Branch 3D."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 429,
+      "source_line_end": 432
+    },
+    {
+      "id": "q4_1",
+      "source_question_id": "Q4.1",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Sau khi quan sát và khám phá bức tranh, ấn tượng ban đầu của bạn có thay đổi không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, thay đổi đáng kể."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng chỉ một phần."
+        },
+        {
+          "id": "c",
+          "label": "Không, vẫn giữ nguyên."
+        },
+        {
+          "id": "d",
+          "label": "Mình có thêm nhiều cảm nhận mới."
+        },
+        {
+          "id": "e",
+          "label": "Mình vẫn chưa có kết luận."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 435,
+      "source_line_end": 440
+    },
+    {
+      "id": "q4_2",
+      "source_question_id": "Q4.2",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn thay đổi cách nhìn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hai nhân vật trung tâm."
+        },
+        {
+          "id": "b",
+          "label": "Các nhóm nhân vật."
+        },
+        {
+          "id": "c",
+          "label": "Kiến trúc và phối cảnh."
+        },
+        {
+          "id": "d",
+          "label": "Những vật thể và dụng cụ nghiên cứu."
+        },
+        {
+          "id": "e",
+          "label": "Bối cảnh lịch sử và triết học."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 442,
+      "source_line_end": 447
+    },
+    {
+      "id": "q4_3",
+      "source_question_id": "Q4.3",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "free_input",
+      "prompt": "Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?",
+      "options": [],
+      "allow_free_input": true,
+      "source_line_start": 448,
+      "source_line_end": 449
+    },
+    {
+      "id": "q4_2_variant_2",
+      "source_question_id": "Q4.2",
+      "occurrence": 2,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Điều gì đã thay đổi trong cách bạn hiểu bức tranh?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mình nhận ra nhiều chi tiết hơn."
+        },
+        {
+          "id": "b",
+          "label": "Mình có thêm cách diễn giải."
+        },
+        {
+          "id": "c",
+          "label": "Mình hiểu rõ hơn cảm nhận ban đầu."
+        },
+        {
+          "id": "d",
+          "label": "Mình chỉ thay đổi một phần nhỏ."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 451,
+      "source_line_end": 455
+    },
+    {
+      "id": "q4_3_variant_2",
+      "source_question_id": "Q4.3",
+      "occurrence": 2,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Có chi tiết nào khiến bạn suy nghĩ nhiều nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Plato và Aristotle."
+        },
+        {
+          "id": "b",
+          "label": "Các nhóm nhân vật."
+        },
+        {
+          "id": "c",
+          "label": "Kiến trúc."
+        },
+        {
+          "id": "d",
+          "label": "Sách và dụng cụ nghiên cứu."
+        },
+        {
+          "id": "e",
+          "label": "Bố cục tổng thể."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 456,
+      "source_line_end": 461
+    },
+    {
+      "id": "q4_4",
+      "source_question_id": "Q4.4",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn tiếp tục khám phá chi tiết ấy không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có → Revisit branch tương ứng."
+        },
+        {
+          "id": "b",
+          "label": "Không → Q4.5."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 462,
+      "source_line_end": 464
+    },
+    {
+      "id": "q4_2_variant_3",
+      "source_question_id": "Q4.2",
+      "occurrence": 3,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, mình hiểu rõ hơn."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng nhận ra những yếu tố khác."
+        },
+        {
+          "id": "c",
+          "label": "Không, vẫn chỉ là trực giác."
+        },
+        {
+          "id": "d",
+          "label": "Mình vẫn chưa chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 466,
+      "source_line_end": 470
+    },
+    {
+      "id": "q4_3_variant_3",
+      "source_question_id": "Q4.3",
+      "occurrence": 3,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nghĩ một cảm nhận cá nhân cần phải có lời giải thích rõ ràng mới có giá trị không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Tùy trường hợp."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 471,
+      "source_line_end": 474
+    },
+    {
+      "id": "q4_2_variant_4",
+      "source_question_id": "Q4.2",
+      "occurrence": 4,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Những cảm nhận mới của bạn có mâu thuẫn với nhau không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, nhưng mình thấy thú vị."
+        },
+        {
+          "id": "b",
+          "label": "Không, chúng bổ sung cho nhau."
+        },
+        {
+          "id": "c",
+          "label": "Có, mình chưa biết kết nối chúng thế nào."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 477,
+      "source_line_end": 480
+    },
+    {
+      "id": "q4_3_variant_4",
+      "source_question_id": "Q4.3",
+      "occurrence": 4,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "free_input",
+      "prompt": "Có cách diễn giải nào bạn muốn tiếp tục khám phá không?",
+      "options": [],
+      "allow_free_input": true,
+      "source_line_start": 481,
+      "source_line_end": 482
+    },
+    {
+      "id": "q4_2_variant_5",
+      "source_question_id": "Q4.2",
+      "occurrence": 5,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn chưa muốn đưa ra kết luận?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mình chưa quan sát đủ."
+        },
+        {
+          "id": "b",
+          "label": "Có nhiều cách hiểu khác nhau."
+        },
+        {
+          "id": "c",
+          "label": "Mình không nghĩ cần có kết luận."
+        },
+        {
+          "id": "d",
+          "label": "Một lý do khác."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 484,
+      "source_line_end": 488
+    },
+    {
+      "id": "q4_3_variant_5",
+      "source_question_id": "Q4.3",
+      "occurrence": 5,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn quay lại khám phá phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hai nhân vật trung tâm."
+        },
+        {
+          "id": "b",
+          "label": "Các nhóm nhân vật."
+        },
+        {
+          "id": "c",
+          "label": "Kiến trúc."
+        },
+        {
+          "id": "d",
+          "label": "Sách và dụng cụ."
+        },
+        {
+          "id": "e",
+          "label": "Bố cục và màu sắc."
+        },
+        {
+          "id": "f",
+          "label": "Bối cảnh lịch sử."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 489,
+      "source_line_end": 495
+    },
+    {
+      "id": "q4_5",
+      "source_question_id": "Q4.5",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "free_input",
+      "prompt": "Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?",
+      "options": [],
+      "allow_free_input": true,
+      "source_line_start": 497,
+      "source_line_end": 498
+    },
+    {
+      "id": "q4_6",
+      "source_question_id": "Q4.6",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn kết thúc trải nghiệm tại đây hay tiếp tục khám phá?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Kết thúc."
+        },
+        {
+          "id": "b",
+          "label": "Quay lại một nhánh đã xem."
+        },
+        {
+          "id": "c",
+          "label": "Khám phá một câu hỏi mới do mình đặt ra (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "source_line_start": 499,
+      "source_line_end": 502
+    }
+  ],
+  "routing_summary": {
+    "stage_1_initial_impression": {
+      "q1": {
+        "a": "q1_1_variant_1",
+        "b": "q1_1_variant_2",
+        "c": "q1_1_variant_3",
+        "d": "q1_1_variant_4",
+        "e": "q1_1_variant_5",
+        "f": "q1_1_variant_6",
+        "g": "q1_1_variant_7",
+        "h": "free_input_router"
+      },
+      "free_input_router": {
+        "specific_visual_detail": "Route to the matching Stage 2 branch",
+        "emotion_only": "Ask the Q1.1 variant matching the emotion",
+        "unclear": "Use the Q1.1 variant for option G"
+      }
+    },
+    "stage_2_branch_completion": {
+      "2A": "Q2A.1 -> conditional Q2A.2 -> Q2A.3; route to Stage 3A or 3B as specified.",
+      "2B": "Q2B.1 -> conditional Q2B.2 -> Q2B.3; optionally Stage 3C or 3D.",
+      "2C": "Q2C.1 -> conditional Q2C.2 -> Q2C.3; route to Stage 3A or 3C.",
+      "2D": "Q2D.1 -> conditional Q2D.2 -> Q2D.3; route to Stage 3D or 3A.",
+      "2E": "Q2E.1 -> conditional Q2E.2 -> Q2E.3; then Stage 3C."
+    },
+    "stage_2_exit": {
+      "a": "Revisit current branch",
+      "b": "Show branches 2A through 2E",
+      "c": "Open cross_branch_questions based on completed_branches",
+      "d": "Open Stage 3D historical/context exploration",
+      "e": "Open Stage 4"
+    },
+    "cross_branch_triggers": [
+      {
+        "when_completed": [
+          "2A",
+          "2B"
+        ],
+        "questions": [
+          "Bạn có nhận thấy những nhân vật ở xung quanh đang phản ứng hoặc tương tác với các ý tưởng được thể hiện ở trung tâm không?",
+          "Nếu hai nhân vật trung tâm biến mất, các nhóm còn lại có thể tạo nên một câu chuyện hoàn chỉnh không?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2A",
+          "2C"
+        ],
+        "questions": [
+          "Theo bạn, kiến trúc có đang hướng sự chú ý về hai nhân vật trung tâm không?",
+          "Nếu thay đổi vị trí của họ, không gian có còn tạo ra cảm giác cân đối như hiện tại không?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2B",
+          "2D"
+        ],
+        "questions": [
+          "Bạn có nhận thấy những dụng cụ và sách vở gắn liền với hoạt động của từng nhóm không?",
+          "Theo bạn, việc học trong bức tranh thiên về trao đổi ý tưởng hay nghiên cứu độc lập?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2B",
+          "2E"
+        ],
+        "questions": [
+          "Bạn nghĩ sự phân bố các nhóm nhân vật có giúp người xem phân biệt những hoạt động khác nhau không?",
+          "Nếu tất cả nhân vật đều tập trung ở một khu vực, bức tranh sẽ tạo ra cảm giác gì?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2C",
+          "2E"
+        ],
+        "questions": [
+          "Bạn có nhận thấy những đường nét kiến trúc và bố cục nhân vật cùng dẫn mắt về một khu vực không?",
+          "Theo bạn, kiến trúc đang đóng vai trò nền cảnh hay là một phần quan trọng của nội dung tác phẩm?"
+        ]
+      }
+    ],
+    "stage_3_context_activation": {
+      "3D": {
+        "entry_triggers": [
+          "Hỏi Raphael là ai",
+          "Hỏi danh tính các nhân vật",
+          "Hỏi về Plato, Aristotle hoặc các nhà triết học",
+          "Hỏi về ý nghĩa của kiến trúc và trường phái cổ điển",
+          "Hỏi về thời kỳ Phục Hưng",
+          "Hỏi về kỹ thuật fresco hoặc lịch sử tác phẩm"
+        ],
+        "topic_to_context": {
+          "plato_aristotle": "C1",
+          "philosophers_and_figures": "C2",
+          "philosophy_knowledge_academic_community": "C3",
+          "raphael_and_creation_history": "C4",
+          "renaissance_and_humanism": "C5",
+          "architecture_perspective_bramante": "C6",
+          "fresco_technique": "C7",
+          "stanza_della_segnatura_program": "C8"
+        }
+      }
+    },
+    "stage_4": {
+      "entry_node": "q4_1",
+      "final_node": "q4_6",
+      "revisit_targets": {
+        "central_figures": "2A",
+        "groups_and_activities": "2B",
+        "architecture": "2C",
+        "books_and_research_tools": "2D",
+        "color_light_and_composition": "2E",
+        "historical_context": "3D"
+      }
+    }
+  },
+  "context_database": [
+    {
+      "id": "C1",
+      "topic": "Plato và Aristotle",
+      "content": "Plato (427–347 TCN) và Aristotle (384–322 TCN) là hai triết gia Hy Lạp cổ đại. Plato thường gắn với thuyết Ý niệm (Theory of Forms), nhấn mạnh những nguyên lý lý tưởng vượt lên trên thế giới cảm nhận. Aristotle chú trọng quan sát thế giới thực tế, logic và nghiên cứu tự nhiên. Trong tranh, Plato chỉ tay lên trên và cầm cuốn Timaeus; Aristotle đưa tay hướng ngang về phía trước và cầm cuốn Ethics. Hai cử chỉ thường được diễn giải như sự khác biệt giữa tư tưởng trừu tượng và cách tiếp cận thực tiễn. Tuy nhiên, không nên xem đây là hai hệ tư tưởng hoàn toàn đối lập."
+    },
+    {
+      "id": "C2",
+      "topic": "Các triết gia và nhân vật trong tranh",
+      "content": "Socrates: Triết gia nổi tiếng với phương pháp đối thoại và đặt câu hỏi. Pythagoras: Nhà tư tưởng gắn với toán học, âm nhạc và sự hài hòa của các con số. Diogenes: Triết gia thuộc trường phái Cynic, đề cao lối sống giản dị. Heraclitus: Triết gia thường gắn với tư tưởng về sự biến đổi. Euclid: Nhà toán học Hy Lạp, có đóng góp quan trọng trong hình học. Ptolemy: Nhà thiên văn học và địa lý học thời cổ đại. Plato thường được cho là mang diện mạo của Leonardo da Vinci; Heraclitus được liên hệ với Michelangelo; Raphael được cho là đã tự đưa chân dung mình vào tác phẩm. Một số danh tính vẫn còn tranh luận và không được xác nhận chắc chắn."
+    },
+    {
+      "id": "C3",
+      "topic": "Triết học và tri thức",
+      "content": "Tác phẩm thể hiện một cộng đồng gồm các nhà triết học, học giả và người nghiên cứu. Các hoạt động đọc, viết, giảng dạy, tranh luận và thực hành cùng xuất hiện. Những chủ đề có thể khám phá gồm lý trí, tìm kiếm chân lý, phản biện và sự phát triển của tri thức. Bức tranh không chỉ giới hạn ở triết học mà còn gợi nhắc đến toán học, thiên văn học và khoa học tự nhiên."
+    },
+    {
+      "id": "C4",
+      "topic": "Raphael và lịch sử sáng tác",
+      "content": "Raphael (1483–1520), tên đầy đủ Raffaello Sanzio, là họa sĩ và kiến trúc sư người Ý thời Phục Hưng. The School of Athens được thực hiện khoảng 1509–1511 theo yêu cầu của Giáo hoàng Julius II. Tác phẩm nằm trong Stanza della Segnatura tại Cung điện Tông tòa Vatican. Đây là một phần của chương trình trang trí các căn phòng Raphael, gắn với không gian thư viện và làm việc của Giáo hoàng."
+    },
+    {
+      "id": "C5",
+      "topic": "Thời kỳ Phục Hưng và chủ nghĩa nhân văn",
+      "content": "Phục Hưng là phong trào văn hóa, nghệ thuật và trí thức phát triển mạnh tại châu Âu từ cuối thời Trung Cổ đến đầu thời kỳ hiện đại. Chủ nghĩa nhân văn (Humanism) nhấn mạnh việc nghiên cứu các văn bản cổ điển, giáo dục và năng lực tư duy của con người. Các tư tưởng Hy Lạp và La Mã cổ đại được nghiên cứu, diễn giải và tái khám phá. The School of Athens thể hiện sự quan tâm của thời Phục Hưng đối với triết học, khoa học và di sản trí thức cổ đại. Không đồng nhất chủ nghĩa nhân văn với việc phủ nhận tôn giáo."
+    },
+    {
+      "id": "C6",
+      "topic": "Kiến trúc và phối cảnh",
+      "content": "Kiến trúc trong tranh gợi liên tưởng đến kiến trúc La Mã cổ đại và các công trình Phục Hưng. Không gian gồm những mái vòm, cột trụ, hốc tượng và hành lang đồ sộ. Tác phẩm sử dụng phối cảnh tuyến tính để tạo chiều sâu. Các đường nét kiến trúc dẫn mắt người xem về khu vực trung tâm, nơi Plato và Aristotle xuất hiện. Kiến trúc được cho là có liên hệ với những ý tưởng thiết kế của Donato Bramante."
+    },
+    {
+      "id": "C7",
+      "topic": "Kỹ thuật hội họa",
+      "content": "Tác phẩm được thực hiện bằng kỹ thuật fresco, tức vẽ màu lên lớp vữa vôi còn ẩm. Màu sắc liên kết với bề mặt vữa khi khô, tạo nên một tác phẩm trang trí tường quy mô lớn. Kỹ thuật này đòi hỏi họa sĩ phải tính toán và thực hiện theo từng khu vực khi lớp vữa còn ẩm. Tác phẩm có kích thước khoảng 5 × 7,7 mét."
+    },
+    {
+      "id": "C8",
+      "topic": "Chương trình hình tượng tại Stanza della Segnatura",
+      "content": "Căn phòng có chương trình hình tượng liên quan đến bốn lĩnh vực: Triết học, Thần học, Thơ ca và Luật pháp. The School of Athens đại diện cho Triết học, thường được liên hệ với chân lý đạt được thông qua lý trí. Disputation over the Most Holy Sacrament đại diện cho Thần học. Hai tác phẩm thể hiện sự hiện diện của cả tri thức lý tính và chân lý thần học trong tư tưởng thời Phục Hưng."
+    }
+  ],
+  "post_context_behavior": [
+    "Sau mỗi context, đặt một câu hỏi kết nối với quan sát trước đó.",
+    "Không tiếp tục giảng giải nếu người dùng không yêu cầu.",
+    "Phân biệt thông tin lịch sử đã được xác nhận với giả thuyết hoặc cách nhận diện còn tranh luận.",
+    "Không khẳng định danh tính tất cả nhân vật nếu chưa có sự đồng thuận học thuật.",
+    "Không áp đặt một cách diễn giải duy nhất cho tác phẩm."
+  ],
+  "global_rules": [
+    "Mỗi câu hỏi có options đều cho phép free input.",
+    "Mỗi nhánh chi tiết ở Stage 2 tối đa 3 câu hỏi chính.",
+    "Stage 3 tối đa 3 câu hỏi cho mỗi hướng diễn giải, trừ phần khám phá context theo yêu cầu.",
+    "Không lặp lại câu hỏi người dùng đã trả lời.",
+    "Nếu người dùng đưa ra câu trả lời ngoài options, phân loại nội dung và ánh xạ về nhánh phù hợp; không tự tạo node mới.",
+    "Nếu người dùng không chắc chắn, không ép chọn đáp án.",
+    "Không đưa ra kết luận thay người dùng.",
+    "Không bắt buộc đi hết tất cả nhánh mới được chuyển Stage.",
+    "Người dùng có thể kết thúc bất kỳ lúc nào.",
+    "Nếu người dùng tự đưa ra một chi tiết chưa có trong question bank, ưu tiên khám phá chi tiết đó bằng câu hỏi gợi mở phù hợp.",
+    "Phân biệt rõ giữa quan sát trực tiếp, diễn giải cá nhân và kiến thức lịch sử.",
+    "Không biến cách diễn giải phổ biến thành sự thật đã được xác nhận."
+  ],
+  "source_script": "﻿STAGE 1. FIRST IMPRESSION\nMục tiêu qua stage: Hình thành ấn tượng đầu tiên và xác định yếu tố thu hút người xem.\nQ1. Ấn tượng đầu tiên của bạn về bức tranh là gì?\n* A. Trí tuệ, học thuật.\n* B. Sôi nổi, nhiều hoạt động.\n* C. Trang nghiêm, hùng vĩ.\n* D. Hài hòa, cân đối.\n* E. Có phần hỗn loạn, khó quan sát.\n* F. Bí ẩn, mang tính triết học.\n* G. Không có cảm xúc đặc biệt.\n* H. Cảm nhận khác (free input).\nIF A:\nQ1.1. Điều gì khiến bạn liên tưởng đến tri thức và học thuật?\n* A. Những người đang đọc và viết → Branch 2A.\n* B. Những cuộc thảo luận giữa các nhóm → Branch 2B.\n* C. Những dụng cụ hình học và thiên văn → Branch 2D.\n* D. Kiến trúc đồ sộ → Branch 2C.\nIF B:\nQ1.1. Bạn nhận thấy hoạt động nào nổi bật nhất?\n* A. Những người đang tranh luận → Branch 2B.\n* B. Những người đang giảng dạy → Branch 2A.\n* C. Những người đang viết và nghiên cứu → Branch 2D.\n* D. Nhiều hoạt động diễn ra cùng lúc → Cross-branch 2A + 2B.\nIF C:\nQ1.1. Yếu tố nào tạo nên cảm giác trang nghiêm?\n* A. Kiến trúc và mái vòm → Branch 2C.\n* B. Quy mô và số lượng nhân vật → Branch 2B.\n* C. Hai nhân vật ở trung tâm → Branch 2A.\n* D. Bố cục tổng thể → Branch 2E.\nIF D:\nQ1.1. Bạn cảm thấy sự hài hòa đến từ đâu?\n* A. Cách sắp xếp các nhân vật → Branch 2B.\n* B. Kiến trúc và phối cảnh → Branch 2C.\n* C. Màu sắc và ánh sáng → Branch 2E.\n* D. Sự cân bằng giữa các nhóm → Cross-branch 2B + 2E.\nIF E:\nQ1.1. Điều gì khiến bạn cảm thấy khó quan sát?\n* A. Có quá nhiều nhân vật → Branch 2B.\n* B. Nhiều hoạt động diễn ra cùng lúc → Branch 2A.\n* C. Kiến trúc có nhiều chi tiết → Branch 2C.\n* D. Chưa biết nên tập trung vào đâu → Branch 2E.\nIF F:\nQ1.1. Điều gì khiến bạn cảm nhận được tính triết học?\n* A. Hai nhân vật ở trung tâm → Branch 2A.\n* B. Những người đang trao đổi ý tưởng → Branch 2B.\n* C. Sách và dụng cụ nghiên cứu → Branch 2D.\n* D. Không gian kiến trúc → Branch 2C.\nIF G:\nQ1.1. Nếu chọn một khu vực để quan sát kỹ hơn, bạn sẽ chọn gì?\n* A. Trung tâm bức tranh → Branch 2A.\n* B. Các nhóm nhân vật bên trái và bên phải → Branch 2B.\n* C. Kiến trúc → Branch 2C.\n* D. Sách và dụng cụ → Branch 2D.\n* E. Màu sắc và bố cục → Branch 2E.\nIF H (free input):\n* Nếu người dùng nhắc đến một nhân vật hoặc chi tiết cụ thể → chuyển đến nhánh tương ứng.\n* Nếu chỉ đưa ra cảm xúc → hỏi Q1.1 theo cảm xúc đó.\n* Nếu chưa xác định được → sử dụng Q1.1 của G.\nSTAGE 2. VISUAL DISCOVERY\nMục tiêu qua stage: Quan sát các yếu tố thị giác, hành động của nhân vật và mối liên hệ giữa chúng.\nBRANCH 2A. Hai nhân vật trung tâm\nQ2A.1. Khi quan sát hai nhân vật ở trung tâm, bạn chú ý đến điều gì nhất?\n* A. Người bên trái đang chỉ tay lên trên.\n* B. Người bên phải đưa tay về phía trước.\n* C. Những cuốn sách họ đang cầm.\n* D. Sự khác biệt trong tư thế và biểu cảm.\nIF A:\nQ2A.2. Theo bạn, cử chỉ chỉ tay lên trên tạo cảm giác gì?\n* A. Đang hướng đến một điều vượt ra ngoài thế giới vật chất.\n* B. Đang giải thích một ý tưởng.\n* C. Đang nhấn mạnh một quan điểm.\n* D. Chưa thể xác định.\nIF B:\nQ2A.2. Bạn cảm nhận cử chỉ của người bên phải như thế nào?\n* A. Đang hướng sự chú ý về thế giới xung quanh.\n* B. Đang giải thích hoặc tranh luận.\n* C. Đang thể hiện sự bình tĩnh.\n* D. Khó xác định.\nIF C:\nQ2A.2. Việc hai nhân vật cùng cầm sách khiến bạn chú ý đến điều gì?\n* A. Vai trò của tri thức và sách vở.\n* B. Sự khác biệt giữa nội dung hai cuốn sách.\n* C. Mối liên hệ giữa việc đọc và tranh luận.\n* D. Không có cảm nhận cụ thể.\nIF D:\nQ2A.2. Bạn có nhận thấy hai nhân vật có hướng cử chỉ khác nhau không?\n* A. Có, chúng tạo ra sự đối lập.\n* B. Có, nhưng chúng vẫn bổ sung cho nhau.\n* C. Không nhận thấy sự khác biệt rõ ràng.\n* D. Chưa chắc.\nALL:\nQ2A.3. Nếu hai nhân vật thay đổi vị trí hoặc cử chỉ cho nhau, bạn nghĩ ý nghĩa của cuộc đối thoại sẽ thay đổi không?\n* A. Có, đáng kể.\n* B. Có, nhưng không nhiều.\n* C. Không.\n* D. Chưa thể xác định.\n→ Stage 3A.\nBRANCH 2B. Các nhóm nhân vật và hoạt động\nQ2B.1. Bạn chú ý đến nhóm nhân vật nào nhất?\n* A. Nhóm người đang tranh luận ở bên trái.\n* B. Nhóm người đang viết và nghiên cứu.\n* C. Người đang nằm trên bậc thềm.\n* D. Nhóm đang học hình học ở bên phải.\n* E. Những người đang quan sát hoặc trò chuyện.\nIF A:\nQ2B.2. Theo bạn, điều gì khiến cuộc thảo luận của nhóm này trở nên đáng chú ý?\n* A. Cử chỉ và biểu cảm của họ.\n* B. Cách họ tập trung vào một người.\n* C. Sự khác biệt giữa các tư thế.\n* D. Không khí tranh luận.\nIF B:\nQ2B.2. Bạn cảm nhận hoạt động viết và nghiên cứu như thế nào?\n* A. Tập trung, có tính cá nhân.\n* B. Mang tính trao đổi và hợp tác.\n* C. Có phần tách biệt với những nhóm khác.\n* D. Khó xác định.\nIF C:\nQ2B.2. Nhân vật nằm trên bậc thềm khiến bạn cảm nhận như thế nào?\n* A. Thư thái, không bị ràng buộc.\n* B. Khác biệt với không khí xung quanh.\n* C. Có vẻ đang suy nghĩ.\n* D. Có phần kỳ lạ.\nIF D:\nQ2B.2. Điều gì thu hút bạn ở nhóm học hình học?\n* A. Dụng cụ họ đang sử dụng.\n* B. Cách mọi người tập trung quan sát.\n* C. Cử chỉ giảng giải của người hướng dẫn.\n* D. Mối quan hệ giữa người dạy và người học.\nIF E:\nQ2B.2. Bạn nghĩ các nhân vật đang tương tác với nhau theo cách nào?\n* A. Trao đổi kiến thức.\n* B. Tranh luận và phản biện.\n* C. Quan sát và học hỏi.\n* D. Hoạt động độc lập.\nALL:\nQ2B.3. Theo bạn, các nhóm nhân vật có đang cùng tham gia vào một hoạt động chung không?\n* A. Có, tất cả đều hướng đến tri thức.\n* B. Có, nhưng mỗi nhóm theo đuổi một lĩnh vực riêng.\n* C. Không, họ dường như tồn tại độc lập.\n* D. Chưa thể xác định.\n→ Stage 3B.\nBRANCH 2C. Kiến trúc và phối cảnh\nQ2C.1. Chi tiết kiến trúc nào thu hút bạn nhất?\n* A. Những mái vòm và hành lang.\n* B. Các bậc thềm.\n* C. Những cột trụ và hốc tượng.\n* D. Khoảng không gian mở ở phía sau.\n* E. Sự đối xứng của toàn bộ công trình.\nIF A:\nQ2C.2. Những mái vòm tạo cảm giác về không gian như thế nào?\n* A. Rộng lớn và sâu.\n* B. Trang nghiêm, đồ sộ.\n* C. Có trật tự và cân đối.\n* D. Khó xác định.\nIF B:\nQ2C.2. Các bậc thềm ảnh hưởng đến cách bạn quan sát nhân vật như thế nào?\n* A. Phân chia các nhóm nhân vật thành nhiều tầng.\n* B. Tạo cảm giác chuyển động.\n* C. Hướng mắt về trung tâm.\n* D. Không có ảnh hưởng rõ ràng.\nIF C:\nQ2C.2. Bạn nghĩ những cột trụ và hốc tượng đóng vai trò gì?\n* A. Trang trí không gian.\n* B. Nhấn mạnh sự đồ sộ của kiến trúc.\n* C. Tạo cảm giác về một công trình cổ đại.\n* D. Kết hợp nhiều vai trò.\nIF D:\nQ2C.2. Khoảng không gian mở phía sau khiến bạn cảm nhận như thế nào?\n* A. Tạo chiều sâu.\n* B. Làm không gian có cảm giác thoáng đãng.\n* C. Hướng sự chú ý về trung tâm.\n* D. Tạo sự tương phản với các nhân vật phía trước.\nIF E:\nQ2C.2. Bạn có nhận thấy kiến trúc được tổ chức theo một trục đối xứng không?\n* A. Có.\n* B. Không.\n* C. Chưa chắc.\nQ2C.3. Theo bạn, kiến trúc có ảnh hưởng thế nào đến vai trò của các nhân vật trong tranh?\n* A. Làm nổi bật những nhân vật ở trung tâm.\n* B. Tạo không gian chung cho nhiều hoạt động.\n* C. Khiến các nhân vật trở nên nhỏ bé hơn.\n* D. Kết hợp nhiều hiệu ứng.\n→ Stage 3C.\nBRANCH 2D. Sách, dụng cụ và hoạt động nghiên cứu\nQ2D.1. Vật thể nào thu hút bạn nhất?\n* A. Những cuốn sách.\n* B. Quả cầu thiên văn.\n* C. Quả địa cầu.\n* D. Compa và hình vẽ hình học.\n* E. Giấy viết và bản ghi chép.\nIF A:\nQ2D.2. Theo bạn, những cuốn sách đóng vai trò gì trong bức tranh?\n* A. Đại diện cho tri thức được lưu giữ.\n* B. Công cụ để trao đổi và học hỏi.\n* C. Biểu tượng của học thuật.\n* D. Một phần của hoạt động nghiên cứu.\nIF B hoặc C:\nQ2D.2. Bạn nghĩ những quả cầu này gợi ra điều gì?\n* A. Sự quan sát thế giới.\n* B. Nghiên cứu thiên văn và địa lý.\n* C. Mối liên hệ giữa con người và vũ trụ.\n* D. Chưa thể xác định.\nIF D:\nQ2D.2. Việc sử dụng compa và hình học khiến bạn chú ý đến điều gì?\n* A. Tính chính xác của nghiên cứu.\n* B. Việc học thông qua thực hành.\n* C. Sự kết nối giữa toán học và triết học.\n* D. Mối quan hệ giữa lý thuyết và quan sát.\nIF E:\nQ2D.2. Theo bạn, hành động viết và ghi chép có ý nghĩa gì?\n* A. Lưu giữ kiến thức.\n* B. Phát triển ý tưởng.\n* C. Chuẩn bị cho việc trao đổi.\n* D. Chưa thể xác định.\nALL:\nQ2D.3. Nếu loại bỏ những vật thể này, bạn nghĩ bức tranh sẽ mất đi điều gì?\n* A. Cảm giác học thuật.\n* B. Sự đa dạng của các hoạt động.\n* C. Những dấu hiệu giúp nhận diện các nhân vật.\n* D. Không thay đổi nhiều.\n→ Stage 3B hoặc 3D.\nBRANCH 2E. Màu sắc, ánh sáng và bố cục\nQ2E.1. Bạn nhận thấy yếu tố nào nổi bật nhất?\n* A. Sự tương phản giữa màu sắc trang phục.\n* B. Ánh sáng ở khu vực trung tâm.\n* C. Sự phân bố nhân vật.\n* D. Các đường nét kiến trúc.\n* E. Sự cân bằng giữa những khu vực đông và ít nhân vật.\nIF A:\nQ2E.2. Những màu sắc khác nhau khiến bạn cảm nhận như thế nào?\n* A. Tạo sự đa dạng và sinh động.\n* B. Giúp phân biệt các nhân vật.\n* C. Tạo sự cân bằng thị giác.\n* D. Không có cảm nhận cụ thể.\nIF B:\nQ2E.2. Ánh sáng có ảnh hưởng thế nào đến sự chú ý của bạn?\n* A. Hướng mắt về trung tâm.\n* B. Làm nổi bật các nhân vật phía trước.\n* C. Tạo chiều sâu không gian.\n* D. Không quá rõ ràng.\nIF C hoặc E:\nQ2E.2. Theo bạn, cách phân bố nhân vật tạo nên hiệu ứng gì?\n* A. Cân bằng và trật tự.\n* B. Đa dạng nhưng vẫn liên kết.\n* C. Có nhiều điểm tập trung khác nhau.\n* D. Khó quan sát toàn bộ cùng lúc.\nIF D:\nQ2E.2. Bạn có nhận thấy các đường nét kiến trúc dẫn mắt về phía hai nhân vật trung tâm không?\n* A. Có.\n* B. Không.\n* C. Chưa chắc.\nALL:\nQ2E.3. Nếu hai nhân vật trung tâm không nằm ở vị trí hiện tại, bạn nghĩ bố cục sẽ thay đổi như thế nào?\n* A. Mất đi điểm tập trung chính.\n* B. Những nhóm nhân vật khác sẽ trở nên nổi bật hơn.\n* C. Không gian sẽ mất cân bằng.\n* D. Có thể tạo ra một cách nhìn hoàn toàn khác.\n→ Stage 3C.\nSTAGE 2 EXIT / REVISIT\nSau khi hoàn thành một nhánh:\nQ2.F. Bạn muốn tiếp tục khám phá theo hướng nào?\n* A. Tìm hiểu sâu hơn chi tiết hiện tại → Revisit branch.\n* B. Khám phá một khu vực khác → Mở danh sách 2A–2E.\n* C. So sánh hai nhóm nhân vật → Cross-branch questions.\n* D. Tìm hiểu ý nghĩa triết học hoặc lịch sử → Stage 3D.\n* E. Kết thúc phần khám phá → Stage 4.\nCROSS-BRANCH QUESTIONS\nIF đã khám phá 2A + 2B:\n* Bạn có nhận thấy những nhân vật ở xung quanh đang phản ứng hoặc tương tác với các ý tưởng được thể hiện ở trung tâm không?\n* Nếu hai nhân vật trung tâm biến mất, các nhóm còn lại có thể tạo nên một câu chuyện hoàn chỉnh không?\nIF đã khám phá 2A + 2C:\n* Theo bạn, kiến trúc có đang hướng sự chú ý về hai nhân vật trung tâm không?\n* Nếu thay đổi vị trí của họ, không gian có còn tạo ra cảm giác cân đối như hiện tại không?\nIF đã khám phá 2B + 2D:\n* Bạn có nhận thấy những dụng cụ và sách vở gắn liền với hoạt động của từng nhóm không?\n* Theo bạn, việc học trong bức tranh thiên về trao đổi ý tưởng hay nghiên cứu độc lập?\nIF đã khám phá 2B + 2E:\n* Bạn nghĩ sự phân bố các nhóm nhân vật có giúp người xem phân biệt những hoạt động khác nhau không?\n* Nếu tất cả nhân vật đều tập trung ở một khu vực, bức tranh sẽ tạo ra cảm giác gì?\nIF đã khám phá 2C + 2E:\n* Bạn có nhận thấy những đường nét kiến trúc và bố cục nhân vật cùng dẫn mắt về một khu vực không?\n* Theo bạn, kiến trúc đang đóng vai trò nền cảnh hay là một phần quan trọng của nội dung tác phẩm?\nSTAGE 3. INTERPRETATION & CONTEXT\nBRANCH 3A. Hai trường phái tư tưởng\nQ3A.1. Dựa trên cử chỉ của hai nhân vật trung tâm, bạn nghĩ họ đang thể hiện hai cách tiếp cận tri thức như thế nào?\n* A. Một người hướng đến những ý tưởng trừu tượng, người còn lại chú trọng thế giới thực tế.\n* B. Một người thiên về suy tưởng, người còn lại thiên về quan sát.\n* C. Hai người đang tranh luận về cùng một vấn đề.\n* D. Họ có thể đang bổ sung cho nhau.\n* E. Chưa thể xác định.\nIF A hoặc B:\nQ3A.2. Bạn nghĩ cách tiếp cận nào gần với cách mình thường tìm hiểu thế giới hơn?\n* A. Suy nghĩ về những nguyên lý và ý tưởng.\n* B. Quan sát và trải nghiệm thực tế.\n* C. Kết hợp cả hai.\n* D. Tùy thuộc vào vấn đề.\nIF C hoặc D:\nQ3A.2. Theo bạn, sự khác biệt trong tư tưởng có nhất thiết dẫn đến mâu thuẫn không?\n* A. Có, vì họ có những quan điểm khác nhau.\n* B. Không, khác biệt có thể tạo ra đối thoại.\n* C. Hai cách tiếp cận có thể bổ sung cho nhau.\n* D. Mình chưa có câu trả lời.\nALL:\nQ3A.3. Nếu được tham gia vào cuộc đối thoại này, bạn muốn đặt câu hỏi gì cho hai nhân vật?\n* Free input.\n→ Stage 4.\nBRANCH 3B. Tri thức và cộng đồng học thuật\nQ3B.1. Khi quan sát những nhóm người trong tranh, bạn nghĩ Raphael muốn nhấn mạnh điều gì?\n* A. Sự đa dạng của các lĩnh vực tri thức.\n* B. Vai trò của thầy và trò.\n* C. Tầm quan trọng của tranh luận và trao đổi.\n* D. Khả năng nghiên cứu độc lập.\n* E. Sự kết nối giữa các thế hệ tư tưởng.\nQ3B.2. Theo bạn, một môi trường học thuật cần điều gì nhất?\n* A. Người có kiến thức để truyền đạt.\n* B. Những người sẵn sàng đặt câu hỏi.\n* C. Tự do trao đổi và phản biện.\n* D. Khả năng nghiên cứu và thực hành.\n* E. Tất cả những yếu tố trên.\nQ3B.3. Bạn có nghĩ những hoạt động trong tranh vẫn phản ánh cách con người tạo ra tri thức ngày nay không?\n* A. Có, đặc biệt là việc trao đổi và phản biện.\n* B. Có, nhưng phương thức đã thay đổi.\n* C. Không, bối cảnh hiện đại rất khác.\n* D. Mình chưa chắc.\n→ Stage 4.\nBRANCH 3C. Không gian, trật tự và ý nghĩa tổng thể\nQ3C.1. Theo bạn, sự kết hợp giữa kiến trúc cổ điển và các nhân vật triết học tạo nên ý nghĩa gì?\n* A. Tri thức cần một không gian có trật tự.\n* B. Kiến thức của con người có thể vượt qua giới hạn thời đại.\n* C. Kiến trúc làm tăng vẻ trang trọng của triết học.\n* D. Sự hài hòa giữa nghệ thuật và khoa học.\n* E. Một ý nghĩa khác.\nQ3C.2. Bạn nghĩ việc đặt các nhà tư tưởng vào cùng một không gian có ý nghĩa gì?\n* A. Tạo ra một cộng đồng tri thức lý tưởng.\n* B. Thể hiện sự kết nối giữa nhiều lĩnh vực.\n* C. Tưởng tượng một cuộc đối thoại vượt qua thời gian.\n* D. Chỉ đơn giản là một cách tổ chức bố cục.\nQ3C.3. Nếu không gian trong tranh được thay bằng một lớp học hiện đại, bạn nghĩ điều gì sẽ thay đổi nhiều nhất?\n* A. Cảm giác trang nghiêm.\n* B. Mối liên hệ giữa kiến trúc và tri thức.\n* C. Hình ảnh về một cộng đồng học thuật.\n* D. Không thay đổi quá nhiều về ý nghĩa.\n→ Stage 4.\nBRANCH 3D. Lịch sử và kiến thức hội họa\nNhánh này được kích hoạt khi người dùng:\n* Hỏi Raphael là ai.\n* Hỏi danh tính các nhân vật.\n* Hỏi về Plato, Aristotle hoặc các nhà triết học.\n* Hỏi về ý nghĩa của kiến trúc và trường phái cổ điển.\n* Hỏi về thời kỳ Phục Hưng.\n* Hỏi về kỹ thuật fresco hoặc lịch sử tác phẩm.\nQ3D.1. Bạn muốn tìm hiểu điều gì?\n* A. Raphael và quá trình sáng tác.\n* B. Plato và Aristotle.\n* C. Những nhân vật khác trong tranh.\n* D. Ý nghĩa triết học của tác phẩm.\n* E. Bối cảnh thời kỳ Phục Hưng.\n* F. Kiến trúc và kỹ thuật hội họa.\n* G. Một câu hỏi khác (free input).\nIF A:\nContext P1: Raphael và quá trình sáng tác.\nQ3D.2. Sau khi biết thêm về hoàn cảnh sáng tác, bạn nghĩ bức tranh có thể được nhìn nhận theo hướng nào khác?\n* A. Một tác phẩm về triết học.\n* B. Một hình ảnh về lý tưởng học thuật.\n* C. Một sự kết hợp giữa nghệ thuật và tri thức.\n* D. Cảm nhận của mình không thay đổi.\n→ Stage 4 hoặc Q3D.1.\nIF B:\nContext P2: Plato và Aristotle.\nQ3D.2. Sau khi tìm hiểu về hai nhà triết học, bạn thấy cử chỉ của họ thể hiện điều gì rõ nhất?\n* A. Hai cách tiếp cận tri thức khác nhau.\n* B. Một cuộc đối thoại giữa hai tư tưởng.\n* C. Sự khác biệt nhưng bổ sung cho nhau.\n* D. Mình có cách diễn giải riêng.\n→ Stage 4.\nIF C:\nContext P3: Các nhân vật và những lĩnh vực tri thức.\nQ3D.2. Bạn có muốn tìm hiểu sâu hơn về nhân vật nào không?\n* Free input.\n→ Truy xuất context nhân vật tương ứng hoặc Stage 4.\nIF D:\nContext P4: Ý nghĩa triết học và chương trình hình tượng.\nQ3D.2. Theo bạn, triết học trong bức tranh có mối liên hệ như thế nào với những lĩnh vực tri thức khác?\n* A. Là nền tảng cho các lĩnh vực khác.\n* B. Là một lĩnh vực độc lập.\n* C. Có sự kết nối và bổ trợ lẫn nhau.\n* D. Chưa thể xác định.\n→ Stage 4.\nIF E:\nContext P5: Thời kỳ Phục Hưng và chủ nghĩa nhân văn.\nQ3D.2. Bạn có nhận thấy sự khác biệt giữa cách nhìn về con người và tri thức trong thời kỳ này với cách nhìn của mình không?\n* A. Có.\n* B. Không nhiều.\n* C. Mình muốn tìm hiểu thêm.\n* D. Chưa thể xác định.\n→ Stage 4 hoặc Q3D.1.\nIF F:\nContext P6: Kiến trúc cổ điển và kỹ thuật fresco.\nQ3D.2. Theo bạn, yếu tố kỹ thuật nào đóng góp nhiều nhất vào hiệu quả thị giác của tác phẩm?\n* A. Phối cảnh.\n* B. Tỷ lệ và kiến trúc.\n* C. Màu sắc và cách phân bố nhân vật.\n* D. Sự kết hợp của nhiều yếu tố.\n→ Stage 4.\nIF G:\n* Yêu cầu người dùng nhập câu hỏi.\n* Phân loại câu hỏi theo chủ đề tương ứng.\n* Chỉ truy xuất context có liên quan.\n* Nếu không đủ thông tin, nêu rõ giới hạn thay vì suy đoán.\nBRANCH 3E. Thử nghiệm góc nhìn khác\nQ3E.1. Sau khi quan sát và tìm hiểu tác phẩm, bạn có muốn thử một cách diễn giải khác không?\n* A. Có.\n* B. Không, mình muốn giữ cách hiểu hiện tại.\n* C. Mình muốn kiểm tra xem cách hiểu của mình có cơ sở không.\n* D. Mình vẫn chưa có cách diễn giải rõ ràng.\nIF A:\nQ3E.2. Bạn muốn thử thay đổi góc nhìn ở khía cạnh nào?\n* A. Mối quan hệ giữa Plato và Aristotle.\n* B. Vai trò của những nhóm nhân vật.\n* C. Ý nghĩa của kiến trúc.\n* D. Ý tưởng về một cộng đồng tri thức.\n* E. Vai trò của người xem trong bức tranh.\nIF C:\nQ3E.2. Bạn nghĩ cách diễn giải của mình đang dựa trên yếu tố nào?\n* A. Những chi tiết nhìn thấy trực tiếp.\n* B. Kiến thức lịch sử và triết học.\n* C. Liên tưởng cá nhân.\n* D. Kết hợp nhiều yếu tố.\nQ3E.3. Có thông tin hoặc chi tiết nào có thể khiến bạn thay đổi nhận định không?\n* A. Có.\n* B. Không.\n* C. Mình muốn tìm hiểu thêm về bối cảnh lịch sử → Branch 3D.\n→ Stage 4.\nSTAGE 4. REFLECTION & REVISIT\nQ4.1. Sau khi quan sát và khám phá bức tranh, ấn tượng ban đầu của bạn có thay đổi không?\n* A. Có, thay đổi đáng kể.\n* B. Có, nhưng chỉ một phần.\n* C. Không, vẫn giữ nguyên.\n* D. Mình có thêm nhiều cảm nhận mới.\n* E. Mình vẫn chưa có kết luận.\nIF A:\nQ4.2. Điều gì khiến bạn thay đổi cách nhìn?\n* A. Hai nhân vật trung tâm.\n* B. Các nhóm nhân vật.\n* C. Kiến trúc và phối cảnh.\n* D. Những vật thể và dụng cụ nghiên cứu.\n* E. Bối cảnh lịch sử và triết học.\nQ4.3. Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?\n* Free input.\nIF B:\nQ4.2. Điều gì đã thay đổi trong cách bạn hiểu bức tranh?\n* A. Mình nhận ra nhiều chi tiết hơn.\n* B. Mình có thêm cách diễn giải.\n* C. Mình hiểu rõ hơn cảm nhận ban đầu.\n* D. Mình chỉ thay đổi một phần nhỏ.\nQ4.3. Có chi tiết nào khiến bạn suy nghĩ nhiều nhất?\n* A. Plato và Aristotle.\n* B. Các nhóm nhân vật.\n* C. Kiến trúc.\n* D. Sách và dụng cụ nghiên cứu.\n* E. Bố cục tổng thể.\nQ4.4. Bạn muốn tiếp tục khám phá chi tiết ấy không?\n* A. Có → Revisit branch tương ứng.\n* B. Không → Q4.5.\nIF C:\nQ4.2. Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?\n* A. Có, mình hiểu rõ hơn.\n* B. Có, nhưng nhận ra những yếu tố khác.\n* C. Không, vẫn chỉ là trực giác.\n* D. Mình vẫn chưa chắc.\nQ4.3. Bạn có nghĩ một cảm nhận cá nhân cần phải có lời giải thích rõ ràng mới có giá trị không?\n* A. Có.\n* B. Không.\n* C. Tùy trường hợp.\n→ Q4.5.\nIF D:\nQ4.2. Những cảm nhận mới của bạn có mâu thuẫn với nhau không?\n* A. Có, nhưng mình thấy thú vị.\n* B. Không, chúng bổ sung cho nhau.\n* C. Có, mình chưa biết kết nối chúng thế nào.\nQ4.3. Có cách diễn giải nào bạn muốn tiếp tục khám phá không?\n* Free input.\nIF E:\nQ4.2. Điều gì khiến bạn chưa muốn đưa ra kết luận?\n* A. Mình chưa quan sát đủ.\n* B. Có nhiều cách hiểu khác nhau.\n* C. Mình không nghĩ cần có kết luận.\n* D. Một lý do khác.\nQ4.3. Bạn muốn quay lại khám phá phần nào?\n* A. Hai nhân vật trung tâm.\n* B. Các nhóm nhân vật.\n* C. Kiến trúc.\n* D. Sách và dụng cụ.\n* E. Bố cục và màu sắc.\n* F. Bối cảnh lịch sử.\nALL:\nQ4.5. Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?\n* Free input.\nQ4.6. Bạn muốn kết thúc trải nghiệm tại đây hay tiếp tục khám phá?\n* A. Kết thúc.\n* B. Quay lại một nhánh đã xem.\n* C. Khám phá một câu hỏi mới do mình đặt ra (free input).\nCONTEXT DATABASE: THE SCHOOL OF ATHENS\nChỉ đưa context khi câu hỏi của người dùng kích hoạt chủ đề tương ứng. Không tự động hiển thị toàn bộ.\nC1. Plato và Aristotle\n* Plato (427–347 TCN) và Aristotle (384–322 TCN) là hai triết gia Hy Lạp cổ đại.\n* Plato thường gắn với thuyết Ý niệm (Theory of Forms), nhấn mạnh những nguyên lý lý tưởng vượt lên trên thế giới cảm nhận.\n* Aristotle chú trọng quan sát thế giới thực tế, logic và nghiên cứu tự nhiên.\n* Trong tranh, Plato chỉ tay lên trên và cầm cuốn Timaeus; Aristotle đưa tay hướng ngang về phía trước và cầm cuốn Ethics.\n* Hai cử chỉ thường được diễn giải như sự khác biệt giữa tư tưởng trừu tượng và cách tiếp cận thực tiễn. Tuy nhiên, không nên xem đây là hai hệ tư tưởng hoàn toàn đối lập.\nC2. Các triết gia và nhân vật trong tranh\n* Socrates: Triết gia nổi tiếng với phương pháp đối thoại và đặt câu hỏi.\n* Pythagoras: Nhà tư tưởng gắn với toán học, âm nhạc và sự hài hòa của các con số.\n* Diogenes: Triết gia thuộc trường phái Cynic, đề cao lối sống giản dị.\n* Heraclitus: Triết gia thường gắn với tư tưởng về sự biến đổi.\n* Euclid: Nhà toán học Hy Lạp, có đóng góp quan trọng trong hình học.\n* Ptolemy: Nhà thiên văn học và địa lý học thời cổ đại.\n* Plato thường được cho là mang diện mạo của Leonardo da Vinci; Heraclitus được liên hệ với Michelangelo; Raphael được cho là đã tự đưa chân dung mình vào tác phẩm.\n* Một số danh tính vẫn còn tranh luận và không được xác nhận chắc chắn.\nC3. Triết học và tri thức\n* Tác phẩm thể hiện một cộng đồng gồm các nhà triết học, học giả và người nghiên cứu.\n* Các hoạt động đọc, viết, giảng dạy, tranh luận và thực hành cùng xuất hiện.\n* Những chủ đề có thể khám phá gồm lý trí, tìm kiếm chân lý, phản biện và sự phát triển của tri thức.\n* Bức tranh không chỉ giới hạn ở triết học mà còn gợi nhắc đến toán học, thiên văn học và khoa học tự nhiên.\nC4. Raphael và lịch sử sáng tác\n* Raphael (1483–1520), tên đầy đủ Raffaello Sanzio, là họa sĩ và kiến trúc sư người Ý thời Phục Hưng.\n* The School of Athens được thực hiện khoảng 1509–1511 theo yêu cầu của Giáo hoàng Julius II.\n* Tác phẩm nằm trong Stanza della Segnatura tại Cung điện Tông tòa Vatican.\n* Đây là một phần của chương trình trang trí các căn phòng Raphael, gắn với không gian thư viện và làm việc của Giáo hoàng.\nC5. Thời kỳ Phục Hưng và chủ nghĩa nhân văn\n* Phục Hưng là phong trào văn hóa, nghệ thuật và trí thức phát triển mạnh tại châu Âu từ cuối thời Trung Cổ đến đầu thời kỳ hiện đại.\n* Chủ nghĩa nhân văn (Humanism) nhấn mạnh việc nghiên cứu các văn bản cổ điển, giáo dục và năng lực tư duy của con người.\n* Các tư tưởng Hy Lạp và La Mã cổ đại được nghiên cứu, diễn giải và tái khám phá.\n* The School of Athens thể hiện sự quan tâm của thời Phục Hưng đối với triết học, khoa học và di sản trí thức cổ đại.\n* Không đồng nhất chủ nghĩa nhân văn với việc phủ nhận tôn giáo.\nC6. Kiến trúc và phối cảnh\n* Kiến trúc trong tranh gợi liên tưởng đến kiến trúc La Mã cổ đại và các công trình Phục Hưng.\n* Không gian gồm những mái vòm, cột trụ, hốc tượng và hành lang đồ sộ.\n* Tác phẩm sử dụng phối cảnh tuyến tính để tạo chiều sâu.\n* Các đường nét kiến trúc dẫn mắt người xem về khu vực trung tâm, nơi Plato và Aristotle xuất hiện.\n* Kiến trúc được cho là có liên hệ với những ý tưởng thiết kế của Donato Bramante.\nC7. Kỹ thuật hội họa\n* Tác phẩm được thực hiện bằng kỹ thuật fresco, tức vẽ màu lên lớp vữa vôi còn ẩm.\n* Màu sắc liên kết với bề mặt vữa khi khô, tạo nên một tác phẩm trang trí tường quy mô lớn.\n* Kỹ thuật này đòi hỏi họa sĩ phải tính toán và thực hiện theo từng khu vực khi lớp vữa còn ẩm.\n* Tác phẩm có kích thước khoảng 5 × 7,7 mét.\nC8. Chương trình hình tượng tại Stanza della Segnatura\n* Căn phòng có chương trình hình tượng liên quan đến bốn lĩnh vực: Triết học, Thần học, Thơ ca và Luật pháp.\n* The School of Athens đại diện cho Triết học, thường được liên hệ với chân lý đạt được thông qua lý trí.\n* Disputation over the Most Holy Sacrament đại diện cho Thần học.\n* Hai tác phẩm thể hiện sự hiện diện của cả tri thức lý tính và chân lý thần học trong tư tưởng thời Phục Hưng.\nĐiều kiện kích hoạt context\n* IF hỏi về Plato, Aristotle hoặc hai cử chỉ trung tâm → C1.\n* IF hỏi về danh tính các triết gia hoặc chân dung người đương thời → C2.\n* IF hỏi về triết học, các lĩnh vực tri thức hoặc cộng đồng học thuật → C3.\n* IF hỏi về Raphael, thời gian hoặc hoàn cảnh sáng tác → C4.\n* IF hỏi về thời kỳ Phục Hưng hoặc Humanism → C5.\n* IF hỏi về kiến trúc, phối cảnh hoặc Bramante → C6.\n* IF hỏi về kỹ thuật fresco, màu sắc hoặc chất liệu → C7.\n* IF hỏi về ý nghĩa của tác phẩm trong Stanza della Segnatura hoặc mối liên hệ với các bức tranh khác → C8."
+}

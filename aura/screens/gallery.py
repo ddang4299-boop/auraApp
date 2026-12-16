@@ -19,7 +19,7 @@ import flet as ft
 from ..data import CATALOG, FILTERS, PAINTINGS, Painting
 from ..theme import (BORDER, GLASS_EDGE, GLASS_STRONG, INK, MAT_BG, MUTED, PRIMARY, RICH_MOTION, SHADOW_INK,
                      SURFACE, TINT)
-from ..ui import (H, title_lines, NAV_GALLERY, T, V, body, cropped_image, icon, kicker, nav_bar, prepare_items,
+from ..ui import (H, title_lines, NAV_GALLERY, T, V, body, cropped_image, hero_tag, icon, kicker, nav_bar, prepare_items,
                   primary_button, push, run_entrance, screen, surface_field, top_bar)
 
 FRAME_WOOD = "#6B4F3A"          # nẹp khung tranh: nâu gỗ ấm (cùng họ màu nâu của AURA)
@@ -130,6 +130,7 @@ def _pager(cur: int, n: int, on_go) -> ft.Control:
 
 async def _open(app, holder: ft.Container, route: str) -> None:
     """Phóng nhẹ thẻ tranh rồi mở trang tác phẩm. Chờ rất ngắn để người dùng thấy phản hồi nhưng không trễ."""
+    app.hero_src = "wall"                  # ảnh ở lưới / danh sách "bay" sang trang tranh (ui.hero_tag)
     holder.scale = 1.03
     try:
         holder.update()
@@ -200,8 +201,8 @@ def tile(app, p: Painting, w: float, on_change=None) -> ft.Control:
     biển tên gọn bên dưới. Cả thẻ bấm được."""
     img_h = _tile_h(p, w)
 
-    image = cropped_image(p.card or p.image, p.aspect, w, img_h, radius=0, center_y=True,
-                          overlays=[_tile_bookmark(app, p, on_change)])
+    image = ft.Hero(tag=hero_tag(p), content=cropped_image(p.card or p.image, p.aspect, w, img_h, radius=0,
+                                                           center_y=True, overlays=[_tile_bookmark(app, p, on_change)]))
     group = p.filters[0].upper() if p.filters else ""
     label = ft.Container(ft.Column([
         kicker(group, 8.5, 0.9) if group else V(0),
@@ -266,7 +267,8 @@ def tile_grid(app, items: list[Painting], width: float, on_change=None) -> ft.Co
 def list_row(app, p: Painting, on_change=None) -> ft.Control:
     """Chế độ Danh sách: một hàng gọn (ảnh nhỏ + tên + họa sĩ + câu dẫn) để lướt nhanh."""
     tw, th = LIST_THUMB
-    thumb = cropped_image(p.card or p.image, p.aspect, tw, th, radius=4, center_y=True)
+    thumb = ft.Hero(tag=hero_tag(p), content=cropped_image(p.card or p.image, p.aspect, tw, th, radius=4,
+                                                           center_y=True))
     row = ft.Container(ft.Row([
         thumb, H(13),
         ft.Column([

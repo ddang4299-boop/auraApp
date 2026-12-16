@@ -34,7 +34,7 @@ content/
 | Kho tranh, Tổng quan, Chi tiết, Quiz, Scan, Hỏi Aura | `painting.json` + ảnh (qua `aura/catalog.py` → `aura/data.py`) |
 | Chatbot | `script.json`, `script.hints.json` (qua `Chatbot/library.py`; danh sách + nội dung kịch bản lấy từ `catalog.db` nếu có) |
 | Trang Khám phá, Dòng thời gian, Khái niệm, màn chờ khi Scan | `content/explore/` (qua `aura/topics.py`) |
-| Không ai (chỉ để biên soạn, kiểm chứng) | `sources.json`, `brief.json`, `qa_report.json` |
+| Không ai (chỉ để biên soạn, kiểm chứng) | `sources.json`, `brief.json`, `qa_report.json`, `team_script.json`, `team_import.json`, `feedback.json` |
 
 **Sau mỗi lần sửa nội dung**, chạy `python tools/check_content.py`. Công cụ báo lỗi (nếu có) và tạo bản ảnh
 thu nhỏ cho app trong `assets/paintings/`, `assets/explore/`. Commit cả thư mục `content/` lẫn hai thư mục ảnh đó.
@@ -159,6 +159,30 @@ Một `painting.json` lỗi chỉ làm app **bỏ qua bức đó** (in cảnh b�
 bằng engine chung (`Chatbot/generic.py`), dựng lộ trình từ `painting.json`.
 Kiểm thử: `python tools/qa_script.py content/paintings/<id>/script.json`.
 
+### Kịch bản do nhóm tự viết (`team_script.json`)
+
+Lady with an Ermine, School of Athens và Landscape with the Fall of Icarus dùng kịch bản nhóm tự viết theo định dạng
+riêng. Trong thư mục tranh:
+
+| File | Là gì |
+|---|---|
+| `team_script.json` | Kịch bản gốc của nhóm, **nguồn duy nhất để sửa** câu hỏi, lựa chọn, đường đi, tư liệu |
+| `team_import.json` | Cấu hình chuyển đổi: chỗ chỉnh đường đi, tên tiếng Việt của thẻ tư liệu (`context_topics`), từ khoá gọi tư liệu (`context_rules`), câu gợi ý mở đầu |
+| `feedback.json` | Câu phản hồi cho từng lựa chọn (`"Q2A.1#B"`) và từng câu (`"Q2A.1"`); do Claude viết, nhóm nên đọc lại |
+| `script.json` | **Sinh tự động**, đừng sửa tay (lần chuyển sau sẽ ghi đè) |
+
+Sửa xong một trong ba file đầu thì chạy:
+
+```
+python tools/import_team_script.py <id>          # hoặc --all; thêm --check để chỉ xem, không ghi
+python -m Chatbot.sync_artwork                    # chép lại toạ độ ảnh vào kịch bản
+python tools/check_content.py
+```
+
+Kịch bản loại này có `meta.source.kind = "team_script"`: `qa_script.py` chỉ cảnh báo (không báo lỗi) khi nó khác
+khuôn kịch bản sinh tự động (số nhánh, lối ra ở Q2.F, Q4.5…), và engine không tự bỏ qua câu mở nhánh khi người
+xem bấm một lựa chọn.
+
 ### Cấu hình chatbot riêng của từng tranh (`"chatbot"`)
 
 Mỗi kịch bản có danh sách tư liệu `C1…Cn` riêng, và số thứ tự **không** mang nghĩa chung (C8 của Mona Lisa là
@@ -208,8 +232,9 @@ Một mục (chặng / mốc / khái niệm):
   "crop": [0.0, 0.1, 1.0, 0.55],        // vùng ảnh cho thẻ nhỏ, [x0, y0, x1, y1] theo tỉ lệ 0..1
   "caption": "Tác giả, tên tranh, năm, nơi lưu giữ.",
   "link": {"text": "Xem Mona Lisa", "to": "/painting/mona-lisa"},   // (tuỳ chọn) nút ở cuối trang chi tiết
-  "on_home": true
-}
+  "on_home": true,
+  "years": [1400, 1489]                 // (chỉ chặng) khoảng năm: tranh có năm vẽ đầu tiên trong khoảng này
+}                                       //   thuộc chặng đó (% khám phá theo chặng ở trang cá nhân)
 ```
 
 Chỉ `id` và `title` là bắt buộc. Mục dẫn tới một bức tranh chưa `approved` thì hiện không ảnh, không nút.

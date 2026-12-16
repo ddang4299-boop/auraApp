@@ -78,9 +78,16 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
     by_key = {s.key: s for s in details}
     page_h = app.page.height or 874
     cw = app.content_width
-    body = ft.Container()
-    sheet = ft.BottomSheet(ft.Container(body, padding=ft.Padding.only(left=24, right=24, top=18, bottom=24)),
-                           bgcolor=BG, scrollable=True, draggable=False, show_drag_handle=False)
+    body = ft.Container(padding=ft.Padding.only(left=24, right=24, top=18, bottom=24))
+    # cao tối đa ~94% màn hình: vẫn thấy một dải màn chat phía trên, biết đây là bảng trượt (chạm ra ngoài để đóng)
+    cap = page_h * 0.94
+
+    # Khung của bảng. Nội dung dài hơn bảng (danh sách 10-20 vùng) thì cuộn được: vuốt / lăn chuột lên xuống.
+    # Cột cuộn của Flet luôn giãn kín chiều cao tối đa, nên nội dung ngắn (bước hỏi) tắt cuộn để bảng vừa khít nội
+    # dung (xem select). Khung giữ nguyên suốt lúc bảng mở: Flet không vẽ lại nếu thay hẳn nội dung của BottomSheet.
+    frame = ft.Column([body], tight=True, spacing=0, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+    sheet = ft.BottomSheet(frame, bgcolor=BG, scrollable=True, draggable=False, show_drag_handle=False,
+                           size_constraints=ft.BoxConstraints(max_height=cap))
 
     def close(e=None):
         app.page.pop_dialog()
@@ -101,7 +108,7 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
                       spacing=0, vertical_alignment=ft.CrossAxisAlignment.START)
 
     # ---- bước 1: chọn vùng -------------------------------------------------------------------------------------
-    def pick_view() -> ft.Control:
+    def pick_view() -> tuple[ft.Control, float]:
         w = min(cw - 16, page_h * 0.5 * p.aspect)
         h = w / p.aspect
         marks: list[ft.Control] = []
@@ -117,7 +124,7 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
             cy = min(cy, h - size / 2)
             placed.append((cx, cy))
             # vùng bấm rộng hơn ô số một chút cho dễ chạm bằng ngón tay
-            badge = pop_prepare(_badge(n))
+            badge = pop_prepare(_badge(n), n - 1)
             popped.append(badge)
             marks.append(ft.Container(badge, width=size + 6, height=size + 6, alignment=ft.Alignment.CENTER,
                                       left=cx - (size + 6) / 2, top=cy - (size + 6) / 2,
@@ -179,6 +186,8 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
                 bgcolor="#FFFFFF,0.55", border=ft.Border.all(1, GLASS_EDGE), border_radius=12, ink=True,
                 padding=ft.Padding.only(left=8, right=12, top=8, bottom=8),
                 on_click=lambda e, k=d.key: select(k))]
+        # đầu bảng + tranh + nút gợi ý + lời dẫn + mỗi hàng vùng ~74px + lề trên / dưới
+        est = 42 + 64 + 14 + h + 16 + 10 + 30 + 16 + 56 + 10 + 74 * len(details)
         return ft.Column([
             header("HỎI VỀ MỘT VÙNG TRANH", p.name),
             V(14),
@@ -194,10 +203,10 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
             V(10),
             # danh sách vùng hiện dần từng hàng khi bảng mở (chạy trên máy)
             enter_column(rows, spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
-        ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+        ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH), est
 
     # ---- bước 2: hỏi về vùng đã cắt ----------------------------------------------------------------------------
-    def ask_view(d) -> ft.Control:
+    def ask_view(d) -> tuple[ft.Control, float]:
         ra = _region_aspect(p, d.crop)
         w = cw - 16
         h = min(w / ra, page_h * 0.36)
@@ -221,6 +230,9 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
         region = ft.Container(ft.InteractiveViewer(cropped_image(p.image, p.aspect, w, h, d.crop, radius=0),
                                                    min_scale=1, max_scale=3, boundary_margin=0),
                               width=w, height=h, border_radius=4, clip_behavior=ft.ClipBehavior.HARD_EDGE)
+        # chữ 12.5px: ~50 chữ / dòng ở cột 354px; câu hỏi nhanh ~1 dòng mỗi câu (ước dư)
+        est = (42 + 64 + 14 + h + 16 + 10 + 18 * (1 + len(d.location) // 50) + 16 + 20
+               + 42 * len(d.questions) + 12 + 50)
         return ft.Column([
             header("VÙNG ĐÃ CẮT", d.title, back=(lambda e: select(None)) if len(details) > 1 else None),
             V(14),
@@ -241,12 +253,15 @@ def open_region_ask(app, p: Painting, on_ask, selected: str | None = None) -> No
             ], spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
                 border=ft.Border.all(1, BORDER), border_radius=24, bgcolor=WHITE,
                 padding=ft.Padding.only(left=12, right=8, top=6, bottom=6)),
-        ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+        ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH), est
 
     def select(key: str | None, first: bool = False):
         d = by_key.get(key) if key else None
-        body.content = ask_view(d) if d else pick_view()
+        body.content, est = ask_view(d) if d else pick_view()
         add_hover(body.content)            # chạy trên máy: ô số, hàng vùng, câu hỏi nhanh nhích nhẹ khi rê chuột
+        # est: chiều cao ước tính (ước dư một chút cho chắc). Bước chọn vùng luôn mở từ đầu danh sách: bước hỏi tắt
+        # cuộn, quay lại thì khung cuộn được dựng mới.
+        frame.scroll = ft.ScrollMode.AUTO if est > cap - 24 else None
         if not first:
             refresh()
 

@@ -30,7 +30,8 @@ ABOUT = [
      "nên có thể chưa hoàn hảo; hãy xem đó là điểm khởi đầu để tìm hiểu thêm."),
     ("Scan tác phẩm",
      "Bấm nút Scan ở giữa thanh điều hướng, khung quét mở ngay: hướng camera vào bức tranh (cả bức hay chỉ "
-     "một phần) rồi bấm chụp, hoặc chọn ảnh có sẵn trong Thư viện. AURA so các điểm đặc trưng trong ảnh với "
+     "một phần) và giữ máy yên một chút để AURA tự chụp (hoặc bấm nút chụp), hay chọn ảnh có sẵn trong Thư "
+     "viện. AURA so các điểm đặc trưng trong ảnh với "
      "tranh trong Kho tranh để nhận ra bức đó, kể cả khi ảnh nghiêng, thiếu góc hay hơi mờ. Khi chưa chắc, "
      "AURA hỏi lại thay vì đoán bừa. Scan không dùng AI bên ngoài: việc nhận diện chạy ngay trên máy chủ "
      "của AURA."),
@@ -58,7 +59,9 @@ PRIVACY = [
      "trả lời. Máy chủ của AURA không ghi lại nội dung bạn gõ vào nhật ký. Vì vậy, đừng gõ thông tin cá nhân "
      "nhạy cảm vào ô trò chuyện."),
     ("Ảnh chụp ở Scan",
-     "Camera chỉ bật khi khung quét đang mở và tắt ngay khi bạn chụp xong hoặc đóng khung. Ảnh vừa chụp (hay "
+     "Camera chỉ bật khi khung quét đang mở và tắt ngay khi bạn chụp xong hoặc đóng khung. Để tự chụp, khung "
+     "quét chỉ đo xem máy có đang được giữ yên ngay trên điện thoại của bạn, không gửi hình nào đi cho tới lúc "
+     "chụp. Ảnh vừa chụp (hay "
      "chọn) được thu nhỏ ngay trên máy bạn rồi gửi lên máy chủ của AURA để nhận diện bức tranh. Ảnh chỉ nằm "
      "tạm trên máy chủ trong lúc nhận diện rồi bị xoá ngay; AURA không lưu lại ảnh, không hiện lại ảnh, và "
      "không gửi ảnh cho dịch vụ AI hay bên thứ ba nào."),

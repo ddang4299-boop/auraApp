@@ -42,6 +42,9 @@ class Topic:
     crop: tuple[float, float, float, float] = (0, 0, 1, 1)   # vùng ảnh dùng cho thẻ nhỏ
     link: tuple[str, str] | None = None                      # (chữ trên nút, route) nếu có
     on_home: bool = False         # hiện ngay trên trang Khám phá (dòng thời gian, khái niệm)
+    # chặng: khoảng năm [từ, đến] (tính cả hai đầu); tranh có năm vẽ đầu tiên rơi vào khoảng này thuộc chặng đó
+    # (thẻ "Hành trình qua các chặng" ở trang cá nhân, aura/progress.py). None = không xếp tranh vào mục này.
+    years: tuple[int, int] | None = None
 
 
 @dataclass
@@ -110,11 +113,13 @@ def topic_from_dict(d: dict, kind: str) -> Topic:
         if to.startswith("/painting/") and to.split("/")[2] not in PAINTINGS:
             link = None                        # nút dẫn tới tranh chưa có trong Kho tranh: ẩn đi
     body = d.get("body") or []
+    years = d.get("years")
+    years = (int(years[0]), int(years[1])) if isinstance(years, (list, tuple)) and len(years) == 2 else None
     return Topic(
         id=d["id"], kind=kind, label=str(d.get("label", "")), title=d["title"], short=d.get("short", ""),
         body=[body] if isinstance(body, str) else list(body), look=d.get("look", ""),
         image=image, aspect=aspect, caption=d.get("caption", ""),
-        crop=box(d.get("crop")) or (0, 0, 1, 1), link=link, on_home=bool(d.get("on_home")),
+        crop=box(d.get("crop")) or (0, 0, 1, 1), link=link, on_home=bool(d.get("on_home")), years=years,
     )
 
 

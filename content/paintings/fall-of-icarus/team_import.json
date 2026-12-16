@@ -1,0 +1,422 @@
+{
+  "_ghi_chu": "Cấu hình chuyển team_script.json -> script.json (tools/import_team_script.py). Mã tư liệu M1–M4 (thần thoại), P1–P4 (lịch sử tác phẩm) của nhóm được đổi thành C1–C8 cho khớp với app; mỗi mục giữ mã gốc ở 'source_id'.",
+  "context_ids": {
+    "M1": "C1",
+    "M2": "C2",
+    "M3": "C3",
+    "M4": "C4",
+    "P1": "C5",
+    "P2": "C6",
+    "P3": "C7",
+    "P4": "C8"
+  },
+  "starter_prompts": [
+    "Mình muốn tự cảm nhận bức tranh trước",
+    "Icarus ở đâu trong tranh?",
+    "Icarus là ai?",
+    "Có chắc Bruegel vẽ bức này không?"
+  ],
+  "q1_free_text": "Bạn có thể chỉ ra phần nào trong tranh đã thu hút bạn, hoặc khiến bạn có cảm giác đó không?",
+  "q1_free_emotion_next": {
+    "type": "question",
+    "id": "Q1.2"
+  },
+  "q1_free_fallback": "Q1.1_G",
+  "branch_keywords": {
+    "BRANCH_2A": [
+      "người nông dân",
+      "nông dân",
+      "cày ruộng",
+      "luống cày",
+      "con ngựa",
+      "cánh đồng",
+      "chiếc cày"
+    ],
+    "BRANCH_2B": [
+      "người chăn cừu",
+      "chăn cừu",
+      "đàn cừu",
+      "con cừu",
+      "cây gậy",
+      "đàn vật"
+    ],
+    "BRANCH_2C": [
+      "người đánh cá",
+      "đánh cá",
+      "câu cá",
+      "cần câu",
+      "người câu cá"
+    ],
+    "BRANCH_2D": [
+      "con tàu",
+      "cánh buồm",
+      "thuyền buồm",
+      "con thuyền",
+      "ngoài khơi"
+    ],
+    "BRANCH_2E": [
+      "bố cục",
+      "ánh sáng",
+      "mặt trời",
+      "bầu trời",
+      "đường chân trời",
+      "màu sắc",
+      "cảnh quan"
+    ],
+    "BRANCH_2F": [
+      "icarus",
+      "đôi chân",
+      "chân dưới nước",
+      "người rơi",
+      "đang chìm",
+      "góc phải phía dưới",
+      "cú rơi"
+    ],
+    "BRANCH_3D": [
+      "daedalus",
+      "thần thoại",
+      "bruegel",
+      "attribution",
+      "tác giả",
+      "ovid",
+      "lịch sử"
+    ]
+  },
+  "q2f_next": {
+    "D": {
+      "type": "question",
+      "id": "Q3D.2_A"
+    },
+    "E": {
+      "type": "question",
+      "id": "Q3D.2_D"
+    }
+  },
+  "q2f_extra": {
+    "id": "G",
+    "label": "Suy ngẫm về ý nghĩa của điều vừa quan sát",
+    "next": {
+      "type": "dynamic",
+      "rule": "pending_stage3_branch"
+    },
+    "note": "Bổ sung để vẫn tới được nhánh Stage 3 (3A/3B/3C/3E) mà mũi tên cuối mỗi nhánh Stage 2 chỉ tới."
+  },
+  "q3d_contexts": {
+    "A": [
+      "C1"
+    ],
+    "B": [
+      "C2"
+    ],
+    "C": [
+      "C3"
+    ],
+    "D": [
+      "C5"
+    ],
+    "E": [
+      "C6"
+    ],
+    "F": [
+      "C4"
+    ]
+  },
+  "context_triggers": {
+    "C1": "Hỏi Icarus/Daedalus là ai, kể lại thần thoại, đôi cánh, vì sao Icarus rơi (M1-T01…T06)",
+    "C2": "Hỏi các phiên bản thần thoại, Ovid và Apollodorus, Daedalus sau cú rơi (M2-T01…T06)",
+    "C3": "Hỏi ý nghĩa, bài học, biểu tượng của thần thoại (M3-T01…T05)",
+    "C4": "Hỏi các tác phẩm nghệ thuật khác về Icarus (M4-T01…T05)",
+    "C5": "Hỏi tác giả, Bruegel, attribution, bản gốc / bản sao (P1-T01…T05)",
+    "C6": "Hỏi niên đại, chất liệu, kích thước, nơi lưu giữ, bảo tồn (P2-T01…T06)",
+    "C7": "Hỏi vị trí một chi tiết, chưa tìm thấy Icarus, bố cục, không gian (P3-T01…T06)",
+    "C8": "Hỏi vì sao có người nông dân, chăn cừu, đánh cá; liên hệ với Ovid (P4-T01…T05)",
+    "C9": "Hỏi về nền tranh hoặc mặt trời"
+  },
+  "extra_contexts": {
+    "C9": {
+      "topic": "Mặt trời trên nền trời",
+      "content": "Có tranh luận về tính nhất quán giữa vị trí mặt trời, ánh sáng phản chiếu và các chi tiết kỹ thuật của bức tranh. Không dùng vị trí mặt trời trong tranh để khẳng định chính xác thời điểm Icarus rơi.",
+      "trigger_condition": "Hỏi về nền tranh hoặc mặt trời",
+      "source_id": "context_activation_rules.special_visual_note"
+    }
+  },
+  "context_rules": [
+    {
+      "if_user_asks_about": "icarus là ai, daedalus là ai, kể lại, kể chuyện, câu chuyện, thần thoại, cốt truyện, crete, minos, mê cung, labyrinth, đôi cánh, cánh bằng sáp, sáp, lông vũ, lời cảnh báo, vì sao rơi, tại sao rơi, sao lại rơi, bay quá cao, rơi xuống biển, icarus rơi, cậu rơi, icarus chết, chuyện gì xảy ra với icarus",
+      "show": [
+        "C1"
+      ]
+    },
+    {
+      "if_user_asks_about": "phiên bản, dị bản, bản kể khác, các nguồn, nguồn cổ, ovid, apollodorus, metamorphoses, kể giống nhau, sau khi icarus rơi, daedalus sau đó, sicily, camicus",
+      "show": [
+        "C2"
+      ]
+    },
+    {
+      "if_user_asks_about": "ý nghĩa thần thoại, ý nghĩa câu chuyện, bài học, thông điệp, kiêu ngạo, tham vọng, giới hạn, tuổi trẻ, tự do, biểu tượng của",
+      "show": [
+        "C3"
+      ]
+    },
+    {
+      "if_user_asks_about": "tác phẩm khác, nghệ sĩ khác, họa sĩ khác, tranh khác về icarus, cách thể hiện khác, đặt icarus ở trung tâm",
+      "show": [
+        "C4"
+      ]
+    },
+    {
+      "if_user_asks_about": "ai vẽ, tác giả, bruegel, có phải bruegel, có thật bruegel vẽ, attribution, bản gốc, bản sao, bản chép, phiên bản khác của tranh, van buuren, chữ ký",
+      "show": [
+        "C5"
+      ]
+    },
+    {
+      "if_user_asks_about": "vẽ năm nào, vẽ khi nào, năm nào, niên đại, chất liệu, vẽ bằng gì, kích thước, bảo tàng nào, đang ở đâu, brussels, bảo tồn, phục chế, 1912",
+      "show": [
+        "C6"
+      ]
+    },
+    {
+      "if_user_asks_about": "icarus ở đâu, không thấy icarus, tìm icarus, tìm không thấy, chỗ nào, vị trí, bố cục, tiền cảnh, hậu cảnh, đường chân trời, bờ biển",
+      "show": [
+        "C7"
+      ]
+    },
+    {
+      "if_user_asks_about": "tại sao có người nông dân, vì sao có người nông dân, vì sao có người chăn cừu, người đánh cá trong thần thoại, có trong thần thoại không, cảm hứng từ ovid, không ai để ý, không ai nhìn, không ai nhận ra, không ai cứu",
+      "show": [
+        "C8"
+      ]
+    },
+    {
+      "if_user_asks_about": "mặt trời, vị trí mặt trời, ánh mặt trời, mặt trời lặn, hoàng hôn, nền trời",
+      "show": [
+        "C9"
+      ]
+    }
+  ],
+  "do_not": [
+    "Không khẳng định nhân vật trong tranh nhận ra hay không nhận ra Icarus nếu hình ảnh không đủ bằng chứng.",
+    "Không suy đoán ý định của họa sĩ như một dữ kiện.",
+    "Nếu nguồn cổ đại khác nhau, nêu rõ từng phiên bản thay vì gộp thành một bản kể duy nhất (C2).",
+    "Không khẳng định chắc chắn Bruegel là tác giả hay phiên bản nào là bản gốc (C5).",
+    "Không lấy thông tin của phiên bản Van Buuren để mô tả phiên bản Brussels (C6)."
+  ],
+  "overrides": {
+    "Q1#H": {
+      "next": {
+        "type": "question",
+        "id": "Q1.1_H"
+      }
+    },
+    "Q1.1_F": {
+      "default_next": {
+        "type": "branch",
+        "id": "BRANCH_2F"
+      },
+      "alternative_next": null
+    },
+    "Q1.1_F#D": {
+      "next": {
+        "type": "question",
+        "id": "Q1.2"
+      }
+    },
+    "Q1.1_G#A": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2A"
+      }
+    },
+    "Q1.1_G#B": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2D"
+      }
+    },
+    "Q1.1_G#C": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2E"
+      }
+    },
+    "Q1.1_G#D": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2F"
+      }
+    },
+    "Q1.1_G#E": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2E"
+      }
+    },
+    "Q1.2": {
+      "default_next": {
+        "type": "question",
+        "id": "Q1.1_G"
+      },
+      "note": "Kịch bản gốc: lưu first_impression, không diễn giải thay người dùng; sau đó mời chọn một vùng để nhìn kỹ (Q1.1 của G)."
+    },
+    "Q2E.3": {
+      "context_trigger": {
+        "condition": "Người dùng hỏi về nền tranh hoặc mặt trời",
+        "context": [
+          "C9"
+        ]
+      }
+    },
+    "Q2E.2": {
+      "context_trigger": {
+        "condition": "Người dùng hỏi về nền tranh hoặc mặt trời",
+        "context": [
+          "C9"
+        ]
+      }
+    },
+    "Q3C.3#A": {
+      "context": [
+        "C1"
+      ],
+      "next": {
+        "type": "question",
+        "id": "Q3D.2_A"
+      }
+    },
+    "Q3C.3#B": {
+      "context": [
+        "C1"
+      ],
+      "next": {
+        "type": "question",
+        "id": "Q3D.2_A"
+      }
+    },
+    "Q3C.3#C": {
+      "context": [
+        "C1"
+      ],
+      "next": {
+        "type": "question",
+        "id": "Q3D.2_A"
+      }
+    },
+    "Q3C.3#D": {
+      "context": [
+        "C1"
+      ],
+      "next": {
+        "type": "question",
+        "id": "Q3D.2_A"
+      }
+    },
+    "Q3C.3#E": {
+      "context": [
+        "C2"
+      ],
+      "next": {
+        "type": "question",
+        "id": "Q3D.2_B"
+      }
+    },
+    "Q3C.3#F": {
+      "context": [
+        "C4"
+      ],
+      "next": {
+        "type": "question",
+        "id": "Q3D.2_F"
+      }
+    },
+    "Q3D.2_D": {
+      "default_next": {
+        "type": "branch",
+        "id": "BRANCH_3E"
+      },
+      "conditional_next": null
+    },
+    "Q3D.2_D#D": {
+      "context": [
+        "C6"
+      ]
+    },
+    "Q4.3_EF#A": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2A"
+      }
+    },
+    "Q4.3_EF#B": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2B"
+      }
+    },
+    "Q4.3_EF#C": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2C"
+      }
+    },
+    "Q4.3_EF#D": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2D"
+      }
+    },
+    "Q4.3_EF#E": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2F"
+      }
+    },
+    "Q4.3_EF#F": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_2E"
+      }
+    },
+    "Q4.3_EF#G": {
+      "next": {
+        "type": "branch",
+        "id": "BRANCH_3D"
+      }
+    },
+    "Q4.6": {
+      "default_next": {
+        "type": "end",
+        "id": "AUTO_ASSESSMENT"
+      }
+    },
+    "Q4.6#A": {
+      "next": {
+        "type": "end",
+        "id": "AUTO_ASSESSMENT"
+      }
+    },
+    "Q4.6#B": {
+      "next": {
+        "type": "question",
+        "id": "Q4.3_EF"
+      }
+    },
+    "Q4.6#C": {
+      "next": {
+        "type": "question",
+        "id": "Q3D.F"
+      }
+    }
+  },
+  "context_topics": {
+    "C1": "Câu chuyện thần thoại",
+    "C2": "Các bản kể cổ",
+    "C3": "Các hướng diễn giải",
+    "C4": "Tranh khác cùng đề tài",
+    "C5": "Tác giả còn bàn cãi",
+    "C6": "Niên đại, chất liệu, nơi lưu giữ",
+    "C7": "Bố cục khung cảnh",
+    "C8": "Đối chiếu với Ovid"
+  }
+}

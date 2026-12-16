@@ -212,6 +212,8 @@ def build(app, q, pid: str = DEFAULT_ID) -> ft.View:
         items: list[ft.Control] = []
         score = sum(1 for i, qq in enumerate(p.quiz) if st.answers.get(i) == qq.correct)
         if st.phase == "graded" and n:
+            if demo is None:
+                app.mark_progress(p.id, "quiz")       # bước "Làm quiz" của hành trình (trang cá nhân)
             perfect = score == n
             items += [V(16), confetti(app.content_width) if perfect else V(34), V(24.5),
                       ft.Container(ft.Row([

@@ -1,0 +1,2943 @@
+{
+  "schema_version": "1.0",
+  "artwork": {
+    "id": "landscape_with_the_fall_of_icarus",
+    "title": "Landscape with the Fall of Icarus",
+    "artist": "Pieter Bruegel the Elder (attribution debated)",
+    "language": "vi"
+  },
+  "description": "Bộ dữ liệu hội thoại AURA dạng script-driven conversation graph. Bao gồm các stage, branch, question node có ID riêng, lựa chọn, điều kiện, quy tắc định tuyến, cross-branch, context database và quy tắc vận hành backend/LLM.",
+  "runtime_design": {
+    "interaction_model": "script_driven_conversation_graph",
+    "state_to_track": [
+      "current_stage",
+      "current_node_id",
+      "current_branch",
+      "visited_node_ids",
+      "completed_branches",
+      "user_answers",
+      "first_impression",
+      "shown_context_ids",
+      "conversation_history",
+      "pending_route",
+      "session_status"
+    ],
+    "important": [
+      "Backend là thành phần quyết định node tiếp theo dựa trên routing_summary, condition và trạng thái phiên.",
+      "LLM chỉ phân loại free input, nhận diện chi tiết/chủ đề, diễn đạt lại câu trả lời và ánh xạ về node/branch/context đã tồn tại; không tự tạo node, option, branch hoặc next_node_id.",
+      "Mọi câu hỏi đều cho phép free input kể cả khi có options.",
+      "Không hỏi lại câu người dùng đã trả lời trong cùng phiên, trừ khi người dùng chủ động muốn xem lại.",
+      "Không ép người dùng chọn đáp án khi họ không chắc chắn.",
+      "Mỗi câu hỏi có ID duy nhất; các phiên bản có cùng source_question_id được phân biệt bằng occurrence và condition.",
+      "Nếu có nhiều route hợp lệ, ưu tiên route dựa trên câu trả lời hiện tại và trạng thái visited/completed; không tự động mở mọi nhánh."
+    ]
+  },
+  "stages": [
+    {
+      "id": "stage_1",
+      "title": "FIRST IMPRESSION",
+      "goal": "Hình thành ấn tượng đầu tiên về khung cảnh, xác định chi tiết thu hút người xem và ghi nhận cảm xúc trước khi cung cấp bối cảnh thần thoại.",
+      "entry_node": "q1",
+      "exit_condition": "Sau Q1.1 hoặc Q1.2, định tuyến đến nhánh Stage 2 tương ứng; câu trả lời tự do được ánh xạ theo chi tiết hoặc cảm xúc."
+    },
+    {
+      "id": "stage_2",
+      "title": "VISUAL DISCOVERY",
+      "goal": "Quan sát cách bức tranh tổ chức không gian, con người, hoạt động, thiên nhiên và sự kiện nhỏ ở vùng nước.",
+      "branches": [
+        {
+          "id": "2A",
+          "title": "Người nông dân và hoạt động lao động",
+          "entry_node": "q2a_1"
+        },
+        {
+          "id": "2B",
+          "title": "Người chăn cừu và đàn vật",
+          "entry_node": "q2b_1"
+        },
+        {
+          "id": "2C",
+          "title": "Người đánh cá và mặt nước",
+          "entry_node": "q2c_1"
+        },
+        {
+          "id": "2D",
+          "title": "Con tàu và hành trình",
+          "entry_node": "q2d_1"
+        },
+        {
+          "id": "2E",
+          "title": "Bố cục, không gian và ánh sáng",
+          "entry_node": "q2e_1"
+        },
+        {
+          "id": "2F",
+          "title": "Icarus và khoảnh khắc rơi xuống",
+          "entry_node": "q2f_1"
+        }
+      ],
+      "after_branch_node": "q2_f"
+    },
+    {
+      "id": "stage_3",
+      "title": "INTERPRETATION & CONTEXT",
+      "goal": "Khám phá các cách diễn giải, góc nhìn và kiến thức bối cảnh mà không áp đặt một kết luận duy nhất.",
+      "branches": [
+        {
+          "id": "3A",
+          "title": "Một bi kịch giữa đời sống thường nhật",
+          "entry_node": "q3a_1"
+        },
+        {
+          "id": "3B",
+          "title": "Sự chú ý, thờ ơ và góc nhìn người xem",
+          "entry_node": "q3b_1"
+        },
+        {
+          "id": "3C",
+          "title": "Thần thoại, biểu tượng và những cách đọc khác nhau",
+          "entry_node": "q3c_1"
+        },
+        {
+          "id": "3D",
+          "title": "Kiến thức và bối cảnh",
+          "entry_node": "q3d_1"
+        },
+        {
+          "id": "3E",
+          "title": "Thử nghiệm góc nhìn khác",
+          "entry_node": "q3e_1"
+        }
+      ]
+    },
+    {
+      "id": "stage_4",
+      "title": "REFLECTION & REVISIT",
+      "goal": "Nhìn lại ấn tượng ban đầu, ghi nhận điều đã thay đổi hoặc còn bỏ ngỏ, và cho phép quay lại nhánh bất kỳ.",
+      "entry_node": "q4_1",
+      "final_node": "q4_6"
+    }
+  ],
+  "question_nodes": [
+    {
+      "id": "q1",
+      "source_question_id": "Q1",
+      "occurrence": 1,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Khi nhìn vào bức tranh, điều gì thu hút sự chú ý của bạn đầu tiên?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người nông dân đang làm việc trên cánh đồng."
+        },
+        {
+          "id": "b",
+          "label": "Người chăn cừu và đàn vật."
+        },
+        {
+          "id": "c",
+          "label": "Người đánh cá bên mặt nước."
+        },
+        {
+          "id": "d",
+          "label": "Con tàu ngoài khơi."
+        },
+        {
+          "id": "e",
+          "label": "Mặt trời, bầu trời và đường chân trời."
+        },
+        {
+          "id": "f",
+          "label": "Vùng nước nơi có một người đang chìm xuống."
+        },
+        {
+          "id": "g",
+          "label": "Toàn bộ khung cảnh và cách các chi tiết được sắp xếp."
+        },
+        {
+          "id": "h",
+          "label": "Một chi tiết khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 3,
+      "source_line_end": 11
+    },
+    {
+      "id": "q1_1",
+      "source_question_id": "Q1.1",
+      "occurrence": 1,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn chú ý đến người nông dân?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Động tác cày ruộng."
+        },
+        {
+          "id": "b",
+          "label": "Vị trí nổi bật ở tiền cảnh."
+        },
+        {
+          "id": "c",
+          "label": "Sự tập trung vào công việc."
+        },
+        {
+          "id": "d",
+          "label": "Sự tương phản giữa công việc thường ngày và khung cảnh rộng lớn."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF A",
+      "source_line_start": 13,
+      "source_line_end": 17
+    },
+    {
+      "id": "q1_1_variant_2",
+      "source_question_id": "Q1.1",
+      "occurrence": 2,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Bạn chú ý đến điều gì ở người chăn cừu?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tư thế đứng và cây gậy."
+        },
+        {
+          "id": "b",
+          "label": "Hướng nhìn lên bầu trời."
+        },
+        {
+          "id": "c",
+          "label": "Đàn vật bên cạnh."
+        },
+        {
+          "id": "d",
+          "label": "Việc anh ta dường như không phản ứng với điều gì đặc biệt."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF B",
+      "source_line_start": 20,
+      "source_line_end": 24
+    },
+    {
+      "id": "q1_1_variant_3",
+      "source_question_id": "Q1.1",
+      "occurrence": 3,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Người đánh cá khiến bạn chú ý vì điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hoạt động câu cá."
+        },
+        {
+          "id": "b",
+          "label": "Vị trí gần mặt nước."
+        },
+        {
+          "id": "c",
+          "label": "Sự tập trung vào chiếc cần câu."
+        },
+        {
+          "id": "d",
+          "label": "Sự tương phản giữa hoạt động bình thường và điều đang xảy ra ở nơi khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF C",
+      "source_line_start": 27,
+      "source_line_end": 31
+    },
+    {
+      "id": "q1_1_variant_4",
+      "source_question_id": "Q1.1",
+      "occurrence": 4,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Con tàu gợi cho bạn cảm giác nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Một chuyến hành trình."
+        },
+        {
+          "id": "b",
+          "label": "Sự bình yên và ổn định."
+        },
+        {
+          "id": "c",
+          "label": "Một thế giới rộng lớn, tách biệt với con người trên bờ."
+        },
+        {
+          "id": "d",
+          "label": "Một chi tiết có thể liên quan đến câu chuyện của Icarus."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF D",
+      "source_line_start": 34,
+      "source_line_end": 38
+    },
+    {
+      "id": "q1_1_variant_5",
+      "source_question_id": "Q1.1",
+      "occurrence": 5,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Yếu tố nào của bầu trời hoặc đường chân trời thu hút bạn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mặt trời."
+        },
+        {
+          "id": "b",
+          "label": "Màu sắc và ánh sáng."
+        },
+        {
+          "id": "c",
+          "label": "Khoảng không gian rộng lớn."
+        },
+        {
+          "id": "d",
+          "label": "Sự tương phản giữa bầu trời và mặt biển."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF E",
+      "source_line_start": 41,
+      "source_line_end": 45
+    },
+    {
+      "id": "q1_1_variant_6",
+      "source_question_id": "Q1.1",
+      "occurrence": 6,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Bạn nhận ra điều gì ở vùng nước đó?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Một đôi chân đang nhô lên khỏi mặt nước."
+        },
+        {
+          "id": "b",
+          "label": "Những gợn nước hoặc chuyển động quanh đó."
+        },
+        {
+          "id": "c",
+          "label": "Một chi tiết rất nhỏ, dễ bị bỏ qua."
+        },
+        {
+          "id": "d",
+          "label": "Mình không chắc đó là gì."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF F",
+      "source_line_start": 48,
+      "source_line_end": 52
+    },
+    {
+      "id": "q1_1_variant_7",
+      "source_question_id": "Q1.1",
+      "occurrence": 7,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Nếu chọn một khu vực để quan sát kỹ hơn, bạn muốn bắt đầu từ đâu?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Những người đang làm việc trên đất liền."
+        },
+        {
+          "id": "b",
+          "label": "Mặt biển và con tàu."
+        },
+        {
+          "id": "c",
+          "label": "Bầu trời và mặt trời."
+        },
+        {
+          "id": "d",
+          "label": "Chi tiết nhỏ gần góc phải phía dưới."
+        },
+        {
+          "id": "e",
+          "label": "Cách các khu vực kết nối với nhau."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF G",
+      "source_line_start": 55,
+      "source_line_end": 60
+    },
+    {
+      "id": "q1_2",
+      "source_question_id": "Q1.2",
+      "occurrence": 1,
+      "section": "STAGE 1. FIRST IMPRESSION",
+      "type": "multiple_choice",
+      "prompt": "Ấn tượng tổng thể của bạn về khung cảnh là gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bình yên, đời thường."
+        },
+        {
+          "id": "b",
+          "label": "Rộng lớn và choáng ngợp."
+        },
+        {
+          "id": "c",
+          "label": "Có điều gì đó bất thường nhưng khó xác định."
+        },
+        {
+          "id": "d",
+          "label": "Cô độc hoặc xa cách."
+        },
+        {
+          "id": "e",
+          "label": "Có phần căng thẳng."
+        },
+        {
+          "id": "f",
+          "label": "Vừa bình thường vừa kỳ lạ."
+        },
+        {
+          "id": "g",
+          "label": "Cảm nhận khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF H (free input)",
+      "source_line_start": 67,
+      "source_line_end": 74
+    },
+    {
+      "id": "q2a_1",
+      "source_question_id": "Q2A.1",
+      "occurrence": 1,
+      "section": "BRANCH 2A. Người nông dân và hoạt động lao động",
+      "type": "multiple_choice",
+      "prompt": "Bạn chú ý điều gì nhất trong hình ảnh người nông dân?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tư thế cúi người và động tác cày."
+        },
+        {
+          "id": "b",
+          "label": "Con ngựa và chiếc cày."
+        },
+        {
+          "id": "c",
+          "label": "Những đường đất và luống cày."
+        },
+        {
+          "id": "d",
+          "label": "Việc ông ấy tiếp tục công việc của mình."
+        },
+        {
+          "id": "e",
+          "label": "Vị trí của ông ấy trong toàn bộ khung cảnh."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 79,
+      "source_line_end": 84
+    },
+    {
+      "id": "q2a_2",
+      "source_question_id": "Q2A.2",
+      "occurrence": 1,
+      "section": "BRANCH 2A. Người nông dân và hoạt động lao động",
+      "type": "multiple_choice",
+      "prompt": "Động tác của người nông dân tạo cảm giác như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Đều đặn và quen thuộc."
+        },
+        {
+          "id": "b",
+          "label": "Nặng nhọc."
+        },
+        {
+          "id": "c",
+          "label": "Có nhịp điệu."
+        },
+        {
+          "id": "d",
+          "label": "Khó nhận xét chỉ từ hình ảnh tĩnh."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF A hoặc B",
+      "source_line_start": 86,
+      "source_line_end": 90
+    },
+    {
+      "id": "q2a_2_variant_2",
+      "source_question_id": "Q2A.2",
+      "occurrence": 2,
+      "section": "BRANCH 2A. Người nông dân và hoạt động lao động",
+      "type": "multiple_choice",
+      "prompt": "Những đường luống cày ảnh hưởng đến cách mắt bạn di chuyển trong tranh như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Dẫn mắt về phía xa."
+        },
+        {
+          "id": "b",
+          "label": "Giữ sự chú ý ở tiền cảnh."
+        },
+        {
+          "id": "c",
+          "label": "Tạo nhịp điệu cho mặt đất."
+        },
+        {
+          "id": "d",
+          "label": "Mình chưa nhận thấy tác động rõ ràng."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF C",
+      "source_line_start": 92,
+      "source_line_end": 96
+    },
+    {
+      "id": "q2a_2_variant_3",
+      "source_question_id": "Q2A.2",
+      "occurrence": 3,
+      "section": "BRANCH 2A. Người nông dân và hoạt động lao động",
+      "type": "multiple_choice",
+      "prompt": "Bạn có cảm thấy người nông dân đang chú ý đến những gì diễn ra xung quanh không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có vẻ đang tập trung vào công việc."
+        },
+        {
+          "id": "b",
+          "label": "Có thể đang nhận biết khung cảnh nhưng không phản ứng."
+        },
+        {
+          "id": "c",
+          "label": "Không thể xác định."
+        },
+        {
+          "id": "d",
+          "label": "Mình muốn quan sát thêm những nhân vật khác để so sánh."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF D hoặc E",
+      "source_line_start": 98,
+      "source_line_end": 102
+    },
+    {
+      "id": "q2a_3",
+      "source_question_id": "Q2A.3",
+      "occurrence": 1,
+      "section": "BRANCH 2A. Người nông dân và hoạt động lao động",
+      "type": "multiple_choice",
+      "prompt": "Nếu có một sự kiện bất thường xảy ra ở phía xa, bạn nghĩ công việc của người nông dân có bị gián đoạn không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, ông ấy có thể dừng lại."
+        },
+        {
+          "id": "b",
+          "label": "Không, ông ấy có thể tiếp tục làm việc."
+        },
+        {
+          "id": "c",
+          "label": "Tùy vào mức độ ông ấy nhận ra sự kiện."
+        },
+        {
+          "id": "d",
+          "label": "Không thể biết từ bức tranh."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "ALL",
+      "source_line_start": 104,
+      "source_line_end": 108
+    },
+    {
+      "id": "q2b_1",
+      "source_question_id": "Q2B.1",
+      "occurrence": 1,
+      "section": "BRANCH 2B. Người chăn cừu và đàn vật",
+      "type": "multiple_choice",
+      "prompt": "Bạn chú ý đến yếu tố nào nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người chăn cừu."
+        },
+        {
+          "id": "b",
+          "label": "Đàn cừu hoặc đàn vật."
+        },
+        {
+          "id": "c",
+          "label": "Tư thế và hướng nhìn của người chăn cừu."
+        },
+        {
+          "id": "d",
+          "label": "Vị trí của nhóm người và đàn vật trong cảnh quan."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 111,
+      "source_line_end": 115
+    },
+    {
+      "id": "q2b_2",
+      "source_question_id": "Q2B.2",
+      "occurrence": 1,
+      "section": "BRANCH 2B. Người chăn cừu và đàn vật",
+      "type": "multiple_choice",
+      "prompt": "Hướng nhìn của người chăn cừu khiến bạn nghĩ anh ta đang chú ý đến điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bầu trời."
+        },
+        {
+          "id": "b",
+          "label": "Những người hoặc hoạt động ở phía xa."
+        },
+        {
+          "id": "c",
+          "label": "Một điều nằm ngoài khung tranh."
+        },
+        {
+          "id": "d",
+          "label": "Không thể xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF A hoặc C",
+      "source_line_start": 117,
+      "source_line_end": 121
+    },
+    {
+      "id": "q2b_2_variant_2",
+      "source_question_id": "Q2B.2",
+      "occurrence": 2,
+      "section": "BRANCH 2B. Người chăn cừu và đàn vật",
+      "type": "multiple_choice",
+      "prompt": "Đàn vật đóng vai trò gì trong cảm nhận của bạn về khung cảnh?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nhấn mạnh đời sống nông thôn."
+        },
+        {
+          "id": "b",
+          "label": "Khiến khung cảnh có vẻ yên bình."
+        },
+        {
+          "id": "c",
+          "label": "Tạo thêm chuyển động và sức sống."
+        },
+        {
+          "id": "d",
+          "label": "Chỉ là một phần của bối cảnh."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF B",
+      "source_line_start": 123,
+      "source_line_end": 127
+    },
+    {
+      "id": "q2b_2_variant_3",
+      "source_question_id": "Q2B.2",
+      "occurrence": 3,
+      "section": "BRANCH 2B. Người chăn cừu và đàn vật",
+      "type": "multiple_choice",
+      "prompt": "Vị trí của người chăn cừu so với những nhân vật khác khiến bạn nhận thấy điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mỗi người dường như có một hoạt động riêng."
+        },
+        {
+          "id": "b",
+          "label": "Họ cùng tồn tại trong một không gian chung."
+        },
+        {
+          "id": "c",
+          "label": "Họ không có mối liên hệ rõ ràng."
+        },
+        {
+          "id": "d",
+          "label": "Mình chưa chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF D",
+      "source_line_start": 129,
+      "source_line_end": 133
+    },
+    {
+      "id": "q2b_3",
+      "source_question_id": "Q2B.3",
+      "occurrence": 1,
+      "section": "BRANCH 2B. Người chăn cừu và đàn vật",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, người chăn cừu có nhận ra điều gì đang xảy ra ở vùng biển không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có thể có."
+        },
+        {
+          "id": "b",
+          "label": "Có lẽ không."
+        },
+        {
+          "id": "c",
+          "label": "Không đủ bằng chứng để kết luận."
+        },
+        {
+          "id": "d",
+          "label": "Mình muốn so sánh hướng nhìn của anh ta với người khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "ALL",
+      "source_line_start": 135,
+      "source_line_end": 139
+    },
+    {
+      "id": "q2c_1",
+      "source_question_id": "Q2C.1",
+      "occurrence": 1,
+      "section": "BRANCH 2C. Người đánh cá và mặt nước",
+      "type": "multiple_choice",
+      "prompt": "Bạn nhận thấy điều gì ở người đánh cá?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Anh ta đang tập trung vào chiếc cần câu."
+        },
+        {
+          "id": "b",
+          "label": "Vị trí của anh ta sát mặt nước."
+        },
+        {
+          "id": "c",
+          "label": "Tư thế cơ thể."
+        },
+        {
+          "id": "d",
+          "label": "Anh ta dường như không chú ý đến vùng nước xa hơn."
+        },
+        {
+          "id": "e",
+          "label": "Sự nhỏ bé của con người trước mặt biển."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 142,
+      "source_line_end": 147
+    },
+    {
+      "id": "q2c_2",
+      "source_question_id": "Q2C.2",
+      "occurrence": 1,
+      "section": "BRANCH 2C. Người đánh cá và mặt nước",
+      "type": "multiple_choice",
+      "prompt": "Hoạt động câu cá tạo ra nhịp điệu như thế nào trong bức tranh?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Chậm rãi và kiên nhẫn."
+        },
+        {
+          "id": "b",
+          "label": "Đều đặn, đời thường."
+        },
+        {
+          "id": "c",
+          "label": "Tạo một điểm đối lập với sự kiện ở góc tranh."
+        },
+        {
+          "id": "d",
+          "label": "Không tạo cảm giác đặc biệt."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 148,
+      "source_line_end": 152
+    },
+    {
+      "id": "q2c_3",
+      "source_question_id": "Q2C.3",
+      "occurrence": 1,
+      "section": "BRANCH 2C. Người đánh cá và mặt nước",
+      "type": "multiple_choice",
+      "prompt": "Nếu người đánh cá quay đầu về phía nơi Icarus rơi xuống, bạn nghĩ điều gì sẽ thay đổi?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người xem sẽ chú ý đến sự kiện đó nhiều hơn."
+        },
+        {
+          "id": "b",
+          "label": "Khung cảnh sẽ trở nên căng thẳng hơn."
+        },
+        {
+          "id": "c",
+          "label": "Mối liên hệ giữa các nhân vật sẽ rõ hơn."
+        },
+        {
+          "id": "d",
+          "label": "Không chắc cảm nhận có thay đổi nhiều không."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 153,
+      "source_line_end": 157
+    },
+    {
+      "id": "q2d_1",
+      "source_question_id": "Q2D.1",
+      "occurrence": 1,
+      "section": "BRANCH 2D. Con tàu và hành trình",
+      "type": "multiple_choice",
+      "prompt": "Chi tiết nào trên con tàu thu hút bạn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cánh buồm."
+        },
+        {
+          "id": "b",
+          "label": "Thân tàu và kích thước."
+        },
+        {
+          "id": "c",
+          "label": "Vị trí của tàu trên mặt biển."
+        },
+        {
+          "id": "d",
+          "label": "Hướng di chuyển mà bạn tưởng tượng."
+        },
+        {
+          "id": "e",
+          "label": "Mối liên hệ giữa con tàu và vùng nước nơi Icarus rơi."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 160,
+      "source_line_end": 165
+    },
+    {
+      "id": "q2d_2",
+      "source_question_id": "Q2D.2",
+      "occurrence": 1,
+      "section": "BRANCH 2D. Con tàu và hành trình",
+      "type": "multiple_choice",
+      "prompt": "Con tàu khiến không gian trong tranh có cảm giác như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Rộng lớn và có chiều sâu."
+        },
+        {
+          "id": "b",
+          "label": "Có hoạt động và giao thương."
+        },
+        {
+          "id": "c",
+          "label": "Xa cách với những người trên bờ."
+        },
+        {
+          "id": "d",
+          "label": "Như một phần của hành trình dài."
+        },
+        {
+          "id": "e",
+          "label": "Khó xác định."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 166,
+      "source_line_end": 171
+    },
+    {
+      "id": "q2d_3",
+      "source_question_id": "Q2D.3",
+      "occurrence": 1,
+      "section": "BRANCH 2D. Con tàu và hành trình",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ người trên tàu có thể nhìn thấy sự kiện ở gần đó không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có thể."
+        },
+        {
+          "id": "b",
+          "label": "Có lẽ không."
+        },
+        {
+          "id": "c",
+          "label": "Không thể biết từ góc nhìn hiện tại."
+        },
+        {
+          "id": "d",
+          "label": "Câu hỏi này khiến mình chú ý hơn đến khoảng cách trong tranh."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 172,
+      "source_line_end": 176
+    },
+    {
+      "id": "q2e_1",
+      "source_question_id": "Q2E.1",
+      "occurrence": 1,
+      "section": "BRANCH 2E. Bố cục, không gian và ánh sáng",
+      "type": "multiple_choice",
+      "prompt": "Bạn cảm nhận không gian trong tranh được tổ chức như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tiền cảnh, trung cảnh và hậu cảnh tách biệt rõ."
+        },
+        {
+          "id": "b",
+          "label": "Các khu vực kết nối bằng đường bờ biển và mặt nước."
+        },
+        {
+          "id": "c",
+          "label": "Mắt bị dẫn từ vùng đất ra biển và đường chân trời."
+        },
+        {
+          "id": "d",
+          "label": "Không gian rộng đến mức con người trở nên nhỏ bé."
+        },
+        {
+          "id": "e",
+          "label": "Mình chưa xác định được."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 179,
+      "source_line_end": 184
+    },
+    {
+      "id": "q2e_2",
+      "source_question_id": "Q2E.2",
+      "occurrence": 1,
+      "section": "BRANCH 2E. Bố cục, không gian và ánh sáng",
+      "type": "multiple_choice",
+      "prompt": "Khu vực nào có độ nổi bật thị giác lớn nhất đối với bạn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người nông dân ở tiền cảnh."
+        },
+        {
+          "id": "b",
+          "label": "Vùng đất và vịnh biển."
+        },
+        {
+          "id": "c",
+          "label": "Con tàu."
+        },
+        {
+          "id": "d",
+          "label": "Mặt trời hoặc đường chân trời."
+        },
+        {
+          "id": "e",
+          "label": "Chi tiết Icarus ở góc phải phía dưới."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 185,
+      "source_line_end": 190
+    },
+    {
+      "id": "q2e_3",
+      "source_question_id": "Q2E.3",
+      "occurrence": 1,
+      "section": "BRANCH 2E. Bố cục, không gian và ánh sáng",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, kích thước nhỏ của Icarus ảnh hưởng thế nào đến việc người xem đọc bức tranh?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Khiến người xem dễ bỏ qua cậu."
+        },
+        {
+          "id": "b",
+          "label": "Khiến người xem phải tìm kiếm và quan sát kỹ."
+        },
+        {
+          "id": "c",
+          "label": "Làm cảnh quan trở thành chủ thể chính."
+        },
+        {
+          "id": "d",
+          "label": "Tạo sự tương phản giữa tầm vóc câu chuyện và chi tiết thị giác."
+        },
+        {
+          "id": "e",
+          "label": "Mình có cách hiểu khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 191,
+      "source_line_end": 196
+    },
+    {
+      "id": "q2f_1",
+      "source_question_id": "Q2F.1",
+      "occurrence": 1,
+      "section": "BRANCH 2F. Icarus và khoảnh khắc rơi xuống",
+      "type": "multiple_choice",
+      "prompt": "Khi nhìn thấy đôi chân trong nước, phản ứng đầu tiên của bạn là gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ngạc nhiên vì chi tiết quá nhỏ."
+        },
+        {
+          "id": "b",
+          "label": "Buồn hoặc thương cảm."
+        },
+        {
+          "id": "c",
+          "label": "Cảm thấy bất ngờ vì nó gần như bị bỏ qua."
+        },
+        {
+          "id": "d",
+          "label": "Tò mò muốn tìm hiểu câu chuyện phía sau."
+        },
+        {
+          "id": "e",
+          "label": "Mình không có cảm xúc rõ ràng."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 201,
+      "source_line_end": 206
+    },
+    {
+      "id": "q2f_2",
+      "source_question_id": "Q2F.2",
+      "occurrence": 1,
+      "section": "BRANCH 2F. Icarus và khoảnh khắc rơi xuống",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, điều gì khiến Icarus khó được nhận ra ngay từ cái nhìn đầu tiên?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Kích thước rất nhỏ."
+        },
+        {
+          "id": "b",
+          "label": "Vị trí ở rìa khung tranh."
+        },
+        {
+          "id": "c",
+          "label": "Các hoạt động khác thu hút sự chú ý hơn."
+        },
+        {
+          "id": "d",
+          "label": "Người xem chưa biết tiêu đề hoặc câu chuyện."
+        },
+        {
+          "id": "e",
+          "label": "Nhiều yếu tố kết hợp."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 207,
+      "source_line_end": 212
+    },
+    {
+      "id": "q2f_3",
+      "source_question_id": "Q2F.3",
+      "occurrence": 1,
+      "section": "BRANCH 2F. Icarus và khoảnh khắc rơi xuống",
+      "type": "multiple_choice",
+      "prompt": "Nếu không biết tiêu đề tác phẩm, bạn có nghĩ mình sẽ nhận ra đôi chân ấy là một phần của một câu chuyện thần thoại không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Có thể sau khi quan sát kỹ."
+        },
+        {
+          "id": "d",
+          "label": "Mình sẽ diễn giải nó theo một cách khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 213,
+      "source_line_end": 217
+    },
+    {
+      "id": "q3a_1",
+      "source_question_id": "Q3A.1",
+      "occurrence": 1,
+      "section": "BRANCH 3A. Một bi kịch giữa đời sống thường nhật",
+      "type": "multiple_choice",
+      "prompt": "Khi đặt Icarus cạnh những người đang tiếp tục công việc, bạn nghĩ sự đối lập nào nổi bật nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Một biến cố lớn và những hoạt động nhỏ thường ngày."
+        },
+        {
+          "id": "b",
+          "label": "Sự sống và cái chết."
+        },
+        {
+          "id": "c",
+          "label": "Tham vọng cá nhân và nhịp sống cộng đồng."
+        },
+        {
+          "id": "d",
+          "label": "Một câu chuyện thần thoại và một cảnh quan đời thường."
+        },
+        {
+          "id": "e",
+          "label": "Mình không thấy có sự đối lập rõ ràng."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 257,
+      "source_line_end": 262
+    },
+    {
+      "id": "q3a_2",
+      "source_question_id": "Q3A.2",
+      "occurrence": 1,
+      "section": "BRANCH 3A. Một bi kịch giữa đời sống thường nhật",
+      "type": "multiple_choice",
+      "prompt": "Theo bạn, vì sao một biến cố lớn lại có thể trở nên nhỏ bé trong một khung cảnh rộng?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vì nó nằm ngoài trung tâm thị giác."
+        },
+        {
+          "id": "b",
+          "label": "Vì những người xung quanh không phản ứng."
+        },
+        {
+          "id": "c",
+          "label": "Vì cảnh quan chiếm phần lớn diện tích."
+        },
+        {
+          "id": "d",
+          "label": "Vì người xem chưa biết câu chuyện."
+        },
+        {
+          "id": "e",
+          "label": "Một lý do khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF A",
+      "source_line_start": 264,
+      "source_line_end": 269
+    },
+    {
+      "id": "q3a_2_variant_2",
+      "source_question_id": "Q3A.2",
+      "occurrence": 2,
+      "section": "BRANCH 3A. Một bi kịch giữa đời sống thường nhật",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ bức tranh đang nhấn mạnh điều gì khi đặt sự sống thường nhật cạnh cái chết?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sự tiếp diễn của thời gian."
+        },
+        {
+          "id": "b",
+          "label": "Sự mong manh của con người."
+        },
+        {
+          "id": "c",
+          "label": "Sự khác biệt trong trải nghiệm của mỗi người."
+        },
+        {
+          "id": "d",
+          "label": "Mình không muốn gán một thông điệp cố định."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF B",
+      "source_line_start": 271,
+      "source_line_end": 275
+    },
+    {
+      "id": "q3a_2_variant_3",
+      "source_question_id": "Q3A.2",
+      "occurrence": 3,
+      "section": "BRANCH 3A. Một bi kịch giữa đời sống thường nhật",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ sự khác biệt về quy mô giữa câu chuyện của Icarus và cảnh quan có chủ ý không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có thể là một lựa chọn bố cục có chủ ý."
+        },
+        {
+          "id": "b",
+          "label": "Có thể phản ánh cách kể chuyện bằng hình ảnh."
+        },
+        {
+          "id": "c",
+          "label": "Chưa đủ cơ sở để xác định ý định của họa sĩ."
+        },
+        {
+          "id": "d",
+          "label": "Mình muốn giữ nhiều khả năng."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF C hoặc D",
+      "source_line_start": 277,
+      "source_line_end": 281
+    },
+    {
+      "id": "q3a_3",
+      "source_question_id": "Q3A.3",
+      "occurrence": 1,
+      "section": "BRANCH 3A. Một bi kịch giữa đời sống thường nhật",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nghĩ bức tranh đang đưa ra một nhận xét về cách con người phản ứng trước đau khổ của người khác không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không nhất thiết."
+        },
+        {
+          "id": "c",
+          "label": "Có thể, nhưng không phải cách hiểu duy nhất."
+        },
+        {
+          "id": "d",
+          "label": "Mình muốn tự diễn giải theo hướng khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "ALL",
+      "source_line_start": 283,
+      "source_line_end": 287
+    },
+    {
+      "id": "q3b_1",
+      "source_question_id": "Q3B.1",
+      "occurrence": 1,
+      "section": "BRANCH 3B. Sự chú ý, thờ ơ và góc nhìn người xem",
+      "type": "multiple_choice",
+      "prompt": "Bạn nghĩ các nhân vật trong tranh có nhận ra Icarus đang gặp nạn không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có vẻ họ không nhận ra."
+        },
+        {
+          "id": "b",
+          "label": "Có thể một vài người nhận ra."
+        },
+        {
+          "id": "c",
+          "label": "Không thể xác định chỉ từ tư thế."
+        },
+        {
+          "id": "d",
+          "label": "Mình muốn phân biệt từng nhân vật."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 290,
+      "source_line_end": 294
+    },
+    {
+      "id": "q3b_2",
+      "source_question_id": "Q3B.2",
+      "occurrence": 1,
+      "section": "BRANCH 3B. Sự chú ý, thờ ơ và góc nhìn người xem",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn đưa ra nhận định đó?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hướng nhìn."
+        },
+        {
+          "id": "b",
+          "label": "Tư thế cơ thể."
+        },
+        {
+          "id": "c",
+          "label": "Khoảng cách giữa các nhân vật."
+        },
+        {
+          "id": "d",
+          "label": "Việc họ vẫn tiếp tục hoạt động."
+        },
+        {
+          "id": "e",
+          "label": "Cảm nhận tổng thể."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 295,
+      "source_line_end": 300
+    },
+    {
+      "id": "q3b_3",
+      "source_question_id": "Q3B.3",
+      "occurrence": 1,
+      "section": "BRANCH 3B. Sự chú ý, thờ ơ và góc nhìn người xem",
+      "type": "multiple_choice",
+      "prompt": "Khi người xem nhận ra Icarus nhưng các nhân vật trong tranh dường như không phản ứng, bạn cảm thấy mình đang ở vị trí nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người chứng kiến một điều mà các nhân vật không thấy."
+        },
+        {
+          "id": "b",
+          "label": "Người quan sát đứng ngoài câu chuyện."
+        },
+        {
+          "id": "c",
+          "label": "Người được trao nhiệm vụ tìm kiếm chi tiết ẩn."
+        },
+        {
+          "id": "d",
+          "label": "Không có cảm giác đặc biệt."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 301,
+      "source_line_end": 305
+    },
+    {
+      "id": "q3c_1",
+      "source_question_id": "Q3C.1",
+      "occurrence": 1,
+      "section": "BRANCH 3C. Thần thoại, biểu tượng và những cách đọc khác nhau",
+      "type": "multiple_choice",
+      "prompt": "Trước khi tìm hiểu câu chuyện, bạn đã biết Icarus là ai chưa?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, mình biết khá rõ."
+        },
+        {
+          "id": "b",
+          "label": "Có nghe tên nhưng không nhớ câu chuyện."
+        },
+        {
+          "id": "c",
+          "label": "Chưa từng nghe."
+        },
+        {
+          "id": "d",
+          "label": "Mình không chắc chi tiết nào là chính xác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 308,
+      "source_line_end": 312
+    },
+    {
+      "id": "q3c_2",
+      "source_question_id": "Q3C.2",
+      "occurrence": 1,
+      "section": "BRANCH 3C. Thần thoại, biểu tượng và những cách đọc khác nhau",
+      "type": "multiple_choice",
+      "prompt": "Cách bạn biết về Icarus có ảnh hưởng đến cách nhìn bức tranh không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, mình tìm Icarus ngay từ đầu."
+        },
+        {
+          "id": "b",
+          "label": "Có, mình kỳ vọng nhìn thấy khoảnh khắc cậu bay hoặc rơi."
+        },
+        {
+          "id": "c",
+          "label": "Không, mình vẫn quan sát tranh trước."
+        },
+        {
+          "id": "d",
+          "label": "Mình chưa từng nghĩ về điều đó."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF A hoặc B",
+      "source_line_start": 314,
+      "source_line_end": 318
+    },
+    {
+      "id": "q3c_2_variant_2",
+      "source_question_id": "Q3C.2",
+      "occurrence": 2,
+      "section": "BRANCH 3C. Thần thoại, biểu tượng và những cách đọc khác nhau",
+      "type": "multiple_choice",
+      "prompt": "Sau khi nhận ra đây là câu chuyện Icarus, điều gì khiến bạn bất ngờ nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nhân vật chỉ xuất hiện như một chi tiết rất nhỏ."
+        },
+        {
+          "id": "b",
+          "label": "Bức tranh tập trung nhiều vào cảnh quan và người lao động."
+        },
+        {
+          "id": "c",
+          "label": "Khoảnh khắc rơi xuống không được thể hiện theo cách kịch tính."
+        },
+        {
+          "id": "d",
+          "label": "Mình không thấy bất ngờ."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF C hoặc D",
+      "source_line_start": 320,
+      "source_line_end": 324
+    },
+    {
+      "id": "q3c_3",
+      "source_question_id": "Q3C.3",
+      "occurrence": 1,
+      "section": "BRANCH 3C. Thần thoại, biểu tượng và những cách đọc khác nhau",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn tìm hiểu điều gì về thần thoại Icarus?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Daedalus đã tạo ra đôi cánh như thế nào?"
+        },
+        {
+          "id": "b",
+          "label": "Vì sao hai cha con phải rời khỏi Crete?"
+        },
+        {
+          "id": "c",
+          "label": "Lời cảnh báo của Daedalus."
+        },
+        {
+          "id": "d",
+          "label": "Vì sao Icarus rơi xuống biển."
+        },
+        {
+          "id": "e",
+          "label": "Những phiên bản kể khác nhau của thần thoại."
+        },
+        {
+          "id": "f",
+          "label": "Những cách nghệ sĩ khác thể hiện Icarus."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "ALL",
+      "source_line_start": 326,
+      "source_line_end": 332
+    },
+    {
+      "id": "q3d_1",
+      "source_question_id": "Q3D.1",
+      "occurrence": 1,
+      "section": "BRANCH 3D. KIẾN THỨC VÀ BỐI CẢNH",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn tìm hiểu chủ đề nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Câu chuyện Daedalus và Icarus."
+        },
+        {
+          "id": "b",
+          "label": "Các phiên bản khác nhau của thần thoại."
+        },
+        {
+          "id": "c",
+          "label": "Ý nghĩa và những cách diễn giải về Icarus."
+        },
+        {
+          "id": "d",
+          "label": "Pieter Bruegel the Elder và attribution của bức tranh."
+        },
+        {
+          "id": "e",
+          "label": "Bối cảnh, niên đại và chất liệu tác phẩm."
+        },
+        {
+          "id": "f",
+          "label": "Những tác phẩm nghệ thuật khác về Icarus."
+        },
+        {
+          "id": "g",
+          "label": "Một câu hỏi khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 343,
+      "source_line_end": 350
+    },
+    {
+      "id": "q3d_2",
+      "source_question_id": "Q3D.2",
+      "occurrence": 1,
+      "section": "BRANCH 3D. KIẾN THỨC VÀ BỐI CẢNH",
+      "type": "multiple_choice",
+      "prompt": "Chi tiết nào trong câu chuyện khiến bạn chú ý nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Daedalus chế tạo đôi cánh."
+        },
+        {
+          "id": "b",
+          "label": "Lời cảnh báo của người cha."
+        },
+        {
+          "id": "c",
+          "label": "Niềm vui và sự phấn khích khi bay của Icarus."
+        },
+        {
+          "id": "d",
+          "label": "Khoảnh khắc đôi cánh mất khả năng nâng đỡ cậu."
+        },
+        {
+          "id": "e",
+          "label": "Phản ứng của Daedalus sau cú rơi."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF A",
+      "source_line_start": 353,
+      "source_line_end": 358
+    },
+    {
+      "id": "q3d_2_variant_2",
+      "source_question_id": "Q3D.2",
+      "occurrence": 2,
+      "section": "BRANCH 3D. KIẾN THỨC VÀ BỐI CẢNH",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn so sánh điểm nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nguyên nhân Icarus rơi."
+        },
+        {
+          "id": "b",
+          "label": "Cách hai cha con trốn khỏi Crete."
+        },
+        {
+          "id": "c",
+          "label": "Nơi Icarus rơi và được chôn cất."
+        },
+        {
+          "id": "d",
+          "label": "Vai trò của Daedalus sau cái chết của con."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF B",
+      "source_line_start": 362,
+      "source_line_end": 366
+    },
+    {
+      "id": "q3d_2_variant_3",
+      "source_question_id": "Q3D.2",
+      "occurrence": 3,
+      "section": "BRANCH 3D. KIẾN THỨC VÀ BỐI CẢNH",
+      "type": "multiple_choice",
+      "prompt": "Cách đọc nào bạn muốn xem xét?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Tham vọng và giới hạn."
+        },
+        {
+          "id": "b",
+          "label": "Tuổi trẻ, sự hứng khởi và thiếu kinh nghiệm."
+        },
+        {
+          "id": "c",
+          "label": "Mối quan hệ cha con và lời cảnh báo."
+        },
+        {
+          "id": "d",
+          "label": "Sự mong manh của thành tựu con người."
+        },
+        {
+          "id": "e",
+          "label": "Cách xã hội hoặc người xung quanh phản ứng trước bi kịch."
+        },
+        {
+          "id": "f",
+          "label": "Một cách đọc khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF C",
+      "source_line_start": 370,
+      "source_line_end": 376
+    },
+    {
+      "id": "q3d_2_variant_4",
+      "source_question_id": "Q3D.2",
+      "occurrence": 4,
+      "section": "BRANCH 3D. KIẾN THỨC VÀ BỐI CẢNH",
+      "type": "multiple_choice",
+      "prompt": "Việc chưa xác định chắc chắn tác giả ảnh hưởng đến cách bạn nhìn tác phẩm như thế nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mình tò mò hơn về lịch sử của bức tranh."
+        },
+        {
+          "id": "b",
+          "label": "Điều đó khiến mình thận trọng khi gắn tác phẩm với phong cách Bruegel."
+        },
+        {
+          "id": "c",
+          "label": "Không ảnh hưởng nhiều đến trải nghiệm thị giác."
+        },
+        {
+          "id": "d",
+          "label": "Mình muốn tìm hiểu thêm về bằng chứng kỹ thuật."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF D",
+      "source_line_start": 380,
+      "source_line_end": 384
+    },
+    {
+      "id": "q3d_2_variant_5",
+      "source_question_id": "Q3D.2",
+      "occurrence": 5,
+      "section": "BRANCH 3D. KIẾN THỨC VÀ BỐI CẢNH",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn kết nối thông tin này với yếu tố thị giác nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bố cục."
+        },
+        {
+          "id": "b",
+          "label": "Ánh sáng và mặt trời."
+        },
+        {
+          "id": "c",
+          "label": "Cảnh quan."
+        },
+        {
+          "id": "d",
+          "label": "Vị trí của Icarus."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF E",
+      "source_line_start": 388,
+      "source_line_end": 392
+    },
+    {
+      "id": "q3d_2_variant_6",
+      "source_question_id": "Q3D.2",
+      "occurrence": 6,
+      "section": "BRANCH 3D. KIẾN THỨC VÀ BỐI CẢNH",
+      "type": "multiple_choice",
+      "prompt": "Khi so sánh các cách thể hiện, bạn muốn chú ý điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Icarus có được đặt ở trung tâm không?"
+        },
+        {
+          "id": "b",
+          "label": "Khoảnh khắc bay hay cú rơi được thể hiện?"
+        },
+        {
+          "id": "c",
+          "label": "Cảm xúc của nhân vật."
+        },
+        {
+          "id": "d",
+          "label": "Vai trò của cảnh quan và những nhân vật khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF F",
+      "source_line_start": 396,
+      "source_line_end": 400
+    },
+    {
+      "id": "q3e_1",
+      "source_question_id": "Q3E.1",
+      "occurrence": 1,
+      "section": "BRANCH 3E. THỬ NGHIỆM GÓC NHÌN KHÁC",
+      "type": "multiple_choice",
+      "prompt": "Sau khi quan sát và tìm hiểu thêm, bạn có muốn thử đọc bức tranh theo một góc nhìn khác không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, mình muốn thử một cách diễn giải khác."
+        },
+        {
+          "id": "b",
+          "label": "Không, mình muốn giữ cách hiểu hiện tại."
+        },
+        {
+          "id": "c",
+          "label": "Mình muốn kiểm tra xem cách hiểu hiện tại có cơ sở không."
+        },
+        {
+          "id": "d",
+          "label": "Mình muốn giữ nhiều cách hiểu cùng lúc."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 410,
+      "source_line_end": 414
+    },
+    {
+      "id": "q3e_2",
+      "source_question_id": "Q3E.2",
+      "occurrence": 1,
+      "section": "BRANCH 3E. THỬ NGHIỆM GÓC NHÌN KHÁC",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn thay đổi góc nhìn ở khía cạnh nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nhìn Icarus như nhân vật trung tâm của một bi kịch."
+        },
+        {
+          "id": "b",
+          "label": "Nhìn cảnh quan như chủ thể chính."
+        },
+        {
+          "id": "c",
+          "label": "Nhìn những người xung quanh và sự chú ý của họ."
+        },
+        {
+          "id": "d",
+          "label": "Nhìn mối quan hệ cha con giữa Daedalus và Icarus."
+        },
+        {
+          "id": "e",
+          "label": "Nhìn bức tranh như một cảnh đời thường có một biến cố nhỏ."
+        },
+        {
+          "id": "f",
+          "label": "Một hướng khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF A",
+      "source_line_start": 416,
+      "source_line_end": 422
+    },
+    {
+      "id": "q3e_2_variant_2",
+      "source_question_id": "Q3E.2",
+      "occurrence": 2,
+      "section": "BRANCH 3E. THỬ NGHIỆM GÓC NHÌN KHÁC",
+      "type": "multiple_choice",
+      "prompt": "Cách diễn giải hiện tại của bạn dựa trên điều gì?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Chi tiết nhìn thấy trực tiếp."
+        },
+        {
+          "id": "b",
+          "label": "Kiến thức về thần thoại."
+        },
+        {
+          "id": "c",
+          "label": "Thông tin lịch sử hoặc nghệ thuật."
+        },
+        {
+          "id": "d",
+          "label": "Liên tưởng cá nhân."
+        },
+        {
+          "id": "e",
+          "label": "Kết hợp nhiều yếu tố."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF C",
+      "source_line_start": 424,
+      "source_line_end": 429
+    },
+    {
+      "id": "q3e_2_variant_3",
+      "source_question_id": "Q3E.2",
+      "occurrence": 3,
+      "section": "BRANCH 3E. THỬ NGHIỆM GÓC NHÌN KHÁC",
+      "type": "multiple_choice",
+      "prompt": "Những cách hiểu nào bạn muốn giữ song song?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bi kịch cá nhân và sự tiếp diễn của đời sống."
+        },
+        {
+          "id": "b",
+          "label": "Tham vọng và giới hạn."
+        },
+        {
+          "id": "c",
+          "label": "Sự thờ ơ và giới hạn của góc nhìn."
+        },
+        {
+          "id": "d",
+          "label": "Câu chuyện thần thoại và cảnh quan đời thường."
+        },
+        {
+          "id": "e",
+          "label": "Một kết hợp khác (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF D",
+      "source_line_start": 431,
+      "source_line_end": 436
+    },
+    {
+      "id": "q3e_3",
+      "source_question_id": "Q3E.3",
+      "occurrence": 1,
+      "section": "BRANCH 3E. THỬ NGHIỆM GÓC NHÌN KHÁC",
+      "type": "multiple_choice",
+      "prompt": "Có chi tiết hoặc thông tin nào có thể khiến bạn thay đổi nhận định không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Mình muốn quan sát thêm trước khi quyết định."
+        },
+        {
+          "id": "d",
+          "label": "Mình không nghĩ cần đưa ra một kết luận duy nhất."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "ALL",
+      "source_line_start": 438,
+      "source_line_end": 442
+    },
+    {
+      "id": "q4_1",
+      "source_question_id": "Q4.1",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Sau khi quan sát và khám phá bức tranh, ấn tượng ban đầu của bạn có thay đổi không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, thay đổi đáng kể."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng chỉ một phần."
+        },
+        {
+          "id": "c",
+          "label": "Không, vẫn giữ nguyên."
+        },
+        {
+          "id": "d",
+          "label": "Mình có thêm nhiều cảm nhận mới."
+        },
+        {
+          "id": "e",
+          "label": "Mình vẫn chưa có kết luận."
+        },
+        {
+          "id": "f",
+          "label": "Mình nhận ra không nhất thiết phải có một kết luận duy nhất."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "UNCONDITIONAL",
+      "source_line_start": 446,
+      "source_line_end": 452
+    },
+    {
+      "id": "q4_2",
+      "source_question_id": "Q4.2",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn thay đổi cách nhìn?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nhận ra Icarus ở vùng nước."
+        },
+        {
+          "id": "b",
+          "label": "Chú ý đến những người đang tiếp tục công việc."
+        },
+        {
+          "id": "c",
+          "label": "Quan sát lại bố cục và cảnh quan."
+        },
+        {
+          "id": "d",
+          "label": "Tìm hiểu thần thoại."
+        },
+        {
+          "id": "e",
+          "label": "Biết thêm về lịch sử hoặc attribution của tác phẩm."
+        },
+        {
+          "id": "f",
+          "label": "Một yếu tố khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF A",
+      "source_line_start": 454,
+      "source_line_end": 460
+    },
+    {
+      "id": "q4_3",
+      "source_question_id": "Q4.3",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "open_ended",
+      "prompt": "Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?",
+      "options": [],
+      "allow_free_input": true,
+      "condition": "IF A",
+      "source_line_start": 461,
+      "source_line_end": 462,
+      "additional_instructions": [
+        "free_input"
+      ]
+    },
+    {
+      "id": "q4_2_variant_2",
+      "source_question_id": "Q4.2",
+      "occurrence": 2,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Điều gì đã thay đổi trong cách bạn hiểu bức tranh?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mình nhận ra nhiều chi tiết hơn."
+        },
+        {
+          "id": "b",
+          "label": "Mình có thêm cách diễn giải."
+        },
+        {
+          "id": "c",
+          "label": "Mình hiểu rõ hơn cảm nhận ban đầu."
+        },
+        {
+          "id": "d",
+          "label": "Mình chỉ thay đổi một phần nhỏ."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF B",
+      "source_line_start": 464,
+      "source_line_end": 468
+    },
+    {
+      "id": "q4_3_variant_2",
+      "source_question_id": "Q4.3",
+      "occurrence": 2,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Chi tiết nào khiến bạn suy nghĩ nhiều nhất?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Icarus."
+        },
+        {
+          "id": "b",
+          "label": "Người nông dân."
+        },
+        {
+          "id": "c",
+          "label": "Người chăn cừu."
+        },
+        {
+          "id": "d",
+          "label": "Người đánh cá."
+        },
+        {
+          "id": "e",
+          "label": "Con tàu."
+        },
+        {
+          "id": "f",
+          "label": "Bố cục và cảnh quan."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF B",
+      "source_line_start": 469,
+      "source_line_end": 475
+    },
+    {
+      "id": "q4_4",
+      "source_question_id": "Q4.4",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn tiếp tục khám phá chi tiết ấy không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có → Revisit branch tương ứng."
+        },
+        {
+          "id": "b",
+          "label": "Không → Q4.5."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF B",
+      "source_line_start": 476,
+      "source_line_end": 478
+    },
+    {
+      "id": "q4_2_variant_3",
+      "source_question_id": "Q4.2",
+      "occurrence": 3,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, mình hiểu rõ hơn."
+        },
+        {
+          "id": "b",
+          "label": "Có, nhưng nhận ra những yếu tố khác."
+        },
+        {
+          "id": "c",
+          "label": "Không, vẫn chỉ là trực giác."
+        },
+        {
+          "id": "d",
+          "label": "Mình vẫn chưa chắc."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF C",
+      "source_line_start": 480,
+      "source_line_end": 484
+    },
+    {
+      "id": "q4_3_variant_3",
+      "source_question_id": "Q4.3",
+      "occurrence": 3,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn có nghĩ một cảm nhận cá nhân cần có lời giải thích rõ ràng mới có giá trị không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có."
+        },
+        {
+          "id": "b",
+          "label": "Không."
+        },
+        {
+          "id": "c",
+          "label": "Tùy trường hợp."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF C",
+      "source_line_start": 485,
+      "source_line_end": 488
+    },
+    {
+      "id": "q4_2_variant_4",
+      "source_question_id": "Q4.2",
+      "occurrence": 4,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Những cảm nhận mới của bạn có mâu thuẫn với nhau không?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Có, nhưng mình thấy thú vị."
+        },
+        {
+          "id": "b",
+          "label": "Không, chúng bổ sung cho nhau."
+        },
+        {
+          "id": "c",
+          "label": "Có, mình chưa biết kết nối chúng thế nào."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF D",
+      "source_line_start": 491,
+      "source_line_end": 494
+    },
+    {
+      "id": "q4_3_variant_4",
+      "source_question_id": "Q4.3",
+      "occurrence": 4,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "open_ended",
+      "prompt": "Có cách diễn giải nào bạn muốn tiếp tục khám phá không?",
+      "options": [],
+      "allow_free_input": true,
+      "condition": "IF D",
+      "source_line_start": 495,
+      "source_line_end": 496,
+      "additional_instructions": [
+        "free_input"
+      ]
+    },
+    {
+      "id": "q4_2_variant_5",
+      "source_question_id": "Q4.2",
+      "occurrence": 5,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Điều gì khiến bạn chưa muốn đưa ra kết luận?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Mình chưa quan sát đủ."
+        },
+        {
+          "id": "b",
+          "label": "Có nhiều cách hiểu khác nhau."
+        },
+        {
+          "id": "c",
+          "label": "Mình không nghĩ cần có kết luận."
+        },
+        {
+          "id": "d",
+          "label": "Mình muốn giữ lại cảm nhận cá nhân."
+        },
+        {
+          "id": "e",
+          "label": "Một lý do khác."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF E hoặc F",
+      "source_line_start": 499,
+      "source_line_end": 504
+    },
+    {
+      "id": "q4_3_variant_5",
+      "source_question_id": "Q4.3",
+      "occurrence": 5,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn quay lại khám phá phần nào?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Người nông dân."
+        },
+        {
+          "id": "b",
+          "label": "Người chăn cừu."
+        },
+        {
+          "id": "c",
+          "label": "Người đánh cá."
+        },
+        {
+          "id": "d",
+          "label": "Con tàu."
+        },
+        {
+          "id": "e",
+          "label": "Icarus."
+        },
+        {
+          "id": "f",
+          "label": "Bố cục và cảnh quan."
+        },
+        {
+          "id": "g",
+          "label": "Thần thoại và bối cảnh lịch sử."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "IF E hoặc F",
+      "source_line_start": 505,
+      "source_line_end": 512
+    },
+    {
+      "id": "q4_5",
+      "source_question_id": "Q4.5",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "open_ended",
+      "prompt": "Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?",
+      "options": [],
+      "allow_free_input": true,
+      "condition": "ALL",
+      "source_line_start": 514,
+      "source_line_end": 515,
+      "additional_instructions": [
+        "free_input"
+      ]
+    },
+    {
+      "id": "q4_6",
+      "source_question_id": "Q4.6",
+      "occurrence": 1,
+      "section": "STAGE 4. REFLECTION & REVISIT",
+      "type": "multiple_choice",
+      "prompt": "Bạn muốn kết thúc trải nghiệm tại đây hay tiếp tục khám phá?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Kết thúc."
+        },
+        {
+          "id": "b",
+          "label": "Quay lại một nhánh đã xem."
+        },
+        {
+          "id": "c",
+          "label": "Khám phá một câu hỏi mới do mình đặt ra (free input)."
+        }
+      ],
+      "allow_free_input": true,
+      "condition": "ALL",
+      "source_line_start": 516,
+      "source_line_end": 519
+    }
+  ],
+  "routing_summary": {
+    "stage_1_initial_impression": {
+      "q1": {
+        "a": "q1_1",
+        "b": "q1_1_variant_2",
+        "c": "q1_1_variant_3",
+        "d": "q1_1_variant_4",
+        "e": "q1_1_variant_5",
+        "f": "q1_1_variant_6",
+        "g": "q1_1_variant_7",
+        "h": "free_input_router"
+      },
+      "free_input_router": {
+        "specific_visual_detail": "Route to the matching Stage 2 branch (2A farmer, 2B shepherd, 2C angler, 2D ship, 2E composition/light, 2F Icarus/water).",
+        "emotion_only": "Ask Q1.2, then use the closest Q1.1 route only if the user wants to continue.",
+        "unclear": "Offer Q1.1 of G or let the user choose any region.",
+        "off_topic": "Ask the user to point to a visual detail that prompted the response."
+      },
+      "q1_1_routes": {
+        "farmer": "2A",
+        "shepherd": "2B",
+        "angler": "2C",
+        "ship": "2D",
+        "sky_horizon_sun": "2E",
+        "Icarus_or_legs_in_water": "2F",
+        "relationships_between_regions": [
+          "cross_branch_questions"
+        ]
+      }
+    },
+    "stage_2_branch_completion": {
+      "2A": {
+        "sequence": [
+          "q2a_1",
+          "conditional_q2a_2",
+          "q2a_3"
+        ],
+        "next_stage": [
+          "3A",
+          "3B"
+        ],
+        "then": "q2_f"
+      },
+      "2B": {
+        "sequence": [
+          "q2b_1",
+          "conditional_q2b_2",
+          "q2b_3"
+        ],
+        "next_stage": [
+          "3A",
+          "3B"
+        ],
+        "then": "q2_f"
+      },
+      "2C": {
+        "sequence": [
+          "q2c_1",
+          "q2c_2",
+          "q2c_3"
+        ],
+        "next_stage": [
+          "3A",
+          "3B"
+        ],
+        "then": "q2_f"
+      },
+      "2D": {
+        "sequence": [
+          "q2d_1",
+          "q2d_2",
+          "q2d_3"
+        ],
+        "next_stage": [
+          "3A",
+          "3E"
+        ],
+        "then": "q2_f"
+      },
+      "2E": {
+        "sequence": [
+          "q2e_1",
+          "q2e_2",
+          "q2e_3"
+        ],
+        "next_stage": [
+          "3E",
+          "3A"
+        ],
+        "then": "q2_f"
+      },
+      "2F": {
+        "sequence": [
+          "q2f_1",
+          "q2f_2",
+          "q2f_3"
+        ],
+        "next_stage": [
+          "3A",
+          "3B",
+          "3C"
+        ],
+        "then": "q2_f"
+      },
+      "conditional_questions": "Where IF branches provide different versions of the same source question, select only the variant matching the user answer; ALL questions are asked after the conditional question(s)."
+    },
+    "stage_2_exit": {
+      "a": "Revisit current branch.",
+      "b": "Show available branches 2A through 2F and route to selected branch.",
+      "c": "Open cross_branch_questions using completed_branches.",
+      "d": "Open Stage 3D and activate mythology contexts M1-M4 as relevant.",
+      "e": "Open Stage 3D and activate artwork-history contexts P1-P4 as relevant.",
+      "f": "Open Stage 4 at q4_1."
+    },
+    "cross_branch_triggers": [
+      {
+        "when_completed": [
+          "2A",
+          "2F"
+        ],
+        "questions": [
+          "Người nông dân và Icarus đang chiếm vị trí như thế nào trong sự chú ý của bạn?",
+          "Nếu người nông dân dừng công việc và nhìn về phía Icarus, bức tranh sẽ thay đổi ra sao?",
+          "Việc một người tiếp tục lao động trong khi một người khác đang gặp nạn khiến bạn nghĩ gì? Có cách hiểu nào khác ngoài sự thờ ơ không?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2B",
+          "2F"
+        ],
+        "questions": [
+          "Hướng nhìn của người chăn cừu có tạo ra mối liên hệ nào với bầu trời hoặc vùng biển không?",
+          "Bạn có thể chắc chắn anh ta không nhận thấy Icarus không, hay đó chỉ là một khả năng?",
+          "Nếu người chăn cừu nhìn thẳng về phía vùng nước, cảm nhận của bạn có thay đổi không?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2C",
+          "2F"
+        ],
+        "questions": [
+          "Người đánh cá và Icarus cùng ở gần mặt nước nhưng dường như thuộc về hai hoạt động khác nhau. Bạn nhận thấy điều gì?",
+          "Khoảng cách giữa hai người có ảnh hưởng đến cách bạn đọc sự kiện không?",
+          "Nếu người đánh cá phát hiện Icarus, bạn nghĩ anh ta có thể làm gì?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2D",
+          "2F"
+        ],
+        "questions": [
+          "Con tàu có thể nhìn thấy Icarus từ vị trí của nó không?",
+          "Sự hiện diện của con tàu khiến cú rơi có vẻ là một sự kiện riêng lẻ hay một phần của thế giới rộng lớn?",
+          "Nếu con tàu trở thành trung tâm của bố cục, câu chuyện sẽ thay đổi như thế nào?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2A",
+          "2B"
+        ],
+        "questions": [
+          "Người nông dân và người chăn cừu có đang tham gia vào cùng một nhịp sống không?",
+          "Sự khác biệt giữa tư thế và hướng nhìn của họ có khiến bạn nghĩ họ đang chú ý đến những điều khác nhau không?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2E",
+          "2F"
+        ],
+        "questions": [
+          "Kích thước và vị trí của Icarus có khiến bạn đọc lại toàn bộ bố cục không?",
+          "Nếu Icarus được đặt ở trung tâm, tác phẩm sẽ còn tạo ra cảm giác tương tự không?"
+        ]
+      },
+      {
+        "when_completed": [
+          "2A",
+          "2C",
+          "2F"
+        ],
+        "or_condition": "hoặc nhiều nhánh có con người",
+        "questions": [
+          "Những nhân vật này có đang chia sẻ cùng một khoảnh khắc, hay chỉ tình cờ xuất hiện trong cùng một cảnh quan?",
+          "Có bằng chứng thị giác nào cho thấy họ biết về sự kiện của Icarus không?"
+        ]
+      }
+    ],
+    "stage_3_context_activation": {
+      "3A": {
+        "purpose": "Explore ordinary life beside tragedy.",
+        "entry_node": "q3a_1"
+      },
+      "3B": {
+        "purpose": "Explore attention, indifference, and viewer position.",
+        "entry_node": "q3b_1"
+      },
+      "3C": {
+        "purpose": "Explore the myth and possible interpretations.",
+        "entry_node": "q3c_1",
+        "context_map": {
+          "story": "M1",
+          "different_versions": "M2",
+          "interpretations": "M3",
+          "myth_in_art": "M4"
+        }
+      },
+      "3D": {
+        "purpose": "Answer factual and contextual questions using the Context Database.",
+        "entry_node": "q3d_1",
+        "topic_to_context": {
+          "myth_summary": "M1",
+          "ancient_versions": "M2",
+          "myth_interpretations": "M3",
+          "Icarus_in_art": "M4",
+          "artist_and_attribution": "P1",
+          "date_material_collection_conservation": "P2",
+          "visual_details_and_composition": "P3",
+          "Ovid_and_painting": "P4"
+        },
+        "direct_activation": "A direct factual question can activate the matching context without forcing the user through Q3D.1."
+      },
+      "3E": {
+        "purpose": "Try alternative perspectives and test interpretations.",
+        "entry_node": "q3e_1"
+      }
+    },
+    "stage_4": {
+      "entry_node": "q4_1",
+      "final_node": "q4_6",
+      "revisit_targets": {
+        "farmer": "2A",
+        "shepherd": "2B",
+        "angler": "2C",
+        "ship": "2D",
+        "composition_and_light": "2E",
+        "Icarus": "2F",
+        "mythology": "3C_or_3D",
+        "artwork_history": "3D"
+      },
+      "finish_options": {
+        "a": "End session",
+        "b": "Return to a previously explored branch",
+        "c": "Accept a new user-authored question, classify its topic, then route to an existing branch or context."
+      }
+    }
+  },
+  "context_database": [
+    {
+      "id": "M1",
+      "topic": "Greek Myth: Daedalus and Icarus",
+      "category": "mythology",
+      "content": "Daedalus là một nghệ nhân và nhà phát minh tài giỏi trong thần thoại Hy Lạp. Trong một truyền thống phổ biến, ông và con trai Icarus bị giữ lại tại Crete. Daedalus chế tạo đôi cánh bằng lông vũ và sáp để cả hai trốn thoát. Ông cảnh báo Icarus không bay quá thấp hoặc quá cao. Icarus phấn khích và bay lên cao, khiến sáp tan chảy và cậu rơi xuống biển. Đây là bản tóm tắt phổ biến, không phải phiên bản duy nhất của thần thoại.",
+      "activation_conditions": [
+        {
+          "id": "M1-T01",
+          "condition": "Người dùng hỏi Icarus hoặc Daedalus là ai, hoặc yêu cầu kể lại thần thoại."
+        },
+        {
+          "id": "M1-T02",
+          "condition": "Người dùng hỏi vì sao hai cha con phải rời khỏi Crete."
+        },
+        {
+          "id": "M1-T03",
+          "condition": "Người dùng hỏi Daedalus chế tạo đôi cánh như thế nào."
+        },
+        {
+          "id": "M1-T04",
+          "condition": "Người dùng hỏi vì sao Icarus rơi xuống biển."
+        },
+        {
+          "id": "M1-T05",
+          "condition": "Người dùng hỏi về sáp, lông vũ, mặt trời, đôi cánh hoặc lời cảnh báo của Daedalus."
+        },
+        {
+          "id": "M1-T06",
+          "condition": "Người dùng chưa biết thần thoại Icarus và muốn hiểu bối cảnh bức tranh."
+        }
+      ],
+      "full_context_entry": "M1. GREEK MYTH: DAEDALUS AND ICARUS\nNội dung:\nDaedalus là một nghệ nhân và nhà phát minh tài giỏi trong thần thoại Hy Lạp, thường được gắn với việc xây dựng Labyrinth tại Crete cho vua Minos.\nTrong một truyền thống kể chuyện phổ biến, Daedalus và con trai Icarus bị giữ lại tại Crete. Để trốn thoát, Daedalus chế tạo đôi cánh từ lông chim, kết nối bằng chỉ và sáp.\nTrước khi bay, Daedalus cảnh báo Icarus không bay quá thấp vì hơi ẩm từ biển có thể làm hỏng đôi cánh, cũng không bay quá cao vì sức nóng mặt trời có thể làm tan sáp.\nIcarus phấn khích trước cảm giác bay và bay lên cao hơn. Sáp tan, lông vũ rơi ra, khiến cậu rơi xuống biển. Vùng biển này được gắn với tên gọi Icarian Sea.\nLưu ý về nguồn:\n* Đây là bản tóm tắt phổ biến của thần thoại, không phải một phiên bản duy nhất.\n* Các chi tiết về hành trình của Daedalus, địa điểm Icarus rơi xuống và những sự kiện sau đó có thể khác nhau giữa các nguồn cổ đại.\n* Không mặc định Icarus chỉ đại diện cho sự kiêu ngạo hoặc thiếu suy nghĩ.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tM1-T01\n\tNgười dùng hỏi \"Icarus là ai?\", \"Daedalus là ai?\" hoặc yêu cầu kể lại thần thoại.\n\tM1-T02\n\tNgười dùng hỏi vì sao Icarus phải bay khỏi Crete.\n\tM1-T03\n\tNgười dùng hỏi Daedalus đã chế tạo đôi cánh như thế nào.\n\tM1-T04\n\tNgười dùng hỏi tại sao Icarus rơi xuống biển.\n\tM1-T05\n\tNgười dùng nhắc đến sáp, lông vũ, mặt trời, đôi cánh hoặc lời cảnh báo của Daedalus và cần giải thích bối cảnh.\n\tM1-T06\n\tNgười dùng chưa biết câu chuyện Icarus nhưng muốn hiểu bối cảnh của bức tranh.\n\tCách phản hồi:\n* Nếu người dùng hỏi tổng quát, cung cấp bản tóm tắt ngắn.\n* Nếu người dùng hỏi một chi tiết cụ thể, chỉ trả lời phần liên quan.\n* Không kể toàn bộ thần thoại nếu người dùng chỉ hỏi một câu nhỏ.\n* Nếu người dùng hỏi về sự khác nhau giữa các bản kể, kích hoạt M2 thay vì khẳng định M1 là phiên bản duy nhất.\nCâu hỏi kết nối:\n* \"Sau khi biết câu chuyện, bạn có nhận ra điều gì khác trong cách Icarus xuất hiện ở góc tranh không?\"\n* \"Bạn có nghĩ việc chỉ thể hiện khoảnh khắc cuối cùng của Icarus ảnh hưởng đến cách chúng ta hiểu câu chuyện không?\""
+    },
+    {
+      "id": "M2",
+      "topic": "Different Ancient Versions",
+      "category": "mythology",
+      "content": "Câu chuyện Icarus xuất hiện trong nhiều văn bản cổ. Trong Metamorphoses, Book 8, Ovid kể Daedalus chế tạo đôi cánh, cảnh báo con giữ đường bay ở khoảng giữa, Icarus bay quá cao rồi rơi xuống biển; Ovid cũng nhắc đến người đánh cá, người chăn cừu và người nông dân nhìn thấy hai cha con bay qua. Trong Epitome 1.12–13, Apollodorus kể ngắn gọn hơn về đôi cánh, lời cảnh báo, cú rơi và hành trình tiếp theo của Daedalus. Không gộp hai nguồn thành một bản kể duy nhất.",
+      "activation_conditions": [
+        {
+          "id": "M2-T01",
+          "condition": "Người dùng hỏi có phiên bản thần thoại nào khác không."
+        },
+        {
+          "id": "M2-T02",
+          "condition": "Người dùng hỏi liệu các nguồn cổ đại có kể câu chuyện giống nhau không."
+        },
+        {
+          "id": "M2-T03",
+          "condition": "Người dùng hỏi sự khác nhau giữa Ovid và Apollodorus."
+        },
+        {
+          "id": "M2-T04",
+          "condition": "Người dùng hỏi vai trò của người đánh cá, người chăn cừu hoặc người nông dân trong thần thoại."
+        },
+        {
+          "id": "M2-T05",
+          "condition": "Người dùng nhận thấy một chi tiết trong tranh không khớp với phiên bản họ biết."
+        },
+        {
+          "id": "M2-T06",
+          "condition": "Người dùng hỏi chuyện gì xảy ra với Daedalus sau khi Icarus rơi."
+        }
+      ],
+      "full_context_entry": "M2. DIFFERENT ANCIENT VERSIONS\nNội dung:\nOvid, Metamorphoses, Book 8, lines 183–235:\n* Daedalus tạo đôi cánh bằng cách sắp xếp lông chim theo kích thước, dùng chỉ và sáp để kết nối.\n* Ông dặn Icarus giữ đường bay ở khoảng giữa, tránh bay quá thấp hoặc quá cao.\n* Icarus phấn khích khi bay và rời khỏi sự dẫn dắt của cha.\n* Sáp tan, Icarus rơi xuống biển.\n* Daedalus tìm kiếm con và đau buồn sau khi nhận ra chuyện gì đã xảy ra.\n* Ovid cũng nhắc đến người đánh cá, người chăn cừu và người nông dân nhìn thấy hai cha con bay qua trước đó.\nApollodorus, Epitome 1.12–13:\n* Daedalus chế tạo cánh cho mình và Icarus.\n* Lời cảnh báo tập trung vào việc tránh bay quá cao vì sáp có thể tan dưới ánh mặt trời và tránh bay quá thấp vì độ ẩm từ biển.\n* Icarus bay lên cao, sáp tan và cậu rơi xuống vùng biển mang tên Icarian.\n* Daedalus tiếp tục hành trình đến Camicus ở Sicily.\n* Bản kể ngắn hơn Ovid và không nhấn mạnh nhóm nhân vật đánh cá, chăn cừu, nông dân theo cùng cách.\nLưu ý:\n* Không gộp hai nguồn thành một bản kể duy nhất.\n* Không cho rằng mọi nguồn cổ đại đều có cùng chi tiết.\n* Khi so sánh, cần nêu rõ đang dựa trên Ovid hay Apollodorus.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tM2-T01\n\tNgười dùng hỏi \"Có phiên bản thần thoại nào khác không?\"\n\tM2-T02\n\tNgười dùng hỏi liệu Daedalus và Icarus có thực sự được kể giống nhau trong mọi nguồn hay không.\n\tM2-T03\n\tNgười dùng hỏi về sự khác nhau giữa Ovid và Apollodorus.\n\tM2-T04\n\tNgười dùng hỏi về vai trò của người đánh cá, người chăn cừu và người nông dân trong thần thoại.\n\tM2-T05\n\tNgười dùng nhận thấy một chi tiết trong tranh không khớp với bản kể mà họ biết.\n\tM2-T06\n\tNgười dùng hỏi về những gì xảy ra với Daedalus sau khi Icarus rơi xuống.\n\t\n\nCâu hỏi kết nối:\n* \"Bạn có thấy cách Ovid nhắc đến người đánh cá, người chăn cừu và người nông dân khiến những nhân vật trong tranh trở nên đáng chú ý hơn không?\"\n* \"Việc tồn tại nhiều phiên bản của thần thoại có làm thay đổi cách bạn nhìn Icarus không?\""
+    },
+    {
+      "id": "M3",
+      "topic": "Possible Interpretations of the Myth",
+      "category": "mythology",
+      "content": "Các hướng diễn giải có thể gồm: khát vọng và giới hạn; tuổi trẻ và sự phấn khích; mối quan hệ cha con; tri thức và công nghệ; tự do và sự kiểm soát; sự mong manh của con người. Đây là những cách đọc, không phải kết luận duy nhất hay dữ kiện lịch sử.",
+      "activation_conditions": [
+        {
+          "id": "M3-T01",
+          "condition": "Người dùng hỏi ý nghĩa của thần thoại Icarus."
+        },
+        {
+          "id": "M3-T02",
+          "condition": "Người dùng hỏi Icarus có phải biểu tượng của sự kiêu ngạo hay không."
+        },
+        {
+          "id": "M3-T03",
+          "condition": "Người dùng hỏi thông điệp hoặc bài học của câu chuyện."
+        },
+        {
+          "id": "M3-T04",
+          "condition": "Người dùng đưa ra diễn giải cá nhân và muốn biết cách đọc khác."
+        },
+        {
+          "id": "M3-T05",
+          "condition": "Người dùng liên hệ câu chuyện với tham vọng, tự do, tuổi trẻ, công nghệ hoặc giới hạn con người."
+        }
+      ],
+      "full_context_entry": "M3. POSSIBLE INTERPRETATIONS OF THE MYTH\nNội dung:\nĐây là tập hợp những cách diễn giải thường gặp về thần thoại Icarus. Không có cách đọc nào được xem là kết luận duy nhất.\nInterpretation ID\n\tHướng diễn giải\n\tNội dung\n\tM3-A\n\tAmbition and Limits\n\tKhát vọng vượt qua giới hạn và những giới hạn của tự nhiên, cơ thể con người.\n\tM3-B\n\tYouth and Excitement\n\tSự phấn khích, tò mò và thiếu kinh nghiệm của tuổi trẻ.\n\tM3-C\n\tFather and Son\n\tMối quan hệ cha con, lời cảnh báo và nỗi đau của Daedalus.\n\tM3-D\n\tKnowledge and Technology\n\tSự sáng tạo của Daedalus, khả năng và rủi ro của công nghệ.\n\tM3-E\n\tFreedom and Control\n\tKhát vọng thoát khỏi sự giam giữ và cái giá của tự do.\n\tM3-F\n\tHuman Vulnerability\n\tSự mong manh của con người trước những yếu tố vượt ngoài khả năng kiểm soát.\n\tĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tM3-T01\n\tNgười dùng hỏi \"Ý nghĩa của thần thoại Icarus là gì?\"\n\tM3-T02\n\tNgười dùng hỏi Icarus có phải biểu tượng của sự kiêu ngạo hay không.\n\tM3-T03\n\tNgười dùng hỏi về thông điệp hoặc bài học của câu chuyện.\n\tM3-T04\n\tNgười dùng đưa ra một diễn giải cá nhân và muốn biết có cách đọc nào khác không.\n\tM3-T05\n\tNgười dùng liên hệ câu chuyện với tham vọng, tự do, tuổi trẻ, công nghệ hoặc giới hạn của con người.\n\tCách phản hồi:\n* Chỉ đưa ra một hoặc hai hướng diễn giải liên quan đến câu hỏi.\n* Nói rõ đây là cách đọc, không phải dữ kiện lịch sử.\n* Không áp đặt một bài học đạo đức.\n* Nếu người dùng đã có cách diễn giải riêng, hãy hỏi họ muốn so sánh hay kiểm tra cách đọc đó bằng chi tiết nào trong thần thoại.\nCâu hỏi kết nối:\n* \"Trong những cách đọc này, cách nào gần với cảm nhận ban đầu của bạn nhất?\"\n* \"Có chi tiết nào trong câu chuyện khiến bạn nghiêng về một cách hiểu khác không?\""
+    },
+    {
+      "id": "M4",
+      "topic": "How the Myth Has Been Depicted in Art",
+      "category": "mythology",
+      "content": "Thần thoại Icarus được thể hiện trong nghệ thuật qua nhiều thời kỳ và phương tiện. Nghệ sĩ có thể chọn các khoảnh khắc như Daedalus chế tạo đôi cánh, hai cha con chuẩn bị bay, đang bay, Icarus rơi xuống biển, Daedalus tìm kiếm con hoặc hậu quả sau cú rơi. Icarus có thể là nhân vật trung tâm hoặc chỉ là một chi tiết nhỏ trong cảnh quan rộng.",
+      "activation_conditions": [
+        {
+          "id": "M4-T01",
+          "condition": "Người dùng hỏi có tác phẩm nghệ thuật nào khác về Icarus."
+        },
+        {
+          "id": "M4-T02",
+          "condition": "Người dùng muốn so sánh cách thể hiện Icarus giữa các nghệ sĩ."
+        },
+        {
+          "id": "M4-T03",
+          "condition": "Người dùng hỏi vì sao một số tác phẩm đặt Icarus ở trung tâm còn tác phẩm này thì không."
+        },
+        {
+          "id": "M4-T04",
+          "condition": "Người dùng hỏi các cách biểu đạt khác nhau của cùng một thần thoại."
+        },
+        {
+          "id": "M4-T05",
+          "condition": "Người dùng muốn tìm hiểu cách thần thoại được chuyển thành hình ảnh trong hội họa."
+        }
+      ],
+      "full_context_entry": "M4. HOW THE MYTH HAS BEEN DEPICTED IN ART\nNội dung:\nThần thoại Icarus đã được thể hiện trong nghệ thuật qua nhiều thời kỳ và phương tiện khác nhau.\nCác nghệ sĩ có thể lựa chọn nhiều khoảnh khắc:\n* Daedalus chế tạo đôi cánh.\n* Hai cha con chuẩn bị bay.\n* Icarus và Daedalus đang bay.\n* Icarus rơi xuống biển.\n* Daedalus tìm kiếm con.\n* Hậu quả sau cú rơi.\nCác tác phẩm có thể lựa chọn Icarus làm nhân vật trung tâm, hoặc đặt câu chuyện trong một bố cục rộng hơn, nơi cảnh quan và các nhân vật khác chiếm nhiều sự chú ý.\nTrong Landscape with the Fall of Icarus, cú rơi được thể hiện ở quy mô rất nhỏ trong một cảnh quan rộng. Đây là một đặc điểm quan trọng để người xem tự khám phá và so sánh.\nLưu ý:\n* Không khẳng định mọi nghệ sĩ đều sử dụng cùng một biểu tượng hoặc thông điệp.\n* Chỉ đưa ra ví dụ về tác phẩm cụ thể khi đã xác minh được nghệ sĩ, tên tác phẩm và nguồn bảo tàng hoặc catalogue.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tM4-T01\n\tNgười dùng hỏi có những tác phẩm nghệ thuật nào khác về Icarus.\n\tM4-T02\n\tNgười dùng muốn so sánh cách thể hiện Icarus giữa các nghệ sĩ.\n\tM4-T03\n\tNgười dùng hỏi vì sao một số tác phẩm đặt Icarus ở trung tâm còn tác phẩm này thì không.\n\tM4-T04\n\tNgười dùng hỏi về những cách biểu đạt khác nhau của cùng một thần thoại.\n\tM4-T05\n\tNgười dùng muốn tìm hiểu cách thần thoại được chuyển thành hình ảnh trong hội họa.\n\tCách phản hồi:\n* Giải thích ngắn về sự đa dạng trong cách thể hiện.\n* Nếu đưa ra tác phẩm cụ thể, cung cấp thông tin đã xác minh.\n* Không tự suy đoán rằng tác phẩm này cố tình đối lập với một tác phẩm khác nếu chưa có bằng chứng.\n* Khuyến khích người dùng so sánh bố cục và cách lựa chọn khoảnh khắc.\nCâu hỏi kết nối:\n* \"Nếu Icarus được đặt ở trung tâm như một nhân vật chính, bạn nghĩ cảm nhận về câu chuyện sẽ khác thế nào?\"\n* \"Bạn thích cách kể chuyện tập trung vào nhân vật hay cách kể chuyện để nhân vật trở thành một phần của cảnh quan hơn?\"\n2. CONTEXT DATABASE: ARTWORK HISTORY"
+    },
+    {
+      "id": "P1",
+      "topic": "Artwork Identity and Attribution",
+      "category": "artwork_history",
+      "content": "Tác phẩm thường được gắn với Pieter Bruegel the Elder. Tuy nhiên, phiên bản tại Brussels không có chữ ký và attribution vẫn còn tranh luận. Có một phiên bản khác liên quan đến bộ sưu tập Van Buuren; không mặc định hai phiên bản là cùng một hiện vật hoặc khẳng định phiên bản nào chắc chắn là bản gốc.",
+      "activation_conditions": [
+        {
+          "id": "P1-T01",
+          "condition": "Người dùng hỏi ai là tác giả bức tranh."
+        },
+        {
+          "id": "P1-T02",
+          "condition": "Người dùng hỏi liệu Bruegel có thực sự vẽ tác phẩm này không."
+        },
+        {
+          "id": "P1-T03",
+          "condition": "Người dùng hỏi vì sao attribution còn tranh luận."
+        },
+        {
+          "id": "P1-T04",
+          "condition": "Người dùng hỏi về bản gốc, bản sao hoặc các phiên bản khác nhau."
+        },
+        {
+          "id": "P1-T05",
+          "condition": "Người dùng hỏi về mối liên hệ giữa bức tranh và Pieter Bruegel the Elder."
+        }
+      ],
+      "full_context_entry": "P1. ARTWORK IDENTITY AND ATTRIBUTION\nNội dung:\n* Tên thường dùng: Landscape with the Fall of Icarus.\n* Tác phẩm nổi tiếng tại Royal Museums of Fine Arts of Belgium, Brussels.\n* Tác phẩm thường được gắn với Pieter Bruegel the Elder.\n* Tuy nhiên, bức tranh không có chữ ký và niên đại xác định chắc chắn. Attribution vẫn còn tranh luận.\n* Một phiên bản khác liên quan đến bộ sưu tập Van Buuren. Không được mặc định hai phiên bản là cùng một hiện vật hoặc khẳng định phiên bản nào chắc chắn là bản gốc.\n* Thường được quy cho Pieter Bruegel the Elder.\n* Tác phẩm thường được gắn với Bruegel.\n* Attribution của tác phẩm vẫn còn tranh luận.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tP1-T01\n\tNgười dùng hỏi ai là tác giả của bức tranh.\n\tP1-T02\n\tNgười dùng hỏi liệu Bruegel có thực sự vẽ tác phẩm này không.\n\tP1-T03\n\tNgười dùng hỏi vì sao attribution còn tranh luận.\n\tP1-T04\n\tNgười dùng hỏi về bản gốc, bản sao hoặc các phiên bản khác nhau.\n\tP1-T05\n\tNgười dùng hỏi về mối liên hệ giữa bức tranh và Pieter Bruegel the Elder.\n\tCách phản hồi:\n* Trình bày tên tác giả theo cách gọi thận trọng.\n* Giải thích ngắn rằng attribution chưa được xác nhận tuyệt đối.\n* Không tự chọn một phiên bản làm bản gốc.\n* Nếu người dùng hỏi sâu về bằng chứng kỹ thuật, chuyển sang P2 và kiểm tra nguồn chuyên môn.\nCâu hỏi kết nối:\n* \"Việc chưa xác định chắc chắn tác giả có làm thay đổi cách bạn tiếp cận tác phẩm không?\"\n* \"Bạn nghĩ chúng ta nên tập trung vào danh tính nghệ sĩ hay những gì thực sự có thể quan sát trong tác phẩm?\""
+    },
+    {
+      "id": "P2",
+      "topic": "Date, Material, Collection and Conservation",
+      "category": "artwork_history",
+      "content": "Phiên bản tại Brussels chưa có niên đại sáng tác được xác định chắc chắn. Tác phẩm xuất hiện trên thị trường nghệ thuật vào năm 1912 và gia nhập bộ sưu tập Royal Museums of Fine Arts of Belgium trong cùng năm. Thông tin về kích thước, chất liệu, bảo tồn và can thiệp kỹ thuật cần được xác minh theo đúng phiên bản; không lấy dữ liệu của phiên bản Van Buuren để mô tả phiên bản Brussels.",
+      "activation_conditions": [
+        {
+          "id": "P2-T01",
+          "condition": "Người dùng hỏi bức tranh được vẽ vào năm nào."
+        },
+        {
+          "id": "P2-T02",
+          "condition": "Người dùng hỏi tác phẩm được vẽ bằng chất liệu gì."
+        },
+        {
+          "id": "P2-T03",
+          "condition": "Người dùng hỏi kích thước hoặc nơi lưu giữ."
+        },
+        {
+          "id": "P2-T04",
+          "condition": "Người dùng hỏi về quá trình bảo tồn hoặc phục chế."
+        },
+        {
+          "id": "P2-T05",
+          "condition": "Người dùng hỏi các nghiên cứu kỹ thuật đã phát hiện điều gì."
+        },
+        {
+          "id": "P2-T06",
+          "condition": "Người dùng hỏi vì sao chưa thể xác định chắc chắn tác giả."
+        }
+      ],
+      "full_context_entry": "P2. DATE, MATERIAL, COLLECTION AND CONSERVATION\nNội dung:\n* Phiên bản tại Brussels không có niên đại chắc chắn.\n* Các nghiên cứu kỹ thuật chưa tạo được đồng thuận tuyệt đối về attribution.\n* Tác phẩm xuất hiện trên thị trường nghệ thuật vào năm 1912 và được đưa vào bộ sưu tập của Royal Museums of Fine Arts of Belgium trong cùng năm.\n* Các vấn đề về bảo tồn, vết rách và can thiệp kỹ thuật trong quá trình căng lại tranh khiến việc phân tích gặp khó khăn.\n* Các thông tin như kích thước, chất liệu và tình trạng bảo tồn phải được xác minh theo đúng phiên bản.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tP2-T01\n\tNgười dùng hỏi bức tranh được vẽ vào năm nào.\n\tP2-T02\n\tNgười dùng hỏi tác phẩm được vẽ bằng chất liệu gì.\n\tP2-T03\n\tNgười dùng hỏi kích thước hoặc nơi lưu giữ.\n\tP2-T04\n\tNgười dùng hỏi về quá trình bảo tồn hoặc phục chế.\n\tP2-T05\n\tNgười dùng hỏi các nghiên cứu kỹ thuật đã phát hiện điều gì.\n\tP2-T06\n\tNgười dùng muốn tìm hiểu lý do chưa thể xác định chắc chắn tác giả.\n\tCách phản hồi:\n* Phân biệt thông tin đã xác nhận và thông tin chưa xác định.\n* Không tự điền niên đại nếu nguồn không xác nhận.\n* Không lấy thông tin của phiên bản Van Buuren để mô tả phiên bản Brussels.\n* Nếu câu hỏi yêu cầu thông số chính xác, chỉ trả lời khi database có dữ liệu được xác minh.\nCâu hỏi kết nối:\n* \"Bạn có muốn tìm hiểu những dấu vết vật chất của tác phẩm ảnh hưởng thế nào đến việc nghiên cứu lịch sử nghệ thuật không?\"\n* \"Bạn có nghĩ việc không biết chính xác niên đại làm thay đổi cách chúng ta đọc bức tranh không?\""
+    },
+    {
+      "id": "P3",
+      "topic": "Visual Details and Composition",
+      "category": "artwork_history",
+      "content": "Các điểm tham chiếu thị giác gồm: người nông dân và hoạt động cày ruộng ở tiền cảnh; người chăn cừu và đàn vật; người đánh cá gần mặt nước; con tàu; vùng nước ở góc phải phía dưới nơi có thể nhìn thấy đôi chân Icarus; đường bờ biển, vịnh, núi và đường chân trời; mặt trời và ánh sáng trên biển; sự phân chia tiền cảnh, trung cảnh và hậu cảnh.",
+      "activation_conditions": [
+        {
+          "id": "P3-T01",
+          "condition": "Người dùng hỏi tên hoặc vị trí của một chi tiết trong tranh."
+        },
+        {
+          "id": "P3-T02",
+          "condition": "Người dùng không tìm thấy Icarus và cần gợi ý vị trí quan sát."
+        },
+        {
+          "id": "P3-T03",
+          "condition": "Người dùng hỏi về bố cục, chiều sâu hoặc sự phân chia không gian."
+        },
+        {
+          "id": "P3-T04",
+          "condition": "Người dùng hỏi mối liên hệ giữa các nhân vật và cảnh quan."
+        },
+        {
+          "id": "P3-T05",
+          "condition": "Người dùng hỏi về mặt trời, ánh sáng hoặc đường chân trời."
+        },
+        {
+          "id": "P3-T06",
+          "condition": "Người dùng muốn xác định một chi tiết trước khi diễn giải."
+        }
+      ],
+      "full_context_entry": "P3. VISUAL DETAILS AND COMPOSITION\nNội dung:\nCác yếu tố thị giác có thể được dùng làm điểm tham chiếu:\nVisual ID\n\tChi tiết\n\tP3-A\n\tNgười nông dân và hoạt động cày ruộng ở tiền cảnh.\n\tP3-B\n\tNgười chăn cừu và đàn vật.\n\tP3-C\n\tNgười đánh cá gần mặt nước.\n\tP3-D\n\tCon tàu và hoạt động trên biển.\n\tP3-E\n\tVùng nước ở góc phải phía dưới, nơi đôi chân Icarus có thể được nhìn thấy.\n\tP3-F\n\tĐường bờ biển, vịnh, núi và đường chân trời.\n\tP3-G\n\tMặt trời và ánh sáng trên biển.\n\tP3-H\n\tSự phân chia không gian tiền cảnh, trung cảnh và hậu cảnh.\n\tĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tP3-T01\n\tNgười dùng hỏi tên hoặc vị trí của một chi tiết trong tranh.\n\tP3-T02\n\tNgười dùng không tìm thấy Icarus và cần gợi ý vị trí quan sát.\n\tP3-T03\n\tNgười dùng hỏi về bố cục, chiều sâu hoặc sự phân chia không gian.\n\tP3-T04\n\tNgười dùng hỏi về mối liên hệ giữa các nhân vật và cảnh quan.\n\tP3-T05\n\tNgười dùng hỏi về mặt trời, ánh sáng hoặc đường chân trời.\n\tP3-T06\n\tNgười dùng muốn xác định một chi tiết trước khi diễn giải.\n\tCách phản hồi:\n* Ưu tiên mô tả vị trí và đặc điểm có thể nhìn thấy.\n* Nếu người dùng chưa tìm thấy chi tiết, đưa ra gợi ý từ tổng quát đến cụ thể, không lập tức chỉ ra đáp án.\n* Không mô tả trạng thái tâm lý của nhân vật như một dữ kiện.\n* Không khẳng định ý định của họa sĩ chỉ dựa trên bố cục.\nCâu hỏi kết nối:\n* \"Khi đã nhận ra chi tiết này, bạn có muốn so sánh kích thước và vị trí của nó với những nhân vật khác không?\"\n* \"Bạn nghĩ mắt mình thường bị thu hút bởi chi tiết nào trước khi nhìn thấy toàn bộ bức tranh?\""
+    },
+    {
+      "id": "P4",
+      "topic": "Relation to Ovid's Text",
+      "category": "artwork_history",
+      "content": "Trong Metamorphoses, Book 8, Ovid mô tả người đánh cá, người chăn cừu và người nông dân nhìn thấy Daedalus và Icarus bay qua. Những nhân vật tương tự xuất hiện trong tranh, tạo nên mối liên hệ đáng chú ý giữa văn bản thần thoại và hình ảnh. Tuy nhiên, không thể khẳng định chắc chắn mọi lựa chọn bố cục trong tranh đều xuất phát trực tiếp từ Ovid.",
+      "activation_conditions": [
+        {
+          "id": "P4-T01",
+          "condition": "Người dùng hỏi tại sao tranh có người nông dân, người chăn cừu và người đánh cá."
+        },
+        {
+          "id": "P4-T02",
+          "condition": "Người dùng hỏi liệu các nhân vật này có xuất hiện trong thần thoại gốc không."
+        },
+        {
+          "id": "P4-T03",
+          "condition": "Người dùng muốn so sánh bức tranh với bản kể của Ovid."
+        },
+        {
+          "id": "P4-T04",
+          "condition": "Người dùng nhận thấy các nhân vật trong tranh dường như không chú ý đến Icarus."
+        },
+        {
+          "id": "P4-T05",
+          "condition": "Người dùng hỏi liệu họa sĩ có lấy cảm hứng trực tiếp từ Ovid không."
+        }
+      ],
+      "full_context_entry": "P4. RELATION TO OVID'S TEXT\nNội dung:\nTrong Metamorphoses, Book 8, Ovid mô tả người đánh cá, người chăn cừu và người nông dân nhìn thấy Daedalus và Icarus bay qua. Họ có thể nghĩ rằng hai người là thần linh.\nNhững nhân vật tương tự cũng xuất hiện trong Landscape with the Fall of Icarus. Điều này tạo nên một liên hệ đáng chú ý giữa văn bản thần thoại và hình ảnh.\nTuy nhiên, văn bản của Ovid mô tả các nhân vật nhìn thấy hai cha con khi họ đang bay. Bức tranh thể hiện một cảnh quan rộng với Icarus ở quy mô rất nhỏ trong vùng nước. Hiện không thể khẳng định chắc chắn rằng mọi lựa chọn bố cục trong tranh đều xuất phát trực tiếp từ Ovid.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tP4-T01\n\tNgười dùng hỏi tại sao tranh có người nông dân, người chăn cừu và người đánh cá.\n\tP4-T02\n\tNgười dùng hỏi liệu các nhân vật này có xuất hiện trong thần thoại gốc không.\n\tP4-T03\n\tNgười dùng muốn so sánh bức tranh với bản kể của Ovid.\n\tP4-T04\n\tNgười dùng nhận thấy các nhân vật trong tranh dường như không chú ý đến Icarus.\n\tP4-T05\n\tNgười dùng hỏi liệu họa sĩ có lấy cảm hứng trực tiếp từ Ovid không.\n\tCách phản hồi:\n* Nếu người dùng hỏi về nguồn văn bản, giải thích chi tiết Ovid đã viết gì.\n* Nếu người dùng hỏi về mối liên hệ với tranh, trình bày điểm tương đồng và khác biệt.\n* Không khẳng định chắc chắn ý định của nghệ sĩ.\n* Không đánh đồng việc các nhân vật xuất hiện trong văn bản với việc họ có cùng vai trò trong bức tranh.\nCâu hỏi kết nối:\n* \"Bạn có thấy việc những nhân vật này xuất hiện cả trong văn bản lẫn bức tranh làm thay đổi cách bạn nhìn họ không?\"\n* \"Theo bạn, việc chuyển một chi tiết từ câu chuyện thành một phần của cảnh quan có thể tạo ra hiệu ứng gì?\""
+    }
+  ],
+  "context_activation_rules": {
+    "global_policy": "Chỉ truy xuất context khi câu hỏi hoặc câu trả lời của người dùng thực sự cần thông tin nền. Không dùng context để thay thế quan sát cá nhân.",
+    "contexts": {
+      "M1": {
+        "trigger_ids": [
+          "M1-T01",
+          "M1-T02",
+          "M1-T03",
+          "M1-T04",
+          "M1-T05",
+          "M1-T06"
+        ],
+        "related_contexts": [
+          "M2",
+          "M3"
+        ]
+      },
+      "M2": {
+        "trigger_ids": [
+          "M2-T01",
+          "M2-T02",
+          "M2-T03",
+          "M2-T04",
+          "M2-T05",
+          "M2-T06"
+        ],
+        "related_contexts": [
+          "M1",
+          "P4"
+        ]
+      },
+      "M3": {
+        "trigger_ids": [
+          "M3-T01",
+          "M3-T02",
+          "M3-T03",
+          "M3-T04",
+          "M3-T05"
+        ],
+        "related_contexts": [
+          "M1",
+          "M2"
+        ]
+      },
+      "M4": {
+        "trigger_ids": [
+          "M4-T01",
+          "M4-T02",
+          "M4-T03",
+          "M4-T04",
+          "M4-T05"
+        ],
+        "related_contexts": [
+          "P1",
+          "P3"
+        ]
+      },
+      "P1": {
+        "trigger_ids": [
+          "P1-T01",
+          "P1-T02",
+          "P1-T03",
+          "P1-T04",
+          "P1-T05"
+        ],
+        "related_contexts": [
+          "P2"
+        ]
+      },
+      "P2": {
+        "trigger_ids": [
+          "P2-T01",
+          "P2-T02",
+          "P2-T03",
+          "P2-T04",
+          "P2-T05",
+          "P2-T06"
+        ],
+        "related_contexts": [
+          "P1"
+        ]
+      },
+      "P3": {
+        "trigger_ids": [
+          "P3-T01",
+          "P3-T02",
+          "P3-T03",
+          "P3-T04",
+          "P3-T05",
+          "P3-T06"
+        ],
+        "related_contexts": [
+          "P4"
+        ]
+      },
+      "P4": {
+        "trigger_ids": [
+          "P4-T01",
+          "P4-T02",
+          "P4-T03",
+          "P4-T04",
+          "P4-T05"
+        ],
+        "related_contexts": [
+          "M2",
+          "P3"
+        ]
+      }
+    },
+    "special_visual_note": "CONTEXT nếu người dùng hỏi về nền tranh hoặc mặt trời:\nCó tranh luận về tính nhất quán giữa vị trí mặt trời, ánh sáng phản chiếu và các chi tiết kỹ thuật của bức tranh. Không dùng vị trí mặt trời trong tranh để khẳng định chính xác thời điểm Icarus rơi."
+  },
+  "post_context_behavior": [
+    "Sau mỗi context, đặt một câu hỏi kết nối với quan sát hoặc suy nghĩ trước đó.",
+    "Không tiếp tục giảng giải nếu người dùng không yêu cầu.",
+    "Phân biệt thông tin lịch sử đã được xác nhận, giả thuyết nghiên cứu và diễn giải cá nhân.",
+    "Chỉ trả lời phần liên quan đến câu hỏi; không đổ toàn bộ context vào một lượt.",
+    "Sau câu trả lời factual, trả quyền diễn giải lại cho người dùng bằng một câu hỏi mở phù hợp."
+  ],
+  "global_rules": [
+    "Mỗi câu hỏi có options nhưng luôn cho phép free input.",
+    "Mỗi nhánh Stage 2 có tối đa ba câu hỏi chính, ngoại trừ các câu hỏi điều kiện cần thiết.",
+    "Stage 3 tối đa ba câu hỏi cho mỗi hướng diễn giải.",
+    "Không lặp lại câu hỏi người dùng đã trả lời.",
+    "Nếu người dùng đưa ra chi tiết ngoài question bank, ưu tiên khám phá chi tiết đó bằng câu hỏi mở; chỉ ánh xạ sang nhánh có sẵn khi phù hợp.",
+    "Nếu người dùng không chắc chắn, không ép chọn đáp án.",
+    "Không đưa ra kết luận thay người dùng.",
+    "Không bắt buộc đi hết tất cả nhánh mới được chuyển Stage.",
+    "Người dùng có thể kết thúc bất kỳ lúc nào.",
+    "Phân biệt rõ quan sát trực tiếp, diễn giải cá nhân và kiến thức lịch sử.",
+    "Không khẳng định nhân vật trong tranh nhận ra hay không nhận ra Icarus nếu hình ảnh không đủ bằng chứng.",
+    "Không suy đoán ý định của họa sĩ như một dữ kiện.",
+    "Nếu nguồn cổ đại khác nhau, nêu rõ từng phiên bản thay vì gộp thành một bản kể duy nhất."
+  ],
+  "source_logic": {
+    "stage_1_to_2": "Q1 option routes to its conditional Q1.1 variant; Q1.1 maps the selected visual detail to 2A-2F. H is free input and must be classified before routing.",
+    "stage_2_conditionals": "IF branches are mutually exclusive alternatives. ALL questions follow the applicable conditional question. Preserve all alternatives as distinct question nodes.",
+    "stage_2_exit": "After a Stage 2 branch, ask Q2.F. The user can revisit, select another branch, compare completed branches, enter Stage 3D for mythology/art history, or move to Stage 4.",
+    "stage_3": "Stage 3A-3E are selectable routes. Stage 3D is both a guided branch and a direct factual-question handler. Context IDs M1-M4 and P1-P4 are activated by topic.",
+    "stage_4": "Q4.1 branches by the user response. Follow the matching Q4.2/Q4.3 sequence, then Q4.5 and Q4.6. Revisit routes return to the selected existing branch.",
+    "conditional_note": "The source script is authoritative for exact wording and branch conditions. The routing_summary is a normalized backend-facing map. If a summary and source_logic detail conflict, preserve the source script wording and flag for review rather than inventing a route."
+  },
+  "source_script": "STAGE 1. FIRST IMPRESSION\nMục tiêu: Hình thành ấn tượng đầu tiên về khung cảnh, xác định chi tiết thu hút người xem và ghi nhận cảm xúc trước khi cung cấp bối cảnh thần thoại.\nQ1. Khi nhìn vào bức tranh, điều gì thu hút sự chú ý của bạn đầu tiên?\n* A. Người nông dân đang làm việc trên cánh đồng.\n* B. Người chăn cừu và đàn vật.\n* C. Người đánh cá bên mặt nước.\n* D. Con tàu ngoài khơi.\n* E. Mặt trời, bầu trời và đường chân trời.\n* F. Vùng nước nơi có một người đang chìm xuống.\n* G. Toàn bộ khung cảnh và cách các chi tiết được sắp xếp.\n* H. Một chi tiết khác (free input).\nIF A:\nQ1.1. Điều gì khiến bạn chú ý đến người nông dân?\n* A. Động tác cày ruộng.\n* B. Vị trí nổi bật ở tiền cảnh.\n* C. Sự tập trung vào công việc.\n* D. Sự tương phản giữa công việc thường ngày và khung cảnh rộng lớn.\n→ Gợi ý Branch 2A hoặc Cross-branch 2A + 2E.\nIF B:\nQ1.1. Bạn chú ý đến điều gì ở người chăn cừu?\n* A. Tư thế đứng và cây gậy.\n* B. Hướng nhìn lên bầu trời.\n* C. Đàn vật bên cạnh.\n* D. Việc anh ta dường như không phản ứng với điều gì đặc biệt.\n→ Gợi ý Branch 2B hoặc 2E.\nIF C:\nQ1.1. Người đánh cá khiến bạn chú ý vì điều gì?\n* A. Hoạt động câu cá.\n* B. Vị trí gần mặt nước.\n* C. Sự tập trung vào chiếc cần câu.\n* D. Sự tương phản giữa hoạt động bình thường và điều đang xảy ra ở nơi khác.\n→ Gợi ý Branch 2C hoặc 2E.\nIF D:\nQ1.1. Con tàu gợi cho bạn cảm giác nào?\n* A. Một chuyến hành trình.\n* B. Sự bình yên và ổn định.\n* C. Một thế giới rộng lớn, tách biệt với con người trên bờ.\n* D. Một chi tiết có thể liên quan đến câu chuyện của Icarus.\n→ Gợi ý Branch 2D hoặc Stage 3A.\nIF E:\nQ1.1. Yếu tố nào của bầu trời hoặc đường chân trời thu hút bạn?\n* A. Mặt trời.\n* B. Màu sắc và ánh sáng.\n* C. Khoảng không gian rộng lớn.\n* D. Sự tương phản giữa bầu trời và mặt biển.\n→ Gợi ý Branch 2E.\nIF F:\nQ1.1. Bạn nhận ra điều gì ở vùng nước đó?\n* A. Một đôi chân đang nhô lên khỏi mặt nước.\n* B. Những gợn nước hoặc chuyển động quanh đó.\n* C. Một chi tiết rất nhỏ, dễ bị bỏ qua.\n* D. Mình không chắc đó là gì.\n→ Nếu A/B/C: Branch 2F. Nếu D: hỏi Q1.2.\nIF G:\nQ1.1. Nếu chọn một khu vực để quan sát kỹ hơn, bạn muốn bắt đầu từ đâu?\n* A. Những người đang làm việc trên đất liền.\n* B. Mặt biển và con tàu.\n* C. Bầu trời và mặt trời.\n* D. Chi tiết nhỏ gần góc phải phía dưới.\n* E. Cách các khu vực kết nối với nhau.\n→ Chuyển đến Branch tương ứng.\nIF H (free input):\n* Nếu người dùng nhắc đến một vật thể hoặc nhân vật cụ thể, ánh xạ đến Branch tương ứng.\n* Nếu người dùng mô tả cảm xúc, hỏi Q1.2.\n* Nếu câu trả lời không liên quan trực tiếp đến chi tiết thị giác, hỏi lại: “Bạn có thể chỉ ra phần nào trong tranh khiến bạn có cảm giác đó không?”\n* Nếu vẫn chưa xác định được, cho phép chọn bất kỳ vùng nào hoặc dùng Q1.1 của G.\nQ1.2. Ấn tượng tổng thể của bạn về khung cảnh là gì?\n* A. Bình yên, đời thường.\n* B. Rộng lớn và choáng ngợp.\n* C. Có điều gì đó bất thường nhưng khó xác định.\n* D. Cô độc hoặc xa cách.\n* E. Có phần căng thẳng.\n* F. Vừa bình thường vừa kỳ lạ.\n* G. Cảm nhận khác (free input).\n→ Lưu first_impression. Không diễn giải thay người dùng.\nSTAGE 2. VISUAL DISCOVERY\nMục tiêu: Quan sát cách bức tranh tổ chức không gian, con người, hoạt động, thiên nhiên và sự kiện nhỏ ở vùng nước. Khám phá cách một chi tiết có thể thay đổi ý nghĩa khi đặt cạnh chi tiết khác.\nBRANCH 2A. Người nông dân và hoạt động lao động\nQ2A.1. Bạn chú ý điều gì nhất trong hình ảnh người nông dân?\n* A. Tư thế cúi người và động tác cày.\n* B. Con ngựa và chiếc cày.\n* C. Những đường đất và luống cày.\n* D. Việc ông ấy tiếp tục công việc của mình.\n* E. Vị trí của ông ấy trong toàn bộ khung cảnh.\nIF A hoặc B:\nQ2A.2. Động tác của người nông dân tạo cảm giác như thế nào?\n* A. Đều đặn và quen thuộc.\n* B. Nặng nhọc.\n* C. Có nhịp điệu.\n* D. Khó nhận xét chỉ từ hình ảnh tĩnh.\nIF C:\nQ2A.2. Những đường luống cày ảnh hưởng đến cách mắt bạn di chuyển trong tranh như thế nào?\n* A. Dẫn mắt về phía xa.\n* B. Giữ sự chú ý ở tiền cảnh.\n* C. Tạo nhịp điệu cho mặt đất.\n* D. Mình chưa nhận thấy tác động rõ ràng.\nIF D hoặc E:\nQ2A.2. Bạn có cảm thấy người nông dân đang chú ý đến những gì diễn ra xung quanh không?\n* A. Có vẻ đang tập trung vào công việc.\n* B. Có thể đang nhận biết khung cảnh nhưng không phản ứng.\n* C. Không thể xác định.\n* D. Mình muốn quan sát thêm những nhân vật khác để so sánh.\nALL:\nQ2A.3. Nếu có một sự kiện bất thường xảy ra ở phía xa, bạn nghĩ công việc của người nông dân có bị gián đoạn không?\n* A. Có, ông ấy có thể dừng lại.\n* B. Không, ông ấy có thể tiếp tục làm việc.\n* C. Tùy vào mức độ ông ấy nhận ra sự kiện.\n* D. Không thể biết từ bức tranh.\n→ Stage 3A hoặc 3B. Sau đó Q2.F.\nBRANCH 2B. Người chăn cừu và đàn vật\nQ2B.1. Bạn chú ý đến yếu tố nào nhất?\n* A. Người chăn cừu.\n* B. Đàn cừu hoặc đàn vật.\n* C. Tư thế và hướng nhìn của người chăn cừu.\n* D. Vị trí của nhóm người và đàn vật trong cảnh quan.\nIF A hoặc C:\nQ2B.2. Hướng nhìn của người chăn cừu khiến bạn nghĩ anh ta đang chú ý đến điều gì?\n* A. Bầu trời.\n* B. Những người hoặc hoạt động ở phía xa.\n* C. Một điều nằm ngoài khung tranh.\n* D. Không thể xác định.\nIF B:\nQ2B.2. Đàn vật đóng vai trò gì trong cảm nhận của bạn về khung cảnh?\n* A. Nhấn mạnh đời sống nông thôn.\n* B. Khiến khung cảnh có vẻ yên bình.\n* C. Tạo thêm chuyển động và sức sống.\n* D. Chỉ là một phần của bối cảnh.\nIF D:\nQ2B.2. Vị trí của người chăn cừu so với những nhân vật khác khiến bạn nhận thấy điều gì?\n* A. Mỗi người dường như có một hoạt động riêng.\n* B. Họ cùng tồn tại trong một không gian chung.\n* C. Họ không có mối liên hệ rõ ràng.\n* D. Mình chưa chắc.\nALL:\nQ2B.3. Theo bạn, người chăn cừu có nhận ra điều gì đang xảy ra ở vùng biển không?\n* A. Có thể có.\n* B. Có lẽ không.\n* C. Không đủ bằng chứng để kết luận.\n* D. Mình muốn so sánh hướng nhìn của anh ta với người khác.\n→ Stage 3A hoặc 3B. Sau đó Q2.F.\nBRANCH 2C. Người đánh cá và mặt nước\nQ2C.1. Bạn nhận thấy điều gì ở người đánh cá?\n* A. Anh ta đang tập trung vào chiếc cần câu.\n* B. Vị trí của anh ta sát mặt nước.\n* C. Tư thế cơ thể.\n* D. Anh ta dường như không chú ý đến vùng nước xa hơn.\n* E. Sự nhỏ bé của con người trước mặt biển.\nQ2C.2. Hoạt động câu cá tạo ra nhịp điệu như thế nào trong bức tranh?\n* A. Chậm rãi và kiên nhẫn.\n* B. Đều đặn, đời thường.\n* C. Tạo một điểm đối lập với sự kiện ở góc tranh.\n* D. Không tạo cảm giác đặc biệt.\nQ2C.3. Nếu người đánh cá quay đầu về phía nơi Icarus rơi xuống, bạn nghĩ điều gì sẽ thay đổi?\n* A. Người xem sẽ chú ý đến sự kiện đó nhiều hơn.\n* B. Khung cảnh sẽ trở nên căng thẳng hơn.\n* C. Mối liên hệ giữa các nhân vật sẽ rõ hơn.\n* D. Không chắc cảm nhận có thay đổi nhiều không.\n→ Stage 3A hoặc 3B. Sau đó Q2.F.\nBRANCH 2D. Con tàu và hành trình\nQ2D.1. Chi tiết nào trên con tàu thu hút bạn?\n* A. Cánh buồm.\n* B. Thân tàu và kích thước.\n* C. Vị trí của tàu trên mặt biển.\n* D. Hướng di chuyển mà bạn tưởng tượng.\n* E. Mối liên hệ giữa con tàu và vùng nước nơi Icarus rơi.\nQ2D.2. Con tàu khiến không gian trong tranh có cảm giác như thế nào?\n* A. Rộng lớn và có chiều sâu.\n* B. Có hoạt động và giao thương.\n* C. Xa cách với những người trên bờ.\n* D. Như một phần của hành trình dài.\n* E. Khó xác định.\nQ2D.3. Bạn nghĩ người trên tàu có thể nhìn thấy sự kiện ở gần đó không?\n* A. Có thể.\n* B. Có lẽ không.\n* C. Không thể biết từ góc nhìn hiện tại.\n* D. Câu hỏi này khiến mình chú ý hơn đến khoảng cách trong tranh.\n→ Stage 3A hoặc 3E. Sau đó Q2.F.\nBRANCH 2E. Bố cục, không gian và ánh sáng\nQ2E.1. Bạn cảm nhận không gian trong tranh được tổ chức như thế nào?\n* A. Tiền cảnh, trung cảnh và hậu cảnh tách biệt rõ.\n* B. Các khu vực kết nối bằng đường bờ biển và mặt nước.\n* C. Mắt bị dẫn từ vùng đất ra biển và đường chân trời.\n* D. Không gian rộng đến mức con người trở nên nhỏ bé.\n* E. Mình chưa xác định được.\nQ2E.2. Khu vực nào có độ nổi bật thị giác lớn nhất đối với bạn?\n* A. Người nông dân ở tiền cảnh.\n* B. Vùng đất và vịnh biển.\n* C. Con tàu.\n* D. Mặt trời hoặc đường chân trời.\n* E. Chi tiết Icarus ở góc phải phía dưới.\nQ2E.3. Theo bạn, kích thước nhỏ của Icarus ảnh hưởng thế nào đến việc người xem đọc bức tranh?\n* A. Khiến người xem dễ bỏ qua cậu.\n* B. Khiến người xem phải tìm kiếm và quan sát kỹ.\n* C. Làm cảnh quan trở thành chủ thể chính.\n* D. Tạo sự tương phản giữa tầm vóc câu chuyện và chi tiết thị giác.\n* E. Mình có cách hiểu khác.\nCONTEXT nếu người dùng hỏi về nền tranh hoặc mặt trời:\nCó tranh luận về tính nhất quán giữa vị trí mặt trời, ánh sáng phản chiếu và các chi tiết kỹ thuật của bức tranh. Không dùng vị trí mặt trời trong tranh để khẳng định chính xác thời điểm Icarus rơi.\n→ Stage 3E hoặc 3A. Sau đó Q2.F.\nBRANCH 2F. Icarus và khoảnh khắc rơi xuống\nQ2F.1. Khi nhìn thấy đôi chân trong nước, phản ứng đầu tiên của bạn là gì?\n* A. Ngạc nhiên vì chi tiết quá nhỏ.\n* B. Buồn hoặc thương cảm.\n* C. Cảm thấy bất ngờ vì nó gần như bị bỏ qua.\n* D. Tò mò muốn tìm hiểu câu chuyện phía sau.\n* E. Mình không có cảm xúc rõ ràng.\nQ2F.2. Theo bạn, điều gì khiến Icarus khó được nhận ra ngay từ cái nhìn đầu tiên?\n* A. Kích thước rất nhỏ.\n* B. Vị trí ở rìa khung tranh.\n* C. Các hoạt động khác thu hút sự chú ý hơn.\n* D. Người xem chưa biết tiêu đề hoặc câu chuyện.\n* E. Nhiều yếu tố kết hợp.\nQ2F.3. Nếu không biết tiêu đề tác phẩm, bạn có nghĩ mình sẽ nhận ra đôi chân ấy là một phần của một câu chuyện thần thoại không?\n* A. Có.\n* B. Không.\n* C. Có thể sau khi quan sát kỹ.\n* D. Mình sẽ diễn giải nó theo một cách khác.\n→ Stage 3A, 3B hoặc 3C. Sau đó Q2.F.\nSTAGE 2 EXIT / REVISIT\nSau khi hoàn thành một nhánh, hỏi:\nQ2.F. Bạn muốn tiếp tục khám phá theo hướng nào?\n* A. Quan sát sâu hơn chi tiết hiện tại → Revisit branch.\n* B. Chọn một nhân vật hoặc khu vực khác → Hiển thị danh sách 2A–2F.\n* C. So sánh hai chi tiết → Cross-branch questions.\n* D. Tìm hiểu câu chuyện thần thoại Icarus → Stage 3D.\n* E. Tìm hiểu cách bức tranh được tạo ra và được quy attribution → Stage 3D.\n* F. Kết thúc phần khám phá → Stage 4.\nCROSS-BRANCH QUESTIONS\nIF đã khám phá 2A + 2F (người nông dân + Icarus):\n* Người nông dân và Icarus đang chiếm vị trí như thế nào trong sự chú ý của bạn?\n* Nếu người nông dân dừng công việc và nhìn về phía Icarus, bức tranh sẽ thay đổi ra sao?\n* Việc một người tiếp tục lao động trong khi một người khác đang gặp nạn khiến bạn nghĩ gì? Có cách hiểu nào khác ngoài sự thờ ơ không?\nIF đã khám phá 2B + 2F (người chăn cừu + Icarus):\n* Hướng nhìn của người chăn cừu có tạo ra mối liên hệ nào với bầu trời hoặc vùng biển không?\n* Bạn có thể chắc chắn anh ta không nhận thấy Icarus không, hay đó chỉ là một khả năng?\n* Nếu người chăn cừu nhìn thẳng về phía vùng nước, cảm nhận của bạn có thay đổi không?\nIF đã khám phá 2C + 2F (người đánh cá + Icarus):\n* Người đánh cá và Icarus cùng ở gần mặt nước nhưng dường như thuộc về hai hoạt động khác nhau. Bạn nhận thấy điều gì?\n* Khoảng cách giữa hai người có ảnh hưởng đến cách bạn đọc sự kiện không?\n* Nếu người đánh cá phát hiện Icarus, bạn nghĩ anh ta có thể làm gì?\nIF đã khám phá 2D + 2F (con tàu + Icarus):\n* Con tàu có thể nhìn thấy Icarus từ vị trí của nó không?\n* Sự hiện diện của con tàu khiến cú rơi có vẻ là một sự kiện riêng lẻ hay một phần của thế giới rộng lớn?\n* Nếu con tàu trở thành trung tâm của bố cục, câu chuyện sẽ thay đổi như thế nào?\nIF đã khám phá 2A + 2B:\n* Người nông dân và người chăn cừu có đang tham gia vào cùng một nhịp sống không?\n* Sự khác biệt giữa tư thế và hướng nhìn của họ có khiến bạn nghĩ họ đang chú ý đến những điều khác nhau không?\nIF đã khám phá 2E + 2F:\n* Kích thước và vị trí của Icarus có khiến bạn đọc lại toàn bộ bố cục không?\n* Nếu Icarus được đặt ở trung tâm, tác phẩm sẽ còn tạo ra cảm giác tương tự không?\nIF đã khám phá 2A + 2C + 2F hoặc nhiều nhánh có con người:\n* Những nhân vật này có đang chia sẻ cùng một khoảnh khắc, hay chỉ tình cờ xuất hiện trong cùng một cảnh quan?\n* Có bằng chứng thị giác nào cho thấy họ biết về sự kiện của Icarus không?\nSTAGE 3. INTERPRETATION & CONTEXT\nMục tiêu: Khuyến khích người dùng xây dựng diễn giải dựa trên những gì đã quan sát; cung cấp bối cảnh thần thoại và lịch sử khi được yêu cầu; phân biệt dữ kiện với cách diễn giải.\nBRANCH 3A. Một bi kịch giữa đời sống thường nhật\nQ3A.1. Khi đặt Icarus cạnh những người đang tiếp tục công việc, bạn nghĩ sự đối lập nào nổi bật nhất?\n* A. Một biến cố lớn và những hoạt động nhỏ thường ngày.\n* B. Sự sống và cái chết.\n* C. Tham vọng cá nhân và nhịp sống cộng đồng.\n* D. Một câu chuyện thần thoại và một cảnh quan đời thường.\n* E. Mình không thấy có sự đối lập rõ ràng.\nIF A:\nQ3A.2. Theo bạn, vì sao một biến cố lớn lại có thể trở nên nhỏ bé trong một khung cảnh rộng?\n* A. Vì nó nằm ngoài trung tâm thị giác.\n* B. Vì những người xung quanh không phản ứng.\n* C. Vì cảnh quan chiếm phần lớn diện tích.\n* D. Vì người xem chưa biết câu chuyện.\n* E. Một lý do khác.\nIF B:\nQ3A.2. Bạn nghĩ bức tranh đang nhấn mạnh điều gì khi đặt sự sống thường nhật cạnh cái chết?\n* A. Sự tiếp diễn của thời gian.\n* B. Sự mong manh của con người.\n* C. Sự khác biệt trong trải nghiệm của mỗi người.\n* D. Mình không muốn gán một thông điệp cố định.\nIF C hoặc D:\nQ3A.2. Bạn nghĩ sự khác biệt về quy mô giữa câu chuyện của Icarus và cảnh quan có chủ ý không?\n* A. Có thể là một lựa chọn bố cục có chủ ý.\n* B. Có thể phản ánh cách kể chuyện bằng hình ảnh.\n* C. Chưa đủ cơ sở để xác định ý định của họa sĩ.\n* D. Mình muốn giữ nhiều khả năng.\nALL:\nQ3A.3. Bạn có nghĩ bức tranh đang đưa ra một nhận xét về cách con người phản ứng trước đau khổ của người khác không?\n* A. Có.\n* B. Không nhất thiết.\n* C. Có thể, nhưng không phải cách hiểu duy nhất.\n* D. Mình muốn tự diễn giải theo hướng khác.\n→ Stage 3E hoặc Stage 4.\nBRANCH 3B. Sự chú ý, thờ ơ và góc nhìn người xem\nQ3B.1. Bạn nghĩ các nhân vật trong tranh có nhận ra Icarus đang gặp nạn không?\n* A. Có vẻ họ không nhận ra.\n* B. Có thể một vài người nhận ra.\n* C. Không thể xác định chỉ từ tư thế.\n* D. Mình muốn phân biệt từng nhân vật.\nQ3B.2. Điều gì khiến bạn đưa ra nhận định đó?\n* A. Hướng nhìn.\n* B. Tư thế cơ thể.\n* C. Khoảng cách giữa các nhân vật.\n* D. Việc họ vẫn tiếp tục hoạt động.\n* E. Cảm nhận tổng thể.\nQ3B.3. Khi người xem nhận ra Icarus nhưng các nhân vật trong tranh dường như không phản ứng, bạn cảm thấy mình đang ở vị trí nào?\n* A. Người chứng kiến một điều mà các nhân vật không thấy.\n* B. Người quan sát đứng ngoài câu chuyện.\n* C. Người được trao nhiệm vụ tìm kiếm chi tiết ẩn.\n* D. Không có cảm giác đặc biệt.\n→ Stage 3E hoặc Stage 4.\nBRANCH 3C. Thần thoại, biểu tượng và những cách đọc khác nhau\nQ3C.1. Trước khi tìm hiểu câu chuyện, bạn đã biết Icarus là ai chưa?\n* A. Có, mình biết khá rõ.\n* B. Có nghe tên nhưng không nhớ câu chuyện.\n* C. Chưa từng nghe.\n* D. Mình không chắc chi tiết nào là chính xác.\nIF A hoặc B:\nQ3C.2. Cách bạn biết về Icarus có ảnh hưởng đến cách nhìn bức tranh không?\n* A. Có, mình tìm Icarus ngay từ đầu.\n* B. Có, mình kỳ vọng nhìn thấy khoảnh khắc cậu bay hoặc rơi.\n* C. Không, mình vẫn quan sát tranh trước.\n* D. Mình chưa từng nghĩ về điều đó.\nIF C hoặc D:\nQ3C.2. Sau khi nhận ra đây là câu chuyện Icarus, điều gì khiến bạn bất ngờ nhất?\n* A. Nhân vật chỉ xuất hiện như một chi tiết rất nhỏ.\n* B. Bức tranh tập trung nhiều vào cảnh quan và người lao động.\n* C. Khoảnh khắc rơi xuống không được thể hiện theo cách kịch tính.\n* D. Mình không thấy bất ngờ.\nALL:\nQ3C.3. Bạn muốn tìm hiểu điều gì về thần thoại Icarus?\n* A. Daedalus đã tạo ra đôi cánh như thế nào?\n* B. Vì sao hai cha con phải rời khỏi Crete?\n* C. Lời cảnh báo của Daedalus.\n* D. Vì sao Icarus rơi xuống biển.\n* E. Những phiên bản kể khác nhau của thần thoại.\n* F. Những cách nghệ sĩ khác thể hiện Icarus.\n→ Kích hoạt Context M1–M4 hoặc chuyển Stage 3D.\nBRANCH 3D. KIẾN THỨC VÀ BỐI CẢNH\nNhánh này được kích hoạt khi người dùng:\n* Hỏi Icarus là ai hoặc muốn biết thần thoại.\n* Hỏi Daedalus, Minos, Crete hoặc Labyrinth.\n* Hỏi vì sao Icarus rơi.\n* Hỏi các dị bản của câu chuyện.\n* Hỏi về Pieter Bruegel the Elder hoặc attribution.\n* Hỏi niên đại, chất liệu, nơi lưu giữ hoặc lịch sử tác phẩm.\n* Hỏi về những nghệ sĩ khác từng thể hiện Icarus.\nQ3D.1. Bạn muốn tìm hiểu chủ đề nào?\n* A. Câu chuyện Daedalus và Icarus.\n* B. Các phiên bản khác nhau của thần thoại.\n* C. Ý nghĩa và những cách diễn giải về Icarus.\n* D. Pieter Bruegel the Elder và attribution của bức tranh.\n* E. Bối cảnh, niên đại và chất liệu tác phẩm.\n* F. Những tác phẩm nghệ thuật khác về Icarus.\n* G. Một câu hỏi khác (free input).\nIF A:\nHiển thị Context M1: Tóm tắt thần thoại theo Ovid và Apollodorus.\nQ3D.2. Chi tiết nào trong câu chuyện khiến bạn chú ý nhất?\n* A. Daedalus chế tạo đôi cánh.\n* B. Lời cảnh báo của người cha.\n* C. Niềm vui và sự phấn khích khi bay của Icarus.\n* D. Khoảnh khắc đôi cánh mất khả năng nâng đỡ cậu.\n* E. Phản ứng của Daedalus sau cú rơi.\n→ Stage 3E hoặc Q3D.1.\nIF B:\nHiển thị Context M2: Những dị bản và khác biệt giữa các nguồn.\nQ3D.2. Bạn muốn so sánh điểm nào?\n* A. Nguyên nhân Icarus rơi.\n* B. Cách hai cha con trốn khỏi Crete.\n* C. Nơi Icarus rơi và được chôn cất.\n* D. Vai trò của Daedalus sau cái chết của con.\n→ Stage 3E hoặc Q3D.1.\nIF C:\nHiển thị Context M3: Các cách diễn giải, ghi rõ đây là cách đọc chứ không phải sự thật duy nhất.\nQ3D.2. Cách đọc nào bạn muốn xem xét?\n* A. Tham vọng và giới hạn.\n* B. Tuổi trẻ, sự hứng khởi và thiếu kinh nghiệm.\n* C. Mối quan hệ cha con và lời cảnh báo.\n* D. Sự mong manh của thành tựu con người.\n* E. Cách xã hội hoặc người xung quanh phản ứng trước bi kịch.\n* F. Một cách đọc khác.\n→ Stage 3E.\nIF D:\nHiển thị Context P1: Bruegel và vấn đề attribution.\nQ3D.2. Việc chưa xác định chắc chắn tác giả ảnh hưởng đến cách bạn nhìn tác phẩm như thế nào?\n* A. Mình tò mò hơn về lịch sử của bức tranh.\n* B. Điều đó khiến mình thận trọng khi gắn tác phẩm với phong cách Bruegel.\n* C. Không ảnh hưởng nhiều đến trải nghiệm thị giác.\n* D. Mình muốn tìm hiểu thêm về bằng chứng kỹ thuật.\n→ Context P2 nếu chọn D; nếu không, Stage 3E.\nIF E:\nHiển thị Context P2: Niên đại, chất liệu, nơi lưu giữ và tình trạng nghiên cứu.\nQ3D.2. Bạn muốn kết nối thông tin này với yếu tố thị giác nào?\n* A. Bố cục.\n* B. Ánh sáng và mặt trời.\n* C. Cảnh quan.\n* D. Vị trí của Icarus.\n→ Stage 3E.\nIF F:\nYêu cầu người dùng nêu nghệ sĩ hoặc tác phẩm muốn so sánh. Nếu không biết, giới thiệu rằng thần thoại Icarus được thể hiện trong nhiều thời kỳ và phương tiện nghệ thuật; không tự tạo danh sách tác phẩm không có nguồn.\nQ3D.2. Khi so sánh các cách thể hiện, bạn muốn chú ý điều gì?\n* A. Icarus có được đặt ở trung tâm không?\n* B. Khoảnh khắc bay hay cú rơi được thể hiện?\n* C. Cảm xúc của nhân vật.\n* D. Vai trò của cảnh quan và những nhân vật khác.\n→ Stage 3E.\nIF G:\n* Nhận câu hỏi tự do.\n* Phân loại thành thần thoại / lịch sử tác phẩm / attribution / kỹ thuật / diễn giải.\n* Chỉ trả lời bằng thông tin có nguồn đáng tin cậy.\n* Nếu các nguồn kể khác nhau, nêu rõ khác biệt thay vì hợp nhất thành một bản kể duy nhất.\n* Nếu không đủ thông tin, nói rõ giới hạn.\n* Sau câu trả lời, hỏi người dùng muốn kết nối thông tin đó với chi tiết nào trong tranh.\nBRANCH 3E. THỬ NGHIỆM GÓC NHÌN KHÁC\nQ3E.1. Sau khi quan sát và tìm hiểu thêm, bạn có muốn thử đọc bức tranh theo một góc nhìn khác không?\n* A. Có, mình muốn thử một cách diễn giải khác.\n* B. Không, mình muốn giữ cách hiểu hiện tại.\n* C. Mình muốn kiểm tra xem cách hiểu hiện tại có cơ sở không.\n* D. Mình muốn giữ nhiều cách hiểu cùng lúc.\nIF A:\nQ3E.2. Bạn muốn thay đổi góc nhìn ở khía cạnh nào?\n* A. Nhìn Icarus như nhân vật trung tâm của một bi kịch.\n* B. Nhìn cảnh quan như chủ thể chính.\n* C. Nhìn những người xung quanh và sự chú ý của họ.\n* D. Nhìn mối quan hệ cha con giữa Daedalus và Icarus.\n* E. Nhìn bức tranh như một cảnh đời thường có một biến cố nhỏ.\n* F. Một hướng khác (free input).\nIF C:\nQ3E.2. Cách diễn giải hiện tại của bạn dựa trên điều gì?\n* A. Chi tiết nhìn thấy trực tiếp.\n* B. Kiến thức về thần thoại.\n* C. Thông tin lịch sử hoặc nghệ thuật.\n* D. Liên tưởng cá nhân.\n* E. Kết hợp nhiều yếu tố.\nIF D:\nQ3E.2. Những cách hiểu nào bạn muốn giữ song song?\n* A. Bi kịch cá nhân và sự tiếp diễn của đời sống.\n* B. Tham vọng và giới hạn.\n* C. Sự thờ ơ và giới hạn của góc nhìn.\n* D. Câu chuyện thần thoại và cảnh quan đời thường.\n* E. Một kết hợp khác (free input).\nALL:\nQ3E.3. Có chi tiết hoặc thông tin nào có thể khiến bạn thay đổi nhận định không?\n* A. Có.\n* B. Không.\n* C. Mình muốn quan sát thêm trước khi quyết định.\n* D. Mình không nghĩ cần đưa ra một kết luận duy nhất.\n→ Stage 4.\nSTAGE 4. REFLECTION & REVISIT\nMục tiêu: Giúp người dùng nhìn lại ấn tượng ban đầu, ghi nhận điều đã thay đổi hoặc vẫn còn bỏ ngỏ. Cho phép quay lại nhánh bất kỳ. Không chấm điểm diễn giải của người dùng.\nQ4.1. Sau khi quan sát và khám phá bức tranh, ấn tượng ban đầu của bạn có thay đổi không?\n* A. Có, thay đổi đáng kể.\n* B. Có, nhưng chỉ một phần.\n* C. Không, vẫn giữ nguyên.\n* D. Mình có thêm nhiều cảm nhận mới.\n* E. Mình vẫn chưa có kết luận.\n* F. Mình nhận ra không nhất thiết phải có một kết luận duy nhất.\nIF A:\nQ4.2. Điều gì khiến bạn thay đổi cách nhìn?\n* A. Nhận ra Icarus ở vùng nước.\n* B. Chú ý đến những người đang tiếp tục công việc.\n* C. Quan sát lại bố cục và cảnh quan.\n* D. Tìm hiểu thần thoại.\n* E. Biết thêm về lịch sử hoặc attribution của tác phẩm.\n* F. Một yếu tố khác.\nQ4.3. Nếu phải mô tả bức tranh bằng một câu ở thời điểm hiện tại, bạn sẽ nói gì?\n- Free input.\nIF B:\nQ4.2. Điều gì đã thay đổi trong cách bạn hiểu bức tranh?\n* A. Mình nhận ra nhiều chi tiết hơn.\n* B. Mình có thêm cách diễn giải.\n* C. Mình hiểu rõ hơn cảm nhận ban đầu.\n* D. Mình chỉ thay đổi một phần nhỏ.\nQ4.3. Chi tiết nào khiến bạn suy nghĩ nhiều nhất?\n* A. Icarus.\n* B. Người nông dân.\n* C. Người chăn cừu.\n* D. Người đánh cá.\n* E. Con tàu.\n* F. Bố cục và cảnh quan.\nQ4.4. Bạn muốn tiếp tục khám phá chi tiết ấy không?\n* A. Có → Revisit branch tương ứng.\n* B. Không → Q4.5.\nIF C:\nQ4.2. Sau khi quan sát kỹ hơn, bạn có tìm thấy thêm lý do cho cảm nhận ban đầu không?\n* A. Có, mình hiểu rõ hơn.\n* B. Có, nhưng nhận ra những yếu tố khác.\n* C. Không, vẫn chỉ là trực giác.\n* D. Mình vẫn chưa chắc.\nQ4.3. Bạn có nghĩ một cảm nhận cá nhân cần có lời giải thích rõ ràng mới có giá trị không?\n* A. Có.\n* B. Không.\n* C. Tùy trường hợp.\n→ Q4.5.\nIF D:\nQ4.2. Những cảm nhận mới của bạn có mâu thuẫn với nhau không?\n* A. Có, nhưng mình thấy thú vị.\n* B. Không, chúng bổ sung cho nhau.\n* C. Có, mình chưa biết kết nối chúng thế nào.\nQ4.3. Có cách diễn giải nào bạn muốn tiếp tục khám phá không?\n- Free input.\n→ Revisit branch hoặc Q4.5.\nIF E hoặc F:\nQ4.2. Điều gì khiến bạn chưa muốn đưa ra kết luận?\n* A. Mình chưa quan sát đủ.\n* B. Có nhiều cách hiểu khác nhau.\n* C. Mình không nghĩ cần có kết luận.\n* D. Mình muốn giữ lại cảm nhận cá nhân.\n* E. Một lý do khác.\nQ4.3. Bạn muốn quay lại khám phá phần nào?\n* A. Người nông dân.\n* B. Người chăn cừu.\n* C. Người đánh cá.\n* D. Con tàu.\n* E. Icarus.\n* F. Bố cục và cảnh quan.\n* G. Thần thoại và bối cảnh lịch sử.\nALL:\nQ4.5. Nếu có một người chưa từng nhìn thấy bức tranh này, bạn sẽ muốn họ chú ý đến điều gì đầu tiên?\n- Free input.\nQ4.6. Bạn muốn kết thúc trải nghiệm tại đây hay tiếp tục khám phá?\n* A. Kết thúc.\n* B. Quay lại một nhánh đã xem.\n* C. Khám phá một câu hỏi mới do mình đặt ra (free input).",
+  "source_context_database": "CONTEXT DATABASE\nĐúng rồi! Phần Context Database trước đó mới liệt kê nội dung M1–M4, P1–P5 mà chưa có bảng Điều kiện kích hoạt context, nên backend chưa có quy tắc rõ ràng để biết khi nào cần truy xuất từng nhóm dữ liệu.\nMình làm lại toàn bộ phần này theo cùng cấu trúc với các nhánh khác: Mã context → Nội dung → Điều kiện kích hoạt → Cách phản hồi → Câu hỏi kết nối. Bạn có thể thay trực tiếp phần Context Database cũ bằng nội dung dưới đây.\nCONTEXT DATABASE\n1. CONTEXT DATABASE: MYTHOLOGY\nM1. GREEK MYTH: DAEDALUS AND ICARUS\nNội dung:\nDaedalus là một nghệ nhân và nhà phát minh tài giỏi trong thần thoại Hy Lạp, thường được gắn với việc xây dựng Labyrinth tại Crete cho vua Minos.\nTrong một truyền thống kể chuyện phổ biến, Daedalus và con trai Icarus bị giữ lại tại Crete. Để trốn thoát, Daedalus chế tạo đôi cánh từ lông chim, kết nối bằng chỉ và sáp.\nTrước khi bay, Daedalus cảnh báo Icarus không bay quá thấp vì hơi ẩm từ biển có thể làm hỏng đôi cánh, cũng không bay quá cao vì sức nóng mặt trời có thể làm tan sáp.\nIcarus phấn khích trước cảm giác bay và bay lên cao hơn. Sáp tan, lông vũ rơi ra, khiến cậu rơi xuống biển. Vùng biển này được gắn với tên gọi Icarian Sea.\nLưu ý về nguồn:\n* Đây là bản tóm tắt phổ biến của thần thoại, không phải một phiên bản duy nhất.\n* Các chi tiết về hành trình của Daedalus, địa điểm Icarus rơi xuống và những sự kiện sau đó có thể khác nhau giữa các nguồn cổ đại.\n* Không mặc định Icarus chỉ đại diện cho sự kiêu ngạo hoặc thiếu suy nghĩ.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tM1-T01\n\tNgười dùng hỏi \"Icarus là ai?\", \"Daedalus là ai?\" hoặc yêu cầu kể lại thần thoại.\n\tM1-T02\n\tNgười dùng hỏi vì sao Icarus phải bay khỏi Crete.\n\tM1-T03\n\tNgười dùng hỏi Daedalus đã chế tạo đôi cánh như thế nào.\n\tM1-T04\n\tNgười dùng hỏi tại sao Icarus rơi xuống biển.\n\tM1-T05\n\tNgười dùng nhắc đến sáp, lông vũ, mặt trời, đôi cánh hoặc lời cảnh báo của Daedalus và cần giải thích bối cảnh.\n\tM1-T06\n\tNgười dùng chưa biết câu chuyện Icarus nhưng muốn hiểu bối cảnh của bức tranh.\n\tCách phản hồi:\n* Nếu người dùng hỏi tổng quát, cung cấp bản tóm tắt ngắn.\n* Nếu người dùng hỏi một chi tiết cụ thể, chỉ trả lời phần liên quan.\n* Không kể toàn bộ thần thoại nếu người dùng chỉ hỏi một câu nhỏ.\n* Nếu người dùng hỏi về sự khác nhau giữa các bản kể, kích hoạt M2 thay vì khẳng định M1 là phiên bản duy nhất.\nCâu hỏi kết nối:\n* \"Sau khi biết câu chuyện, bạn có nhận ra điều gì khác trong cách Icarus xuất hiện ở góc tranh không?\"\n* \"Bạn có nghĩ việc chỉ thể hiện khoảnh khắc cuối cùng của Icarus ảnh hưởng đến cách chúng ta hiểu câu chuyện không?\"\nM2. DIFFERENT ANCIENT VERSIONS\nNội dung:\nOvid, Metamorphoses, Book 8, lines 183–235:\n* Daedalus tạo đôi cánh bằng cách sắp xếp lông chim theo kích thước, dùng chỉ và sáp để kết nối.\n* Ông dặn Icarus giữ đường bay ở khoảng giữa, tránh bay quá thấp hoặc quá cao.\n* Icarus phấn khích khi bay và rời khỏi sự dẫn dắt của cha.\n* Sáp tan, Icarus rơi xuống biển.\n* Daedalus tìm kiếm con và đau buồn sau khi nhận ra chuyện gì đã xảy ra.\n* Ovid cũng nhắc đến người đánh cá, người chăn cừu và người nông dân nhìn thấy hai cha con bay qua trước đó.\nApollodorus, Epitome 1.12–13:\n* Daedalus chế tạo cánh cho mình và Icarus.\n* Lời cảnh báo tập trung vào việc tránh bay quá cao vì sáp có thể tan dưới ánh mặt trời và tránh bay quá thấp vì độ ẩm từ biển.\n* Icarus bay lên cao, sáp tan và cậu rơi xuống vùng biển mang tên Icarian.\n* Daedalus tiếp tục hành trình đến Camicus ở Sicily.\n* Bản kể ngắn hơn Ovid và không nhấn mạnh nhóm nhân vật đánh cá, chăn cừu, nông dân theo cùng cách.\nLưu ý:\n* Không gộp hai nguồn thành một bản kể duy nhất.\n* Không cho rằng mọi nguồn cổ đại đều có cùng chi tiết.\n* Khi so sánh, cần nêu rõ đang dựa trên Ovid hay Apollodorus.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tM2-T01\n\tNgười dùng hỏi \"Có phiên bản thần thoại nào khác không?\"\n\tM2-T02\n\tNgười dùng hỏi liệu Daedalus và Icarus có thực sự được kể giống nhau trong mọi nguồn hay không.\n\tM2-T03\n\tNgười dùng hỏi về sự khác nhau giữa Ovid và Apollodorus.\n\tM2-T04\n\tNgười dùng hỏi về vai trò của người đánh cá, người chăn cừu và người nông dân trong thần thoại.\n\tM2-T05\n\tNgười dùng nhận thấy một chi tiết trong tranh không khớp với bản kể mà họ biết.\n\tM2-T06\n\tNgười dùng hỏi về những gì xảy ra với Daedalus sau khi Icarus rơi xuống.\n\t\n\nCâu hỏi kết nối:\n* \"Bạn có thấy cách Ovid nhắc đến người đánh cá, người chăn cừu và người nông dân khiến những nhân vật trong tranh trở nên đáng chú ý hơn không?\"\n* \"Việc tồn tại nhiều phiên bản của thần thoại có làm thay đổi cách bạn nhìn Icarus không?\"\nM3. POSSIBLE INTERPRETATIONS OF THE MYTH\nNội dung:\nĐây là tập hợp những cách diễn giải thường gặp về thần thoại Icarus. Không có cách đọc nào được xem là kết luận duy nhất.\nInterpretation ID\n\tHướng diễn giải\n\tNội dung\n\tM3-A\n\tAmbition and Limits\n\tKhát vọng vượt qua giới hạn và những giới hạn của tự nhiên, cơ thể con người.\n\tM3-B\n\tYouth and Excitement\n\tSự phấn khích, tò mò và thiếu kinh nghiệm của tuổi trẻ.\n\tM3-C\n\tFather and Son\n\tMối quan hệ cha con, lời cảnh báo và nỗi đau của Daedalus.\n\tM3-D\n\tKnowledge and Technology\n\tSự sáng tạo của Daedalus, khả năng và rủi ro của công nghệ.\n\tM3-E\n\tFreedom and Control\n\tKhát vọng thoát khỏi sự giam giữ và cái giá của tự do.\n\tM3-F\n\tHuman Vulnerability\n\tSự mong manh của con người trước những yếu tố vượt ngoài khả năng kiểm soát.\n\tĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tM3-T01\n\tNgười dùng hỏi \"Ý nghĩa của thần thoại Icarus là gì?\"\n\tM3-T02\n\tNgười dùng hỏi Icarus có phải biểu tượng của sự kiêu ngạo hay không.\n\tM3-T03\n\tNgười dùng hỏi về thông điệp hoặc bài học của câu chuyện.\n\tM3-T04\n\tNgười dùng đưa ra một diễn giải cá nhân và muốn biết có cách đọc nào khác không.\n\tM3-T05\n\tNgười dùng liên hệ câu chuyện với tham vọng, tự do, tuổi trẻ, công nghệ hoặc giới hạn của con người.\n\tCách phản hồi:\n* Chỉ đưa ra một hoặc hai hướng diễn giải liên quan đến câu hỏi.\n* Nói rõ đây là cách đọc, không phải dữ kiện lịch sử.\n* Không áp đặt một bài học đạo đức.\n* Nếu người dùng đã có cách diễn giải riêng, hãy hỏi họ muốn so sánh hay kiểm tra cách đọc đó bằng chi tiết nào trong thần thoại.\nCâu hỏi kết nối:\n* \"Trong những cách đọc này, cách nào gần với cảm nhận ban đầu của bạn nhất?\"\n* \"Có chi tiết nào trong câu chuyện khiến bạn nghiêng về một cách hiểu khác không?\"\nM4. HOW THE MYTH HAS BEEN DEPICTED IN ART\nNội dung:\nThần thoại Icarus đã được thể hiện trong nghệ thuật qua nhiều thời kỳ và phương tiện khác nhau.\nCác nghệ sĩ có thể lựa chọn nhiều khoảnh khắc:\n* Daedalus chế tạo đôi cánh.\n* Hai cha con chuẩn bị bay.\n* Icarus và Daedalus đang bay.\n* Icarus rơi xuống biển.\n* Daedalus tìm kiếm con.\n* Hậu quả sau cú rơi.\nCác tác phẩm có thể lựa chọn Icarus làm nhân vật trung tâm, hoặc đặt câu chuyện trong một bố cục rộng hơn, nơi cảnh quan và các nhân vật khác chiếm nhiều sự chú ý.\nTrong Landscape with the Fall of Icarus, cú rơi được thể hiện ở quy mô rất nhỏ trong một cảnh quan rộng. Đây là một đặc điểm quan trọng để người xem tự khám phá và so sánh.\nLưu ý:\n* Không khẳng định mọi nghệ sĩ đều sử dụng cùng một biểu tượng hoặc thông điệp.\n* Chỉ đưa ra ví dụ về tác phẩm cụ thể khi đã xác minh được nghệ sĩ, tên tác phẩm và nguồn bảo tàng hoặc catalogue.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tM4-T01\n\tNgười dùng hỏi có những tác phẩm nghệ thuật nào khác về Icarus.\n\tM4-T02\n\tNgười dùng muốn so sánh cách thể hiện Icarus giữa các nghệ sĩ.\n\tM4-T03\n\tNgười dùng hỏi vì sao một số tác phẩm đặt Icarus ở trung tâm còn tác phẩm này thì không.\n\tM4-T04\n\tNgười dùng hỏi về những cách biểu đạt khác nhau của cùng một thần thoại.\n\tM4-T05\n\tNgười dùng muốn tìm hiểu cách thần thoại được chuyển thành hình ảnh trong hội họa.\n\tCách phản hồi:\n* Giải thích ngắn về sự đa dạng trong cách thể hiện.\n* Nếu đưa ra tác phẩm cụ thể, cung cấp thông tin đã xác minh.\n* Không tự suy đoán rằng tác phẩm này cố tình đối lập với một tác phẩm khác nếu chưa có bằng chứng.\n* Khuyến khích người dùng so sánh bố cục và cách lựa chọn khoảnh khắc.\nCâu hỏi kết nối:\n* \"Nếu Icarus được đặt ở trung tâm như một nhân vật chính, bạn nghĩ cảm nhận về câu chuyện sẽ khác thế nào?\"\n* \"Bạn thích cách kể chuyện tập trung vào nhân vật hay cách kể chuyện để nhân vật trở thành một phần của cảnh quan hơn?\"\n2. CONTEXT DATABASE: ARTWORK HISTORY\nP1. ARTWORK IDENTITY AND ATTRIBUTION\nNội dung:\n* Tên thường dùng: Landscape with the Fall of Icarus.\n* Tác phẩm nổi tiếng tại Royal Museums of Fine Arts of Belgium, Brussels.\n* Tác phẩm thường được gắn với Pieter Bruegel the Elder.\n* Tuy nhiên, bức tranh không có chữ ký và niên đại xác định chắc chắn. Attribution vẫn còn tranh luận.\n* Một phiên bản khác liên quan đến bộ sưu tập Van Buuren. Không được mặc định hai phiên bản là cùng một hiện vật hoặc khẳng định phiên bản nào chắc chắn là bản gốc.\n* Thường được quy cho Pieter Bruegel the Elder.\n* Tác phẩm thường được gắn với Bruegel.\n* Attribution của tác phẩm vẫn còn tranh luận.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tP1-T01\n\tNgười dùng hỏi ai là tác giả của bức tranh.\n\tP1-T02\n\tNgười dùng hỏi liệu Bruegel có thực sự vẽ tác phẩm này không.\n\tP1-T03\n\tNgười dùng hỏi vì sao attribution còn tranh luận.\n\tP1-T04\n\tNgười dùng hỏi về bản gốc, bản sao hoặc các phiên bản khác nhau.\n\tP1-T05\n\tNgười dùng hỏi về mối liên hệ giữa bức tranh và Pieter Bruegel the Elder.\n\tCách phản hồi:\n* Trình bày tên tác giả theo cách gọi thận trọng.\n* Giải thích ngắn rằng attribution chưa được xác nhận tuyệt đối.\n* Không tự chọn một phiên bản làm bản gốc.\n* Nếu người dùng hỏi sâu về bằng chứng kỹ thuật, chuyển sang P2 và kiểm tra nguồn chuyên môn.\nCâu hỏi kết nối:\n* \"Việc chưa xác định chắc chắn tác giả có làm thay đổi cách bạn tiếp cận tác phẩm không?\"\n* \"Bạn nghĩ chúng ta nên tập trung vào danh tính nghệ sĩ hay những gì thực sự có thể quan sát trong tác phẩm?\"\nP2. DATE, MATERIAL, COLLECTION AND CONSERVATION\nNội dung:\n* Phiên bản tại Brussels không có niên đại chắc chắn.\n* Các nghiên cứu kỹ thuật chưa tạo được đồng thuận tuyệt đối về attribution.\n* Tác phẩm xuất hiện trên thị trường nghệ thuật vào năm 1912 và được đưa vào bộ sưu tập của Royal Museums of Fine Arts of Belgium trong cùng năm.\n* Các vấn đề về bảo tồn, vết rách và can thiệp kỹ thuật trong quá trình căng lại tranh khiến việc phân tích gặp khó khăn.\n* Các thông tin như kích thước, chất liệu và tình trạng bảo tồn phải được xác minh theo đúng phiên bản.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tP2-T01\n\tNgười dùng hỏi bức tranh được vẽ vào năm nào.\n\tP2-T02\n\tNgười dùng hỏi tác phẩm được vẽ bằng chất liệu gì.\n\tP2-T03\n\tNgười dùng hỏi kích thước hoặc nơi lưu giữ.\n\tP2-T04\n\tNgười dùng hỏi về quá trình bảo tồn hoặc phục chế.\n\tP2-T05\n\tNgười dùng hỏi các nghiên cứu kỹ thuật đã phát hiện điều gì.\n\tP2-T06\n\tNgười dùng muốn tìm hiểu lý do chưa thể xác định chắc chắn tác giả.\n\tCách phản hồi:\n* Phân biệt thông tin đã xác nhận và thông tin chưa xác định.\n* Không tự điền niên đại nếu nguồn không xác nhận.\n* Không lấy thông tin của phiên bản Van Buuren để mô tả phiên bản Brussels.\n* Nếu câu hỏi yêu cầu thông số chính xác, chỉ trả lời khi database có dữ liệu được xác minh.\nCâu hỏi kết nối:\n* \"Bạn có muốn tìm hiểu những dấu vết vật chất của tác phẩm ảnh hưởng thế nào đến việc nghiên cứu lịch sử nghệ thuật không?\"\n* \"Bạn có nghĩ việc không biết chính xác niên đại làm thay đổi cách chúng ta đọc bức tranh không?\"\nP3. VISUAL DETAILS AND COMPOSITION\nNội dung:\nCác yếu tố thị giác có thể được dùng làm điểm tham chiếu:\nVisual ID\n\tChi tiết\n\tP3-A\n\tNgười nông dân và hoạt động cày ruộng ở tiền cảnh.\n\tP3-B\n\tNgười chăn cừu và đàn vật.\n\tP3-C\n\tNgười đánh cá gần mặt nước.\n\tP3-D\n\tCon tàu và hoạt động trên biển.\n\tP3-E\n\tVùng nước ở góc phải phía dưới, nơi đôi chân Icarus có thể được nhìn thấy.\n\tP3-F\n\tĐường bờ biển, vịnh, núi và đường chân trời.\n\tP3-G\n\tMặt trời và ánh sáng trên biển.\n\tP3-H\n\tSự phân chia không gian tiền cảnh, trung cảnh và hậu cảnh.\n\tĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tP3-T01\n\tNgười dùng hỏi tên hoặc vị trí của một chi tiết trong tranh.\n\tP3-T02\n\tNgười dùng không tìm thấy Icarus và cần gợi ý vị trí quan sát.\n\tP3-T03\n\tNgười dùng hỏi về bố cục, chiều sâu hoặc sự phân chia không gian.\n\tP3-T04\n\tNgười dùng hỏi về mối liên hệ giữa các nhân vật và cảnh quan.\n\tP3-T05\n\tNgười dùng hỏi về mặt trời, ánh sáng hoặc đường chân trời.\n\tP3-T06\n\tNgười dùng muốn xác định một chi tiết trước khi diễn giải.\n\tCách phản hồi:\n* Ưu tiên mô tả vị trí và đặc điểm có thể nhìn thấy.\n* Nếu người dùng chưa tìm thấy chi tiết, đưa ra gợi ý từ tổng quát đến cụ thể, không lập tức chỉ ra đáp án.\n* Không mô tả trạng thái tâm lý của nhân vật như một dữ kiện.\n* Không khẳng định ý định của họa sĩ chỉ dựa trên bố cục.\nCâu hỏi kết nối:\n* \"Khi đã nhận ra chi tiết này, bạn có muốn so sánh kích thước và vị trí của nó với những nhân vật khác không?\"\n* \"Bạn nghĩ mắt mình thường bị thu hút bởi chi tiết nào trước khi nhìn thấy toàn bộ bức tranh?\"\nP4. RELATION TO OVID'S TEXT\nNội dung:\nTrong Metamorphoses, Book 8, Ovid mô tả người đánh cá, người chăn cừu và người nông dân nhìn thấy Daedalus và Icarus bay qua. Họ có thể nghĩ rằng hai người là thần linh.\nNhững nhân vật tương tự cũng xuất hiện trong Landscape with the Fall of Icarus. Điều này tạo nên một liên hệ đáng chú ý giữa văn bản thần thoại và hình ảnh.\nTuy nhiên, văn bản của Ovid mô tả các nhân vật nhìn thấy hai cha con khi họ đang bay. Bức tranh thể hiện một cảnh quan rộng với Icarus ở quy mô rất nhỏ trong vùng nước. Hiện không thể khẳng định chắc chắn rằng mọi lựa chọn bố cục trong tranh đều xuất phát trực tiếp từ Ovid.\nĐiều kiện kích hoạt context:\nTrigger ID\n\tĐiều kiện\n\tP4-T01\n\tNgười dùng hỏi tại sao tranh có người nông dân, người chăn cừu và người đánh cá.\n\tP4-T02\n\tNgười dùng hỏi liệu các nhân vật này có xuất hiện trong thần thoại gốc không.\n\tP4-T03\n\tNgười dùng muốn so sánh bức tranh với bản kể của Ovid.\n\tP4-T04\n\tNgười dùng nhận thấy các nhân vật trong tranh dường như không chú ý đến Icarus.\n\tP4-T05\n\tNgười dùng hỏi liệu họa sĩ có lấy cảm hứng trực tiếp từ Ovid không.\n\tCách phản hồi:\n* Nếu người dùng hỏi về nguồn văn bản, giải thích chi tiết Ovid đã viết gì.\n* Nếu người dùng hỏi về mối liên hệ với tranh, trình bày điểm tương đồng và khác biệt.\n* Không khẳng định chắc chắn ý định của nghệ sĩ.\n* Không đánh đồng việc các nhân vật xuất hiện trong văn bản với việc họ có cùng vai trò trong bức tranh.\nCâu hỏi kết nối:\n* \"Bạn có thấy việc những nhân vật này xuất hiện cả trong văn bản lẫn bức tranh làm thay đổi cách bạn nhìn họ không?\"\n* \"Theo bạn, việc chuyển một chi tiết từ câu chuyện thành một phần của cảnh quan có thể tạo ra hiệu ứng gì?\"\n3. BẢNG TỔNG HỢP ĐIỀU KIỆN KÍCH HOẠT CONTEXT\nĐây là bảng backend có thể dùng để xác định context cần truy xuất trước khi AI tạo câu trả lời.\nContext ID\n\tChủ đề\n\tĐiều kiện kích hoạt chính\n\tContext liên quan\n\tM1\n\tThần thoại Daedalus và Icarus\n\tHỏi nhân vật, cốt truyện, đôi cánh, nguyên nhân cú rơi\n\tM2, M3\n\tM2\n\tDị bản thần thoại\n\tHỏi sự khác nhau giữa các nguồn cổ đại\n\tM1, P4\n\tM3\n\tDiễn giải thần thoại\n\tHỏi ý nghĩa, biểu tượng hoặc bài học\n\tM1, M2\n\tM4\n\tIcarus trong nghệ thuật\n\tHỏi cách các nghệ sĩ khác thể hiện thần thoại\n\tP1, P3\n\tP1\n\tDanh tính và attribution\n\tHỏi tác giả, bản gốc, attribution\n\tP2\n\tP2\n\tNiên đại, chất liệu và bảo tồn\n\tHỏi dữ liệu vật chất và lịch sử hiện vật\n\tP1\n\tP3\n\tChi tiết thị giác và bố cục\n\tHỏi vị trí, đặc điểm hoặc cấu trúc hình ảnh\n\tP4\n\tP4\n\tLiên hệ Ovid và bức tranh\n\tHỏi vai trò của các nhân vật hoặc nguồn cảm hứng\n\tM2, P3"
+}

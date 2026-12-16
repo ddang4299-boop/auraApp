@@ -1,0 +1,58 @@
+{
+  "_ghi_chu": "Cấu hình chuyển team_script.json -> script.json (tools/import_team_script.py). Chỉ chứa những gì văn bản gốc của nhóm không ghi rõ được bằng máy.",
+  "starter_prompts": [
+    "Mình muốn tự cảm nhận bức tranh trước",
+    "Hai người đứng ở giữa là ai?",
+    "Bức tranh này được vẽ ở đâu?",
+    "Những người trong tranh đang làm gì?"
+  ],
+  "branch_keywords": {
+    "BRANCH_2A": ["hai nhân vật trung tâm", "hai người ở giữa", "hai người đứng giữa", "chỉ tay lên", "người chỉ tay", "trung tâm bức tranh"],
+    "BRANCH_2B": ["nhóm người", "các nhóm", "nhóm nhân vật", "tranh luận", "người nằm", "đám đông", "nhiều người"],
+    "BRANCH_2C": ["kiến trúc", "mái vòm", "hành lang", "cột trụ", "hốc tượng", "bậc thềm", "phối cảnh"],
+    "BRANCH_2D": ["cuốn sách", "sách vở", "quả cầu", "địa cầu", "compa", "dụng cụ", "ghi chép"],
+    "BRANCH_2E": ["màu sắc", "ánh sáng", "bố cục", "màu áo", "cân bằng", "sáng tối"],
+    "BRANCH_3D": ["là ai", "Plato", "Aristotle", "Raphael", "fresco", "lịch sử", "Phục Hưng"]
+  },
+  "q3d_contexts": {
+    "A": ["C4"], "B": ["C1"], "C": ["C2"], "D": ["C3", "C8"], "E": ["C5"], "F": ["C6", "C7"]
+  },
+  "context_triggers": {
+    "C1": "Hỏi về Plato, Aristotle hoặc hai cử chỉ trung tâm",
+    "C2": "Hỏi về danh tính các triết gia hoặc chân dung người đương thời",
+    "C3": "Hỏi về triết học, các lĩnh vực tri thức hoặc cộng đồng học thuật",
+    "C4": "Hỏi về Raphael, thời gian hoặc hoàn cảnh sáng tác",
+    "C5": "Hỏi về thời kỳ Phục Hưng hoặc chủ nghĩa nhân văn",
+    "C6": "Hỏi về kiến trúc, phối cảnh hoặc Bramante",
+    "C7": "Hỏi về kỹ thuật fresco, màu sắc hoặc chất liệu",
+    "C8": "Hỏi về ý nghĩa của tác phẩm trong Stanza della Segnatura hoặc mối liên hệ với các bức tranh khác"
+  },
+  "context_rules": [
+    {"if_user_asks_about": "plato, platon, aristotle, aristote, hai người ở giữa, hai người đứng giữa, hai nhân vật trung tâm, người chỉ tay, chỉ tay lên trời, chỉ lên trời, chỉ tay lên, đưa tay ra, timaeus, ethics, thuyết ý niệm", "show": ["C1"]},
+    {"if_user_asks_about": "những ai, các nhân vật, nhân vật khác, những người khác là ai, socrates, pythagoras, diogenes, heraclitus, euclid, ptolemy, người nằm, người nằm trên bậc, người ngồi tì tay, leonardo, michelangelo, raphael có trong tranh, tự họa, tự vẽ mình", "show": ["C2"]},
+    {"if_user_asks_about": "triết học, tri thức, cộng đồng học thuật, học giả, chân lý, lý trí, toán học, thiên văn, khoa học, phản biện", "show": ["C3"]},
+    {"if_user_asks_about": "raphael là ai, họa sĩ là ai, ai vẽ, vẽ khi nào, vẽ năm nào, năm nào, giáo hoàng, julius, vatican, vẽ ở đâu, đang ở đâu, hoàn cảnh sáng tác, bối cảnh sáng tác", "show": ["C4"]},
+    {"if_user_asks_about": "phục hưng, thời phục hưng, nhân văn, chủ nghĩa nhân văn, humanism, thời kỳ nào, hy lạp cổ đại, cổ điển", "show": ["C5"]},
+    {"if_user_asks_about": "kiến trúc, mái vòm, cột trụ, hốc tượng, phối cảnh, điểm tụ, chiều sâu, bramante, tòa nhà, công trình, la mã", "show": ["C6"]},
+    {"if_user_asks_about": "fresco, bích họa, vẽ lên tường, vữa, chất liệu, kỹ thuật, vẽ bằng gì, kích thước, to bao nhiêu, rộng bao nhiêu", "show": ["C7"]},
+    {"if_user_asks_about": "căn phòng, stanza, segnatura, bức đối diện, tranh khác trong phòng, thần học, thơ ca, luật pháp, disputation", "show": ["C8"]}
+  ],
+  "do_not": [
+    "Không khẳng định danh tính tất cả nhân vật nếu chưa có sự đồng thuận học thuật (C2).",
+    "Không xem Plato và Aristotle là hai hệ tư tưởng hoàn toàn đối lập (C1).",
+    "Không đồng nhất chủ nghĩa nhân văn với việc phủ nhận tôn giáo (C5).",
+    "Không biến cách diễn giải phổ biến thành sự thật đã được xác nhận."
+  ],
+  "overrides": {
+    "Q4.3_E#A": {"next": {"type": "branch", "id": "BRANCH_2A"}},
+    "Q4.3_E#B": {"next": {"type": "branch", "id": "BRANCH_2B"}},
+    "Q4.3_E#C": {"next": {"type": "branch", "id": "BRANCH_2C"}},
+    "Q4.3_E#D": {"next": {"type": "branch", "id": "BRANCH_2D"}},
+    "Q4.3_E#E": {"next": {"type": "branch", "id": "BRANCH_2E"}},
+    "Q4.3_E#F": {"next": {"type": "branch", "id": "BRANCH_3D"}},
+    "Q4.6": {"default_next": {"type": "end", "id": "AUTO_ASSESSMENT"}},
+    "Q4.6#A": {"next": {"type": "end", "id": "AUTO_ASSESSMENT"}},
+    "Q4.6#B": {"next": {"type": "question", "id": "Q4.3_E"}},
+    "Q4.6#C": {"next": {"type": "question", "id": "Q3D.F"}}
+  }
+}

@@ -114,6 +114,27 @@ def test_painting_page_opens_chat(aura):
     aura.see("ĐANG CÙNG KHÁM PHÁ")
 
 
+def test_profile_journey_counts_opened_painting(aura):
+    """Mở một bức tranh (bước "Ngắm tranh") rồi vào trang cá nhân: hành trình qua các chặng ghi nhận bức đó."""
+    aura.open()
+    aura.demo_login()
+    aura.tap("NA")
+    aura.tap_text("Thông tin tài khoản")
+    from aura.data import ALL_PAINTINGS                 # số tranh đang hiện: đếm theo dữ liệu, không ghi cứng
+    from aura.progress import period_of
+    n = len(ALL_PAINTINGS)
+    mona = next(p for p in ALL_PAINTINGS if p.id == "mona-lisa")
+    in_period = sum(period_of(p) == period_of(mona) for p in ALL_PAINTINGS)
+    aura.see("Bạn đã đi được bao xa?")
+    aura.see(f"0/{n}")                                  # chưa gặp bức nào
+    aura.goto("/painting/mona-lisa")
+    aura.see("Trò chuyện với AURA")
+    aura.goto("/profile")
+    aura.see(f"1/{n}")                                  # 1 bức đã gặp
+    aura.see(f"1/{in_period} tranh đã gặp")             # chặng của Mona Lisa (Phục Hưng đỉnh cao)
+    aura.see("BƯỚC TIẾP THEO")
+
+
 def test_deep_link_opens_painting(aura):
     """Mở thẳng đường dẫn của một tranh (vd link được chia sẻ)."""
     aura.open("/painting/arnolfini")

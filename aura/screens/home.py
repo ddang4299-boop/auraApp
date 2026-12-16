@@ -11,6 +11,7 @@ from ..data import ALL_PAINTINGS, Painting
 from ..theme import INK, MUTED, PRIMARY, WHITE
 from ..topics import (ALL, CONCEPTS, CONCEPTS_HOME, FACTS, HEADLINE, INTRO, PERIODS, SECTIONS, SUBTITLE,
                       TIMELINE, TIMELINE_HIGHLIGHTS, Topic)
+from .museum import entry_card as museum_entry
 from ..ui import (H, T, V, avatar, body, NAV_HOME, nav_bar, bottom_sheet, card, cropped_image, divider, logo,
                   icon, kicker, primary_button, screen)
 from .topics import concept_grid, more_button, thumb
@@ -132,6 +133,8 @@ def build(app, q) -> ft.View:
         T(SUBTITLE, 14, 400, MUTED),
         V(13.5),
         primary_button("Vào kho tranh", lambda e: app.go("/gallery"), leading="book-open"),
+        V(14),
+        museum_entry(app),
         V(21.5),
         kicker("Câu hỏi hôm nay", ls=1.0),
         V(11.5),

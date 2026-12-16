@@ -2,7 +2,7 @@
 
 Luồng (gọn như quét mã QR ở app ngân hàng):
 1. Bấm nút Scan giữa thanh điều hướng: khung quét hiện NGAY, camera chạy trực tiếp, có khung ngắm, nút chụp
-   và nút Thư viện ảnh (bản web: assets/aura-scan.js; cửa sổ máy tính: aura/desk_camera.py dùng webcam;
+   và nút Thư viện ảnh; giữ máy yên trên bức tranh chừng 1 giây thì khung tự chụp (tắt được bằng nút "Tự chụp") (bản web: assets/aura-scan.js; cửa sổ máy tính: aura/desk_camera.py dùng webcam;
    app điện thoại: hộp chọn ảnh của hệ điều hành).
    Đóng khung quét thì ở nguyên màn đang xem, không có gì thay đổi.
 2. Chụp / chọn xong: on_photo mở màn này ở trạng thái chờ. Màn chờ cho người dùng thấy việc đang tới đâu
@@ -31,7 +31,7 @@ from ..ui import (H, title_lines, NAV_SCAN, T, V, body, compact, glass, icon, ki
 
 TIPS = [
     ("crop", "Không cần chụp đủ cả bức. Một phần thật rõ là đủ."),
-    ("smartphone", "Giữ máy thật chắc: tựa khuỷu tay vào người khi bấm chụp."),
+    ("smartphone", "Giữ máy thật yên, tựa khuỷu tay vào người: AURA tự chụp khi hình đứng yên."),
     ("zap-off", "Tắt đèn flash để mặt kính không bị lóa."),
 ]
 NONE_MSG = {
@@ -277,8 +277,8 @@ class _Screen:
                 V(16),
                 T("Quét một bức tranh", 22, serif=True, lh=1.2),
                 V(8),
-                T(f"Hướng camera về phía bức tranh rồi bấm chụp. AURA nhận ra {n} bức trong Kho tranh và mở "
-                  "đúng trang của bức đó.", 14.5, 400, INK, lh=1.4),
+                T(f"Hướng camera về phía bức tranh và giữ máy yên một chút: AURA tự chụp, nhận ra {n} bức trong "
+                  "Kho tranh và mở đúng trang của bức đó.", 14.5, 400, INK, lh=1.4),
                 V(18),
                 self.shoot_button("Mở khung quét"),
                 V(8),

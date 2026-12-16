@@ -185,6 +185,9 @@ CLOSING_SYSTEM = """Viết lời kết 2 câu bằng tiếng Việt cho người
 không mở đầu bằng Đúng/Sai/Tuyệt vời. Chỉ trả về đoạn văn."""
 
 
+# hư từ: cặp từ chứa chúng trong tên chủ đề không dùng làm từ khóa tư liệu
+CTX_TOPIC_STOP = {"và", "của", "trong", "các", "những", "với", "cho", "tại", "là", "có", "the", "and", "of", "in", "to", "a"}
+
 class Engine:
     def __init__(self, source: Union[str, Path], llm: Optional[LLMFn] = None,
                  library: Optional[PaintingLibrary] = None, scripts_dir=None):
@@ -205,6 +208,7 @@ class Engine:
                 for qid, q in b["questions"].items():
                     self.q[qid] = (q, sid, bid)
         self.s2 = [b for b, v in self.branches.items() if v["stage"] == "STAGE_2"]
+        self.team_script = (self.d["meta"].get("source") or {}).get("kind") == "team_script"
         self.s3 = [b for b, v in self.branches.items() if v["stage"] == "STAGE_3"]
         self.routing = self.d["ai_behavior"].get("free_input_keyword_routing", {})
         self.contexts = self.d["context_database"]["items"]
@@ -272,6 +276,7 @@ class Engine:
         s["turn"] += 1
         qn = self._view(node)
         opt, text = self._parse_input(qn, user_input)
+        s["clicked"] = opt is not None
 
         # ---- đang tạm dừng: muốn tiếp tục thì gỡ tạm dừng và hỏi lại đúng câu đang dở (lịch sử giữ nguyên);
         #      vẫn muốn nghỉ thì giữ chỗ; trả lời luôn câu đang dở thì gỡ tạm dừng và xử lý như thường ----
@@ -832,7 +837,9 @@ class Engine:
                 kw.setdefault(c, []).extend(phrases)
         for c, v in self.contexts.items():       # thêm từ khóa từ tên chủ đề (chỉ phục vụ chế độ offline)
             w = re.findall(r"\w+", v["topic"].lower())
-            kw.setdefault(c, []).extend(" ".join(w[i:i + 2]) for i in range(len(w) - 1))
+            # bỏ cặp từ có hư từ ("trong tranh", "và ý"...): khớp gần như mọi câu hỏi, bật nhầm thẻ
+            kw.setdefault(c, []).extend(" ".join(w[i:i + 2]) for i in range(len(w) - 1)
+                                        if not {w[i], w[i + 1]} & CTX_TOPIC_STOP)
             kw[c].extend(x for x in w if len(x) >= 6)
         return kw
 
@@ -977,6 +984,9 @@ class Engine:
         """Câu mở đầu nhánh hỏi điều người dùng VỪA nói rồi (vd đã nói "đôi mắt" mà nhánh lại hỏi
         "điều gì thu hút bạn: nụ cười / đôi mắt...?") -> coi như đã trả lời, đi thẳng vào câu kế."""
         if qid in s["answers"]:
+            return None
+        if self.team_script and s.get("clicked"):
+            # kịch bản nhóm tự viết: bấm một lựa chọn dẫn vào nhánh thì nhóm muốn hỏi câu mở nhánh, đừng đoán thay
             return None
         q = self.q[qid][0]
         text = next((h["content"] for h in reversed(s["history"]) if h["role"] == "user"), "")

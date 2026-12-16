@@ -36,7 +36,8 @@ REQUIRED_TOP = ("meta", "ai_behavior", "context_database", "stages")
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = Path(os.getenv("AURA_CONTENT_DIR") or ROOT / "content" / "paintings")
 SHOW_DRAFTS = os.getenv("AURA_SHOW_DRAFTS") == "1"
-NOT_SCRIPTS = {"painting.json", "brief.json", "brief.llm.json", "sources.json", "qa_report.json", "crawl_log.json"}
+NOT_SCRIPTS = {"painting.json", "brief.json", "brief.llm.json", "sources.json", "qa_report.json", "crawl_log.json",
+               "team_script.json", "team_import.json", "feedback.json"}   # 3 file sau: nguồn của tools/import_team_script.py
 EXIT_Q = "Q2.F"  # câu hỏi chuyển Stage 2 -> 3, mọi kịch bản phải có
 LOAD_CACHE_SIZE = 10
 # Trong cùng một PaintingLibrary, kết quả scan() được dùng lại tối đa SCAN_TTL giây nếu thư mục content/paintings

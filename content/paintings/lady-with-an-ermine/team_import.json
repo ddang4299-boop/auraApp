@@ -1,0 +1,57 @@
+{
+  "_ghi_chu": "Cấu hình chuyển team_script.json -> script.json (tools/import_team_script.py). Chỉ chứa những gì văn bản gốc của nhóm không ghi rõ được bằng máy.",
+  "starter_prompts": [
+    "Mình muốn tự cảm nhận bức tranh trước",
+    "Cô gái trong tranh là ai?",
+    "Con vật cô ôm là con gì?",
+    "Vì sao nền tranh lại tối như vậy?"
+  ],
+  "branch_keywords": {
+    "BRANCH_2A": ["gương mặt", "khuôn mặt", "nụ cười", "ánh mắt", "đôi mắt", "hướng nhìn", "biểu cảm"],
+    "BRANCH_2B": ["con chồn", "chồn", "con vật", "bộ lông", "lông trắng", "con thú"],
+    "BRANCH_2C": ["tư thế", "bàn tay", "đôi tay", "ngón tay", "xoay đầu", "xoay người", "bờ vai"],
+    "BRANCH_2D": ["trang phục", "chiếc váy", "váy áo", "trang sức", "chuỗi hạt", "mái tóc", "dải băng"],
+    "BRANCH_2E": ["ánh sáng", "màu sắc", "bố cục", "nền tối", "nền đen", "sáng tối", "tương phản"],
+    "BRANCH_3D": ["là ai", "danh tính", "Cecilia", "Leonardo", "kỹ thuật", "lịch sử", "biểu tượng"]
+  },
+  "context_lines": {
+    "Sfumato và kỹ thuật tạo khối bằng ánh sáng.": ["C4"],
+    "Bố cục, ánh sáng và lịch sử thay đổi của nền tranh.": ["C5"]
+  },
+  "q3d_contexts": {
+    "A": ["C1"], "B": ["C2"], "C": ["C2"], "D": ["C6"], "E": ["C4"], "F": ["C3", "C5", "C7"]
+  },
+  "context_triggers": {
+    "C1": "Hỏi về danh tính người mẫu",
+    "C2": "Hỏi về con chồn, ý nghĩa biểu tượng",
+    "C3": "Hỏi về thời gian, hoàn cảnh sáng tác",
+    "C4": "Hỏi về kỹ thuật, ánh sáng, chuyển động",
+    "C5": "Hỏi về nền tranh",
+    "C6": "Hỏi về trang phục, địa vị xã hội",
+    "C7": "Hỏi về lịch sử tác phẩm"
+  },
+  "context_rules": [
+    {"if_user_asks_about": "là ai, cô ấy là ai, cô gái là ai, người phụ nữ là ai, người trong tranh là ai, người mẫu, danh tính, tên cô, tên thật, tên gì, cecilia, gallerani, bao nhiêu tuổi, mấy tuổi, người tình, ludovico, sforza, công tước", "show": ["C1"]},
+    {"if_user_asks_about": "con chồn, chồn ermine, ermine, con vật là con gì, là con gì, vì sao ôm, tại sao ôm, sao lại ôm, ý nghĩa con chồn, ý nghĩa biểu tượng, biểu tượng, tượng trưng, bạch chồn, ermellino, galé, thuần khiết, tiết chế", "show": ["C2"]},
+    {"if_user_asks_about": "vẽ khi nào, vẽ năm nào, năm nào, bao giờ, hoàn cảnh sáng tác, bối cảnh lịch sử, bối cảnh sáng tác, hoàn cảnh ra đời, vẽ ở đâu, milan, triều đình, thời kỳ nào, thế kỷ nào", "show": ["C3"]},
+    {"if_user_asks_about": "kỹ thuật, chất liệu, sơn dầu, vẽ bằng gì, gỗ óc chó, walnut, tạo khối, chuyển tiếp sáng tối, sfumato, giải phẫu, vẽ như thế nào, vẽ thế nào", "show": ["C4"]},
+    {"if_user_asks_about": "nền tranh, nền đen, nền tối, màu nền, nền gốc, nền ban đầu, sơn đen, sơn lại, phủ đen, nền xám", "show": ["C5"]},
+    {"if_user_asks_about": "trang phục, quần áo, chiếc váy, váy áo, trang sức, chuỗi hạt, thời trang, địa vị, tầng lớp, quý tộc, giàu có, cung đình", "show": ["C6"]},
+    {"if_user_asks_about": "lịch sử bức tranh, lịch sử tác phẩm, nhận nhầm, xác định nhầm, bảo tàng nào, đang ở đâu, bây giờ ở đâu, kraków, krakow, ba lan, nổi tiếng", "show": ["C7"]}
+  ],
+  "do_not": [
+    "Không mặc định con chồn chỉ mang một ý nghĩa biểu tượng (C2).",
+    "Không suy luận chắc chắn tính cách của Cecilia chỉ từ trang phục (C6).",
+    "Không áp đặt một câu chuyện cụ thể cho khoảnh khắc được thể hiện trong tranh."
+  ],
+  "overrides": {
+    "Q3C.3": {"default_next": {"type": "stage", "id": "STAGE_4"},
+              "context_trigger": {"condition": "Người dùng muốn tìm hiểu ý nghĩa lịch sử của con chồn", "context": ["C3"]}},
+    "Q4.3_E#A": {"next": {"type": "branch", "id": "BRANCH_2A"}},
+    "Q4.3_E#B": {"next": {"type": "branch", "id": "BRANCH_2B"}},
+    "Q4.3_E#C": {"next": {"type": "branch", "id": "BRANCH_2C"}},
+    "Q4.3_E#D": {"next": {"type": "branch", "id": "BRANCH_2D"}},
+    "Q4.3_E#E": {"next": {"type": "branch", "id": "BRANCH_2E"}},
+    "Q4.3_E#F": {"next": {"type": "branch", "id": "BRANCH_3D"}}
+  }
+}

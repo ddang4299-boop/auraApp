@@ -214,8 +214,10 @@ def tag(text: str) -> ft.Container:
 def cropped_image(src: str, img_aspect: float, width: float, height: float,
                   crop: tuple[float, float, float, float] = (0, 0, 1, 1),
                   radius: float = 2, on_click: Handler = None,
-                  overlays: Sequence[ft.Control] = (), center_y: bool = False) -> ft.Container:
+                  overlays: Sequence[ft.Control] = (), center_y: bool = False,
+                  placeholder: str | None = None) -> ft.Container:
     """Hiển thị một vùng (crop) của ảnh tranh trong khung width×height.
+    placeholder: ảnh nhỏ đã có sẵn (vd ảnh thẻ ở Kho tranh) hiện trong lúc ảnh lớn đang tải, rồi mờ dần sang ảnh lớn.
 
     crop = (x0, y0, x1, y1) theo tỉ lệ 0..1 của ảnh gốc; img_aspect = rộng/cao.
     Vùng crop được phóng sao cho phủ kín khung (giống BoxFit.COVER). Phần thừa theo chiều ngang luôn
@@ -231,13 +233,22 @@ def cropped_image(src: str, img_aspect: float, width: float, height: float,
     left = -x0 * sw - max(0.0, (sw * (x1 - x0) - width) / 2)
     top = -y0 * sh - (max(0.0, (sh * (y1 - y0) - height) / 2) if center_y else 0.0)
     img = ft.Image(src=src, width=sw, height=sh, fit=ft.BoxFit.FILL, left=left, top=top,
-                   filter_quality=ft.FilterQuality.MEDIUM)
+                   filter_quality=ft.FilterQuality.MEDIUM,
+                   placeholder_src=placeholder if placeholder and placeholder != src else None)
     return ft.Container(
         content=ft.Stack([img, *overlays], width=width, height=height,
                          clip_behavior=ft.ClipBehavior.HARD_EDGE),
         width=width, height=height, border_radius=radius,
         clip_behavior=ft.ClipBehavior.ANTI_ALIAS, on_click=on_click,
     )
+
+
+def hero_tag(p, src: str = "wall") -> str:
+    """Mã chung của ảnh một bức tranh ở Kho tranh và ở trang Tổng quan: mở tranh thì ảnh "bay" từ chỗ vừa bấm tới
+    chỗ của nó trên trang mới (Flutter Hero, chạy hẳn phía trình duyệt). Mỗi màn chỉ được có một ảnh mang một mã,
+    nên Kho tranh có hai mã cho hai nơi cùng hiện một bức: src="wall" (lưới / danh sách), "room" (phòng trưng bày).
+    Nơi bấm ghi app.hero_src để trang tranh dùng đúng mã đó."""
+    return f"art-{src}-{p.id}"
 
 
 def framed_image(src: str, width: float, height: float, border: float = 2) -> ft.Container:
@@ -340,17 +351,27 @@ def nav_bar(app, active: int, hint: bool = False) -> ft.Container:
     narrow = w < 360
     pad = 12 if w >= 400 else (9 if w >= 370 else 7)
     label_size = 9.5 if narrow else 10
+    # vừa đổi sang tab khác: viên vàng của mục mới "nảy" vào chỗ (một cập nhật nhỏ, xem _PillIn)
+    changed = active in range(len(NAV_ITEMS)) and getattr(app, "_nav_last", None) != active
+    if active in range(len(NAV_ITEMS)):
+        app._nav_last = active
     for i, (ic, label, route) in enumerate(NAV_ITEMS):
         on = i == active
         color = PRIMARY if on else MUTED
-        items.append(ft.Container(
-            ft.Column([icon(ic, 20, color), V(3),
-                       T(label, label_size, 600 if on else 500, color, lh=1.1, no_wrap=True)],
-                      spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
-            height=NAV_PILL_H - 10, border_radius=(NAV_PILL_H - 10) / 2,
-            padding=ft.Padding.symmetric(horizontal=pad), alignment=ft.Alignment.CENTER,
-            bgcolor=NAV_ACTIVE_BG if on else None, ink=True,      # gợn sóng ngay khi chạm, kể cả mạng chậm
-            on_click=lambda e, r=route: app.go(r)))
+        kw = dict(height=NAV_PILL_H - 10, border_radius=(NAV_PILL_H - 10) / 2,
+                  padding=ft.Padding.symmetric(horizontal=pad), alignment=ft.Alignment.CENTER,
+                  bgcolor=NAV_ACTIVE_BG if on else None, ink=True,     # gợn sóng ngay khi chạm, kể cả mạng chậm
+                  on_click=lambda e, r=route: app.go(r))
+        col = ft.Column([icon(ic, 20, color), V(3),
+                         T(label, label_size, 600 if on else 500, color, lh=1.1, no_wrap=True)],
+                        spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
+        if on and changed:
+            kw.update(bgcolor=f"{NAV_ACTIVE_BG},0", scale=0.84,
+                      animate=ft.Animation(300, ft.AnimationCurve.EASE_OUT),
+                      animate_scale=ft.Animation(460, ft.AnimationCurve.EASE_OUT_BACK))
+            items.append(_PillIn(col, **kw))
+        else:
+            items.append(ft.Container(col, **kw))
     # Nút Scan tròn ở giữa thanh: bấm là khung quét (camera trực tiếp) hiện NGAY, do trình duyệt mở trong
     # cú chạm (`action`), không phải chờ máy chủ. on_click chỉ báo máy chủ tắt bong bóng gợi ý và nạp sẵn
     # bộ nhận diện. Đang ở màn Scan thì nút có vòng sáng.
@@ -373,6 +394,25 @@ def nav_bar(app, active: int, hint: bool = False) -> ft.Container:
     if hint and app.scan_hint is not False and not FRAME_W.get() and active not in (NAV_SCAN, NAV_ASK):
         bar.data = {"hint": scan_hint(app)}
     return bar
+
+
+class _PillIn(ft.Container):
+    """Mục đang chọn trên thanh điều hướng, vừa đổi tab: nền vàng hiện dần và cả mục nảy nhẹ về cỡ thật."""
+
+    def did_mount(self):
+        super().did_mount()
+
+        async def run():
+            await asyncio.sleep(0.06)
+            self.bgcolor, self.scale = NAV_ACTIVE_BG, 1
+            try:
+                self.update()
+            except Exception:                # màn đã bị thay
+                pass
+        try:
+            self.page.run_task(run)
+        except Exception:
+            self.bgcolor, self.scale = NAV_ACTIVE_BG, 1
 
 
 def hide_nav_while_typing(app, field: ft.TextField, nav: ft.Control, on_hide=None) -> None:
@@ -552,6 +592,15 @@ def _fold(items: list, vertical: bool) -> int:
     return removed
 
 
+def soften_image(img: ft.Image) -> None:
+    """Ảnh tranh tải xong thì hiện mờ dần (Flutter tự chạy, không tốn máy chủ). Ảnh đã có sẵn trong bộ nhớ đệm của
+    trình duyệt hiện ngay, không mờ lại. Bỏ qua icon SVG và ảnh dạng bytes (camera bàn)."""
+    src = img.src
+    if (img.fade_in_animation is None and isinstance(src, str) and src
+            and not src.lower().endswith(".svg") and not src.startswith("data:")):
+        img.fade_in_animation = IMAGE_FADE
+
+
 def compact(root: ft.Control) -> int:
     """Nén cây control của một màn vừa dựng (xem chú thích ở trên). Trả về số control đã bỏ."""
     removed, todo, seen = 0, [root], set()
@@ -560,6 +609,8 @@ def compact(root: ft.Control) -> int:
         if id(c) in seen:
             continue
         seen.add(id(c))
+        if isinstance(c, ft.Image):
+            soften_image(c)
         kids = getattr(c, "controls", None)
         if isinstance(kids, list):
             if (isinstance(c, (ft.Column, ft.Row)) and not c.spacing and c.alignment in _FOLDABLE_ALIGN
@@ -591,50 +642,84 @@ def body(controls: Sequence[ft.Control], *, scroll: bool = True, bottom: float =
     return col
 
 
-# ---- Chuyển động (chỉ bật khi RICH_MOTION: chạy trên máy) ---------------------------------------------------------
+# ---- Chuyển động -----------------------------------------------------------------------------------------------
 # Mọi hiệu ứng dưới đây là hiệu ứng ngầm của Flutter (animate_*): Python chỉ đổi giá trị đích một lần, khung hình do
 # máy người xem vẽ (60-120 hình/giây) nên mượt dù máy chủ chỉ gửi vài cập nhật.
+#
+# Hai mức (theme.RICH_MOTION):
+#   chạy trên máy  : các phần hiện lần lượt (mỗi phần một cập nhật, cách nhau ENTER_STAGGER), số đếm lên, rê chuột...
+#   trên máy chủ   : vẫn hiện dần kiểu "thác đổ" nhưng gộp vào MỘT cập nhật: mọi phần cùng bắt đầu, phần càng dưới
+#                    chạy càng lâu nên về chỗ sau (lệch nhau nhờ thời lượng, không nhờ chờ). Máy chủ 0,1 CPU chỉ gửi
+#                    thêm một gói nhỏ cho mỗi màn mở.
 ENTER_MAX = 10          # số phần đầu màn được hiện dần (phần dưới màn hình hiện ngay, không ai thấy)
 ENTER_STAGGER = 0.05    # giây giữa hai phần kế nhau
 ENTER_FADE = ft.Animation(420, ft.AnimationCurve.EASE_OUT)
 ENTER_SLIDE = ft.Animation(620, ft.AnimationCurve.EASE_OUT_CUBIC)
 HOVER_ANIM = ft.Animation(180, ft.AnimationCurve.EASE_OUT)
+IMAGE_FADE = ft.Animation(380, ft.AnimationCurve.EASE_OUT)   # ảnh tải xong thì hiện mờ dần thay vì "bụp" ra
 
 
-def prepare_items(controls, limit: int = ENTER_MAX) -> list[ft.Control]:
+def _cascade(i: int) -> tuple[ft.Animation, ft.Animation]:
+    """Bản gộp một cập nhật: phần thứ i mờ->rõ và trượt lâu hơn phần trước một chút (nhìn như hiện lần lượt)."""
+    return (ft.Animation(320 + 70 * i, ft.AnimationCurve.EASE_OUT),
+            ft.Animation(480 + 95 * i, ft.AnimationCurve.EASE_OUT_CUBIC))
+
+
+def _holds_hero(c, depth: int = 7) -> bool:
+    """Phần này có chứa ảnh "bay" giữa hai màn (Hero) không? Không cho phần đó hiện dần: ảnh vừa bay tới chỗ mà
+    khối bọc ngoài còn đang mờ thì ảnh bị tối đi một nhịp."""
+    if isinstance(c, ft.Hero):
+        return True
+    if depth <= 0:
+        return False
+    content = getattr(c, "content", None)
+    kids = [content] if isinstance(content, ft.Control) else []
+    more = getattr(c, "controls", None)
+    if isinstance(more, list):
+        kids += [k for k in more if isinstance(k, ft.Control)]
+    return any(_holds_hero(k, depth - 1) for k in kids)
+
+
+def prepare_items(controls, limit: int = ENTER_MAX, skip_hero: bool = False) -> list[ft.Control]:
     """Đặt tối đa `limit` phần (trong controls) ở trạng thái mờ, lệch xuống một chút, chờ run_entrance đưa về chỗ.
-    Bỏ qua khoảng trống, phần đang ẩn và phần đã tự có hiệu ứng riêng (vd bong bóng gợi ý)."""
+    Bỏ qua khoảng trống, phần đang ẩn và phần đã tự có hiệu ứng riêng. skip_hero: bỏ qua cả phần chứa ảnh đang
+    "bay" tới (màn vừa mở từ một ảnh cùng mã Hero, vd trang tranh mở từ Kho tranh)."""
     items: list[ft.Control] = []
-    if not RICH_MOTION:
-        return items
     for c in controls:
         if len(items) >= limit:
             break
         if (not isinstance(c, ft.Control) or c.visible is False or getattr(c, "data", None) == SPACE
+                or (skip_hero and _holds_hero(c))
                 or not hasattr(c, "animate_offset") or c.opacity is not None or c.offset is not None
                 or c.animate_opacity is not None or c.animate_offset is not None):
             continue
         c.opacity = 0
         # offset tính theo chiều cao chính phần đó: dòng chữ thấp cần tỉ lệ lớn hơn khối ảnh cao để cùng nhích ~6px
         c.offset = ft.Offset(0, 0.3 if isinstance(c, ft.Text) else 0.05)
-        c.animate_opacity = ENTER_FADE
-        c.animate_offset = ENTER_SLIDE
+        if RICH_MOTION:
+            c.animate_opacity, c.animate_offset = ENTER_FADE, ENTER_SLIDE
+        else:
+            c.animate_opacity, c.animate_offset = _cascade(len(items))
         items.append(c)
     return items
 
 
-def prepare_entrance(cols: list) -> list[ft.Control]:
+def prepare_entrance(cols: list, skip_hero: bool = False) -> list[ft.Control]:
     """Màn vừa dựng (chưa gửi đi): đặt các phần đầu của (các) cột nội dung ở trạng thái chờ hiện dần.
     Trả về danh sách phần đó để run_entrance lần lượt đưa về chỗ."""
     items: list[ft.Control] = []
     for col in cols:
-        items += prepare_items(getattr(col, "controls", None) or [], ENTER_MAX - len(items))
+        items += prepare_items(getattr(col, "controls", None) or [], ENTER_MAX - len(items), skip_hero)
     return items
 
 
 async def run_entrance(items: list[ft.Control]) -> None:
-    """Đưa từng phần về chỗ, cách nhau ENTER_STAGGER giây (mỗi phần một cập nhật nhỏ)."""
+    """Đưa các phần về chỗ. Trên máy: từng phần, cách nhau ENTER_STAGGER giây (mỗi phần một cập nhật nhỏ).
+    Trên máy chủ: tất cả trong một cập nhật (độ lệch nằm sẵn trong thời lượng hiệu ứng, xem _cascade)."""
     await asyncio.sleep(0.04)              # để khung hình "mờ" kịp vẽ trước
+    if not RICH_MOTION:
+        update_all(items)
+        return
     for c in items:
         c.opacity = 1
         c.offset = ft.Offset(0, 0)
@@ -643,6 +728,30 @@ async def run_entrance(items: list[ft.Control]) -> None:
         except Exception:                  # màn đã bị thay
             return
         await asyncio.sleep(ENTER_STAGGER)
+
+
+def update_all(items: list[ft.Control], **props) -> None:
+    """Đưa các phần về trạng thái cuối (rõ, đúng chỗ, đúng cỡ; props = thuộc tính đặt thêm) và gửi đi trong MỘT gói."""
+    page = None
+    for c in items:
+        c.opacity = 1
+        if c.offset is not None:
+            c.offset = ft.Offset(0, 0)
+        if c.scale is not None:
+            c.scale = 1
+        for k, v in props.items():
+            setattr(c, k, v)
+        if page is None:
+            try:
+                page = c.page
+            except Exception:
+                page = None
+    if page is None:
+        return
+    try:
+        page.update(*items)
+    except Exception:                      # màn đã bị thay / mất kết nối
+        pass
 
 
 def _hover_handler(box: ft.Container, lift: float):
@@ -716,6 +825,9 @@ class _PopIn(ft.Stack):
 
         async def run():
             await asyncio.sleep(0.25)
+            if not RICH_MOTION:                # máy chủ: một gói, ô sau bật lâu hơn ô trước một chút
+                update_all(items)
+                return
             for c in items:
                 c.scale, c.opacity = 1, 1
                 try:
@@ -729,30 +841,31 @@ class _PopIn(ft.Stack):
             pass
 
 
-def pop_prepare(c: ft.Control) -> ft.Control:
-    """Đặt một ô số ở trạng thái chờ "bật" ra (nhỏ, trong suốt) cho _PopIn."""
-    if RICH_MOTION:
-        c.scale, c.opacity = 0.3, 0
-        c.animate_scale = ft.Animation(420, ft.AnimationCurve.EASE_OUT_BACK)
-        c.animate_opacity = ft.Animation(220, ft.AnimationCurve.EASE_OUT)
+def pop_prepare(c: ft.Control, i: int = 0) -> ft.Control:
+    """Đặt một ô số ở trạng thái chờ "bật" ra (nhỏ, trong suốt) cho _PopIn. i: thứ tự ô (bản máy chủ: ô sau bật
+    lâu hơn một chút để vẫn thấy lần lượt dù chỉ một cập nhật)."""
+    c.scale, c.opacity = 0.3, 0
+    extra = 0 if RICH_MOTION else 45 * i
+    c.animate_scale = ft.Animation(420 + extra, ft.AnimationCurve.EASE_OUT_BACK)
+    c.animate_opacity = ft.Animation(220 + extra, ft.AnimationCurve.EASE_OUT)
     return c
 
 
 def pop_layer(marks: list, popped: list, **kw) -> ft.Stack:
     """Stack các ô số; popped = các ô (con của marks) sẽ bật ra lần lượt khi lớp vừa lên màn hình."""
     layer = _PopIn(marks, **kw)
-    layer.data = popped if RICH_MOTION else []
+    layer.data = popped
     return layer
 
 
 class GrowBar(ft.Container):
     """Phần tô màu của một thanh %: hiện ra rộng 0 rồi mọc dần tới bề rộng đích (data) khi vừa lên màn hình.
-    delay: chờ thêm (giây) trước khi mọc, để nhiều thanh mọc so le. Bản nhẹ (máy chủ): rộng đúng đích ngay."""
+    delay: chờ thêm (giây) trước khi mọc, để nhiều thanh mọc so le. Mỗi thanh chỉ một cập nhật nhỏ (cả trên máy chủ)."""
 
     def did_mount(self):
         super().did_mount()
         target = float(self.data or 0)
-        if not RICH_MOTION or self.width == target:
+        if self.width == target:
             return
         delay = getattr(self, "_delay", 0.0)
 
@@ -773,7 +886,7 @@ def grow_bar(width: float, pct: float, *, height: float = 8, delay: float = 0.0,
              track: str = TINT, ms: int = 900) -> ft.Container:
     """Thanh % bo tròn: rãnh nhạt + phần tô chuyển sắc mọc dần (GrowBar). width: bề rộng thật của rãnh."""
     target = max(0.0, min(1.0, pct)) * width
-    fill = GrowBar(width=0 if RICH_MOTION else target, height=height, border_radius=height / 2, data=target,
+    fill = GrowBar(width=0, height=height, border_radius=height / 2, data=target,
                    gradient=ft.LinearGradient(begin=ft.Alignment.CENTER_LEFT, end=ft.Alignment.CENTER_RIGHT,
                                               colors=colors or [WINE_LIGHT, PRIMARY]),
                    animate=ft.Animation(ms, ft.AnimationCurve.EASE_OUT_CUBIC))
