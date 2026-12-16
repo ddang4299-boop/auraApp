@@ -28,17 +28,22 @@ TOP_H = 52                       # thanh trên nổi (nút quay lại + tên b�
 
 
 class Size:
-    """Cỡ tranh theo màn hình: vừa phải (khoảng 1/3 chiều cao, hơn nửa bề ngang điện thoại), còn chỗ cho tường."""
+    """Cỡ tranh theo màn hình: nhỏ gọn để một màn điện thoại thấy được 2–3 bức trên cùng bức tường."""
 
     def __init__(self, app):
         pw = app.page_width
         ph = float(app.page.height or 820)
         self.pw = pw
-        self.img_h = max(180.0, min(ph * 0.32, 330.0))     # chiều cao tối đa của ảnh tranh
-        self.img_w = min(pw * 0.58, 420.0)                 # bề ngang tối đa (tranh ngang)
-        self.mould = 10 if pw < 600 else 12                # nẹp vàng
-        self.spot = 50                                     # từ ray đèn tới đỉnh khung (đèn + chùm sáng)
-        self.side = 24                                     # tường hai bên khung (chùm sáng loe ra)
+        self.img_h = max(130.0, min(ph * 0.19, 220.0))     # chiều cao tối đa của ảnh tranh
+        self.img_w = min(pw * 0.40, 280.0)                 # bề ngang tối đa (tranh ngang)
+        self.mould = 7 if pw < 600 else 9                  # nẹp vàng
+        self.spot = 40                                     # từ ray đèn tới đỉnh khung (đèn + chùm sáng)
+        self.side = 14                                     # tường hai bên khung (chùm sáng loe ra)
+        self.lamp = 0.85                                   # cỡ đèn rọi
+
+    def plaque_w(self, fw: float) -> float:
+        """Biển đồng rộng vừa bằng chỗ treo của bức tranh: không làm hàng tranh giãn ra."""
+        return fw + 2 * self.side - 8
 
     def slot_h(self) -> float:
         """Chiều cao chung của chỗ treo: mọi khung canh giữa cùng "tầm mắt", mọi đèn treo cùng một ray."""
@@ -79,32 +84,33 @@ def exhibit(app, p: Painting, sz: Size) -> ft.Control:
     gap = (sz.img_h - ih) / 2            # tranh thấp: hạ khung xuống cho tâm khung ngang tầm mắt chung
     frame = ft.Hero(tag=hero_tag(p, "room"), content=gilded_frame(img, mould=sz.mould))
     hung = spotlight(frame, fw, fh, top=sz.spot + gap, side=sz.side, bottom=gap, strength=0.52,
-                     lamp_scale=1.1)
+                     lamp_scale=sz.lamp)
     holder = ft.Container(hung, scale=1, animate_scale=ft.Animation(OPEN_MS, ft.AnimationCurve.EASE_OUT))
     holder.on_hover = _hover(holder)
     holder.on_click = lambda e: app.page.run_task(_open, app, holder, f"/painting/{p.id}")
-    return ft.Column([holder, V(12), plaque(p.artist, p.name, width=max(fw * 0.85, 220))],
+    return ft.Column([holder, V(8), plaque(p.artist, p.name, width=sz.plaque_w(fw), size=8.5)],
                      spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
 
 
 def _empty_exhibit(sz: Size) -> ft.Control:
     """Phòng chưa có tranh: một khung trống chờ tranh về (đèn vẫn sáng), biển "Sắp mở"."""
     iw, ih = sz.img_h * 0.62, sz.img_h * 0.8
-    blank = ft.Container(ft.Column([icon("sparkles", 20, "#8A7B66"), V(8),
-                                    T("Đang tuyển chọn", 12, 600, "#6E6150", align=ft.TextAlign.CENTER)],
+    blank = ft.Container(ft.Column([icon("sparkles", 16, "#8A7B66"), V(6),
+                                    T("Đang tuyển chọn", 10, 600, "#6E6150", align=ft.TextAlign.CENTER)],
                                    spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
                          width=iw, height=ih, alignment=ft.Alignment.CENTER, bgcolor="#E9E1D2")
     inset = 2 * frame_inset(sz.mould)
     gap = (sz.img_h - ih) / 2
     hung = spotlight(gilded_frame(blank, mould=sz.mould), iw + inset, ih + inset, top=sz.spot + gap,
-                     side=sz.side, bottom=gap, strength=0.4, lamp_scale=1.1)
-    return ft.Column([ft.Container(hung, opacity=0.85), V(12), plaque("Sắp mở", "Phòng đang chuẩn bị", width=180)],
+                     side=sz.side, bottom=gap, strength=0.4, lamp_scale=sz.lamp)
+    return ft.Column([ft.Container(hung, opacity=0.85), V(8),
+                      plaque("Sắp mở", "Phòng đang chuẩn bị", width=sz.plaque_w(iw + inset), size=8.5)],
                      spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
 
 
 def _room(app, i: int, per, items: list[Painting], sz: Size) -> ft.Control:
     """Một phòng trưng bày (một chặng): tên phòng gọn một dòng, ray đèn, các bức treo dọc tường (vuốt ngang,
-    bức đầu nằm giữa màn hình, bức sau ló ra ở mép phải), sàn gỗ."""
+    một màn thấy 2–3 bức, bức sau ló ra ở mép phải), sàn gỗ."""
     _, _, accent = wall_colors(i)
     count = f"{len(items)} tác phẩm" if items else "Sắp mở"
     head = ft.Container(ft.Column([
@@ -123,17 +129,15 @@ def _room(app, i: int, per, items: list[Painting], sz: Size) -> ft.Control:
     pieces: list[ft.Control] = []
     if shown:
         pieces = [exhibit(app, p, sz) for p in shown]
-        first_w = min(sz.img_h * shown[0].aspect, sz.img_w) + 2 * frame_inset(sz.mould) + 2 * sz.side
     else:
         pieces = [_empty_exhibit(sz)]
-        first_w = sz.img_h * 0.62 + 2 * frame_inset(sz.mould) + 2 * sz.side
     if len(items) > len(shown):
         pieces.append(ft.Container(T(f"+{len(items) - len(shown)} bức nữa\ntrong Kho tranh", 11, 600, accent,
                                      align=ft.TextAlign.CENTER, lh=1.4),
                                    height=sz.slot_h(), alignment=ft.Alignment.CENTER,
                                    padding=ft.Padding.symmetric(horizontal=18),
                                    on_click=lambda e: app.go("/gallery")))
-    lead = max(6.0, (sz.pw - first_w) / 2)       # bức đầu tiên nằm giữa màn hình
+    lead = 8.0                                   # khung đầu thẳng lề với tên phòng (cộng tường hai bên khung)
     hall = ft.Row([H(lead), *pieces, H(lead)], spacing=0, scroll=ft.ScrollMode.HIDDEN,
                   vertical_alignment=ft.CrossAxisAlignment.START)
     return wall(ft.Column([head, track(), hall], spacing=0, tight=True,
