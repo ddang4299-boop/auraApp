@@ -143,13 +143,13 @@ DIM = 0.6                     # lớp tối phủ lên tranh khi đèn còn tắ
 # chùm sáng làm mờ (~0,1 s) nên đèn sáng lên bị giật
 OFF = 0.02
 # Hiệu ứng gắn sẵn từ lúc dựng: Flutter chỉ chạy hiệu ứng khi giá trị ĐỔI trên một phần đã có hiệu ứng.
-LIGHT_ANIM = ft.Animation(1300, ft.AnimationCurve.EASE_IN_OUT)    # đèn sáng dần
-REVEAL_ANIM = ft.Animation(1500, ft.AnimationCurve.EASE_IN_OUT)   # tranh, biển đồng sáng theo, chậm hơn một chút
+LIGHT_ANIM = ft.Animation(700, ft.AnimationCurve.EASE_OUT)        # đèn sáng dần
+REVEAL_ANIM = ft.Animation(800, ft.AnimationCurve.EASE_OUT)       # tranh, biển đồng sáng theo, chậm hơn một chút
 
 
-async def switch_on(page: ft.Page, rooms: list[list[Lamp]], *, start: float = 0.9) -> None:
+async def switch_on(page: ft.Page, rooms: list[list[Lamp]], *, start: float = 0.6) -> None:
     """Bật toàn bộ đèn cùng lúc, sáng dần lên (không chớp); tranh và biển đồng sáng theo.
-    start: chờ màn trượt vào xong (~0,8 s) để người xem kịp thấy phòng tối. Chỉ MỘT gói cập nhật cho cả bảo tàng."""
+    start: chờ màn trượt vào gần xong để người xem kịp thấy phòng tối. Chỉ MỘT gói cập nhật cho cả bảo tàng."""
     await asyncio.sleep(start)
     changed: list[ft.Control] = []
     for room in rooms:
