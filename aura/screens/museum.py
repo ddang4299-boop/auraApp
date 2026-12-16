@@ -6,7 +6,8 @@ Vào từ thẻ "Dạo bảo tàng" ở trang Khám phá.
 Mỗi phòng: tường sơn màu riêng theo chặng, thanh ray đèn trên trần, mỗi bức treo trong khung mạ vàng (tranh lấp kín
 lòng khung) dưới một đèn rọi hắt chùm sáng vàng xuống, biển đồng tên họa sĩ và tên tranh bên dưới, sàn gỗ. Vuốt ngang
 để đi dọc bức tường; chạm một bức thì ảnh bay sang trang tranh (ft.Hero), chạm tên phòng thì đọc về chặng đó.
-Chỉ có gradient, hình vẽ tĩnh và bóng tĩnh (Flutter vẽ một lần), không hiệu ứng chạy liên tục.
+Vào bảo tàng thì các phòng còn tối, rồi toàn bộ đèn cùng sáng dần lên (không chớp), tranh sáng theo
+(aura/museum.switch_on, chạy một lần khi màn vừa hiện). Ngoài lúc đó chỉ có gradient, hình vẽ tĩnh và bóng tĩnh.
 """
 from __future__ import annotations
 
@@ -15,16 +16,18 @@ import asyncio
 import flet as ft
 
 from ..data import CATALOG, Painting
-from ..museum import WALLS, frame_inset, gilded_frame, plaque, spotlight, track, wall, wall_colors
+from ..museum import (REVEAL_ANIM, WALLS, Lamp, frame_inset, gilded_frame, lights_on_now, plaque, spotlight,
+                      switch_on, track, wall, wall_colors)
 from ..progress import first_year, period_of
 from ..topics import PERIODS
 from ..ui import H, T, V, hero_tag, icon
 
 ROOM_MAX = 8                     # số tranh treo tối đa mỗi phòng
-DARK = "#0D0A08"                 # nền tối giữa các phòng (như hành lang tắt đèn)
+DARK = "#0D0A08"                 # khe tối giữa các phòng (như hành lang tắt đèn)
 OPEN_MS = 120
 ROMAN = ["I", "II", "III", "IV", "V", "VI"]
-TOP_H = 52                       # thanh trên nổi (nút quay lại + tên bảo tàng)
+TOP_H = 52                       # chỗ cho nút quay lại nổi ở góc trên (trên tên phòng đầu tiên)
+PLAQUE_DARK = 0.35               # biển đồng khi đèn còn tắt
 
 
 class Size:
@@ -43,7 +46,7 @@ class Size:
 
     def plaque_w(self, fw: float) -> float:
         """Biển đồng rộng vừa bằng chỗ treo của bức tranh: không làm hàng tranh giãn ra."""
-        return fw + 2 * self.side - 8
+        return fw + 2 * self.side - 4
 
     def slot_h(self) -> float:
         """Chiều cao chung của chỗ treo: mọi khung canh giữa cùng "tầm mắt", mọi đèn treo cùng một ray."""
@@ -73,7 +76,7 @@ def _hover(holder: ft.Container):
     return on_hover
 
 
-def exhibit(app, p: Painting, sz: Size) -> ft.Control:
+def exhibit(app, p: Painting, sz: Size, lamps: list[Lamp]) -> ft.Control:
     """Một bức treo trong phòng: đèn rọi trên ray, khung mạ vàng (tranh lấp kín lòng khung), biển đồng."""
     iw = min(sz.img_h * p.aspect, sz.img_w)
     ih = iw / p.aspect
@@ -83,16 +86,19 @@ def exhibit(app, p: Painting, sz: Size) -> ft.Control:
     fw, fh = iw + inset, ih + inset
     gap = (sz.img_h - ih) / 2            # tranh thấp: hạ khung xuống cho tâm khung ngang tầm mắt chung
     frame = ft.Hero(tag=hero_tag(p, "room"), content=gilded_frame(img, mould=sz.mould))
-    hung = spotlight(frame, fw, fh, top=sz.spot + gap, side=sz.side, bottom=gap, strength=0.52,
-                     lamp_scale=sz.lamp)
+    hung = spotlight(frame, fw, fh, top=sz.spot + gap, side=sz.side, bottom=gap, strength=0.64,
+                     lamp_scale=sz.lamp, lamps=lamps)
     holder = ft.Container(hung, scale=1, animate_scale=ft.Animation(OPEN_MS, ft.AnimationCurve.EASE_OUT))
     holder.on_hover = _hover(holder)
     holder.on_click = lambda e: app.page.run_task(_open, app, holder, f"/painting/{p.id}")
-    return ft.Column([holder, V(8), plaque(p.artist, p.name, width=sz.plaque_w(fw), size=8.5)],
+    brass = plaque(p.artist, p.name, width=sz.plaque_w(fw), size=11)
+    brass.opacity, brass.animate_opacity = PLAQUE_DARK, REVEAL_ANIM
+    lamps[-1].reveal.append((brass, 1.0))
+    return ft.Column([holder, V(8), brass],
                      spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
 
 
-def _empty_exhibit(sz: Size) -> ft.Control:
+def _empty_exhibit(sz: Size, lamps: list[Lamp]) -> ft.Control:
     """Phòng chưa có tranh: một khung trống chờ tranh về (đèn vẫn sáng), biển "Sắp mở"."""
     iw, ih = sz.img_h * 0.62, sz.img_h * 0.8
     blank = ft.Container(ft.Column([icon("sparkles", 16, "#8A7B66"), V(6),
@@ -102,13 +108,13 @@ def _empty_exhibit(sz: Size) -> ft.Control:
     inset = 2 * frame_inset(sz.mould)
     gap = (sz.img_h - ih) / 2
     hung = spotlight(gilded_frame(blank, mould=sz.mould), iw + inset, ih + inset, top=sz.spot + gap,
-                     side=sz.side, bottom=gap, strength=0.4, lamp_scale=sz.lamp)
+                     side=sz.side, bottom=gap, strength=0.4, lamp_scale=sz.lamp, lamps=lamps)
     return ft.Column([ft.Container(hung, opacity=0.85), V(8),
-                      plaque("Sắp mở", "Phòng đang chuẩn bị", width=sz.plaque_w(iw + inset), size=8.5)],
+                      plaque("Sắp mở", "Phòng đang chuẩn bị", width=sz.plaque_w(iw + inset), size=11)],
                      spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER)
 
 
-def _room(app, i: int, per, items: list[Painting], sz: Size) -> ft.Control:
+def _room(app, i: int, per, items: list[Painting], sz: Size, lamps: list[Lamp]) -> ft.Control:
     """Một phòng trưng bày (một chặng): tên phòng gọn một dòng, ray đèn, các bức treo dọc tường (vuốt ngang,
     một màn thấy 2–3 bức, bức sau ló ra ở mép phải), sàn gỗ."""
     _, _, accent = wall_colors(i)
@@ -123,14 +129,15 @@ def _room(app, i: int, per, items: list[Painting], sz: Size) -> ft.Control:
         ft.Row([T(per.title, 21, 400, "#FFFFFF", serif=True, max_lines=1), H(6),
                 icon("arrow-up-right", 15, accent)], spacing=0, tight=True,
                vertical_alignment=ft.CrossAxisAlignment.CENTER),
-    ], spacing=0, tight=True), padding=ft.Padding.only(left=22, right=22, top=16, bottom=12),
+    ], spacing=0, tight=True), padding=ft.Padding.only(left=22, right=22, top=16 + (TOP_H if i == 0 else 0),
+                                                     bottom=12),
         on_click=lambda e, tid=per.id: app.go(f"/topic/{tid}"))
     shown = items[:ROOM_MAX]
     pieces: list[ft.Control] = []
     if shown:
-        pieces = [exhibit(app, p, sz) for p in shown]
+        pieces = [exhibit(app, p, sz, lamps) for p in shown]
     else:
-        pieces = [_empty_exhibit(sz)]
+        pieces = [_empty_exhibit(sz, lamps)]
     if len(items) > len(shown):
         pieces.append(ft.Container(T(f"+{len(items) - len(shown)} bức nữa\ntrong Kho tranh", 11, 600, accent,
                                      align=ft.TextAlign.CENTER, lh=1.4),
@@ -145,8 +152,9 @@ def _room(app, i: int, per, items: list[Painting], sz: Size) -> ft.Control:
                 floor_h=22)
 
 
-def rooms(app) -> list[ft.Control]:
-    """Các phòng của bảo tàng, theo thứ tự chặng; tranh trong phòng xếp theo năm vẽ."""
+def rooms(app, lamps: list[list[Lamp]] | None = None) -> list[ft.Control]:
+    """Các phòng của bảo tàng, theo thứ tự chặng; tranh trong phòng xếp theo năm vẽ.
+    lamps: danh sách nhận đèn của từng phòng (đèn bắt đầu tắt, bật bằng switch_on); None thì đèn sáng sẵn."""
     sz = Size(app)
     groups: dict[str, list[Painting]] = {t.id: [] for t in PERIODS if t.years}
     for p in CATALOG.list_paintings(None, "", 0, 10_000).items:
@@ -156,7 +164,13 @@ def rooms(app) -> list[ft.Control]:
     out: list[ft.Control] = []
     for i, t in enumerate(x for x in PERIODS if x.years):
         items = sorted(groups[t.id], key=lambda p: first_year(p) or 0)
-        out += [V(10) if out else V(0), _room(app, i, t, items, sz)]
+        room_lamps: list[Lamp] = []
+        out += [ft.Container(height=10, bgcolor=DARK)] if out else []
+        out.append(_room(app, i, t, items, sz, room_lamps))
+        if lamps is None:
+            lights_on_now([room_lamps])
+        else:
+            lamps.append(room_lamps)
     return out
 
 
@@ -179,31 +193,34 @@ def entry_card(app) -> ft.Control:
                                              color="#000000,0.3")])
 
 
-def _top_bar(app) -> ft.Control:
-    """Thanh trên nổi trên nền tối: nút quay lại tròn + tên bảo tàng, nhạt dần xuống để không che tranh."""
+def _back_button(app) -> ft.Control:
+    """Nút quay lại tròn nổi ở góc trên, nằm trên tường phòng đầu (không có dải nền riêng)."""
     back = ft.Container(icon("arrow-left", 20, "#F3E6C8"), width=38, height=38, border_radius=19,
-                        bgcolor="#FFFFFF,0.08", border=ft.Border.all(1, "#FFFFFF,0.14"),
-                        alignment=ft.Alignment.CENTER, on_click=app.back_handler, ink=True)
-    return ft.Container(ft.Row([back, H(12), T("BẢO TÀNG AURA", 10, 600, "#E9CF8F", ls=1.6, expand=True)],
-                               spacing=0, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-                        height=TOP_H + 10, left=0, right=0, top=0,
-                        padding=ft.Padding.only(left=14, right=14, bottom=10),
-                        gradient=ft.LinearGradient(begin=ft.Alignment.TOP_CENTER, end=ft.Alignment.BOTTOM_CENTER,
-                                                   colors=[f"{DARK},0.96", f"{DARK},0.75", f"{DARK},0"],
-                                                   stops=[0, 0.6, 1]))
+                        bgcolor="#000000,0.32", border=ft.Border.all(1, "#FFFFFF,0.16"),
+                        alignment=ft.Alignment.CENTER, on_click=app.back_handler, ink=True,
+                        tooltip="Quay lại")
+    return ft.Container(back, left=14, top=8)
+
+
+class _LightSwitch(ft.Container):
+    """Bọc cả màn Bảo tàng: vừa lên màn hình thì bật đèn từng phòng (switch_on)."""
+
+    def did_mount(self):
+        super().did_mount()
+        rooms_ = getattr(self, "_lamps", [])
+        try:
+            self.page.run_task(switch_on, self.page, rooms_)
+        except Exception:
+            lights_on_now(rooms_)
 
 
 def build(app, q) -> ft.View:
-    """Bảo tàng toàn màn hình: nền tối, không dùng nền kem và thanh điều hướng của app (chỉ có nút quay lại)."""
-    n = CATALOG.list_paintings(None, "", 0, 1).total
-    intro = ft.Container(ft.Column([
-        T("Dạo bảo tàng", 24, 400, "#FFFFFF", serif=True),
-        V(4),
-        T(f"{n} bức tranh · vuốt ngang để đi dọc bức tường, chạm một bức để lại gần", 11.5, 400,
-          "#FFFFFF,0.62", lh=1.4),
-    ], spacing=0, tight=True), padding=ft.Padding.only(left=22, right=22, top=TOP_H, bottom=14))
-    col = ft.Column([intro, *rooms(app), V(28)], spacing=0, expand=True, scroll=ft.ScrollMode.HIDDEN,
+    """Bảo tàng toàn màn hình: phòng đầu tiên bắt đầu ngay mép trên (không tiêu đề, không dải nền tối), không dùng
+    nền kem và thanh điều hướng của app, chỉ có nút quay lại tròn nổi. Đèn bật lần lượt khi màn vừa hiện."""
+    lamps: list[list[Lamp]] = []
+    col = ft.Column(rooms(app, lamps), spacing=0, expand=True, scroll=ft.ScrollMode.HIDDEN,
                     horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-    root = ft.Stack([col, _top_bar(app)], expand=True)
+    root = _LightSwitch(ft.Stack([col, _back_button(app)], expand=True), expand=True)
+    root._lamps = lamps
     return ft.View(route="/museum", controls=[ft.SafeArea(root, expand=True)], padding=0, spacing=0,
-                   bgcolor=DARK)
+                   bgcolor=WALLS[0][0])      # vùng tai thỏ / thanh trạng thái cùng màu tường phòng đầu
