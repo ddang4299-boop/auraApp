@@ -224,14 +224,7 @@ def cropped_image(src: str, img_aspect: float, width: float, height: float,
     cắt đều hai bên; theo chiều dọc mặc định giữ mép trên, center_y=True thì cắt đều trên dưới
     (thẻ ảnh trong chat: chủ thể nằm giữa vùng crop).
     """
-    x0, y0, x1, y1 = crop
-    sw = width / (x1 - x0)                  # bề rộng ảnh sau khi phóng
-    sh = sw / img_aspect
-    if sh * (y1 - y0) < height:             # vùng crop thấp hơn khung → phóng theo chiều cao
-        sh = height / (y1 - y0)
-        sw = sh * img_aspect
-    left = -x0 * sw - max(0.0, (sw * (x1 - x0) - width) / 2)
-    top = -y0 * sh - (max(0.0, (sh * (y1 - y0) - height) / 2) if center_y else 0.0)
+    sw, sh, left, top = crop_geometry(img_aspect, width, height, crop, center_y)
     img = ft.Image(src=src, width=sw, height=sh, fit=ft.BoxFit.FILL, left=left, top=top,
                    filter_quality=ft.FilterQuality.MEDIUM,
                    placeholder_src=placeholder if placeholder and placeholder != src else None)
@@ -241,6 +234,61 @@ def cropped_image(src: str, img_aspect: float, width: float, height: float,
         width=width, height=height, border_radius=radius,
         clip_behavior=ft.ClipBehavior.ANTI_ALIAS, on_click=on_click,
     )
+
+
+def crop_geometry(img_aspect: float, width: float, height: float, crop: tuple[float, float, float, float],
+                  center_y: bool = False) -> tuple[float, float, float, float]:
+    """Cỡ ảnh sau khi phóng (sw, sh) và vị trí (left, top) để vùng crop phủ kín khung width×height
+    (cùng cách tính với cropped_image)."""
+    x0, y0, x1, y1 = crop
+    sw = width / (x1 - x0)                  # bề rộng ảnh sau khi phóng
+    sh = sw / img_aspect
+    if sh * (y1 - y0) < height:             # vùng crop thấp hơn khung → phóng theo chiều cao
+        sh = height / (y1 - y0)
+        sw = sh * img_aspect
+    left = -x0 * sw - max(0.0, (sw * (x1 - x0) - width) / 2)
+    top = -y0 * sh - (max(0.0, (sh * (y1 - y0) - height) / 2) if center_y else 0.0)
+    return sw, sh, left, top
+
+
+SPOT_GOLD = "#F3CF86"
+
+
+def mark_ring(img_aspect: float, width: float, height: float, crop: tuple[float, float, float, float],
+              box: tuple[float, float, float, float], center_y: bool = False, pad: float = 5,
+              min_size: float = 22) -> ft.Container:
+    """Vòng khoanh vàng "ở đây nè" đặt trên ảnh cắt (cropped_image cùng width/height/crop): khoanh vùng `box`
+    (toạ độ 0..1 của ảnh gốc). Viền vàng + bóng tối mảnh để nổi trên cả nền sáng lẫn nền tối."""
+    sw, sh, left, top = crop_geometry(img_aspect, width, height, crop, center_y)
+    bx0, by0, bx1, by1 = box
+    w = max(min_size, (bx1 - bx0) * sw + 2 * pad)
+    h = max(min_size, (by1 - by0) * sh + 2 * pad)
+    cx, cy = left + (bx0 + bx1) / 2 * sw, top + (by0 + by1) / 2 * sh
+    return ft.Container(left=cx - w / 2, top=cy - h / 2, width=w, height=h, border_radius=min(w, h) / 2,
+                        border=ft.Border.all(2.2, SPOT_GOLD), bgcolor=f"{SPOT_GOLD},0.10",
+                        shadow=[ft.BoxShadow(blur_radius=4, spread_radius=1, color="#000000,0.45")])
+
+
+def locator(src: str, img_aspect: float, crop: tuple[float, float, float, float], size: float = 66,
+            **pos) -> ft.Container:
+    """Bản đồ nhỏ cả bức tranh, khung vàng đánh dấu vùng đang phóng to: người xem biết chi tiết nằm ở đâu.
+    size: cạnh dài của bản đồ; pos: vị trí trong Stack (left=, bottom=...)."""
+    w, h = (size, size / img_aspect) if img_aspect >= 1 else (size * img_aspect, size)
+    x0, y0, x1, y1 = crop
+    bw, bh = max(6.0, (x1 - x0) * w), max(6.0, (y1 - y0) * h)
+    bl = min(max(0.0, (x0 + x1) / 2 * w - bw / 2), w - bw)
+    bt = min(max(0.0, (y0 + y1) / 2 * h - bh / 2), h - bh)
+    return ft.Container(
+        ft.Stack([ft.Image(src=src, width=w, height=h, fit=ft.BoxFit.FILL),
+                  ft.Container(width=w, height=h, bgcolor="#000000,0.30"),
+                  ft.Container(left=bl, top=bt, width=bw, height=bh, border=ft.Border.all(1.6, SPOT_GOLD),
+                               bgcolor=f"{SPOT_GOLD},0.22")], width=w, height=h),
+        width=w + 3, height=h + 3, border=ft.Border.all(1.5, "#FFFFFF"), border_radius=4,
+        clip_behavior=ft.ClipBehavior.ANTI_ALIAS,
+        shadow=[ft.BoxShadow(blur_radius=8, offset=ft.Offset(0, 2), color="#000000,0.35")], **pos)
+
+
+LOCATOR_MAX_AREA = 0.45      # vùng cắt lớn hơn ngần này (phần cả tranh) thì không cần bản đồ nhỏ
 
 
 def hero_tag(p, src: str = "wall") -> str:

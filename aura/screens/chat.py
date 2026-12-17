@@ -15,8 +15,8 @@ from ..theme import (BG, BORDER, GLASS, GLASS_EDGE, GLASS_LINE, INK, MUTED, PRIM
                      SURFACE, TINT, WHITE, WIDE_W, WINE_LIGHT)
 from ..highlight import plain, rich, set_rich
 from ..ui import (H, NAV_PAINTING, T, V, add_hover, body, title_lines, bottom_sheet, compact, cropped_image, glass,
-                  grow_bar, hide_nav_while_typing, icon, logo, nav_bar, screen, source_line, surface_field,
-                  top_bar, zoom_badge)
+                  grow_bar, hide_nav_while_typing, icon, locator, logo, mark_ring, nav_bar, screen, source_line,
+                  surface_field, top_bar, zoom_badge, LOCATOR_MAX_AREA)
 from ..ui import push as ui_push
 from .region_ask import open_region_ask
 from .viewer import gallery_wall, open_zoom
@@ -136,9 +136,20 @@ def _info_card(info: Info) -> ft.Control:
         border_radius=12, padding=ft.Padding.only(left=14, right=14, top=11, bottom=13))
 
 
+def _where(p: Painting, crop, w: float, h: float, marks=(), center_y: bool = False) -> list[ft.Control]:
+    """Phần "chỉ ra" đặt trên ảnh cắt: vòng khoanh vàng quanh từng vùng cần nhìn (marks) và, khi ảnh chỉ là một
+    phần nhỏ của bức tranh, bản đồ nhỏ cả bức ở góc dưới trái có khung đánh dấu vùng đang xem."""
+    out: list[ft.Control] = [mark_ring(p.aspect, w, h, crop, m, center_y) for m in marks or ()]
+    x0, y0, x1, y1 = crop
+    if (x1 - x0) * (y1 - y0) <= LOCATOR_MAX_AREA and w >= 150:
+        out.append(locator(p.card or p.image, p.aspect, crop, size=62, left=8, bottom=8))
+    return out
+
+
 def _focus_card(app, p: Painting, att, w: float) -> ft.Control:
     """Thẻ ảnh chuyên biệt gắn theo câu hỏi (vd thí nghiệm che mắt): huy hiệu, riêng vùng ảnh cần nhìn,
-    lời dẫn quan sát, nút phóng to ngay tại chỗ (zoom & pan trên máy người xem, không rời màn chat)."""
+    lời dẫn quan sát, nút phóng to ngay tại chỗ (zoom & pan trên máy người xem, không rời màn chat).
+    Kèm phần "chỉ ra" (_where): khoanh vàng chi tiết cần nhìn, bản đồ nhỏ cho biết vùng này nằm đâu trong tranh."""
     x0, y0, x1, y1 = att.crop
     region_aspect = (x1 - x0) * p.aspect / (y1 - y0)
     # hiện TRỌN vùng ảnh: vùng dẹt thì phủ hết bề ngang; vùng đứng (cao hơn 200) thì thu hẹp bề ngang, đặt giữa
@@ -149,7 +160,8 @@ def _focus_card(app, p: Painting, att, w: float) -> ft.Control:
         open_zoom(app, p, att.crop, att.label, att.badge or "")
 
     image = cropped_image(p.image, p.aspect, img_w, h, att.crop, radius=6,
-                          overlays=[zoom_badge(28, right=8, top=8)], on_click=zoom)
+                          overlays=[*_where(p, att.crop, img_w, h, getattr(att, "marks", ())),
+                                    zoom_badge(28, right=8, top=8)], on_click=zoom)
     return glass(ft.Column([
         ft.Container(ft.Row([icon("focus", 14, PRIMARY), H(7),
                              T(att.badge.upper(), 9, 600, PRIMARY, ls=0.8, lh=1.3, expand=True)],
@@ -363,7 +375,7 @@ def _detail_card(app, p: Painting, att, on_ask=None) -> ft.Control:
         T(att.label.upper(), 9, 600, PRIMARY, ls=0.9),
         V(7),
         cropped_image(p.image, p.aspect, w - 2, 180, att.crop, radius=6, center_y=True,
-                      overlays=[zoom_badge(28, right=8, top=8)],
+                      overlays=[*_where(p, att.crop, w - 2, 180, center_y=True), zoom_badge(28, right=8, top=8)],
                       on_click=(lambda e: on_ask(att.detail_key)) if ask
                       else (lambda e: app.go(f"/detail/{p.id}/{att.detail_key}"))),
         V(8),

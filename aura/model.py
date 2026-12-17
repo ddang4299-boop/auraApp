@@ -30,6 +30,8 @@ class ChatFocus:
     title: str            # tên vùng ảnh (nút phóng to, tiêu đề bảng phóng to)
     crop: tuple[float, float, float, float]
     caption: str          # lời dẫn quan sát dưới ảnh
+    # vùng cần "chỉ ra" trên ảnh (khoanh vàng), cùng hệ toạ độ 0..1 của ảnh gốc; vd đôi chân Icarus giữa toàn cảnh
+    marks: tuple[tuple[float, float, float, float], ...] = ()
 
 
 @dataclass
@@ -178,7 +180,8 @@ def painting_from_dict(d: dict, folder: Path, image_for=_image_for) -> Painting:
     focus = {}
     for q, v in (d.get("chat_focus") or {}).items():
         focus[q] = ChatFocus(key=v["key"], badge=v.get("badge", ""), title=v.get("title", ""), crop=_tup(v["crop"], 4),
-                             caption=v.get("caption", ""))
+                             caption=v.get("caption", ""),
+                             marks=tuple(_tup(m, 4) for m in v.get("marks") or ()))
     return Painting(
         id=pid, title=d["title"], artist=d["artist"], year=str(d.get("year", "")),
         image=image, aspect=image_aspect(img_path, d.get("aspect")),

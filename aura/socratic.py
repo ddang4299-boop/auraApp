@@ -39,6 +39,7 @@ class DetailAttachment:
     badge: str | None = None
     caption: str | None = None
     zoom_label: str | None = None
+    marks: tuple = ()             # vùng khoanh vàng trên ảnh (ChatFocus.marks)
 
 
 @dataclass

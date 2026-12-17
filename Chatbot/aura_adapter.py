@@ -471,7 +471,7 @@ class AuraChatbotEngine:
             paragraphs=paragraphs,
             choices=[Choice(c["text"]) for c in session.chips],
             stage=max(0, min(3, int(r["stage"]))),
-            attachment=self._attachment(painting, session, r),
+            attachment=self._attachment(painting, session, r, self._asking_branch(session, r)),
             summary=summary,
             source=source,
             done=bool(r["ended"]),
@@ -480,11 +480,21 @@ class AuraChatbotEngine:
             progress=progress,
         )
 
+    def _asking_branch(self, session: _Session, r: dict) -> Optional[str]:
+        """Nhánh của câu ĐANG hỏi. (r["detail"]["branch"] là nhánh của câu vừa TRẢ LỜI: dùng nó thì ảnh mở nhánh
+        hiện trễ một câu, và mất hẳn khi câu thứ hai của nhánh có ảnh riêng.)"""
+        qid = (r.get("question") or {}).get("id")
+        try:
+            return self.hub.engine(session.script_id).q.get(qid, (None, None, None))[2]
+        except Exception:
+            return None
+
     @staticmethod
-    def _attachment(painting: Painting, session: _Session, r: dict) -> Optional[DetailAttachment]:
+    def _attachment(painting: Painting, session: _Session, r: dict,
+                    asking: Optional[str] = None) -> Optional[DetailAttachment]:
         """Đính kèm ảnh: ảnh chuyên biệt của đúng câu đang hỏi (Painting.chat_focus, vd thí nghiệm che mắt chỉ để
-        lại khóe miệng), không có thì ảnh chi tiết khi hội thoại vừa chuyển sang một nhánh có ảnh tương ứng."""
-        branch = (r.get("detail") or {}).get("branch")
+        lại khóe miệng), không có thì ảnh chi tiết ngay câu đầu khi hội thoại vừa chuyển sang một nhánh có ảnh."""
+        branch = asking
         new_branch = bool(branch) and branch != session.last_branch
         if new_branch:
             session.last_branch = branch
@@ -494,7 +504,8 @@ class AuraChatbotEngine:
             # câu hỏi lại cùng câu (sau khi hỏi ngược, tạm dừng...) thì không mở lại: ảnh vẫn ở ngay phía trên
             session.last_focus = focus.key
             return DetailAttachment(focus.key, focus.crop, label=focus.title, badge=focus.badge,
-                                    caption=focus.caption, zoom_label=f"Phóng to {focus.title.lower()}")
+                                    caption=focus.caption, zoom_label=f"Phóng to {focus.title.lower()}",
+                                    marks=focus.marks)
         if not new_branch:
             return None
         key = painting.chat_branches.get(branch)
